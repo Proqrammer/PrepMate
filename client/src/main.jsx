@@ -1,7 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/fraunces/standard.css';
-import '@fontsource-variable/inter/index.css';
+import '@fontsource-variable/source-sans-3/wght.css';
 import '@/styles/global.scss';
 import { Root } from '@/Root';
 import { initLanguage } from '@/i18n/language';

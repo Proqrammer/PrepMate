@@ -5,8 +5,12 @@
   display: flex;
   flex-direction: column;
   gap: $space-3;
-  padding: $space-6;
+  padding: $space-5;
   @include surface;
+
+  @include up(md) {
+    padding: $space-6;
+  }
 }
 
 .head {
@@ -18,10 +22,7 @@
 }
 
 .title {
-  font-family: $font-display;
-  font-size: $text-lg;
-  font-weight: 600;
-  color: $ink-800;
+  @include display-heading($text-lg);
 }
 
 .legend {
@@ -77,13 +78,13 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
   grid-template-areas:
     'title level chevron'
-    'bar bar chevron'
-    'details details chevron';
+    'bar bar chevron';
   align-items: center;
-  gap: $space-1 $space-3;
-  width: 100%;
-  min-height: 44px;
-  padding: $space-3 $space-2;
+  gap: $space-2 $space-3;
+  width: calc(100% + #{$space-3} * 2);
+  min-height: 60px;
+  margin-inline: -$space-3;
+  padding: $space-3;
   border: 0;
   border-radius: $radius-sm;
   background: none;
@@ -100,9 +101,8 @@
 
   @include up(md) {
     grid-template-columns: minmax(0, 2fr) minmax(120px, 3fr) 128px auto;
-    grid-template-areas:
-      'title bar level chevron'
-      'details details details chevron';
+    grid-template-areas: 'title bar level chevron';
+    gap: $space-5;
   }
 }
 
@@ -146,21 +146,20 @@
 .track {
   grid-area: bar;
   overflow: hidden;
-  height: 10px;
-  border-radius: $radius-pill;
-  background: $surface-sunken;
+  height: 12px;
+  border-radius: 4px;
+  background: color-mix(in srgb, #{$border} 70%, #{$surface});
 }
 
 .trackEmpty {
   background: transparent;
   box-shadow: inset 0 0 0 1px $border-strong;
-  background-image: repeating-linear-gradient(135deg, transparent 0 4px, color-mix(in srgb, #{$ink-800} 8%, transparent) 4px 6px);
 }
 
 .fill {
   display: block;
   height: 100%;
-  border-radius: $radius-pill;
+  border-radius: 0 4px 4px 0;
 }
 
 .fill-danger {
@@ -176,9 +175,10 @@
 }
 
 .details {
-  grid-area: details;
+  display: block;
+  color: $text-muted;
   font-size: $text-xs;
-  color: $text-subtle;
+  font-weight: $weight-regular;
 }
 
 .chevron {

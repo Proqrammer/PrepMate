@@ -1,4 +1,5 @@
 export default {
+  dailyQuestions: 'Günün sualları',
   questions: 'Suallar',
   loggedOut: 'Hesabdan çıxdınız.',
   home: 'PrepMate ana səhifəsi',

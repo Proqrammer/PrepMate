@@ -1,0 +1,96 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-2 $space-3;
+  border-radius: $radius-md;
+  color: $ink-800;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+  text-decoration: none;
+
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
+  }
+}
+
+// A small notebook: cover with a darker spine.
+.cover {
+  flex-shrink: 0;
+  width: 20px;
+  height: 26px;
+  border-radius: 2px 4px 4px 2px;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.28) 5px, transparent 5px) $subject-cover;
+}
+
+.name {
+  min-width: 0;
+  font-size: $text-sm;
+  overflow-wrap: anywhere;
+  @include line-clamp(2);
+}
+
+.heading {
+  padding: $space-1 $space-3;
+  color: $text-subtle;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 36px;
+  padding: $space-1 $space-3;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  line-height: $leading-tight;
+  text-decoration: none;
+  @include transition(background-color, color);
+
+  svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
+  }
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+}
+
+.count {
+  color: $text-subtle;
+  font-size: $text-xs;
+  font-variant-numeric: tabular-nums;
+}
+
+.active,
+.active:hover {
+  background: $mark;
+  color: $mark-text;
+  font-weight: $weight-semibold;
+
+  .count {
+    color: inherit;
+  }
+}

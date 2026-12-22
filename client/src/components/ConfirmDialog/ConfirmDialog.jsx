@@ -1,6 +1,9 @@
+import { CircleHelp, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Modal, ModalFooter } from '@/components/Modal/Modal';
+import { cx } from '@/utils/cx';
 import { t } from '@/i18n';
+import styles from './ConfirmDialog.module.scss';
 
 /** Confirmation for destructive or important actions. Focus starts on the safe choice. */
 export function ConfirmDialog({
@@ -15,9 +18,17 @@ export function ConfirmDialog({
   onCancel,
   children,
 }) {
+  const Icon = tone === 'danger' ? TriangleAlert : CircleHelp;
   return (
     <Modal open={open} onClose={onCancel} title={title} size="sm" dismissible={!pending}>
-      {message && <p>{message}</p>}
+      {message && (
+        <div className={styles.message}>
+          <span className={cx(styles.icon, tone === 'danger' && styles.danger)} aria-hidden="true">
+            <Icon />
+          </span>
+          <p>{message}</p>
+        </div>
+      )}
       {children}
       <ModalFooter>
         <Button variant="secondary" onClick={onCancel} disabled={pending} data-autofocus>

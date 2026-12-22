@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use './variables' as *;
 @use './mixins' as *;
 @use './theme' as theme;
@@ -30,6 +31,36 @@
   :root:not([data-theme]) {
     @include theme.emit-tokens(theme.$light-tokens);
     color-scheme: light;
+  }
+}
+
+// ---- Subject colours: every subject is a notebook with its own cover --------------------------
+$subject-colours: (#2148c7, #0d6a66, #7b2f86, #b03a22, #2c6b3e, #7d5608, #475579, #ab2456);
+
+@mixin subject-colour($colour) {
+  --subject-cover: color-mix(in srgb, #{$colour} var(--pm-subject-cover), #0b0d14);
+  --subject-ink: color-mix(in srgb, #{$colour} var(--pm-subject-keep), #fff);
+  --subject-tint: color-mix(in srgb, #{$colour} var(--pm-subject-tint), var(--pm-surface));
+}
+
+:root {
+  @include subject-colour(list.nth($subject-colours, 1));
+}
+
+@each $colour in $subject-colours {
+  [data-subject='#{list.index($subject-colours, $colour)}'] {
+    @include subject-colour($colour);
+  }
+}
+
+// Messages at the bottom of the screen stay above the bottom menu of the app.
+:root {
+  --pm-bottom: 0px;
+}
+
+@include down(lg) {
+  :root:has([data-app-shell]) {
+    --pm-bottom: #{$bottom-nav-height};
   }
 }
 

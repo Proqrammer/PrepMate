@@ -1,6 +1,6 @@
 export default {
   page: {
-    translation: 'Bu metin bir çeviridir. İngilizce sürümden farklılık olursa İngilizce sürüm geçerlidir. Sayfanın altından dili değiştirerek İngilizce sürümü okuyabilirsiniz.',
+    translation: 'Bu metin bir çeviridir. İngilizce sürümden farklılık olursa İngilizce sürüm geçerlidir. İngilizce sürümü okumak için dili Hesap sayfasından, giriş yapmadıysanız sayfanın üstünden değiştirin.',
     updated: 'Son güncelleme: {date}',
     print: 'Yazdır veya PDF olarak kaydet',
     contents: 'İçindekiler',
@@ -12,12 +12,12 @@ export default {
     engineLocal: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
     engineOllama: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu ve işletmecinin kendi makinesindeki yerel bir Ollama modelini kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
     cookies: {
-      local: 'Yerel depolama: temanız ve arayüz diliniz, giriş yaptığınıza dair bir not, ayarlarınızın bir kopyası, odak zamanlayıcısı ve hatırlatıcı durumu, çevrimdışıyken gönderilmeyi bekleyen odak oturumları.',
+      local: 'Yerel depolama: temanız ve arayüz diliniz, giriş yaptığınıza dair bir not, ayarlarınızın bir kopyası, odak zamanlayıcısı ve hatırlatıcı durumu, çevrimdışıyken gönderilmeyi bekleyen odak oturumları ve henüz kaydetmediğiniz cevaplar.',
       title: 'Çerezler ve tarayıcınızdaki depolama',
       intro: 'PrepMate bir çerez ve tarayıcınızın yerel depolamasını kullanır. İkisi de uygulamanın çalışması için gereklidir.',
       refresh: '<code>refreshToken</code>: oturumunuzu 7 güne kadar açık tutar. Yalnızca giriş uç noktalarımıza gönderilir ve betikler tarafından okunamaz.',
       offline: 'Çevrimdışı önbellek: internetsiz okuyabilmeniz için açtığınız sayfalar ve çalışma verileri. Hesap bazında tutulur ve çıkış yaptığınızda silinir.',
-      noBanner: 'Analiz, reklam veya izleme çerezi kullanmıyoruz. İstediğiniz bir hizmet için kesinlikle gerekli olan depolama AB kurallarına göre onay gerektirmez; bu yüzden PrepMate’te çerez bildirimi yoktur.',
+      noBanner: 'Reklam veya izleme çerezi kullanmıyoruz. İstediğiniz bir hizmet için kesinlikle gerekli olan depolama AB kurallarına göre onay gerektirmez; bu yüzden PrepMate’te çerez bildirimi yoktur.',
     },
     who: {
       title: 'PrepMate’i kim işletiyor',
@@ -28,7 +28,7 @@ export default {
       title: 'Kısaca',
       collect: 'Uygulamanın çalışması için gerekenleri topluyoruz: hesabınız, yüklediğiniz materyallerin metni ve çalışırken yaptıklarınız.',
       files: 'Yüklenen dosyalar, metni ve slayt resimleri alınır alınmaz silinir. Yalnızca bunlar saklanır ve onları yalnızca siz görürsünüz.',
-      noSelling: 'Verilerinizi satmıyor, reklam göstermiyor, analiz veya izleme araçları kullanmıyoruz.',
+      noSelling: 'Verilerinizi satmıyor, reklam göstermiyor, dış izleme araçları kullanmıyoruz.',
       noAi: 'Varsayılan olarak hiçbir yapay zekâ şirketi materyallerinizi görmez. PrepMate onları sunucumuzda kendi motoruyla analiz eder.',
       delete: 'Hesabınızı silmek verilerinizi hemen siler.',
     },
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Çalışma etkinliğiniz',
-        text: 'Deneme sınavları ve alıştırmalardaki cevaplarınız ve puanlarınız, bilgi kartı tekrarları, çalışma planındaki işaretler, odak zamanlayıcısı oturumları, sınav sorularına kendi cevaplarınız, düzenlemeleriniz, kişisel notlarınız ve vurgularınız. PrepMate bunları ilerlemenizi ve zayıf konularınızı göstermek için kullanır.',
+        text: 'Deneme sınavları ve alıştırmalardaki cevaplarınız ve puanlarınız, bilgi kartı tekrarları, çalışma planındaki işaretler, odak zamanlayıcısı oturumları, sınav sorularına kendi cevaplarınız, düzenlemeleriniz, kişisel notlarınız ve vurgularınız. PrepMate bunları neleri cevaplayabildiğinizi göstermek ve kaçırdığınız soruları geri getirmek için kullanır. Ayrıca kendi veritabanında beş olayın gününü not eder: kurulumun bitmesi, ilk cevap, tamamlanan gün, başka bir gün geri dönmeniz ve paylaşılan liste. Bu notlar uygulamanın işe yarayıp yaramadığını gösterir; metinlerinizi içermez ve kimseye gönderilmez.',
       },
       settings: {
         title: 'Ayarlar',
@@ -82,7 +82,7 @@ export default {
     notDo: {
       title: 'Yapmadıklarımız',
       selling: 'Verilerinizi satmayız, kiralamayız ve pazarlama için paylaşmayız.',
-      tracking: 'Reklam, analiz, izleme pikseli ve sosyal medya eklentisi yoktur. Yazı tipleri ve betikler kendi sunucumuzdan gelir.',
+      tracking: 'Reklam, dış analiz hizmeti, izleme pikseli ve sosyal medya eklentisi yoktur. Yazı tipleri ve betikler kendi sunucumuzdan gelir.',
       automated: 'Hakkınızda hukuki veya benzer şekilde önemli sonuçlar doğuran kararları otomatik yollarla almayız. Deneme sınavı puanları yalnızca alıştırma amaçlı tahminlerdir.',
       training: 'Materyallerinizi yapay zekâ modellerini eğitmek için kullanmayız.',
     },
@@ -161,7 +161,7 @@ export default {
       title: 'Materyalleriniz ve telif hakkı',
       allowed: 'Ders slaytları, kitaplar ve notlar genellikle yazarlarına aittir. Yalnızca kullanma izniniz olan materyalleri yükleyin; örneğin kendi notlarınızı ya da üniversitenizin dersiniz için verdiği ve kendi çalışmanız için kullandığınız dosyaları. Emin değilseniz öğretim üyenize sorun.',
       rights: 'Yüklediklerinizin tüm hakları sizde kalır. Bize bunları yalnızca PrepMate’i sizin için çalıştırmak amacıyla saklama ve işleme izni verirsiniz: metni çıkarmak, çalışma paketinizi oluşturmak ve size göstermek. Materyalleriniz ve onlardan alınan metin hesabınıza özel kalır. Bunları yayımlamayız, başka kullanıcılarla paylaşmayız ve başka hiçbir şey için kullanmayız.',
-      sharing: 'Bir çalışma grubunda soru setleri paylaşabilirsiniz. Paylaşılan bir set, seçtiğiniz oluşturulmuş soruların, örnek cevapların ve taslakların kopyalarını içerir; materyallerin kendisini asla içermez. Örnek cevaplar materyallerinizden alıntı yapabilir; bu yüzden yalnızca paylaşma izniniz olanı paylaşın.',
+      sharing: 'Bir çalışma grubunda soru setleri paylaşabilirsiniz. Paylaşılan bir set, seçtiğiniz oluşturulmuş soruların, örnek cevapların ve taslakların kopyalarını içerir; materyallerin kendisini asla içermez. Örnek cevaplar materyallerinizden alıntı yapabilir; bu yüzden yalnızca paylaşma izniniz olanı paylaşın. Bir dersin soru listesini bağlantıyla da paylaşabilirsiniz: bağlantıya sahip herkes dersin adını, soruları ve slayt numaralarını görür; adınızı, dosyalarınızı ve cevaplarınızı görmez. Bağlantıyı istediğiniz zaman kapatabilirsiniz.',
       report: 'PrepMate’teki bir şeyin telif hakkınızı ihlal ettiğini düşünüyorsanız ayrıntılarla (ne olduğu, nerede göründüğü ve hakların neden size ait olduğu) şu adrese yazın: {mail}. Hızla inceler ve ihlal eden içeriği kaldırırız.',
     },
     use: {

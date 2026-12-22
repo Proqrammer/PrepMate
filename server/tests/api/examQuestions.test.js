@@ -115,8 +115,25 @@ describe('exam questions and search API', { skip }, () => {
     await api(alice).patch(`/exam-questions/${q.id}`).send({ userAnswer: 'Valuable, rare, inimitable, organised.', confidence: 'almost' }).expect(200);
     await api(alice).patch(`/materials/${material.id}/role`).send({ role: 'exam_questions' }).expect(200);
     const again = await models.ExamQuestion.findOne({ sourceMaterial: material.id, text: /VRIO/ });
+    assert.equal(again.id, q.id);
     assert.equal(again.userAnswer, 'Valuable, rare, inimitable, organised.');
     assert.equal(again.confidence, 'almost');
+
+    // So do the progress and the written answers, also when the same list is uploaded once more.
+    await models.ExamQuestion.updateOne({ _id: q._id }, { $set: { recall: { state: 'once', goodDays: 1, lastDay: '2030-01-07', dueOn: '2030-01-11' }, origin: 'own' } });
+    await models.RecallAttempt.create({ owner: q.owner, subject: q.subject, question: q._id, day: '2030-01-07', answer: 'All four.', result: 'full' });
+    const second = (await api(alice).post(`/subjects/${subject.id}/exam-questions/upload`).attach('files', PLAIN).expect(201)).body.materials[0];
+    const moved = await models.ExamQuestion.find({ subject: subject.id, text: /VRIO/ });
+    assert.equal(moved.length, 1);
+    assert.equal(moved[0].id, q.id);
+    assert.equal(String(moved[0].sourceMaterial), second.id);
+    assert.equal(moved[0].recall.state, 'once');
+    assert.equal(moved[0].origin, 'own');
+    assert.equal(await models.RecallAttempt.countDocuments({ question: moved[0]._id }), 1);
+    await api(alice).patch(`/materials/${second.id}/role`).send({ role: 'material' }).expect(200);
+    assert.equal(await models.ExamQuestion.countDocuments({ sourceMaterial: second.id }), 0);
+    await api(alice).delete(`/materials/${second.id}`).expect(204);
+    await api(alice).patch(`/materials/${material.id}/role`).send({ role: 'exam_questions' }).expect(200);
 
     const off = await api(alice).patch(`/materials/${material.id}/role`).send({ role: 'material' }).expect(200);
     assert.equal(off.body.material.role, 'material');

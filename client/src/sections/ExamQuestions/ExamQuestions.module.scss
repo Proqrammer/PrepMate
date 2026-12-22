@@ -7,154 +7,190 @@
   gap: $space-5;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: $space-4;
-}
-
-.toolbarActions,
 .emptyActions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: $space-2;
 }
 
-.emptyActions {
-  justify-content: center;
-}
-
-.sectionTitle {
-  @include display-heading($text-xl);
-}
-
-.summary {
-  margin-top: $space-1;
-  font-size: $text-sm;
-  color: $text-muted;
-}
-
 .muted {
+  color: $text-muted;
   font-size: $text-sm;
-  color: $text-subtle;
+}
+
+// ---- Where the student stands ------------------------------------------------
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  @include surface;
+  background: $border;
+
+  @include up(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding: $space-4 $space-5;
+    background: $surface;
+  }
+
+  dt {
+    color: $text-muted;
+    font-size: $text-sm;
+    line-height: $leading-snug;
+  }
+
+  dd {
+    color: $ink-800;
+    font-size: $text-2xl;
+    font-weight: $weight-bold;
+    line-height: $leading-tight;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// ---- List ----------------------------------------------------------------------
+.listCard {
+  @include surface;
+}
+
+// Empty state inside the card: no second surface.
+.listCard .noRows {
+  background: none;
 }
 
 .filterRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: $space-3;
+  gap: $space-2 $space-3;
+  padding: $space-3;
+  border-bottom: 1px solid $border;
+  border-radius: $radius-lg $radius-lg 0 0;
+  background: $surface-sunken;
 
   > :first-child {
-    min-width: 200px;
+    flex: 0 1 260px;
   }
 
   > :last-child {
     margin-left: auto;
   }
-}
 
-.sourceList {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-2;
-}
+  @include down(sm) {
+    > :first-child {
+      flex-basis: 100%;
+    }
 
-.source {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-2;
-  max-width: 100%;
-  padding: $space-1 $space-1 $space-1 $space-3;
-  border: 1px solid $border;
-  border-radius: $radius-pill;
-  background: $surface;
-  font-size: $text-sm;
-
-  > svg {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
-    color: $primary-600;
+    > :last-child {
+      min-height: 44px;
+    }
   }
-}
-
-.fileName {
-  @include truncate;
-  min-width: 0;
-  font-weight: $weight-semibold;
-  color: $ink-800;
-}
-
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
 }
 
 .groupTitle {
-  @include eyebrow;
-  padding-top: $space-2;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-5;
-  @include surface;
-  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+  padding: $space-5 $space-4 $space-2;
+  font-size: $text-base;
+  font-weight: $weight-bold;
 
   @include up(md) {
-    padding: $space-6;
+    padding-inline: $space-6;
+  }
+
+  section + section > & {
+    border-top: 1px solid $border;
   }
 }
 
-.cardHead {
-  display: flex;
-  gap: $space-3;
+.row {
+  padding: $space-4;
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+
+  @include up(md) {
+    padding: $space-4 $space-6;
+  }
 }
 
-.cardMain {
-  min-width: 0;
-  flex: 1;
+.rowTitle {
+  line-height: inherit;
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: $radius-sm;
+  background: none;
+  color: $ink-800;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  text-align: left;
+
+  &:hover .rowText {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
 }
 
 .number {
-  font-family: $font-display;
-  font-size: $text-lg;
-  font-weight: 600;
-  line-height: $leading-snug;
-  color: $accent-700;
+  flex-shrink: 0;
+  width: 1.75rem;
+  color: $subject-ink;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
 }
 
-.questionText {
-  font-family: $font-display;
-  font-size: $text-lg;
-  font-weight: 600;
-  line-height: $leading-snug;
-  color: $ink-800;
+.rowText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: $text-muted;
+  @include transition(transform);
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  [aria-expanded='true'] > & {
+    transform: rotate(180deg);
+  }
+}
+
+.under {
+  padding-left: calc(1.75rem + #{$space-3});
 }
 
 .parts {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
   margin-top: $space-2;
   padding-left: $space-5;
-  list-style: disc;
   color: $text;
+  font-size: $text-sm;
 
   li::marker {
-    color: $primary-300;
+    color: $text-subtle;
   }
 }
 
@@ -162,209 +198,192 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: $space-2;
+  gap: $space-1 $space-3;
+  margin-top: $space-2;
+  font-size: $text-sm;
 }
 
-.topicChip {
+.match {
   display: inline-flex;
   align-items: center;
-  max-width: 100%;
-  padding: 2px 10px;
-  border-radius: $radius-pill;
-  background: $primary-50;
-  border: 1px solid $primary-100;
-  color: $primary-700;
-  font-size: $text-xs;
+  gap: 6px;
   font-weight: $weight-semibold;
-  text-decoration: none;
-  @include truncate;
-  @include transition(background-color, border-color);
+
+  svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+  }
+}
+
+.match-success {
+  color: $success-700;
+}
+
+.match-warning {
+  color: $warning-700;
+}
+
+.match-danger {
+  color: $danger-700;
+}
+
+.match-neutral {
+  color: $text-muted;
+}
+
+.topicLink {
+  color: $text-muted;
+  overflow-wrap: anywhere;
 
   &:hover {
-    background: $primary-100;
-    border-color: $primary-200;
+    color: $primary-700;
+  }
+
+  @include down(md) {
+    padding-block: $space-1;
   }
 }
 
 .noMatch {
+  max-width: 68ch;
+  margin-top: $space-1;
+  color: $text-muted;
   font-size: $text-sm;
-  color: $danger-700;
-}
-
-.disclosure {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-2;
-  align-self: flex-start;
-  min-height: 40px;
-  padding: $space-1 $space-2;
-  margin-left: -#{$space-2};
-  border: 0;
-  border-radius: $radius-md;
-  background: none;
-  color: $primary-700;
-  font-weight: $weight-semibold;
-  font-size: $text-sm;
-  cursor: pointer;
-
-  &:hover {
-    background: $primary-50;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
-.chevron {
-  width: 18px;
-  height: 18px;
-  @include transition(transform);
-}
-
-.chevronOpen {
-  transform: rotate(180deg);
 }
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: $space-5;
-  padding-top: $space-4;
-  border-top: 1px solid $border;
+  align-items: flex-start;
+  gap: $space-6;
+  padding-block: $space-4 $space-2;
+
+  > * {
+    max-width: 100%;
+  }
+
+  @include up(md) {
+    padding-left: calc(1.75rem + #{$space-3});
+  }
 }
 
+// ---- Answer outline ---------------------------------------------------------------
 .outline {
   display: flex;
   flex-direction: column;
-  gap: $space-5;
+  gap: $space-6;
+  width: 100%;
 }
 
 .outlineTitle {
-  display: flex;
-  align-items: center;
-  gap: $space-2;
   margin-bottom: $space-3;
-  font-size: $text-sm;
-  font-weight: $weight-bold;
   color: $ink-800;
-
-  svg {
-    width: 18px;
-    height: 18px;
-    color: $accent-600;
-  }
+  font-size: $text-base;
+  font-weight: $weight-bold;
 }
 
 .terms {
-  display: grid;
-  gap: $space-2;
+  padding: $space-4 $space-5;
+  border-radius: $radius-md;
+  background: $surface-sunken;
 }
 
 .term {
-  padding: $space-3 $space-4;
-  border-radius: $radius-md;
-  background: $surface-sunken;
-
-  dt {
-    font-weight: $weight-bold;
-    color: $ink-800;
+  & + & {
+    margin-top: $space-3;
+    padding-top: $space-3;
+    border-top: 1px solid $border;
   }
 
-  dd {
-    margin: $space-1 0 0;
-    color: $text;
+  dt {
+    color: $ink-800;
+    font-weight: $weight-bold;
   }
 }
 
 .points {
   display: flex;
   flex-direction: column;
-  gap: $space-3;
+  gap: $space-4;
+  padding: 0;
+  list-style: none;
   counter-reset: point;
 }
 
 .point {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: $space-1;
-  padding-left: $space-8;
+  padding-left: 40px;
   counter-increment: point;
-  line-height: $leading-normal;
 
   &::before {
-    content: counter(point);
     position: absolute;
-    left: 0;
     top: 0;
+    left: 0;
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: $primary-100;
-    color: $primary-700;
-    font-size: $text-xs;
+    width: 26px;
+    height: 26px;
+    border-radius: $radius-sm;
+    background: $subject-tint;
+    color: $subject-ink;
+    font-size: $text-sm;
     font-weight: $weight-bold;
+    content: counter(point);
   }
 }
 
 .pointSource {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $space-3;
+  margin-top: 2px;
+  color: $text-muted;
   font-size: $text-xs;
-  color: $text-subtle;
+
+  strong {
+    font-weight: $weight-semibold;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+    overflow-wrap: anywhere;
+  }
 
   svg {
+    flex-shrink: 0;
     width: 14px;
     height: 14px;
   }
 }
 
-.sources {
+.readMore {
   font-size: $text-sm;
-  line-height: $leading-normal;
 
   a {
-    color: $primary-700;
     font-weight: $weight-semibold;
   }
 }
 
-.sourcesLabel {
+.readMoreLabel {
+  color: $ink-800;
   font-weight: $weight-semibold;
-  color: $text-muted;
 }
 
 .related {
-  display: flex;
-  align-items: center;
-  gap: $space-2;
-  font-size: $text-sm;
-
-  svg {
-    width: 18px;
-    height: 18px;
-    color: $teal-700;
-  }
-
-  a {
-    color: $primary-700;
-    font-weight: $weight-semibold;
-  }
+  white-space: normal;
 }
 
+// ---- The student's own answer --------------------------------------------------------
 .answerBox {
   display: flex;
   flex-direction: column;
-  gap: $space-3;
-  padding: $space-4;
-  border-radius: $radius-md;
-  background: $paper;
-  border: 1px solid $border;
+  gap: $space-5;
+  width: 100%;
+  padding-top: $space-6;
+  border-top: 1px solid $border;
 }
 
 .answerActions {
@@ -372,33 +391,95 @@
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: $space-3;
+  gap: $space-4;
+}
+
+.confidence {
+  flex: 1 1 280px;
+  max-width: 400px;
 }
 
 .answerButtons {
   display: flex;
   align-items: center;
   gap: $space-2;
+  margin-left: auto;
 }
 
-// ---- Add questions -----------------------------------------------------------
+// ---- Files the questions came from ------------------------------------------------
+.sources {
+  margin-top: $space-3;
+}
 
+.sourcesTitle {
+  margin-bottom: $space-3;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+.sourceList {
+  @include surface;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    min-height: 56px;
+    padding: $space-2 $space-3 $space-2 $space-5;
+
+    & + li {
+      border-top: 1px solid $border;
+    }
+
+    > svg {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      color: $subject-ink;
+    }
+
+    > :last-child {
+      margin-left: auto;
+
+      @include down(md) {
+        width: 44px;
+        min-height: 44px;
+      }
+    }
+  }
+}
+
+.fileName {
+  min-width: 0;
+  color: $ink-800;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+
+  + .muted {
+    flex-shrink: 0;
+  }
+}
+
+// ---- Add questions -------------------------------------------------------------------
 .addBody {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
+  gap: $space-5;
 }
 
 .preview {
-  padding: $space-3 $space-4;
-  border: 1px solid $border;
+  padding: $space-4;
   border-radius: $radius-md;
   background: $surface-sunken;
 }
 
 .previewTitle {
-  font-weight: $weight-bold;
   color: $ink-800;
+  font-weight: $weight-bold;
 }
 
 .previewList {
@@ -406,33 +487,40 @@
   flex-direction: column;
   gap: $space-1;
   margin-top: $space-2;
-  padding-left: $space-5;
-  list-style: decimal;
+  padding-left: $space-6;
   font-size: $text-sm;
 }
 
 .previewGroup {
-  color: $accent-700;
+  color: $ink-800;
   font-weight: $weight-semibold;
 }
 
 .fileList {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
+  padding: 0;
+  list-style: none;
 
   li {
     display: flex;
     align-items: center;
-    gap: $space-2;
+    gap: $space-3;
     min-width: 0;
+    padding-block: $space-2;
+
+    & + li {
+      border-top: 1px solid $border;
+    }
   }
 
-  svg {
+  li > svg {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     color: $primary-600;
+  }
+
+  li > :last-child {
+    margin-left: auto;
   }
 }
 
@@ -441,25 +529,20 @@
   border: 0;
   background: none;
   color: $primary-700;
-  font: inherit;
   font-weight: $weight-semibold;
+  text-align: left;
   text-decoration: underline;
-  cursor: pointer;
-
-  &:focus-visible {
-    @include focus-ring;
-  }
+  text-underline-offset: 0.2em;
 }
 
-// ---- Self-test ---------------------------------------------------------------
-
+// ---- Self-test -------------------------------------------------------------------------
 .selfTest {
   display: flex;
   flex-direction: column;
   gap: $space-4;
+  width: 100%;
   max-width: $container-narrow;
   margin-inline: auto;
-  width: 100%;
 }
 
 .selfTestHead {
@@ -469,68 +552,55 @@
   gap: $space-3;
 }
 
-.eyebrow {
-  @include eyebrow;
+.selfTestTitle {
+  @include display-heading($text-xl);
+}
+
+.questionGroup {
+  margin-bottom: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
 }
 
 .checkbox {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: $space-2;
+  gap: $space-3;
+  min-height: 32px;
+  color: $text;
   font-size: $text-sm;
-  color: $text-muted;
   cursor: pointer;
 
   input {
-    width: 18px;
-    height: 18px;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
     accent-color: $primary-600;
   }
-}
-
-.selfTestActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: $space-2;
 }
 
 .result {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-}
-
-.scoreRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: $space-3;
-}
-
-.feedback {
-  flex: 1;
-  min-width: 220px;
-  color: $text;
+  gap: $space-6;
 }
 
 .yourAnswer {
   font-size: $text-sm;
 
   summary {
-    cursor: pointer;
+    color: $primary-700;
     font-weight: $weight-semibold;
-    color: $text-muted;
+    cursor: pointer;
   }
 
   p {
     margin-top: $space-2;
+    padding: $space-4;
+    border-radius: $radius-md;
+    background: $surface-sunken;
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
-}
-
-// "Not ready / Almost / Ready" stays on one line each.
-.answerActions label,
-.result fieldset label {
-  white-space: nowrap;
 }

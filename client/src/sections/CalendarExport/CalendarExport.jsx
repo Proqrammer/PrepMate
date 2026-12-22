@@ -100,7 +100,7 @@ function SubscribeDialog({ open, onClose, subjectId, subjectName }) {
             </label>
             <div className={styles.urlRow}>
               <input id="calendar-feed-url" className={styles.url} readOnly value={urls.https} onFocus={(e) => e.target.select()} />
-              <Button size="sm" variant="secondary" icon={copied ? Check : Copy} onClick={copy} data-autofocus>
+              <Button variant="secondary" icon={copied ? Check : Copy} onClick={copy} data-autofocus>
                 {copied ? t('calendar.copied') : t('calendar.copy')}
               </Button>
             </div>

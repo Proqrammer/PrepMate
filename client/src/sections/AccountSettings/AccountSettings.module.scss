@@ -1,58 +1,49 @@
 @use '@/styles/variables' as *;
-@use '@/styles/mixins' as *;
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
-  padding: $space-6 $space-5;
-  @include surface;
-
-  @include up(md) {
-    padding: $space-8;
-  }
-}
-
-.danger {
-  border-color: color-mix(in srgb, #{$danger-500} 35%, transparent);
-}
-
-.cardHead {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-}
-
-.cardTitle {
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
-}
-
-.cardText {
-  font-size: $text-sm;
-  color: $text-muted;
-}
-
+// Forms in the dialogs.
 .form {
   display: flex;
   flex-direction: column;
   gap: $space-5;
 }
 
-.actions {
+.end {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
+
+  @container (max-width: 619.98px) {
+    > * {
+      flex: 1;
+    }
+  }
+}
+
+.privacy {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
 }
 
 .privacyList {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
-  padding-left: 1.2em;
-  color: $text;
+  gap: $space-3;
 
-  li::marker {
+  li {
+    display: flex;
+    gap: $space-3;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin-top: 3px;
     color: $success-500;
   }
+}
+
+.help {
+  color: $text-muted;
+  font-size: $text-sm;
 }

@@ -1,12 +1,13 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BookA, BookOpen, CalendarDays, FileText, GraduationCap, ListChecks, MessageCircleQuestion } from 'lucide-react';
+import { BookOpen, PenLine, ScrollText } from 'lucide-react';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { Button } from '@/components/Button/Button';
+import { GROUPS, SECTIONS, TAB_IDS } from '@/sections/SubjectNav/subjectSections';
 import { SubjectHeader } from '@/sections/SubjectHeader/SubjectHeader';
 import { SubjectFormModal } from '@/sections/SubjectFormModal/SubjectFormModal';
 import { MaterialsPanel } from '@/sections/MaterialsPanel/MaterialsPanel';
@@ -21,42 +22,32 @@ import { StudyPlan } from '@/sections/StudyPlan/StudyPlan';
 import { useFetch } from '@/hooks/useAsync';
 import { useJobPolling } from '@/hooks/useJobPolling';
 import { useToast } from '@/hooks/useToast';
+import { useSubjectColour } from '@/hooks/useSubjects';
 import { deleteSubject } from '@/services/subjects.service';
 import { listTopics } from '@/services/content.service';
 import { getErrorMessage } from '@/utils/errors';
 import { MockExamsTab } from './MockExamsTab';
-import { Layers } from 'lucide-react';
 import { FlashcardsTab } from './FlashcardsTab';
-import { ClipboardList } from 'lucide-react';
 import { useFocusElement } from '@/hooks/useFocusElement';
 import { ExamQuestionsTab } from './ExamQuestionsTab';
-import { ChartNoAxesColumn } from 'lucide-react';
 import { ProgressTab } from './ProgressTab';
 import { NotesTab } from './NotesTab';
 import { useOcrPolling } from '@/hooks/useOcrPolling';
-import { Network, ScrollText } from 'lucide-react'; // R3-A
 import styles from './Subject.module.scss';
-import { t, useT } from '@/i18n';
+import { useT } from '@/i18n';
 import { cx } from '@/utils/cx';
 import { serverText } from '@/i18n/serverText';
 
 // R3-A: concept map tab (lazy: it brings the d3-force layout).
 const ConceptMapTab = lazy(() => import('./ConceptMapTab'));
 
-// The sections in the order they are used: add files, learn, practise, follow the plan.
-const GROUPS = [
-  { id: 'materials', icon: FileText, tabs: ['materials'], get title() { return t('subject.tabs.materials'); } },
-  { id: 'learn', icon: BookOpen, tabs: ['notes', 'chat', 'glossary', 'map'], get title() { return t('subject.groups.learn'); } },
-  { id: 'practise', icon: GraduationCap, tabs: ['flashcards', 'questions', 'exam-questions', 'mocks'], get title() { return t('subject.groups.practise'); } },
-  { id: 'track', icon: ChartNoAxesColumn, tabs: ['plan', 'progress'], get title() { return t('subject.groups.track'); } },
-];
-const TAB_IDS = GROUPS.flatMap((group) => group.tabs);
 const ID_PREFIX = 'subject';
 
 export function SubjectView({ data, reload, setData }) {
   const t = useT();
   const { subject, materials = [], stats } = data;
   const toast = useToast();
+  const colour = useSubjectColour(subject.id);
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState(false);
@@ -185,22 +176,10 @@ export function SubjectView({ data, reload, setData }) {
   };
 
   const topicCount = topicsState.data?.length ?? stats?.topicCount ?? 0;
-  const tabs = [
-    { id: 'materials', label: t('subject.tabs.materials'), icon: FileText, count: materials.length },
-    { id: 'notes', label: t('subject.tabs.notes'), icon: BookOpen, count: topicCount },
-    { id: 'exam-questions', label: t('subject.tabs.examQuestions'), icon: ClipboardList },
-    { id: 'flashcards', label: t('subject.tabs.flashcards'), icon: Layers },
-    { id: 'questions', label: t('header.questions'), icon: ListChecks, count: stats?.questionCount ?? 0 },
-    { id: 'mocks', label: t('subject.tabs.mockExams'), icon: GraduationCap, count: stats?.mockExamCount ?? 0 },
-    { id: 'progress', label: t('subject.tabs.progress'), icon: ChartNoAxesColumn },
-    { id: 'plan', label: t('subject.tabs.plan'), icon: CalendarDays },
-    { id: 'glossary', label: t('subject.tabs.glossary'), icon: BookA },
-    { id: 'map', label: t('subject.tabs.conceptMap'), icon: Network },
-    { id: 'chat', label: t('subject.tabs.chat'), icon: MessageCircleQuestion },
-  ];
+  const counts = { materials: materials.length, notes: topicCount, questions: stats?.questionCount, mocks: stats?.mockExamCount };
 
   const activeGroup = GROUPS.find((group) => group.tabs.includes(tab));
-  const tabsOf = (group) => group.tabs.map((id) => tabs.find((item) => item.id === id));
+  const tabsOf = (group) => group.tabs.map((id) => ({ id, label: SECTIONS[id].label, icon: SECTIONS[id].icon, count: counts[id] }));
 
   const renderTopicsGate = (render) => {
     if (topicsState.initialLoading) return <PageLoader label={t('subject.loadingNotes')} />;
@@ -301,54 +280,57 @@ export function SubjectView({ data, reload, setData }) {
   }
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-subject={colour}>
       <SubjectHeader
         subject={subject}
         stats={stats}
+        topicCount={topicCount}
+        compact={tab !== 'materials'}
         onEdit={() => setEditing(true)}
         onDelete={() => setConfirmDelete(true)}
         extraActions={
-          topicCount > 0 ? (
-            <Button to={`/subjects/${subject.id}/cheatsheet`} variant="secondary" size="sm" icon={ScrollText}>
-              {t('subject.cheatSheet')}
+          <>
+            <Button to={`/subjects/${subject.id}/questions`} variant="accent" size="sm" icon={PenLine}>
+              {t('subject.answerQuestions')}
             </Button>
-          ) : null
+            {topicCount > 0 && (
+              <Button to={`/subjects/${subject.id}/cheatsheet`} variant="onDark" size="sm" icon={ScrollText}>
+                {t('subject.cheatSheet')}
+              </Button>
+            )}
+          </>
         }
       />
 
       {polling.active && tab !== 'materials' && <JobProgressBanner job={polling.job} onOpen={goToMaterials} />}
 
       <div>
-        <nav className={styles.groups} aria-label={t('subject.sections')}>
-          {GROUPS.map((group) => {
-            const Icon = group.icon;
-            const active = group === activeGroup;
-            return (
-              <button
-                key={group.id}
-                type="button"
-                id={group.id === 'materials' ? `${ID_PREFIX}-tab-materials` : undefined}
-                className={cx(styles.group, active && styles.groupActive)}
-                aria-current={active ? 'true' : undefined}
-                onClick={() => !active && selectTab(group.tabs[0])}
-              >
-                <Icon aria-hidden="true" />
-                <span className={styles.groupTitle}>{group.title}</span>
-                <span className={styles.groupHint}>
-                  {group.tabs.length > 1
-                    ? tabsOf(group)
-                        .map((item) => item.label)
-                        .join(' · ')
-                    : t('subject.groups.addFiles')}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-        {activeGroup.tabs.length > 1 && (
-          <Tabs variant="pills" className={styles.subTabs} tabs={tabsOf(activeGroup)} activeId={tab} onChange={selectTab} idPrefix={ID_PREFIX} label={activeGroup.title} />
-        )}
-        <TabPanel idPrefix={ID_PREFIX} id={tab} key={`${tab}-${contentVersion}`}>
+        {/* From xl up the side menu has all of this (SubjectNav). */}
+        <div className={styles.sections}>
+          <nav className={styles.groups} aria-label={t('subject.sections')}>
+            {GROUPS.map((group) => {
+              const Icon = group.icon;
+              const active = group === activeGroup;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  id={group.id === 'materials' ? `${ID_PREFIX}-tab-materials` : undefined}
+                  className={cx(styles.group, active && styles.groupActive)}
+                  aria-current={active ? 'true' : undefined}
+                  onClick={() => !active && selectTab(group.tabs[0])}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{group.title}</span>
+                </button>
+              );
+            })}
+          </nav>
+          {activeGroup.tabs.length > 1 && (
+            <Tabs variant="pills" wrap className={styles.subTabs} tabs={tabsOf(activeGroup)} activeId={tab} onChange={selectTab} idPrefix={ID_PREFIX} label={activeGroup.title} />
+          )}
+        </div>
+        <TabPanel className={styles.panel} idPrefix={ID_PREFIX} id={tab} key={`${tab}-${contentVersion}`}>
           <PageViewerProvider materials={materials}>{panel}</PageViewerProvider>
         </TabPanel>
       </div>

@@ -1,39 +1,58 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// What went wrong and the way out, on one card.
 .error {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
   gap: $space-4;
-  padding: $space-5 $space-6;
-  border: 1px solid color-mix(in srgb, #{$danger-500} 25%, transparent);
-  border-radius: $radius-lg;
-  background: $danger-100;
+  padding: $space-5;
+  @include surface;
+  border-color: color-mix(in srgb, #{$danger-500} 45%, #{$border});
+  text-align: start;
+
+  @include up(md) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: $space-5 $space-6;
+  }
 }
 
 .icon {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
+  display: grid;
+  place-items: center;
+  align-self: start;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-md;
+  background: $danger-100;
   color: $danger-700;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
 }
 
 .content {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: $space-2;
+  gap: 2px;
 }
 
 .title {
   font-size: $text-md;
-  font-weight: $weight-semibold;
-  color: $danger-700;
+  font-weight: $weight-bold;
 }
 
 .message {
-  color: $text;
+  max-width: 70ch;
+  color: $text-muted;
+  font-size: $text-sm;
 }
 
 .retry {
-  margin-top: $space-2;
+  @include down(md) {
+    grid-column: 1 / -1;
+  }
 }

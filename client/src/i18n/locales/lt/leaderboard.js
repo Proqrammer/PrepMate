@@ -6,7 +6,7 @@ export default {
   optIn: 'Rodyti mane šios grupės lyderių lentelėje. Nariai matys, į kiek praktikos klausimų šią savaitę atsakėte, vidutinį balą ir kiek kortelių pakartojote — bet niekada ne tai, ko mokėtės.',
   loading: 'Įkeliama lyderių lentelė…',
   failed: 'Lyderių lentelės įkelti nepavyko',
-  empty: 'Prie lyderių lentelės dar niekas neprisijungė. Pagal numatymą ji išjungta — pažymėkite langelį viršuje ir būkite pirmi.',
+  empty: 'Prie lyderių lentelės dar niekas neprisijungė. Pagal numatymą ji išjungta — įjunkite ją viršuje ir būkite pirmi.',
   caption: 'Sutikusių dalyvauti narių savaitės pratybos',
   rank: 'Vieta',
   member: 'Narys',

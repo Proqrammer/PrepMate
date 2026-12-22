@@ -11,7 +11,6 @@ export default {
   notFoundText: 'It was deleted, or you are not a member of its group.',
   failed: 'We could not load this set',
   removed: '“{title}” was removed from the group.',
-  eyebrow: 'Shared question set',
   fromSubject: 'from “{subject}”',
   practiseAll: 'Practise all',
   mcqOnly: 'Multiple choice only',

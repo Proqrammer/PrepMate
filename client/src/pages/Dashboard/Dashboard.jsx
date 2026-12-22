@@ -12,8 +12,10 @@ import { useFetch } from '@/hooks/useAsync';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
-import { listSubjects } from '@/services/subjects.service';
+import { useSubjects } from '@/hooks/useSubjects';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { getToday } from '@/services/studyTools.service';
+import { DailyQuestions } from '@/sections/DailyQuestions/DailyQuestions';
 import { DueCardsBanner } from '@/sections/DueCardsBanner/DueCardsBanner';
 import { ExamDatePrompt } from '@/sections/ExamDates/ExamDatePrompt';
 import { TodayCard } from '@/sections/TodayCard/TodayCard';
@@ -21,7 +23,6 @@ import { CalendarExport } from '@/sections/CalendarExport/CalendarExport'; // R3
 import styles from './Dashboard.module.scss';
 import { useT } from '@/i18n';
 
-const fetchSubjects = (signal) => listSubjects({ signal });
 const fetchToday = (signal) => getToday({ signal });
 
 /** Tasks of today's study plans that are not ticked yet. */
@@ -33,7 +34,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
-  const { data: subjects, error, initialLoading, reload, setData: setSubjects } = useFetch(fetchSubjects);
+  const { data: subjects, error, initialLoading, reload, setData: setSubjects } = useSubjects();
   const todayState = useFetch(fetchToday);
   const [creating, setCreating] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -66,8 +67,10 @@ export default function Dashboard() {
       { id: 'today', label: t('common.today'), icon: CalendarCheck, count: openTaskCount(todayState.data) },
     ];
     content = (
-      <div>
+      <div className={styles.content}>
+        <DailyQuestions />
         <ExamDatePrompt subjects={subjects} onSaved={handleDatesSaved} postpone />
+        <div>
         <Tabs tabs={views} activeId={view} onChange={(next) => setSearchParams(next === 'today' ? { view: next } : {}, { replace: true })} idPrefix="dashboard" label={t('dashboard.eyebrow')} />
         <TabPanel idPrefix="dashboard" id={view} key={view}>
           {view === 'today' ? (
@@ -79,32 +82,28 @@ export default function Dashboard() {
             <SubjectList subjects={subjects} />
           )}
         </TabPanel>
+        </div>
       </div>
     );
   }
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <p className={styles.eyebrow}>{t('dashboard.eyebrow')}</p>
-          <h1 className={styles.title}>{t('dashboard.title')}</h1>
-          {subjects?.length > 0 && (
-            <p className={styles.subtitle}>
-              {t('dashboard.count', { count: subjects.length })}
-            </p>
-          )}
-        </div>
-        {subjects?.length > 0 && (
-          <div className={styles.headerActions}>
-            {/* R3-A: every subject's study plan and exam date as one calendar. */}
-            <Button icon={Plus} onClick={() => setCreating(true)}>
-              {t('dashboard.newSubject')}
-            </Button>
-            <CalendarExport size="md" />
-          </div>
-        )}
-      </header>
+      <PageHeader
+        title={t('dashboard.title')}
+        description={subjects?.length > 0 ? t('dashboard.count', { count: subjects.length }) : undefined}
+        actions={
+          subjects?.length > 0 && (
+            <>
+              {/* R3-A: every subject's study plan and exam date as one calendar. */}
+              <CalendarExport size="md" />
+              <Button variant="secondary" icon={Plus} onClick={() => setCreating(true)}>
+                {t('dashboard.newSubject')}
+              </Button>
+            </>
+          )
+        }
+      />
 
       {content}
 

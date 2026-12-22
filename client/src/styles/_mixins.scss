@@ -85,17 +85,15 @@
 @mixin display-heading($size: $text-3xl) {
   font-family: $font-display;
   font-size: $size;
-  font-weight: 600;
+  font-weight: 700;
   line-height: $leading-tight;
   letter-spacing: -0.015em;
-  font-variation-settings: 'opsz' 72;
+  text-wrap: balance;
   color: $ink-800;
 }
 
 @mixin eyebrow {
-  font-size: $text-xs;
+  font-size: $text-sm;
   font-weight: $weight-semibold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: $accent-700;
+  color: $primary-600;
 }

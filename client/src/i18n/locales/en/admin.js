@@ -75,7 +75,6 @@ export default {
     audit: 'Audit log',
     outbox: 'Outbox',
   },
-  eyebrow: 'Administration',
   intro: 'Usage, accounts and errors. Study content (materials, notes, answers) is never shown here.',
   sections: 'Admin sections',
   failures: {

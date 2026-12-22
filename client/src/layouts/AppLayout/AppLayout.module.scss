@@ -1,6 +1,27 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+.shell {
+  display: flex;
+  flex: 1;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  // Room for the bottom menu.
+  @include down(lg) {
+    padding-bottom: calc(#{$bottom-nav-height} + env(safe-area-inset-bottom));
+  }
+
+  @media print {
+    padding-bottom: 0;
+  }
+}
+
 .main {
   display: flex;
   flex-direction: column;
@@ -16,10 +37,10 @@
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding-block: $space-6 $space-16;
+  padding-block: $space-6 $space-12;
 
   @include up(md) {
-    padding-block: $space-10 $space-20;
+    padding-block: $space-8 $space-16;
   }
 }
 

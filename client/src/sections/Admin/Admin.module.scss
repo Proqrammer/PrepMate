@@ -1,7 +1,11 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// Admin panel (W3 #14). Theme tokens only (light + dark).
+// Admin panel (W3 #14). Theme tokens only (light + dark). The parts answer to the width of their own
+// card (container queries), because the side menu takes a different part of every window.
+
+$pad: clamp(#{$space-4}, 3cqi, #{$space-6});
+$table-min: 800px; // below this width the rows of a table are cards
 
 .page {
   display: flex;
@@ -9,37 +13,17 @@
   gap: $space-6;
 }
 
-.pageHead {
-  text-align: center;
-}
-
-.mutedCenter {
-  color: $text-muted;
-  font-size: $text-sm;
-  text-align: center;
+.page .tabs [role='tablist'] {
+  @include up(md) {
+    justify-content: flex-start;
+  }
 }
 
 .stack {
   display: flex;
   flex-direction: column;
   gap: $space-6;
-}
-
-.eyebrow {
-  @include eyebrow;
-  margin-bottom: $space-2;
-}
-
-.inlineIcon {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
-}
-
-.title {
-  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
-  margin-bottom: $space-2;
+  container-type: inline-size;
 }
 
 .muted {
@@ -47,100 +31,20 @@
   font-size: $text-sm;
 }
 
-.section {
-  @include surface($radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-  min-width: 0;
-  padding: $space-5;
-}
-
-.sectionTitle {
-  font-family: $font-display;
-  font-size: $text-lg;
-  font-weight: $weight-semibold;
-  color: $ink-800;
+.updated {
+  color: $text-muted;
+  font-size: $text-sm;
   text-align: center;
-
-  svg {
-    display: inline-block;
-    width: 20px;
-    height: 20px;
-    margin-right: $space-1;
-    vertical-align: -3px;
-    color: $accent-600;
-  }
-
-  ~ .muted {
-    text-align: center;
-  }
 }
 
-.twoCol {
-  display: grid;
-  gap: $space-5;
-  align-items: start;
-
-  @include up(lg) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-// Stat cards
-.cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $space-3;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @include up(md) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-.statCard {
-  @include surface($radius-lg);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-1;
-  padding: $space-5 $space-4;
-  border-top: 4px solid var(--tone);
-  text-align: center;
-  @include transition(box-shadow, transform);
-
-  &:hover {
-    box-shadow: $shadow-md;
-    transform: translateY(-2px);
-  }
-}
-
-.statIcon {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-bottom: $space-2;
-  border-radius: $radius-md;
-  background: var(--tone-bg);
-  color: var(--tone);
-
-  svg {
-    width: 22px;
-    height: 22px;
-  }
-}
-
+// ---- Colours of tiles, icons and faces ----
 .tone-primary {
-  --tone: #{$primary-500};
+  --tone: #{$primary-600};
   --tone-bg: #{$primary-100};
 }
 
 .tone-accent {
-  --tone: #{$accent-600};
+  --tone: #{$accent-700};
   --tone-bg: #{$accent-100};
 }
 
@@ -150,49 +54,114 @@
 }
 
 .tone-success {
-  --tone: #{$success-500};
+  --tone: #{$success-700};
   --tone-bg: #{$success-100};
 }
 
 .tone-danger {
-  --tone: #{$danger-500};
+  --tone: #{$danger-700};
   --tone-bg: #{$danger-100};
 }
 
-.statLabel {
-  color: $text-muted;
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+// ---- Numbers: solid tinted tiles ----
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @container (min-width: 820px) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: $space-4;
+  }
+}
+
+.statCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: $space-4 $space-3;
+  border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent);
+  border-radius: $radius-lg;
+  background: var(--tone-bg);
+  text-align: center;
+
+  @container (min-width: 560px) {
+    align-items: flex-start;
+    padding: $space-5;
+    text-align: left;
+  }
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: $space-2;
+  border-radius: $radius-md;
+  background: $surface;
+  color: var(--tone);
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  @container (min-width: 560px) {
+    position: absolute;
+    top: $space-5;
+    right: $space-5;
+    margin: 0;
+  }
 }
 
 .statValue {
-  font-family: $font-display;
-  font-size: $text-3xl;
-  font-weight: $weight-semibold;
-  line-height: 1.1;
-  color: $ink-800;
+  color: var(--tone);
+  font-size: $text-4xl;
+  font-weight: $weight-bold;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
+
+  // Four narrow tiles: a long number must not run under the icon.
+  @container (min-width: 820px) and (max-width: 1099.98px) {
+    display: flex;
+    align-items: center;
+    min-height: 40px;
+    font-size: $text-3xl;
+  }
 }
 
-.statNote {
+.statLabel {
+  margin-top: $space-2;
+  color: $ink-800;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+}
+
+.statNote,
+.statNoteAlert {
+  margin-top: 2px;
   color: $text-muted;
   font-size: $text-sm;
+  line-height: $leading-snug;
 }
 
 .statNoteAlert {
   color: $danger-700;
-  font-size: $text-sm;
-  font-weight: $weight-medium;
+  font-weight: $weight-semibold;
 }
 
-// Charts
+// ---- Charts ----
 .charts {
   display: grid;
-  gap: $space-4;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
 
-  @include up(lg) {
+  @container (min-width: 690px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
     > :last-child:nth-child(odd) {
@@ -212,27 +181,32 @@
 
 .chartHead {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: $space-1 $space-4;
   text-align: center;
+
+  @include up(sm) {
+    justify-content: space-between;
+  }
 }
 
 .chartTitle {
-  font-weight: $weight-semibold;
-  color: $ink-800;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
 }
 
 .chartTotal {
   color: $text-muted;
   font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: $space-4;
+  gap: $space-1 $space-4;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -278,7 +252,7 @@
 
 .axis {
   fill: $text-subtle;
-  font-size: 11px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -288,7 +262,6 @@
 
 .track {
   fill: $surface-sunken;
-  opacity: 0.6;
 }
 
 // Bars grow from the zero line (global.scss switches this off for reduced motion).
@@ -337,42 +310,140 @@
 }
 
 .tableView {
+  margin-top: auto;
   font-size: $text-sm;
 
   summary {
     width: fit-content;
-    margin-inline: auto;
-    color: $primary-700;
+    min-height: 32px;
+    align-content: center;
+    border-radius: $radius-sm;
+    color: $primary-600;
     font-weight: $weight-semibold;
     cursor: pointer;
-    border-radius: $radius-sm;
-    @include focus-visible;
+
+    &:hover {
+      color: $primary-700;
+      text-decoration: underline;
+    }
   }
 
   .tableWrap {
     max-height: 260px;
     margin-top: $space-2;
+    border: 1px solid $border;
+    border-radius: $radius-md;
   }
 }
 
-// Tables
-.toolbar {
+// ---- Cards with a head, a list or table that touches the edges, and a foot ----
+.section {
+  @include surface($radius-lg);
+  container-type: inline-size;
+  min-width: 0;
+  overflow: clip;
+}
+
+.sectionHead {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
+  gap: $space-3 $space-4;
+  padding: $space-5 $pad;
+  text-align: center;
+
+  @container (min-width: 340px) {
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
+
+.sectionIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-md;
+  background: var(--tone-bg);
+  color: var(--tone);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.sectionText {
+  min-width: 0;
+
+  @container (min-width: 340px) {
+    flex: 1;
+  }
+
+  @container (max-width: 339.98px) {
+    flex-basis: 100%;
+  }
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+
+  @container (min-width: 340px) {
+    justify-content: flex-start;
+  }
+}
+
+.pad {
+  padding: $space-5 $pad;
+  border-top: 1px solid $border;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  align-items: start;
+  gap: $space-6;
+}
+
+// ---- Tables ----
+.toolbar {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
   gap: $space-3;
+
+  @container (min-width: 640px) {
+    flex: 0 1 540px;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+
+  > :last-child {
+    flex: 1 0 180px;
+  }
 }
 
 .search {
-  flex: 1 1 260px;
-  max-width: 420px;
+  flex: 3 1 240px;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    margin-right: $space-2;
+    color: $text-subtle;
+  }
 }
 
 .tableWrap {
   overflow: auto;
-  border: 1px solid $border;
-  border-radius: $radius-md;
 }
 
 .table {
@@ -382,27 +453,29 @@
 
   th,
   td {
-    padding: $space-3 $space-4;
-    text-align: center;
+    padding: $space-3;
+    text-align: left;
     vertical-align: middle;
     white-space: nowrap;
-  }
 
-  // Also behind the cells: no light seams between them.
-  thead {
-    background: $ink-surface;
+    &:first-child {
+      padding-left: $pad;
+    }
+
+    &:last-child {
+      padding-right: $pad;
+    }
   }
 
   th {
     position: sticky;
     top: 0;
     z-index: 1;
-    background: $ink-surface;
-    color: $text-on-dark;
+    border-block: 1px solid $border;
+    background: $surface-sunken;
+    color: $text-muted;
     font-size: $text-xs;
     font-weight: $weight-semibold;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   td {
@@ -415,27 +488,31 @@
     border-top: 1px solid $border;
   }
 
-  tbody tr:nth-child(even) td {
-    background: $surface-raised;
-  }
-
   tbody tr:hover td {
     background: $primary-50;
+  }
+
+  .num {
+    text-align: right;
+    padding-right: $space-8;
   }
 }
 
 .compact {
+  th {
+    border-top: 0;
+  }
+
   th,
   td {
     padding-block: $space-2;
   }
 }
 
-// Phones: every row becomes a card, the column names stand next to the values.
+// Narrow: every row becomes a card, the column names stand next to the values.
 .stacked {
-  @include down(md) {
+  @container (max-width: #{$table-min - 0.02px}) {
     &,
-    tbody,
     tr,
     td {
       display: block;
@@ -445,19 +522,25 @@
       @include visually-hidden;
     }
 
-    tbody tr {
-      padding: $space-4;
-
-      + tr {
-        border-top: 1px solid $border;
-      }
-
-      + tr td {
-        border-top: 0;
-      }
+    tbody {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+      gap: $space-3;
+      padding: 0 $pad $pad;
     }
 
-    td {
+    tbody tr {
+      display: flex;
+      flex-direction: column;
+      padding: $space-4;
+      border: 1px solid $border;
+      border-radius: $radius-md;
+      background: color-mix(in srgb, #{$surface-sunken} 45%, #{$surface});
+    }
+
+    td,
+    td:first-child,
+    td:last-child {
       padding: $space-2 0;
       white-space: normal;
       overflow-wrap: anywhere;
@@ -467,56 +550,72 @@
       }
     }
 
-    td[data-label] {
+    tbody tr + tr td {
+      border-top: 0;
+    }
+
+    tbody td[data-label] {
+      padding-inline: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: $space-4;
+      min-height: 40px;
+      border-top: 1px solid $border;
       text-align: right;
 
       &::before {
         content: attr(data-label);
         flex-shrink: 0;
         color: $text-muted;
-        font-size: $text-xs;
-        font-weight: $weight-semibold;
+        font-size: $text-sm;
       }
     }
 
-    tbody tr:nth-child(even) td,
+    // The first line of a card has no line above it.
+    tbody td[data-label]:first-child {
+      border-top: 0;
+    }
+
     tbody tr:hover td {
       background: transparent;
+    }
+
+    .actionCell {
+      margin-top: auto;
+      padding-bottom: 0;
+
+      > * {
+        width: 100%;
+        min-height: 44px;
+      }
+    }
+
+    .personCell {
+      padding-top: 0;
     }
   }
 }
 
-.personHead,
 .personCell {
-  @include up(md) {
-    text-align: left !important;
-  }
+  min-width: 0;
 }
 
 .person {
   display: flex;
   align-items: center;
   gap: $space-3;
-
-  @include down(md) {
-    flex-direction: column;
-    text-align: center;
-  }
 }
 
 .avatar {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
-  background: $ink-surface;
-  color: $accent-300;
+  background: var(--tone-bg);
+  color: var(--tone);
   font-size: $text-sm;
   font-weight: $weight-bold;
 }
@@ -525,50 +624,54 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  line-height: $leading-snug;
 }
 
 .personEmail {
   color: $text-muted;
   font-size: $text-xs;
-}
-
-.countPill {
-  display: inline-block;
-  min-width: 32px;
-  padding: 2px $space-2;
-  border-radius: $radius-pill;
-  background: $primary-100;
-  color: $primary-700;
-  font-weight: $weight-bold;
-  text-align: center;
-}
-
-.actionCell {
-  text-align: center;
+  overflow-wrap: anywhere;
 }
 
 .strong {
+  color: $ink-800;
+  font-size: $text-base;
   font-weight: $weight-semibold;
 }
 
-.email {
-  max-width: 260px;
-  @include truncate;
+.actionCell {
+  @container (min-width: #{$table-min}) {
+    text-align: right !important;
+  }
 }
 
 .badges {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: $space-1;
 }
 
-.disabledRow td {
-  color: $text-subtle;
+.disabledRow {
+  .avatar {
+    background: $surface-sunken;
+    color: $text-subtle;
+  }
+
+  .strong,
+  td {
+    color: $text-subtle;
+  }
 }
 
 .emptyCell {
-  padding: $space-6 !important;
   color: $text-muted !important;
   text-align: center !important;
+
+  &,
+  &:first-child {
+    padding: $space-8 $space-4 !important;
+  }
 }
 
 .pager {
@@ -576,14 +679,42 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: $space-2 $space-3;
+  gap: $space-2;
+  padding: $space-3 $pad;
+  border-top: 1px solid $border;
+  background: color-mix(in srgb, #{$surface-sunken} 55%, #{$surface});
+
+  > :first-child {
+    flex-basis: 100%;
+    text-align: center;
+  }
+
+  @container (min-width: 340px) {
+    > :first-child {
+      flex: 1;
+      text-align: left;
+    }
+  }
 }
 
-// Failures
-.failList {
+// ---- Failures ----
+.allGood {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: $space-3;
+  padding: $space-5 $pad;
+  border-top: 1px solid $border;
+  color: $success-700;
+  font-weight: $weight-semibold;
+
+  svg {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.failList {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -593,58 +724,92 @@
   display: flex;
   flex-direction: column;
   gap: $space-1;
-  padding: $space-3 $space-4;
-  border-left: 3px solid $danger-500;
-  border-radius: $radius-sm;
-  background: $surface-sunken;
+  padding: $space-4 $pad;
+  border-top: 1px solid $border;
 }
 
 .failError {
-  color: $text;
-  font-weight: $weight-medium;
+  color: $ink-800;
+  font-weight: $weight-semibold;
   overflow-wrap: anywhere;
 }
 
-// System
+// ---- System ----
 .dl {
-  display: flex;
-  flex-direction: column;
   margin: 0;
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-md;
 
   > div {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: $space-4;
-    padding: $space-3 $space-4;
-
-    + div {
-      border-top: 1px solid $border;
-    }
-
-    &:nth-child(even) {
-      background: $surface-raised;
-    }
-
-    &:hover {
-      background: $primary-50;
-    }
+    padding: $space-3 $pad;
+    border-top: 1px solid $border;
   }
 
   dt {
+    flex-shrink: 0;
+    max-width: 50%;
     color: $text-muted;
     font-size: $text-sm;
   }
 
   dd {
+    min-width: 0;
     margin: 0;
-    color: $text;
+    color: $ink-800;
     font-size: $text-sm;
     font-weight: $weight-semibold;
     text-align: right;
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+  }
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: $space-2;
+  border-radius: 50%;
+}
+
+.dot-success {
+  background: $success-500;
+}
+
+.dot-warning {
+  background: $warning-500;
+}
+
+.dot-neutral {
+  background: $border-strong;
+}
+
+.bars {
+  > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: $space-1 $space-4;
+  }
+
+  dt {
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+
+  .barTrack {
+    grid-column: 1 / -1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: $radius-pill;
+    background: $surface-sunken;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: $teal-700;
+    }
   }
 }

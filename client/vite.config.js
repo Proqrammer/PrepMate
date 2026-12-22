@@ -14,6 +14,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // Wait until a file is written completely: a half-written file gave a blank page.
+    watch: { awaitWriteFinish: { stabilityThreshold: 120, pollInterval: 30 } },
     proxy: {
       '/api': {
         target: 'http://localhost:5000',

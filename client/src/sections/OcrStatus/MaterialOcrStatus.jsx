@@ -32,7 +32,7 @@ export function MaterialOcrStatus({ material }) {
   if (material.status === 'ready' && isAudio) {
     return (
       <p className={styles.ocr}>
-        <Badge tone="warning" size="sm" icon={AudioLines}>
+        <Badge tone="warning" icon={AudioLines}>
           {t('ocr.audioBadge')}
         </Badge>
       </p>
@@ -49,7 +49,7 @@ export function MaterialOcrStatus({ material }) {
   ].filter(Boolean);
   return (
     <p className={styles.ocr}>
-      <Badge tone="warning" size="sm" icon={ScanText} title={t('ocr.badgeTitle')}>
+      <Badge tone="warning" icon={ScanText} title={t('ocr.badgeTitle')}>
         {t('ocr.badge')}
       </Badge>
       {details.length > 0 && <span className={styles.details}>{details.join(' · ')}</span>}

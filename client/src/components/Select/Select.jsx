@@ -1,5 +1,5 @@
 import { forwardRef, useId } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, CircleAlert } from 'lucide-react';
 import { cx } from '@/utils/cx';
 import styles from './Select.module.scss';
 
@@ -40,6 +40,7 @@ export const Select = forwardRef(function Select(
       </div>
       {error && (
         <p id={errorId} className={styles.error}>
+          <CircleAlert aria-hidden="true" />
           {error}
         </p>
       )}

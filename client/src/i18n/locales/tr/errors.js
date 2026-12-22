@@ -72,6 +72,7 @@ export default {
     PARSE_FAILED: 'Bu dosya okunamadı. Hasarlı veya parola korumalı olabilir.',
     PLAN_CHANGED: 'Çalışma planı yeniden oluşturuldu. Yeni görevleri görmek için yenileyin.',
     QUESTION_CLOSED: 'Bu sorunun süresi doldu.',
+    QUESTION_NOT_COVERED: 'Slaytlarınızda bu sorunun karşılığı yok, bu yüzden cevabınızı karşılaştıracak bir şey bulunmuyor. Eksik slaytları ekleyin ya da konunun nerede işlendiğini hocanıza sorun.',
     RESET_LINK_INVALID: 'Bu sıfırlama bağlantısı geçersiz veya süresi dolmuş. Lütfen yenisini isteyin.',
     ROOM_FINISHED: 'Bu yarışma zaten bitti.',
     ROOM_FULL: 'Bu yarışma odası dolu.',

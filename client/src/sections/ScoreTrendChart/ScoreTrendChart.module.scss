@@ -6,8 +6,12 @@
   flex-direction: column;
   gap: $space-3;
   min-width: 0;
-  padding: $space-6;
+  padding: $space-5;
   @include surface;
+
+  @include up(md) {
+    padding: $space-6;
+  }
 }
 
 .head {
@@ -19,10 +23,7 @@
 }
 
 .title {
-  font-family: $font-display;
-  font-size: $text-lg;
-  font-weight: 600;
-  color: $ink-800;
+  @include display-heading($text-lg);
 }
 
 .trend {
@@ -51,9 +52,15 @@
 }
 
 .empty {
-  padding: $space-6 0;
-  font-size: $text-sm;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 160px;
+  padding: $space-5;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md;
   color: $text-muted;
+  text-align: center;
 }
 
 .plot {
@@ -70,18 +77,26 @@
 .grid {
   stroke: $border;
   stroke-width: 1;
+  shape-rendering: crispEdges;
 }
 
 .axis {
-  font-size: 12px;
-  fill: $text-subtle;
+  font-size: 13px;
+  fill: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.latest {
+  fill: $ink-800;
+  font-size: 17px;
+  font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
 }
 
 .line {
   fill: none;
-  stroke: $primary-500;
-  stroke-width: 2;
+  stroke: $primary-600;
+  stroke-width: 2.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
@@ -93,7 +108,7 @@
 
 .point {
   pointer-events: none;
-  fill: $primary-500;
+  fill: $primary-600;
   stroke: $surface;
   stroke-width: 2;
 }
@@ -137,7 +152,7 @@
   display: inline-block;
   width: 10px;
   height: 10px;
-  background: $primary-500;
+  background: $primary-600;
 }
 
 .legendDot {
@@ -150,9 +165,12 @@
 }
 
 .details {
+  margin-top: auto;
   font-size: $text-sm;
 
   summary {
+    width: fit-content;
+    padding-block: $space-2;
     cursor: pointer;
     color: $primary-600;
     font-weight: $weight-semibold;

@@ -4,16 +4,16 @@
 .region {
   position: fixed;
   z-index: 1000;
-  inset: auto $space-3 $space-3 $space-3;
+  inset: auto $space-3 calc(#{$space-3} + var(--pm-bottom)) $space-3;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: $space-2;
   pointer-events: none;
 
-  @include up(md) {
-    inset: auto $space-6 $space-6 auto;
-    width: 380px;
+  @include up(sm) {
+    inset: auto $space-6 calc(#{$space-6} + var(--pm-bottom)) auto;
+    width: 400px;
   }
 }
 
@@ -21,69 +21,60 @@
   display: flex;
   align-items: flex-start;
   gap: $space-3;
-  padding: $space-3 $space-3 $space-3 $space-4;
+  padding: 6px 6px 6px $space-3;
   border: 1px solid $border;
-  border-left-width: 4px;
   border-radius: $radius-md;
-  background: $surface;
+  background: $surface-raised;
   box-shadow: $shadow-lg;
   pointer-events: auto;
   animation: toast-in $duration-slow $ease-out;
 }
 
-.success {
-  border-left-color: $success-500;
-
-  .icon {
-    color: $success-500;
-  }
-}
-
-.error {
-  border-left-color: $danger-500;
-
-  .icon {
-    color: $danger-500;
-  }
-}
-
-.info {
-  border-left-color: $primary-500;
-
-  .icon {
-    color: $primary-500;
-  }
-}
-
 .icon {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
+  width: 22px;
+  height: 22px;
+  margin-top: 11px;
+}
+
+.success .icon {
+  color: $success-500;
+}
+
+.error .icon {
+  color: $danger-500;
+}
+
+.info .icon {
+  color: $primary-600;
 }
 
 .message {
   flex: 1;
-  font-size: $text-sm;
+  min-width: 0;
+  padding-block: 10px;
   color: $text;
-  padding-top: 1px;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  line-height: $leading-normal;
+  overflow-wrap: anywhere;
 }
 
 .dismiss {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  margin: -$space-1 0;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: $radius-sm;
   background: transparent;
   color: $text-muted;
+  @include transition(background-color, color);
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
 
   &:hover {
@@ -95,11 +86,6 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
+    transform: translateY(12px);
   }
 }

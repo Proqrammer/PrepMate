@@ -72,6 +72,7 @@ export default {
     PARSE_FAILED: 'This file could not be read. It may be damaged or password-protected.',
     PLAN_CHANGED: 'The study plan was regenerated. Reload it to see the new tasks.',
     QUESTION_CLOSED: 'Time is up for this question.',
+    QUESTION_NOT_COVERED: 'Your slides do not cover this question, so there is nothing to compare your answer with. Add the missing slides, or ask your lecturer where it was taught.',
     RESET_LINK_INVALID: 'This reset link is invalid or has expired. Please ask for a new one.',
     ROOM_FINISHED: 'This quiz has already finished.',
     ROOM_FULL: 'This quiz room is full.',

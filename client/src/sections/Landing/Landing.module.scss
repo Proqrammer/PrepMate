@@ -1,0 +1,848 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Home page. Its pictures come from the app and from a student's desk: notebooks with coloured covers,
+// ruled paper, a blue pen, a yellow highlighter.
+
+$rule: 34px;
+
+@mixin spine($width) {
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) $width, transparent $width) $subject-cover;
+}
+
+@mixin ruled-paper {
+  background: repeating-linear-gradient($surface 0 #{$rule - 1px}, $primary-100 #{$rule - 1px} $rule);
+  line-height: $rule;
+}
+
+.inner {
+  @include container;
+}
+
+.section {
+  padding-block: clamp(#{$space-12}, 7vw, 5.5rem);
+  scroll-margin-top: $header-height;
+}
+
+.white {
+  border-block: 1px solid $border;
+  background: $surface;
+}
+
+.head {
+  max-width: 660px;
+  margin: 0 auto clamp(#{$space-8}, 4vw, #{$space-12});
+  text-align: center;
+}
+
+.title {
+  @include display-heading(clamp(1.75rem, 1.3rem + 1.9vw, 2.5rem));
+}
+
+.lead {
+  margin-top: $space-3;
+  color: $text-muted;
+  font-size: $text-md;
+}
+
+// ---- Hero -----------------------------------------------------------------
+.hero {
+  padding-block: clamp(#{$space-8}, 4.5vw, #{$space-16}) clamp(#{$space-16}, 6vw, #{$space-20});
+}
+
+.heroInner {
+  @include container;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-12 $space-16;
+  align-items: center;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    align-items: start; // the text stays where it is when the notebook grows
+  }
+}
+
+.copy {
+  @include down(lg) {
+    max-width: 660px;
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  @include up(lg) {
+    padding-top: $space-3;
+  }
+}
+
+.heroTitle {
+  @include display-heading(clamp(2.375rem, 1.3rem + 3.8vw, 3.75rem));
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+
+  // One stroke of the highlighter behind the word that matters.
+  em {
+    margin-inline: -0.06em;
+    padding-inline: 0.12em;
+    border-radius: 0.12em 0.3em 0.14em 0.26em;
+    background: linear-gradient(178deg, transparent 14%, $accent-300 14% 88%, transparent 88%);
+    box-decoration-break: clone;
+    color: $on-accent;
+    font-style: normal;
+  }
+}
+
+.heroText {
+  margin-top: $space-5;
+  color: $text-muted;
+  font-size: clamp(#{$text-md}, 1.05rem + 0.4vw, #{$text-lg});
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  margin-top: $space-8;
+
+  @include down(lg) {
+    justify-content: center;
+  }
+
+  @include down(sm) {
+    > * {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-5;
+  margin-top: $space-6;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  @include down(lg) {
+    justify-content: center;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: $primary-600;
+  }
+}
+
+// The open notebook with the question lies on two closed ones.
+.stack {
+  position: relative;
+  z-index: 0;
+  width: 100%;
+  max-width: 620px;
+  margin-inline: auto;
+}
+
+.under {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  @include spine(16px);
+  box-shadow: $shadow-md;
+  transform: rotate(3.2deg);
+  transform-origin: 40% 60%;
+
+  & + & {
+    transform: rotate(-2.6deg);
+  }
+
+  @include down(sm) {
+    transform: rotate(2.2deg);
+
+    & + & {
+      transform: rotate(-1.8deg);
+    }
+  }
+}
+
+// ---- Study day ------------------------------------------------------------
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5;
+
+  @include up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $paper;
+
+  // The last step is the point of it all: as wide as the other two together.
+  &:last-child {
+    @include up(md) {
+      flex-direction: row;
+      align-items: stretch;
+      grid-column: 1 / -1;
+
+      .stepText {
+        flex: 0 1 36%;
+        align-self: center;
+      }
+
+      .picture {
+        flex: 1;
+      }
+    }
+  }
+}
+
+.stepText {
+  padding: $space-6 $space-5 $space-2;
+  color: $text-muted;
+
+  @include up(md) {
+    padding: $space-6 $space-6 $space-2;
+  }
+
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+// The answer box of an exam paper, as on the dashboard.
+.number {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: $space-3;
+  border: 2px solid $ink-800;
+  border-radius: $radius-sm;
+  color: $ink-800;
+  font-weight: $weight-bold;
+
+  @include down(md) {
+    margin-inline: auto;
+  }
+}
+
+.stepTitle {
+  margin-bottom: $space-1;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+}
+
+.picture {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: $space-5;
+  font-size: $text-sm;
+
+  @include up(md) {
+    padding: $space-6;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// 1. Files on the left, topics on the right.
+.files {
+  display: grid;
+  gap: $space-3;
+
+  > ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: $space-3;
+  }
+
+  > ul li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+    padding: $space-3;
+    @include surface($radius-md);
+    font-weight: $weight-medium;
+    line-height: $leading-tight;
+    overflow-wrap: anywhere;
+  }
+
+  svg {
+    color: $subject-ink;
+  }
+}
+
+.topics {
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: $surface;
+
+  > p {
+    padding: $space-2 $space-4 $space-2 24px;
+    @include spine(10px);
+    color: #fff;
+    font-weight: $weight-semibold;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding: $space-1 $space-3 $space-1 24px;
+    font-weight: $weight-medium;
+
+    & + li {
+      border-top: 1px solid $border;
+    }
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: $text-subtle;
+  }
+}
+
+// 2. The question and the sheet.
+.sheet {
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: $surface;
+  box-shadow: $shadow-sm;
+}
+
+.sheetQuestion {
+  padding: $space-3 $space-4 $space-3 28px;
+  @include spine(12px);
+  color: #fff;
+  font-size: $text-md;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+}
+
+.handwriting {
+  min-height: $rule * 5;
+  padding: 0 $space-4 0 28px;
+  @include ruled-paper;
+  color: $primary-600;
+  font-size: $text-md;
+}
+
+.pen {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 3px;
+  background: $primary-600;
+  vertical-align: text-bottom;
+}
+
+// 3. The answer next to the ideas of the slides.
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-sm;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  }
+
+  .handwriting {
+    min-height: $rule * 3;
+    padding-left: $space-5;
+
+    @include up(lg) {
+      border-right: 1px solid $border;
+    }
+  }
+}
+
+.ideas {
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: $space-3;
+    min-height: 56px;
+    padding: $space-2 $space-4;
+    border-top: 1px solid $border;
+    font-weight: $weight-medium;
+    line-height: $leading-snug;
+
+    @include up(lg) {
+      &:first-child {
+        border-top: 0;
+      }
+    }
+  }
+}
+
+.box {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid $border-strong;
+  border-radius: 5px;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 3;
+  }
+}
+
+.boxOn {
+  border-color: $btn-primary-bg;
+  background: $btn-primary-bg;
+  color: $btn-primary-fg;
+}
+
+.source {
+  padding: 2px $space-2;
+  border-radius: 5px;
+  background: $mark;
+  color: $mark-text;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  white-space: nowrap;
+}
+
+// ---- Coming back ----------------------------------------------------------
+.ink {
+  background: $ink-surface;
+  color: $text-on-dark-muted;
+
+  .title {
+    color: $text-on-dark;
+  }
+
+  .lead {
+    color: $text-on-dark-muted;
+  }
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-10 $space-16;
+  align-items: center;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+
+  @include down(lg) {
+    > div {
+      max-width: 660px;
+      margin-inline: auto;
+      text-align: center;
+    }
+  }
+}
+
+.returns {
+  width: 100%;
+  max-width: 660px;
+  margin-inline: auto;
+
+  figcaption {
+    padding-bottom: $space-3;
+    font-size: $text-sm;
+  }
+}
+
+.lane {
+  padding-block: $space-4 $space-5;
+  border-top: 1px solid color-mix(in srgb, #{$text-on-dark} 18%, transparent);
+}
+
+.laneName {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  color: $text-on-dark;
+  font-weight: $weight-semibold;
+}
+
+// How much of the answer was there: an empty, a half and a full answer box.
+.mark {
+  width: 20px;
+  height: 20px;
+  border: 2px solid $accent-300;
+  border-radius: 5px;
+}
+
+.none {
+  background: none;
+}
+
+.half {
+  background: linear-gradient(0deg, $accent-300 50%, transparent 50%);
+}
+
+.full {
+  background: $accent-300;
+}
+
+.track {
+  display: flex;
+  align-items: center;
+  margin-top: $space-3;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  // A line for the days, then a white note.
+  li {
+    display: flex;
+    flex: var(--days) 1 auto;
+    align-items: center;
+    min-width: 0;
+
+    &::before {
+      content: '';
+      flex: 1;
+      min-width: 8px;
+      border-top: 2px solid color-mix(in srgb, #{$text-on-dark} 45%, transparent);
+    }
+  }
+
+  span,
+  .start {
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: #fff;
+    color: #17203f;
+  }
+
+  .start {
+    flex: none;
+    background: $accent-300;
+    color: $on-accent;
+
+    &::before {
+      content: none;
+    }
+  }
+
+  .rest::before {
+    min-width: 0;
+    border-top-style: dotted;
+    opacity: 0.5;
+  }
+
+  @include down(sm) {
+    font-size: $text-xs;
+
+    span,
+    .start {
+      padding-inline: 6px;
+    }
+  }
+}
+
+// ---- Tools ----------------------------------------------------------------
+.books {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+
+  @include up(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.book {
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: $surface;
+  box-shadow: $shadow-sm;
+}
+
+.bookCover {
+  padding: $space-6 $space-6 $space-6 calc(#{$space-6} + 14px);
+  @include spine(14px);
+  color: #fff;
+
+  h3 {
+    color: #fff;
+    font-size: $text-2xl;
+    font-weight: $weight-bold;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    max-width: 34ch;
+    margin-top: $space-1;
+  }
+}
+
+.book .tools {
+  padding: $space-2 $space-6 $space-2 calc(#{$space-6} + 14px);
+
+  li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    align-content: start;
+    gap: 2px $space-4;
+    padding-block: $space-4;
+  }
+
+  li + li {
+    border-top: 1px solid $border;
+  }
+
+  svg {
+    grid-row: span 2;
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+    color: $subject-ink;
+  }
+
+  h4 {
+    font-size: $text-base;
+    font-weight: $weight-bold;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: $text-sm;
+  }
+
+  @include down(sm) {
+    padding-right: $space-4;
+  }
+}
+
+// The first notebook lies open: cover on the left, six tools on the right.
+.wide {
+  @include up(lg) {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+
+    .bookCover {
+      padding-block: $space-10;
+    }
+  }
+
+  @include up(md) {
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 $space-8;
+      padding-block: $space-3;
+
+      li:nth-child(2) {
+        border-top: 0;
+      }
+    }
+  }
+
+  @include up(lg) {
+    .tools {
+      padding-left: $space-8;
+    }
+  }
+
+  @include up(xl) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
+
+    .tools {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+
+      li:nth-child(3) {
+        border-top: 0;
+      }
+    }
+  }
+}
+
+// ---- Heading on the left, content on the right -------------------------------
+.aside {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-8 $space-16;
+  align-items: start;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  @include down(lg) {
+    > .title {
+      text-align: center;
+    }
+  }
+}
+
+.promises {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-8 $space-10;
+
+  @include up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include down(sm) {
+    text-align: center;
+  }
+
+  dt {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+    color: $ink-800;
+    font-size: $text-md;
+    font-weight: $weight-bold;
+    line-height: $leading-snug;
+
+    @include down(sm) {
+      align-items: center;
+    }
+  }
+
+  svg {
+    width: 26px;
+    height: 26px;
+    color: $primary-600;
+  }
+
+  dd {
+    margin: $space-1 0 0;
+    color: $text-muted;
+  }
+}
+
+// ---- Questions and answers --------------------------------------------------
+.faqList {
+  overflow: hidden;
+  @include surface;
+
+  details + details {
+    border-top: 1px solid $border;
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-4;
+    min-height: 60px;
+    padding: $space-3 $space-5;
+    color: $ink-800;
+    font-weight: $weight-semibold;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      background: $overlay-hover;
+    }
+
+    &:focus-visible {
+      @include focus-ring(-3px);
+      border-radius: $radius-lg;
+    }
+
+    svg {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      color: $text-muted;
+      @include transition(rotate);
+    }
+
+    @include up(md) {
+      padding-inline: $space-6;
+    }
+  }
+
+  [open] summary svg {
+    rotate: 180deg;
+  }
+
+  p {
+    max-width: 68ch;
+    padding: 0 $space-5 $space-5;
+    color: $text-muted;
+
+    @include up(md) {
+      padding-inline: $space-6;
+    }
+  }
+}
+
+// ---- Start ----------------------------------------------------------------
+.startSection {
+  @include container;
+  padding-bottom: clamp(#{$space-12}, 7vw, 5.5rem);
+}
+
+.startCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-6 $space-10;
+  padding: clamp(#{$space-8}, 5vw, #{$space-16}) clamp(#{$space-6}, 5vw, #{$space-16});
+  padding-left: calc(clamp(#{$space-6}, 5vw, #{$space-16}) + 18px);
+  border-radius: $radius-sm $radius-xl $radius-xl $radius-sm;
+  @include spine(18px);
+  box-shadow: $shadow-md;
+
+  .title,
+  .lead {
+    color: #fff;
+  }
+
+  > a {
+    flex-shrink: 0;
+  }
+
+  @include down(md) {
+    flex-direction: column;
+    text-align: center;
+  }
+}

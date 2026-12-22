@@ -11,7 +11,6 @@ export default {
   notFoundText: 'O silinib və ya siz qrupun üzvü deyilsiniz.',
   failed: 'Bu dəsti yükləyə bilmədik',
   removed: '“{title}” qrupdan silindi.',
-  eyebrow: 'Paylaşılan sual dəsti',
   fromSubject: 'fənn: “{subject}”',
   practiseAll: 'Hamısını məşq edin',
   mcqOnly: 'Yalnız test sualları',

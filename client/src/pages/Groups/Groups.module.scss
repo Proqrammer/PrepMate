@@ -5,70 +5,261 @@
   display: flex;
   flex-direction: column;
   gap: $space-6;
+  container-type: inline-size;
 }
 
-.header {
+// ---- No group yet: two ways to begin, side by side ----
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  @include surface;
+
+  @container (min-width: 660px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.way {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $space-5;
-  text-align: center;
-}
-
-.eyebrow {
-  @include eyebrow;
-  margin-bottom: $space-2;
-}
-
-.title {
-  @include display-heading(clamp(1.875rem, 4vw, #{$text-3xl}));
-}
-
-.subtitle {
-  margin-top: $space-2;
-  color: $text-muted;
-  font-size: $text-sm;
-}
-
-.join {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
   gap: $space-3;
-  width: 100%;
-  max-width: 640px;
-  margin-inline: auto;
+  padding: $space-8 $space-5;
+  text-align: center;
+
+  + .way {
+    border-top: 1px solid $border;
+  }
+
+  > button {
+    margin-top: auto;
+  }
+
+  @container (min-width: 660px) {
+    align-items: flex-start;
+    padding: $space-8;
+    text-align: left;
+
+    + .way {
+      border-top: 0;
+      border-left: 1px solid $border;
+    }
+  }
 }
 
-.joinInput {
-  flex: 1 1 260px;
+.wayIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: $radius-lg;
+  background: $primary-100;
+  color: $primary-700;
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
 }
 
+.ticket {
+  background: $accent-100;
+  color: $accent-700;
+}
+
+.wayTitle {
+  @include display-heading($text-xl);
+}
+
+.wayText {
+  max-width: 52ch;
+  margin-bottom: $space-2;
+  color: $text-muted;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: $space-6;
+  padding-inline: $space-2;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    align-content: start;
+    gap: $space-1 $space-3;
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+    color: $primary-600;
+  }
+
+  h3 {
+    font-size: $text-base;
+    font-weight: $weight-bold;
+  }
+
+  p {
+    grid-column: 1 / -1;
+    color: $text-muted;
+    font-size: $text-sm;
+  }
+}
+
+// ---- The groups ----
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: $space-4;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: $space-5;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+.group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-width: 0;
+  padding: $space-5;
+  @include surface;
+  @include transition(box-shadow, border-color);
+
+  &:hover,
+  &:focus-within {
+    border-color: $primary-300;
+    box-shadow: $shadow-md;
+  }
+}
+
+.groupHead {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.groupIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-md;
+  background: $primary-100;
+  color: $primary-700;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.groupName {
+  flex: 1;
+  min-width: 0;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  overflow-wrap: anywhere;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    // The whole card is clickable through the title link.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: $radius-lg;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring(2px);
+      }
+    }
+  }
+}
+
+.arrow {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: $text-subtle;
+  @include transition(transform, color);
+
+  .group:hover & {
+    color: $primary-600;
+    transform: translateX(3px);
+  }
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
 .description {
   color: $text-muted;
   font-size: $text-sm;
-  @include line-clamp(2);
+  @include line-clamp(3);
 }
 
-.live {
-  color: $success-700;
-  font-weight: $weight-semibold;
+.facts {
+  margin-top: auto;
+  padding-top: $space-3;
+  border-top: 1px solid $border;
 }
 
-// Phones: centred headings and actions.
-@include down(md) {
-  .join {
-    max-width: none;
-    text-align: center;
+// ---- Invite code ----
+.join {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3 $space-4;
+  padding: $space-5;
+  text-align: center;
+  @include surface;
+
+  @container (min-width: 760px) {
+    flex-direction: row;
+    text-align: left;
+
+    .joinForm {
+      flex: 0 1 500px;
+      margin-left: auto;
+    }
+  }
+}
+
+.joinTitle {
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+}
+
+.joinForm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  width: 100%;
+}
+
+.joinInput {
+  flex: 1 1 220px;
+
+  @container (max-width: 479.98px) {
+    flex-basis: 100%;
+
+    + button {
+      flex: 1;
+    }
   }
 }

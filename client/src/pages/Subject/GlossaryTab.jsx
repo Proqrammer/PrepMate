@@ -14,13 +14,13 @@ export function GlossaryTab({ subjectId, topics }) {
     [translated, topics, localAi.byTopic],
   );
   return (
-    <>
+    <div className={localAiStyles.notesPage}>
       {localAi.hasTranslations && (
         <div className={localAiStyles.notesTop}>
           <NotesViewSwitch localAi={localAi} hint={false} />
         </div>
       )}
       <Glossary topics={shown} />
-    </>
+    </div>
   );
 }

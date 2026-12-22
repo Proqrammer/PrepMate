@@ -25,11 +25,11 @@ export function NotesTab({ subjectId, topics, selectedId, onSelect, onTopicsChan
   );
 
   return (
-    <>
+    <div className={localAiStyles.notesPage}>
       {localAi.visible && (
         <div className={localAiStyles.notesTop}>
-          <LocalAiSubjectPanel localAi={localAi} />
           <NotesViewSwitch localAi={localAi} />
+          <LocalAiSubjectPanel localAi={localAi} collapsible />
         </div>
       )}
       <TopicNotes
@@ -44,6 +44,6 @@ export function NotesTab({ subjectId, topics, selectedId, onSelect, onTopicsChan
           <TopicLocalAi topic={topic} translation={localAi.byTopic.get(topic.id)} view={localAi.view} model={localAi.info?.model} />
         )}
       />
-    </>
+    </div>
   );
 }

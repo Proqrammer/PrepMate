@@ -55,15 +55,14 @@ export default function ForgotPassword() {
       <AuthShell
         title={t('auth.forgot.sentTitle')}
         subtitle={t('auth.forgot.sentSubtitle')}
+        icon={MailCheck}
+        tone="ok"
         footer={<Link to="/login">{t('auth.backToLogin')}</Link>}
       >
         <div className={styles.stack}>
-          <div className={styles.sent}>
-            <MailCheck aria-hidden="true" />
-            <p>
-              <Trans k="auth.forgot.sentTo" values={{ email: sentTo }} />
-            </p>
-          </div>
+          <p className={styles.sent}>
+            <Trans k="auth.forgot.sentTo" values={{ email: sentTo }} />
+          </p>
           <ul className={styles.tips}>
             <li>{t('auth.forgot.checkSpam')}</li>
             <li>{t('auth.forgot.checkAddress')}</li>
@@ -73,7 +72,7 @@ export default function ForgotPassword() {
               {t('auth.forgot.outboxNote')}
             </Callout>
           )}
-          <Button variant="secondary" fullWidth onClick={() => setSentTo(null)}>
+          <Button variant="secondary" size="lg" fullWidth onClick={() => setSentTo(null)}>
             {t('auth.forgot.otherAddress')}
           </Button>
         </div>

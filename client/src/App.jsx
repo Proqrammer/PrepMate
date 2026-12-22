@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout';
 import { AppLayout } from '@/layouts/AppLayout/AppLayout';
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/ProtectedRoute/ProtectedRoute';
@@ -14,6 +14,12 @@ const Landing = lazy(() => import('@/pages/Landing/Landing'));
 const Login = lazy(() => import('@/pages/Login/Login'));
 const Register = lazy(() => import('@/pages/Register/Register'));
 const Dashboard = lazy(() => import('@/pages/Dashboard/Dashboard'));
+// Answering exam questions from memory: three a day, the list of a course, set-up, shared lists.
+const Today = lazy(() => import('@/pages/Today/Today'));
+const Course = lazy(() => import('@/pages/Course/Course'));
+const Setup = lazy(() => import('@/pages/Setup/Setup'));
+const RecallQuestion = lazy(() => import('@/pages/RecallQuestion/RecallQuestion'));
+const SharedList = lazy(() => import('@/pages/SharedList/SharedList'));
 const Subject = lazy(() => import('@/pages/Subject/Subject'));
 const MockExam = lazy(() => import('@/pages/MockExam/MockExam'));
 const Account = lazy(() => import('@/pages/Account/Account'));
@@ -62,6 +68,7 @@ export default function App() {
           {/* R3-B: open signed in or out (email links, legal pages) */}
           <Route path="reset-password" element={<ResetPassword />} />
           <Route path="verify-email" element={<VerifyEmail />} />
+          <Route path="lists/:token" element={<SharedList />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="terms" element={<Terms />} />
           <Route path="*" element={<NotFound />} />
@@ -70,7 +77,12 @@ export default function App() {
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="dashboard" element={<Dashboard />} />
+            <Route path="today" element={<Today />} />
+            <Route path="courses" element={<Navigate to="/dashboard" replace />} />
+            <Route path="setup" element={<Setup />} />
             <Route path="subjects/:subjectId" element={<Subject />} />
+            <Route path="subjects/:subjectId/questions" element={<Course />} />
+            <Route path="subjects/:subjectId/questions/:questionId" element={<RecallQuestion />} />
             <Route path="account" element={<Account />} />
             <Route path="search" element={<Search />} />
             <Route path="groups" element={<Groups />} />

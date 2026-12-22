@@ -1,50 +1,82 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// An invitation card: the group on a dark band, what joining means under it.
 .card {
+  width: 100%;
+  max-width: 640px;
+  margin: $space-4 auto;
+  overflow: clip;
   @include surface($radius-xl);
+  box-shadow: $shadow-md;
+}
+
+.head {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-  max-width: 620px;
-  margin-inline: auto;
-  margin: $space-6 auto;
-  padding: $space-8 $space-6;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-8 $space-5;
+  background: $ink-surface;
+  color: $text-on-dark;
+  text-align: center;
+}
 
-  @include up(md) {
-    padding: $space-10;
+.icon {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: $space-2;
+  border-radius: $radius-lg;
+  background: $accent-500;
+  color: $on-accent;
+
+  svg {
+    width: 30px;
+    height: 30px;
   }
 }
 
-.eyebrow {
-  @include eyebrow;
+.kind {
+  color: $text-on-dark-muted;
+  font-weight: $weight-semibold;
 }
 
 .title {
-  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
+  @include display-heading(clamp(1.75rem, 1.4rem + 1.2vw, #{$text-3xl}));
+  color: $text-on-dark;
   overflow-wrap: anywhere;
 }
 
-.description {
-  color: $text-muted;
+.meta {
+  color: $text-on-dark-muted;
+  font-size: $text-sm;
 }
 
-.meta {
+.body {
   display: flex;
-  align-items: center;
-  gap: $space-2;
-  color: $text-muted;
-  font-size: $text-sm;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-6 $space-5;
 
-  svg {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+  @include up(sm) {
+    padding: $space-8;
   }
+}
+
+.description {
+  text-align: center;
+  white-space: pre-line;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: $space-3;
+
+  > * {
+    flex: 1 1 200px;
+  }
 }

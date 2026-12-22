@@ -1,0 +1,50 @@
+@use '@/styles/variables' as *;
+
+.share {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: $space-4;
+  max-width: $container-narrow;
+
+  > * {
+    margin: 0;
+    max-width: 100%;
+  }
+
+  // The field with the link uses the whole width.
+  > :has(input) {
+    width: 100%;
+  }
+}
+
+.title {
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+}
+
+.text {
+  color: $text-muted;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.note {
+  color: $text-muted;
+}
+
+.problem {
+  color: $danger-700;
+}
+
+.note:empty,
+.problem:empty {
+  // Stays in the page, so that screen readers announce what is written into it.
+  margin-top: -$space-4;
+}

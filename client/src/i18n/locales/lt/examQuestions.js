@@ -26,7 +26,7 @@ export default {
     uploadAndRead: 'Įkelti ir nuskaityti klausimus',
   },
   selfTestScore: 'Pasitikrinimas {score}/10',
-  summary: '{questions} · gerai aprėpti konspektuose: {strong} · atsakyti: {answered} · paruošti: {ready}',
+  wellCovered: 'Gerai aprėpti konspektuose',
   outline: {
     slides: 'skaidrės {numbers}',
     slide: '{numbers} skaidrė',

@@ -1,7 +1,9 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// Shared styles of the study-group sections (W3 #13).
+// Shared styles of the study-group pages and dialogs (W3 #13).
+
+$pad: clamp(#{$space-4}, 3cqi, #{$space-6});
 
 .form {
   display: flex;
@@ -22,14 +24,7 @@
 .stack {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2 $space-3;
+  gap: $space-6;
 }
 
 .spread {
@@ -46,50 +41,15 @@
 }
 
 .sectionTitle {
-  font-family: $font-display;
   font-size: $text-lg;
-  font-weight: $weight-semibold;
+  font-weight: $weight-bold;
   color: $ink-800;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.card {
-  @include surface($radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  padding: $space-4 $space-5;
-  min-width: 0;
-}
-
-.cardTitle {
-  font-weight: $weight-semibold;
-  color: $ink-800;
-  font-size: $text-md;
-  overflow-wrap: anywhere;
-
-  a {
-    color: inherit;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
-    }
-  }
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: $space-1 $space-4;
+  gap: 2px $space-4;
   color: $text-muted;
   font-size: $text-sm;
 
@@ -100,80 +60,276 @@
   }
 
   svg {
-    width: 15px;
-    height: 15px;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
   }
 }
 
-// Invite card
-.invite {
-  @include surface($radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-5;
-  background: $primary-50;
-  border-color: $primary-100;
+// ---- A card with a head and divided rows ----
+.panel {
+  container-type: inline-size;
+  min-width: 0;
+  overflow: clip;
+  @include surface;
 }
 
+.panelHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3 $space-6;
+  padding: $space-5 $pad;
+  text-align: center;
+
+  @container (min-width: 380px) {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  @container (min-width: 560px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.panelText {
+  flex: 1;
+  min-width: 0;
+
+  p {
+    max-width: 68ch;
+    margin-top: $space-1;
+  }
+}
+
+.panelActions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.pad {
+  padding: $space-5 $pad;
+  border-top: 1px solid $border;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-10 $pad;
+  border-top: 1px solid $border;
+  text-align: center;
+
+  h3 {
+    font-size: $text-lg;
+    font-weight: $weight-bold;
+  }
+
+  p {
+    max-width: 56ch;
+    margin-bottom: $space-3;
+    color: $text-muted;
+  }
+}
+
+.divider {
+  padding: $space-3 $pad;
+  border-top: 1px solid $border;
+  background: $surface-sunken;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    border-top: 1px solid $border;
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: $space-3 $space-4;
+  padding: $space-4 $pad;
+
+  @container (min-width: 640px) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}
+
+.rowIcon {
+  display: grid;
+  align-self: start;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-md;
+  background: $primary-100;
+  color: $primary-700;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.rowIconLive {
+  background: $success-100;
+  color: $success-700;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rowTitle {
+  color: $ink-800;
+  font-size: $text-md;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      color: $primary-600;
+      text-decoration: underline;
+    }
+  }
+}
+
+.rowEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+
+  @container (max-width: 639.98px) {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+
+    > :only-child {
+      flex: 1;
+    }
+  }
+
+  @container (min-width: 640px) {
+    justify-content: flex-end;
+  }
+}
+
+// ---- Invite card ----
+.inviteBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  padding: 0 $pad $space-5;
+  text-align: center;
+}
+
+// The code as a ticket to copy or read out.
 .code {
+  width: 100%;
+  padding: $space-4 $space-3;
+  border: 2px dashed $accent-600;
+  border-radius: $radius-md;
+  background: $accent-100;
+  color: $ink-800;
   font-family: $font-mono;
   font-size: $text-lg;
   font-weight: $weight-bold;
-  letter-spacing: 0.08em;
-  color: $ink-800;
   overflow-wrap: anywhere;
 }
 
 .link {
-  font-family: $font-mono;
-  font-size: $text-sm;
   color: $text-muted;
+  font-family: $font-mono;
+  font-size: $text-xs;
   overflow-wrap: anywhere;
 }
 
-// Members
-.memberList {
-  @include surface($radius-lg);
-  margin: 0;
-  padding: $space-1 $space-5;
-  list-style: none;
+.inviteButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
 }
 
+.renew {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+  padding: $space-4 $pad;
+  border-top: 1px solid $border;
+  background: color-mix(in srgb, #{$surface-sunken} 55%, #{$surface});
+
+  > :first-child {
+    flex: 1 1 170px;
+  }
+}
+
+// ---- Members ----
 .member {
   display: flex;
   align-items: center;
   gap: $space-3;
-  padding: $space-3 0;
-  border-bottom: 1px solid $border;
-
-  &:last-child {
-    border-bottom: 0;
-  }
+  padding: $space-3 $pad;
 }
 
 .avatar {
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: $ink-surface;
   color: $accent-300;
-  font-size: $text-xs;
+  font-size: $text-sm;
   font-weight: $weight-bold;
 }
 
 .memberName {
   flex: 1;
   min-width: 0;
-  font-weight: $weight-medium;
-  color: $text;
-  @include truncate;
+  color: $ink-800;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+
+  .pickTopic {
+    color: $text-muted;
+    font-weight: $weight-regular;
+  }
 }
 
-// Selection lists in the share dialog
+.memberActions {
+  display: flex;
+  flex-shrink: 0;
+}
+
+// ---- Selection lists in the share dialog ----
 .pickList {
   display: flex;
   flex-direction: column;
@@ -184,30 +340,33 @@
   border: 1px solid $border;
   border-radius: $radius-md;
   list-style: none;
+
+  li + li {
+    border-top: 1px solid $border;
+  }
 }
 
 .pick {
   display: flex;
   align-items: flex-start;
   gap: $space-3;
-  padding: $space-3;
-  border-bottom: 1px solid $border;
+  padding: $space-3 $space-4;
   cursor: pointer;
   font-size: $text-sm;
-
-  &:last-child {
-    border-bottom: 0;
-  }
 
   &:hover {
     background: $surface-sunken;
   }
 
+  &:has(:checked) {
+    background: $primary-50;
+  }
+
   input {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
     accent-color: $primary-600;
   }
 }
@@ -235,32 +394,60 @@
 
   input {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
     accent-color: $primary-600;
   }
 }
 
-// Leaderboard
+// ---- Leaderboard ----
+.optIn {
+  color: $text;
+  font-weight: $weight-regular;
+}
+
+.noEntries {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-6 $pad;
+  border-top: 1px solid $border;
+  color: $text-muted;
+
+  svg {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: $accent-600;
+  }
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: $text-sm;
 
   th,
   td {
-    padding: $space-2 $space-3;
-    border-bottom: 1px solid $border;
+    padding: $space-3;
+    border-top: 1px solid $border;
     text-align: left;
+
+    &:first-child {
+      width: 1%;
+      padding-left: $pad;
+    }
+
+    &:last-child {
+      padding-right: $pad;
+    }
   }
 
   th {
+    background: $surface-sunken;
     color: $text-muted;
     font-size: $text-xs;
     font-weight: $weight-semibold;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
 
   td.num,
@@ -268,21 +455,76 @@
     text-align: right;
     font-variant-numeric: tabular-nums;
   }
+
+  // Phones: rank and name on the first line, the numbers with their names under it.
+  @container (max-width: 599.98px) {
+    &,
+    tbody {
+      display: block;
+    }
+
+    thead {
+      @include visually-hidden;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: $space-3;
+      padding: $space-4 $pad;
+      border-top: 1px solid $border;
+    }
+
+    td,
+    td:first-child,
+    td:last-child {
+      width: auto;
+      padding: 0;
+      border: 0;
+    }
+
+    td:first-child {
+      grid-area: 1 / 1;
+      width: 32px;
+    }
+
+    .player {
+      grid-area: 1 / 1 / auto / -1;
+      align-self: center;
+      padding-left: 44px;
+    }
+
+    td.num {
+      display: flex;
+      flex-direction: column;
+      font-weight: $weight-bold;
+      text-align: left;
+
+      &::after {
+        content: attr(data-label);
+        color: $text-muted;
+        font-size: $text-xs;
+        font-weight: $weight-regular;
+      }
+    }
+  }
+}
+
+.player {
+  color: $ink-800;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
 }
 
 .you {
   background: $primary-50;
 }
 
-.tableWrap {
-  overflow-x: auto;
-}
-
 .rank {
   display: inline-grid;
   place-items: center;
-  min-width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: $surface-sunken;
   color: $ink-800;
@@ -290,23 +532,50 @@
   font-variant-numeric: tabular-nums;
 }
 
-.rankTop {
+.rank1 {
+  background: $accent-500;
+  color: $on-accent;
+}
+
+.rank2,
+.rank3 {
   background: $accent-100;
   color: $accent-700;
 }
 
-// Shared set items
+// ---- Questions of a shared set ----
 .item {
-  @include surface($radius-md);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: $space-2 $space-4;
+  padding: $space-5 $pad;
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding-inline: $space-1;
+  border-radius: $radius-md;
+  background: $primary-100;
+  color: $primary-700;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.itemBody {
   display: flex;
   flex-direction: column;
   gap: $space-2;
-  padding: $space-4;
+  min-width: 0;
 }
 
 .prompt {
   color: $ink-800;
-  font-weight: $weight-medium;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

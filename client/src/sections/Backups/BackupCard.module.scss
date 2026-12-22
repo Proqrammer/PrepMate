@@ -1,39 +1,55 @@
 @use '@/styles/variables' as *;
 
 .folder {
-  font-size: $text-sm;
+  display: flex;
+  gap: $space-3;
   color: $text-muted;
+  font-size: $text-sm;
   overflow-wrap: anywhere;
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+  }
+
+  span {
+    min-width: 0;
+  }
 }
 
 .list {
-  display: flex;
-  flex-direction: column;
-  max-height: 260px;
+  max-height: 316px;
   overflow-y: auto;
-  border: 1px solid $border;
-  border-radius: $radius-md;
+  border-top: 1px solid $border;
 
   li {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
-    justify-content: space-between;
-    gap: $space-1 $space-3;
-    padding: $space-2 $space-4;
+    gap: $space-2 $space-5;
+    padding: $space-2 clamp(#{$space-4}, 3cqi, #{$space-6});
 
     + li {
       border-top: 1px solid $border;
     }
+
+    &:hover {
+      background: $overlay-hover;
+    }
   }
 
   strong {
+    color: $ink-800;
     font-weight: $weight-semibold;
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.size {
-  margin-inline-start: $space-2;
-  font-size: $text-sm;
+.size,
+.none {
   color: $text-muted;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
 }

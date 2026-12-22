@@ -51,10 +51,10 @@ describe('exam question matching and answer outlines (local, no AI)', () => {
   it('marks questions the materials do not cover as "none"', () => {
     assert.equal(results[5].matchStrength, 'none'); // servant leadership: not in the materials
     assert.equal(results[6].matchStrength, 'none'); // blockchain
-    assert.ok(results[6].outline.points.length <= 2);
+    assert.equal(results[6].outline.points.length, 0);
   });
 
-  it('builds an outline from the materials: definitions first, sources with file names', () => {
+  it('builds an outline from the materials: ideas from the right section, sources with file names', () => {
     const herzberg = results[1].outline;
     assert.ok(herzberg.points.length >= 3);
     assert.ok(herzberg.points.some((p) => /hygiene factors/i.test(p.text)));
@@ -63,13 +63,9 @@ describe('exam question matching and answer outlines (local, no AI)', () => {
     assert.ok(herzberg.sources.some((s) => s.material === 'organizational-behaviour.txt' && s.topic));
 
     const vroom = results[3].outline;
-    assert.equal(vroom.points[0].kind, 'definition');
-    assert.match(vroom.points[0].text, /Expectancy is the belief/);
-    const order = { definition: 0, explanation: 1, example: 2, list: 3 };
-    for (const outline of results.map((r) => r.outline)) {
-      const ranks = outline.points.map((p) => order[p.kind]);
-      assert.deepEqual(ranks, [...ranks].sort((a, b) => a - b));
-    }
+    // The ideas come from the section on this theory, in the order of the file.
+    assert.ok(vroom.points.some((p) => /Expectancy is the belief/.test(p.text)));
+    for (const p of results.flatMap((r) => r.outline.points)) assert.ok(['definition', 'explanation', 'example', 'list'].includes(p.kind));
     assert.match(outlineToModelAnswer(vroom), /Expectancy/);
   });
 

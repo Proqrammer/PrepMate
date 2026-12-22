@@ -5,152 +5,33 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: $header-bg;
-  backdrop-filter: saturate(1.4) blur(10px);
-  border-bottom: 1px solid transparent;
-}
+  border-bottom: 1px solid $border;
+  background: $surface;
 
-.app {
-  border-bottom-color: $border;
+  @media print {
+    display: none;
+  }
 }
 
 .inner {
   @include container;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: $space-4;
+  gap: $space-4 $space-8;
   height: $header-height;
 }
 
 .brand {
   display: inline-flex;
+  flex-shrink: 0;
   border-radius: $radius-sm;
   text-decoration: none;
-}
-
-.nav {
-  display: flex;
-  align-items: center;
-  gap: $space-1;
-
-  @include up(sm) {
-    gap: $space-2;
-  }
-}
-
-.navLink {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-2;
-  min-height: 40px;
-  padding: $space-2 $space-3;
-  border-radius: $radius-md;
-  color: $text-muted;
-  font-size: $text-sm;
-  font-weight: $weight-semibold;
-  text-decoration: none;
-  @include transition(background-color, color);
-
-  svg {
-    width: 18px;
-    height: 18px;
-  }
-
-  &:hover {
-    background: $surface-sunken;
-    color: $ink-800;
-  }
-}
-
-.active {
-  color: $ink-800;
-  background: $surface-sunken;
-}
-
-.account {
-  padding-left: $space-2;
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: $ink-surface;
-  color: $accent-300;
-  font-size: $text-xs;
-  font-weight: $weight-bold;
-  letter-spacing: 0.02em;
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
-}
-
-.userName {
-  display: none;
-  max-width: 160px;
-  @include truncate;
-
-  @include up(xl) {
-    display: inline;
-  }
-}
-
-.logoutText {
-  display: none;
-
-  @include up(xl) {
-    display: inline;
-  }
-}
-
-.logout {
-  @include down(sm) {
-    padding-inline: $space-2;
-  }
-}
-
-// Search (feature #7): full box from lg up, an icon link to /search on small screens.
-.search {
-  display: none;
-
-  @include up(lg) {
-    display: block;
-    margin-inline: $space-4 auto;
-  }
-}
-
-.searchLink {
-  @include up(lg) {
-    display: none;
-  }
-}
-
-// W2-B: room for the focus timer on small phones — the Subjects link shows its icon only below md.
-.navText {
-  @include down(md) {
-    @include visually-hidden;
-  }
-}
-
-// W2-B: keep nav icons at full size when the bar is tight (phones with the timer).
-.nav .navLink,
-.nav .navLink svg {
-  flex-shrink: 0;
-}
-
-// W2-B, R3-D (language menu): on narrow phones the header shows the logo mark only (the word is kept for screen readers).
-.brand {
-  flex-shrink: 0;
 
   svg {
     flex-shrink: 0;
   }
 
+  // Narrow phones: only the mark (the link keeps its name for screen readers).
   @media (max-width: 539.98px) {
     span span {
       @include visually-hidden;
@@ -158,30 +39,67 @@
   }
 }
 
-// W3: Groups uses .navText (icon only below md); the Admin label shows from lg up only.
-.adminText {
-  @include down(lg) {
-    @include visually-hidden;
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 1;
+  gap: $space-1;
+  min-width: 0;
+
+  @include up(sm) {
+    gap: $space-2;
   }
 }
 
-// The way back to the home page: the logo everywhere, also an icon where the bar has room.
-.homeLink {
-  @include down(xl) {
-    display: none;
+// Parts of the home page: next to the logo, away from the account.
+.sections {
+  display: none;
+
+  @include up(lg) {
+    display: flex;
+    margin-right: auto;
   }
 }
 
-// Sections of the home page (public header).
-.sectionLink {
-  @include down(lg) {
-    display: none;
-  }
-}
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: $space-2 $space-3;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-decoration: none;
+  white-space: nowrap;
+  @include transition(background-color, color);
 
-// Small phones (360 px): all icons fit in one row.
-@media (max-width: 389.98px) {
-  .nav .navLink {
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
+  }
+
+  // Small phones (360 px): everything fits in one row.
+  @media (max-width: 389.98px) {
     padding-inline: $space-2;
+  }
+}
+
+.active,
+.active:hover {
+  background: $mark;
+  color: $mark-text;
+}
+
+.nav .button {
+  min-height: 42px;
+  padding-inline: $space-4;
+  white-space: nowrap;
+
+  @include down(sm) {
+    min-height: 44px;
+    padding-inline: $space-3;
   }
 }

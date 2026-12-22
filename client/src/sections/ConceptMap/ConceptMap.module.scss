@@ -11,54 +11,94 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 }
 
 .wrap {
+  container: map / inline-size;
   display: flex;
   flex-direction: column;
-  gap: $space-3;
+  gap: $space-5;
+}
+
+.head {
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+.title {
+  @include display-heading($text-xl);
+}
+
+.intro {
+  margin-top: $space-1;
+  color: $text-muted;
 }
 
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   gap: $space-3;
+
+  @container map (min-width: 480px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @container map (min-width: 760px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px) 200px;
+  }
 }
 
 .searchBox {
   position: relative;
-  flex: 1 1 240px;
-  max-width: 420px;
+
+  @container map (min-width: 480px) and (max-width: 759.98px) {
+    grid-column: 1 / -1;
+  }
 }
 
 .searchIcon {
   position: absolute;
   top: 50%;
-  left: $space-3;
-  width: 16px;
-  height: 16px;
-  color: $text-subtle;
+  left: 14px;
+  width: 18px;
+  height: 18px;
+  color: $text-muted;
   transform: translateY(-50%);
   pointer-events: none;
 }
 
 .searchInput {
   width: 100%;
-  height: 36px;
-  padding: 0 $space-3 0 calc(#{$space-3} + 22px);
-  border: 1px solid $border-strong;
+  height: 48px;
+  padding: 0 14px 0 42px;
+  border: 1px solid color-mix(in srgb, #{$border-strong} 55%, #{$text-subtle});
   border-radius: $radius-md;
-  background: $surface-raised;
+  background: $surface;
   color: $text;
-  font-size: $text-sm;
+  font-size: $text-base;
+  @include transition(border-color);
   @include focus-visible;
+
+  &::placeholder {
+    color: $text-subtle;
+    opacity: 1;
+  }
+
+  &:hover {
+    border-color: $primary-500;
+  }
 }
 
 .topicSelect {
-  flex: 0 1 260px;
-  min-width: 160px;
+  min-width: 0;
 }
 
 .viewToggle {
-  flex: none;
+  min-width: 0;
+
+  // "Map | List" says it already.
+  legend {
+    @include visually-hidden;
+  }
 }
 
 .matches {
@@ -66,32 +106,36 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
   color: $text-muted;
 }
 
+// The map and the details of the chosen point.
 .body {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: $space-4;
 
   &.withPanel {
-    @include up(lg) {
+    @container map (min-width: 840px) {
+      display: grid;
       grid-template-columns: minmax(0, 1fr) 320px;
       align-items: start;
     }
   }
 }
 
+.board {
+  @include surface;
+  min-width: 0;
+  overflow: hidden;
+}
+
 .canvas {
   position: relative;
-  height: min(72vh, 720px);
+  height: min(66vh, 680px);
   min-height: 420px;
   overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, #{$border-strong} 55%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
-    $surface;
 
   @include down(md) {
-    height: 62vh;
-    min-height: 360px;
+    height: 58vh;
+    min-height: 340px;
   }
 }
 
@@ -259,36 +303,31 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
   gap: $space-1;
 }
 
+// Under the map, so it covers no point of it and is there on phones too.
 .legend {
-  margin: 0;
-  list-style: none;
-  position: absolute;
-  bottom: $space-3;
-  left: $space-3;
   display: flex;
   flex-wrap: wrap;
-  gap: $space-1 $space-3;
-  max-width: calc(100% - #{$space-6});
-  padding: $space-2 $space-3;
-  border: 1px solid $border;
-  border-radius: $radius-md;
-  background: color-mix(in srgb, #{$surface-raised} 90%, transparent);
-  font-size: $text-xs;
+  gap: $space-1 $space-5;
+  margin: 0;
+  padding: $space-3 $space-5;
+  border-top: 1px solid $border;
+  list-style: none;
+  font-size: $text-sm;
   color: $text-muted;
-  pointer-events: none;
 
   li {
     display: inline-flex;
     align-items: center;
-    gap: $space-1;
+    gap: $space-2;
   }
 
-  @include down(md) {
-    display: none;
+  @include down(sm) {
+    padding-inline: $space-4;
   }
 }
 
 .legendDot {
+  flex-shrink: 0;
   width: 10px;
   height: 10px;
   border: 1.5px solid $primary-500;
@@ -303,7 +342,8 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 }
 
 .legendLine {
-  width: 18px;
+  flex-shrink: 0;
+  width: 20px;
   height: 0;
   border-top: 2px solid $border-strong;
 }
@@ -325,15 +365,22 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 .panel {
   display: flex;
   flex-direction: column;
-  gap: $space-3;
-  padding: $space-4 $space-5;
+  gap: $space-4;
+  padding: $space-5;
   @include surface;
+  // Narrow windows: stays at the bottom of the screen, so a tap in the long list shows its result.
+  position: sticky;
+  bottom: calc(#{$space-3} + var(--pm-bottom, 0px));
+  z-index: 2;
+  max-height: 45vh;
+  overflow-y: auto;
+  box-shadow: $shadow-lg;
 
-  @include up(lg) {
-    position: sticky;
+  @container map (min-width: 840px) {
     top: calc(#{$header-height} + #{$space-4});
+    bottom: auto;
     max-height: calc(100vh - #{$header-height} - #{$space-8});
-    overflow-y: auto;
+    box-shadow: $shadow-sm;
   }
 }
 
@@ -345,22 +392,25 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 }
 
 .panelKind {
-  @include eyebrow;
+  margin-top: 2px;
+  font-size: $text-sm;
+  color: $text-muted;
 }
 
 .panelTitle {
-  font-family: $font-display;
   font-size: $text-lg;
-  font-weight: $weight-semibold;
+  font-weight: $weight-bold;
   line-height: $leading-tight;
   color: $ink-800;
+  overflow-wrap: anywhere;
 }
 
 .panelClose {
   display: grid;
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
+  margin: -$space-2 -$space-2 0 0;
   place-items: center;
   border: 0;
   border-radius: $radius-sm;
@@ -380,13 +430,11 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 }
 
 .definition {
-  font-size: $text-sm;
-  line-height: $leading-normal;
   color: $text;
 }
 
 .panelMeta {
-  font-size: $text-xs;
+  font-size: $text-sm;
   color: $text-muted;
 }
 
@@ -407,16 +455,24 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: $space-1;
+  gap: $space-2;
   max-width: 100%;
-  padding: 2px $space-2;
+  min-height: 32px;
+  padding: $space-1 $space-3;
   border: 1px solid $border;
-  border-radius: $radius-pill;
-  background: $surface-sunken;
+  border-radius: $radius-md;
+  background: $surface;
   color: $text;
-  font-size: $text-xs;
+  font-size: $text-sm;
+  line-height: $leading-snug;
+  text-align: start;
   cursor: pointer;
   @include focus-visible;
+
+  &:hover {
+    border-color: $primary-300;
+    background: $primary-50;
+  }
 }
 
 .chipDot {
@@ -430,16 +486,19 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 .panelLinks {
   display: flex;
   flex-wrap: wrap;
-  gap: $space-2 $space-4;
+  gap: 0 $space-5;
 }
 
 .panelLink {
   display: inline-flex;
   align-items: center;
-  gap: $space-1;
+  gap: $space-2;
+  min-height: 36px;
+  border-radius: $radius-sm;
   font-size: $text-sm;
   font-weight: $weight-semibold;
   color: $primary-600;
+  text-decoration: none;
   @include focus-visible;
 
   svg {
@@ -461,18 +520,16 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 }
 
 .relationTitle {
-  margin-bottom: $space-1;
-  font-size: $text-xs;
+  margin-bottom: 2px;
+  font-size: $text-sm;
   font-weight: $weight-semibold;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: $text-muted;
 }
 
 .relationList {
   display: flex;
   flex-wrap: wrap;
-  gap: $space-1 $space-3;
+  gap: 2px $space-4;
 }
 
 .relationButton {
@@ -494,21 +551,27 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 // ---- List view ---------------------------------------------------------------------------------
 
 .list {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
+  @include surface;
+  min-width: 0;
 }
 
 .listTopic {
-  padding: $space-4 $space-5;
-  @include surface;
+  padding: $space-5 $space-6;
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+
+  @include down(sm) {
+    padding: $space-4;
+  }
 }
 
 .listTopicTitle {
   display: flex;
   align-items: center;
-  gap: $space-2;
-  margin-bottom: $space-2;
+  gap: $space-3;
+  margin-bottom: $space-3;
 }
 
 .listTopicButton {
@@ -516,10 +579,10 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
   border: 0;
   background: none;
   color: $ink-800;
-  font-family: $font-display;
   font-size: $text-md;
-  font-weight: $weight-semibold;
-  text-align: left;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+  text-align: start;
   cursor: pointer;
   @include focus-visible;
 
@@ -529,17 +592,23 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 }
 
 .listCount {
+  flex-shrink: 0;
   margin-left: auto;
-  font-size: $text-xs;
+  font-size: $text-sm;
+  font-weight: $weight-regular;
   color: $text-muted;
 }
 
 .listTerms {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
-  font-size: $text-sm;
-  line-height: $leading-normal;
+  gap: $space-3;
+  max-width: 76ch;
+  padding-inline-start: 22px; // under the title, after the dot
+
+  @include down(sm) {
+    padding-inline-start: 0;
+  }
 }
 
 .listTerm {
@@ -549,6 +618,7 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
   color: $ink-800;
   font: inherit;
   font-weight: $weight-semibold;
+  text-align: start;
   cursor: pointer;
   @include focus-visible;
 
@@ -563,12 +633,9 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
 }
 
 .listLinks {
-  color: $text-subtle;
-  font-size: $text-xs;
-
-  .relationButton {
-    font-size: $text-xs;
-  }
+  display: block;
+  color: $text-muted;
+  font-size: $text-sm;
 }
 
 .listMatch {
@@ -576,18 +643,19 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
   padding: 0 $space-2;
   border-radius: $radius-sm;
   background: $accent-100;
+  box-shadow: 0 0 0 $space-1 $accent-100;
 }
 
 .footnote {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: $space-1;
-  font-size: $text-xs;
+  gap: $space-2;
+  font-size: $text-sm;
   color: $text-muted;
 
   svg {
-    width: 14px;
-    height: 14px;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
   }
 }

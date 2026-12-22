@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, FileDown, Printer } from 'lucide-react';
+import { ChevronDown, FileDown, Printer } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
@@ -13,6 +13,7 @@ import { listExamQuestions } from '@/services/examQuestions.service';
 import { downloadNotesMarkdown, listTopicNotes } from '@/services/notes.service';
 import { getErrorMessage } from '@/utils/errors';
 import { PrintDocument } from '@/sections/PrintView/PrintDocument';
+import { PrintShell } from '@/sections/PrintView/PrintShell';
 import { t, Trans, useT } from '@/i18n';
 import styles from './Print.module.scss';
 
@@ -40,6 +41,8 @@ export default function Print() {
   const toast = useToast();
   const [params, setParams] = useSearchParams();
   const [downloading, setDownloading] = useState(false);
+  // The topics are open where they fit beside the paper.
+  const [topicsOpen] = useState(() => window.matchMedia('(min-width: 1024px)').matches);
   const options = useMemo(
     () => Object.fromEntries(OPTIONS.map((o) => [o.id, flag(params, o.id, o.initial)])),
     [params],
@@ -114,70 +117,74 @@ export default function Print() {
     }
   };
 
+  const settings = (
+    <>
+      <fieldset className={styles.fieldset}>
+        <legend>{t('common.include')}</legend>
+        {OPTIONS.map((option) => (
+          <label key={option.id} className={styles.check}>
+            <input
+              type="checkbox"
+              checked={options[option.id]}
+              disabled={option.id === 'answers' && !options.questions}
+              onChange={(event) => setOption(option.id, event.target.checked)}
+            />
+            <span>{option.label}</span>
+          </label>
+        ))}
+      </fieldset>
+      <details className={styles.topicPicker} open={topicsOpen}>
+        <summary>
+          <span>{selected.length ? t('print.topicsSome', { shown: shownTopics.length, total: topics.length }) : t('print.topicsAll', { count: topics.length })}</span>
+          <ChevronDown aria-hidden="true" />
+        </summary>
+        <div className={styles.topicChecks}>
+          {topics.map((topic, index) => (
+            <label key={topic.id} className={styles.check}>
+              <input type="checkbox" checked={!selected.length || selected.includes(topic.id)} onChange={() => toggleTopic(topic.id, allIds)} />
+              <span>
+                {index + 1}. {topic.title}
+              </span>
+            </label>
+          ))}
+        </div>
+      </details>
+      <p className={styles.tip}>{t('print.tip')}</p>
+    </>
+  );
+
   return (
-    <div className={styles.page}>
+    <>
       {/* Running page header and page numbers (Chrome / Edge print margin boxes). */}
       <style>{`@page { size: A4; margin: 18mm 16mm 18mm; @top-left { content: ${cssString(subject.name)}; font: 9pt sans-serif; color: #555; } @bottom-right { content: counter(page) " / " counter(pages); font: 9pt sans-serif; color: #555; } }`}</style>
-
-      <header className={styles.toolbar} aria-label={t('print.options')}>
-        <div className={styles.toolbarRow}>
-          <Button to={`/subjects/${subjectId}?tab=notes`} variant="ghost" size="sm" icon={ArrowLeft}>
-            {t('print.backToNotes')}
-          </Button>
-          <div className={styles.toolbarActions}>
+      <PrintShell
+        backTo={`/subjects/${subjectId}?tab=notes`}
+        backLabel={t('print.backToNotes')}
+        title={t('print.docTitle', { subject: subject.name })}
+        titleAs="p"
+        actions={
+          <>
             <Button variant="secondary" size="sm" icon={FileDown} onClick={download} loading={downloading}>
               {t('print.downloadMarkdown')}
             </Button>
             <Button size="sm" icon={Printer} onClick={() => window.print()} disabled={!shownTopics.length}>
               {t('common.printSavePdf')}
             </Button>
-          </div>
+          </>
+        }
+        panelLabel={t('print.options')}
+        settings={settings}
+      >
+        <div className={styles.sheet}>
+          {shownTopics.length ? (
+            <PrintDocument {...state.data} topics={shownTopics} allTopics={topics} options={options} />
+          ) : (
+            <p className={styles.empty}>
+              <Trans k="print.chooseTopic" components={{ link: <Link to={`/subjects/${subjectId}?tab=notes`} /> }} />
+            </p>
+          )}
         </div>
-        <div className={styles.options}>
-          <fieldset className={styles.fieldset}>
-            <legend>{t('common.include')}</legend>
-            {OPTIONS.map((option) => (
-              <label key={option.id} className={styles.check}>
-                <input
-                  type="checkbox"
-                  checked={options[option.id]}
-                  disabled={option.id === 'answers' && !options.questions}
-                  onChange={(event) => setOption(option.id, event.target.checked)}
-                />
-                <span>{option.label}</span>
-              </label>
-            ))}
-          </fieldset>
-          <details className={styles.topicPicker}>
-            <summary>
-              {selected.length ? t('print.topicsSome', { shown: shownTopics.length, total: topics.length }) : t('print.topicsAll', { count: topics.length })}
-            </summary>
-            <div className={styles.topicChecks}>
-              {topics.map((topic, index) => (
-                <label key={topic.id} className={styles.check}>
-                  <input type="checkbox" checked={!selected.length || selected.includes(topic.id)} onChange={() => toggleTopic(topic.id, allIds)} />
-                  <span>
-                    {index + 1}. {topic.title}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </details>
-        </div>
-        <p className={styles.tip}>
-          {t('print.tip')}
-        </p>
-      </header>
-
-      <main id="main" className={styles.sheet}>
-        {shownTopics.length ? (
-          <PrintDocument {...state.data} topics={shownTopics} allTopics={topics} options={options} />
-        ) : (
-          <p className={styles.empty}>
-            <Trans k="print.chooseTopic" components={{ link: <Link to={`/subjects/${subjectId}?tab=notes`} /> }} />
-          </p>
-        )}
-      </main>
-    </div>
+      </PrintShell>
+    </>
   );
 }

@@ -72,6 +72,7 @@ export default {
     PARSE_FAILED: 'Šio failo nuskaityti nepavyko. Jis gali būti sugadintas arba apsaugotas slaptažodžiu.',
     PLAN_CHANGED: 'Mokymosi planas sugeneruotas iš naujo. Įkelkite jį iš naujo, kad matytumėte naujas užduotis.',
     QUESTION_CLOSED: 'Šio klausimo laikas baigėsi.',
+    QUESTION_NOT_COVERED: 'Jūsų skaidrėse šio klausimo nėra, todėl atsakymo nėra su kuo palyginti. Įkelkite trūkstamas skaidres arba paklauskite dėstytojo, kur ši tema buvo nagrinėta.',
     RESET_LINK_INVALID: 'Ši atkūrimo nuoroda neteisinga arba nebegalioja. Paprašykite naujos.',
     ROOM_FINISHED: 'Ši viktorina jau baigėsi.',
     ROOM_FULL: 'Šis viktorinos kambarys pilnas.',

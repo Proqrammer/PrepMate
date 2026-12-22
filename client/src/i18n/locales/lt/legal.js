@@ -1,6 +1,6 @@
 export default {
   page: {
-    translation: 'Tai vertimas. Jei jis skiriasi nuo versijos anglų kalba, galioja versija anglų kalba. Ją galite perskaityti pakeitę kalbą puslapio apačioje.',
+    translation: 'Tai vertimas. Jei jis skiriasi nuo versijos anglų kalba, galioja versija anglų kalba. Ją galite perskaityti pakeitę kalbą paskyros puslapyje arba, jei nesate prisijungę, puslapio viršuje.',
     updated: 'Paskutinį kartą atnaujinta: {date}',
     print: 'Spausdinti arba išsaugoti kaip PDF',
     contents: 'Turinys',
@@ -12,12 +12,12 @@ export default {
     engineLocal: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
     engineOllama: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį ir vietinį „Ollama“ modelį operatoriaus kompiuteryje. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
     cookies: {
-      local: 'Vietinė saugykla: apipavidalinimas ir sąsajos kalba, žyma, kad esate prisijungę, nustatymų kopija, susikaupimo laikmačio ir priminimo būsena bei susikaupimo etapai, laukiantys išsiuntimo, kol nesate prisijungę prie interneto.',
+      local: 'Vietinė saugykla: apipavidalinimas ir sąsajos kalba, žyma, kad esate prisijungę, nustatymų kopija, susikaupimo laikmačio ir priminimo būsena, susikaupimo etapai, laukiantys išsiuntimo, kol nesate prisijungę prie interneto, ir dar neišsaugoti atsakymai.',
       title: 'Slapukai ir saugykla jūsų naršyklėje',
       intro: '„PrepMate“ naudoja vieną slapuką ir jūsų naršyklės vietinę saugyklą. Abu būtini programai veikti.',
       refresh: '<code>refreshToken</code>: leidžia likti prisijungus iki 7 dienų. Jis siunčiamas tik mūsų prisijungimo adresams ir jo negali perskaityti scenarijai.',
       offline: 'Atmintinė darbui be interneto: jūsų atverti puslapiai ir mokymosi duomenys, kad galėtumėte skaityti be ryšio. Ji saugoma kiekvienai paskyrai atskirai ir pašalinama atsijungus.',
-      noBanner: 'Nenaudojame analitikos, reklamos ar sekimo slapukų. Pagal ES taisykles saugyklai, būtinai jūsų prašomai paslaugai teikti, sutikimo nereikia, todėl „PrepMate“ nerodo slapukų juostos.',
+      noBanner: 'Nenaudojame reklamos ar sekimo slapukų. Pagal ES taisykles saugyklai, būtinai jūsų prašomai paslaugai teikti, sutikimo nereikia, todėl „PrepMate“ nerodo slapukų juostos.',
     },
     who: {
       title: 'Kas valdo „PrepMate“',
@@ -28,7 +28,7 @@ export default {
       title: 'Trumpai',
       collect: 'Renkame tai, ko reikia programai veikti: jūsų paskyrą, įkeltos medžiagos tekstą ir tai, ką darote mokydamiesi.',
       files: 'Įkelti failai ištrinami, kai tik išgaunamas jų tekstas ir skaidrių paveikslėliai. Saugomi tik jie, ir juos matote tik jūs.',
-      noSelling: 'Neparduodame jūsų duomenų, nerodome reklamos ir nenaudojame analitikos ar sekimo priemonių.',
+      noSelling: 'Neparduodame jūsų duomenų, nerodome reklamos ir nenaudojame išorinių sekimo priemonių.',
       noAi: 'Pagal numatymą jokia dirbtinio intelekto įmonė jūsų medžiagos nemato. „PrepMate“ ją analizuoja savo varikliu mūsų serveryje.',
       delete: 'Ištrynus paskyrą, jūsų duomenys ištrinami iš karto.',
     },
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Jūsų mokymosi veikla',
-        text: 'Jūsų atsakymai ir balai bandomuosiuose egzaminuose bei praktikoje, kortelių pakartojimai, mokymosi plano žymos, susikaupimo laikmačio etapai, jūsų atsakymai į egzamino klausimus, pakeitimai, asmeninės pastabos ir paryškinimai. „PrepMate“ juos naudoja pažangai ir silpnoms temoms rodyti.',
+        text: 'Jūsų atsakymai ir balai bandomuosiuose egzaminuose bei praktikoje, kortelių pakartojimai, mokymosi plano žymos, susikaupimo laikmačio etapai, jūsų atsakymai į egzamino klausimus, pakeitimai, asmeninės pastabos ir paryškinimai. „PrepMate“ juos naudoja tam, kad parodytų, į ką jau galite atsakyti, ir grąžintų tai, ko neprisiminėte. Be to, savo duomenų bazėje pažymi penkių įvykių dieną: baigtas parengimas, pirmas atsakymas, užbaigta diena, grįžimas kitą dieną ir pasidalytas sąrašas. Šie įrašai rodo, ar programa padeda; juose nėra jūsų tekstų ir jie niekam neperduodami.',
       },
       settings: {
         title: 'Nustatymai',
@@ -82,7 +82,7 @@ export default {
     notDo: {
       title: 'Ko nedarome',
       selling: 'Neparduodame ir nenuomojame jūsų duomenų, nesidalijame jais rinkodaros tikslais.',
-      tracking: 'Nėra reklamos, analitikos, sekimo pikselių ir socialinių tinklų įskiepių. Šriftai ir scenarijai įkeliami iš mūsų pačių serverio.',
+      tracking: 'Nėra reklamos, išorinių analitikos paslaugų, sekimo pikselių ir socialinių tinklų įskiepių. Šriftai ir scenarijai įkeliami iš mūsų pačių serverio.',
       automated: 'Automatizuotomis priemonėmis nepriimame dėl jūsų sprendimų, turinčių teisinių ar panašiai reikšmingų pasekmių. Bandomųjų egzaminų balai yra tik apytikriai, skirti mokytis.',
       training: 'Nenaudojame jūsų medžiagos dirbtinio intelekto modeliams mokyti.',
     },
@@ -161,7 +161,7 @@ export default {
       title: 'Jūsų medžiaga ir autorių teisės',
       allowed: 'Paskaitų skaidrės, knygos ir užrašai paprastai priklauso jų autoriams. Įkelkite tik tą medžiagą, kurią turite teisę naudoti, pavyzdžiui, savo užrašus arba failus, kuriuos universitetas davė jūsų kursui, ir naudokite juos tik savo mokymuisi. Jei nesate tikri, paklauskite dėstytojo.',
       rights: 'Visos teisės į tai, ką įkeliate, lieka jums. Jūs leidžiate mums tai saugoti ir apdoroti tik tam, kad „PrepMate“ veiktų jums: išgauti tekstą, sudaryti mokymosi rinkinį ir jums jį parodyti. Jūsų medžiaga ir iš jos paimtas tekstas lieka privatūs jūsų paskyroje. Jų neskelbiame, nebendriname su kitais naudotojais ir nenaudojame niekam kitam.',
-      sharing: 'Mokymosi grupėje galite bendrinti klausimų rinkinius. Bendrinamame rinkinyje yra jūsų pasirinktų sugeneruotų klausimų, pavyzdinių atsakymų ir atsakymų planų kopijos, bet niekada pati medžiaga. Pavyzdiniuose atsakymuose gali būti jūsų medžiagos citatų, todėl dalykitės tik tuo, kuo turite teisę dalytis.',
+      sharing: 'Mokymosi grupėje galite bendrinti klausimų rinkinius. Bendrinamame rinkinyje yra jūsų pasirinktų sugeneruotų klausimų, pavyzdinių atsakymų ir atsakymų planų kopijos, bet niekada pati medžiaga. Pavyzdiniuose atsakymuose gali būti jūsų medžiagos citatų, todėl dalykitės tik tuo, kuo turite teisę dalytis. Dalyko klausimų sąrašu galite pasidalyti ir nuoroda: kiekvienas, turintis nuorodą, mato dalyko pavadinimą, klausimus ir skaidrių numerius, bet ne jūsų vardą, failus ar atsakymus. Nuorodą galite bet kada išjungti.',
       report: 'Jei manote, kad kas nors „PrepMate“ pažeidžia jūsų autorių teises, rašykite {mail} ir nurodykite, kas tai, kur tai rodoma ir kodėl teisės priklauso jums. Greitai peržiūrėsime ir pašalinsime teises pažeidžiantį turinį.',
     },
     use: {

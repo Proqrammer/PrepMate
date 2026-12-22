@@ -1,116 +1,60 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-.page {
-  min-height: 100vh;
-  background: $surface-sunken;
-
-  @media print {
-    min-height: 0;
-    background: #fff;
-  }
-}
-
-.toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-3 $space-4;
-  border-bottom: 1px solid $border;
-  background: $surface;
-  box-shadow: $shadow-sm;
-
-  @media print {
-    display: none;
-  }
-}
-
-.toolbarRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-2 $space-4;
-}
-
-.heading {
-  flex: 1 1 200px;
-  min-width: 0;
-  font-family: $font-display;
-  font-size: $text-lg;
-  font-weight: $weight-semibold;
-  color: $ink-800;
-  @include truncate;
-}
-
+// ── Settings ────────────────────────────────────────────────────────────────
 .options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-3 $space-6;
-}
-
-.layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-5;
-  padding: $space-5 $space-4 $space-12;
-
-  @include up(lg) {
-    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  @media print {
-    display: block;
-    padding: 0;
-  }
-}
-
-.panel {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-4;
-  @include surface;
-
-  @include up(lg) {
-    position: sticky;
-    top: calc(#{$space-4} + 120px);
-    max-height: calc(100vh - 150px);
-    overflow-y: auto;
-  }
-
-  @media print {
-    display: none;
-  }
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: $space-4;
 }
 
 .summary {
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
   font-size: $text-sm;
   color: $text;
 }
 
 .hint {
   font-size: $text-xs;
-  color: $text-muted;
   line-height: $leading-normal;
+  color: $text-muted;
 }
 
+.reset {
+  align-self: center;
+
+  @include up(lg) {
+    align-self: flex-start;
+  }
+}
+
+// ── Topics and items to choose ──────────────────────────────────────────────
 .topicList,
 .items {
+  display: flex;
+  flex-direction: column;
   margin: 0;
+  padding: 0;
   list-style: none;
 }
 
-.topicList {
-  padding: 0;
+.topicRow + .topicRow {
+  border-top: 1px solid $border;
 }
 
 .topicSummary {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 44px;
+  padding: $space-1 0;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  font-size: $text-sm;
   list-style: none;
+  @include focus-visible;
 
   &::-webkit-details-marker {
     display: none;
@@ -120,45 +64,24 @@
   &::after {
     content: '';
     flex: none;
-    width: 6px;
-    height: 6px;
-    margin: 0 2px 0 4px;
+    width: 7px;
+    height: 7px;
+    margin: 0 $space-1;
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
-    color: $text-subtle;
+    color: $text-muted;
     transform: rotate(-45deg);
-    transition: transform $duration-fast;
+    @include transition(transform);
   }
 
   details[open] > &::after {
     transform: rotate(45deg);
   }
-}
-
-.topicList {
-  display: flex;
-  flex-direction: column;
-  border-top: 1px solid $border;
-}
-
-.topicRow {
-  border-bottom: 1px solid $border;
-}
-
-.topicSummary {
-  display: flex;
-  align-items: center;
-  gap: $space-2;
-  min-height: 40px;
-  padding: $space-1 0;
-  cursor: pointer;
-  font-size: $text-sm;
-  @include focus-visible;
 
   input {
     flex: none;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     accent-color: $primary-600;
   }
 }
@@ -167,8 +90,9 @@
   flex: 1;
   min-width: 0;
   font-weight: $weight-semibold;
+  line-height: $leading-tight;
   color: $ink-800;
-  @include truncate;
+  @include line-clamp(3);
 }
 
 .weakTag {
@@ -189,32 +113,33 @@
 }
 
 .items {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0 0 $space-3 $space-5;
+  padding: 0 0 $space-3 $space-6;
 }
 
 .item {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1fr) auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
   gap: $space-2;
   align-items: start;
-  padding: 3px 0;
+  padding: $space-2 0;
   font-size: $text-xs;
   color: $text;
   cursor: pointer;
 
+  @include down(lg) {
+    min-height: 44px;
+  }
+
   input {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     margin-top: 2px;
     accent-color: $primary-600;
   }
 }
 
 .itemOff .itemText {
-  color: $text-subtle;
+  color: $text-muted;
   text-decoration: line-through;
 }
 
@@ -228,9 +153,9 @@
 }
 
 .state {
-  padding: 0 $space-1;
+  padding: 0 $space-2;
   border-radius: $radius-sm;
-  font-size: 0.6875rem;
+  font-size: $text-xs;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -246,11 +171,11 @@
 }
 
 .stateOff {
-  color: $text-subtle;
+  color: $text-muted;
 }
 
+// ── Paper ───────────────────────────────────────────────────────────────────
 .preview {
-  min-width: 0;
   overflow: hidden;
 
   @media print {
@@ -273,7 +198,6 @@
   }
 }
 
-.empty,
 .errorPage {
   padding: $space-12 $space-4;
 }

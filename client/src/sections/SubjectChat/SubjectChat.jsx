@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MessageCircleQuestion, SendHorizontal, Trash2 } from 'lucide-react';
+import { ArrowRight, Info, SendHorizontal, Trash2 } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { Input } from '@/components/Input/Input';
@@ -12,6 +12,7 @@ import { askSubject } from '@/services/chat.service';
 import { chatKey } from '@/pwa/offlineData';
 import { getErrorMessage } from '@/utils/errors';
 import { readJSON, writeJSON } from '@/utils/storage';
+import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
 import styles from './SubjectChat.module.scss';
 
@@ -25,7 +26,7 @@ function Reply({ reply }) {
       {reply.answer ? <Markdown>{reply.answer}</Markdown> : <p>{reply.found ? t('chat.places') : t('chat.notFound')}</p>}
       {reply.sources.length > 0 && (
         <div className={styles.sources}>
-          <h4>{t('chat.fromMaterials')}</h4>
+          <h3>{t('chat.fromMaterials')}</h3>
           <ul role="list">
             {reply.sources.map((source) => (
               <li key={`${source.material}-${source.number}`}>
@@ -39,7 +40,12 @@ function Reply({ reply }) {
           </ul>
         </div>
       )}
-      {reply.mode === 'passages' && <p className={styles.small}>{t('chat.noAi')}</p>}
+      {reply.mode === 'passages' && (
+        <p className={styles.small}>
+          <Info aria-hidden="true" />
+          {t('chat.noAi')}
+        </p>
+      )}
     </>
   );
 }
@@ -98,18 +104,26 @@ export function SubjectChat({ subjectId, topics }) {
   return (
     <div className={styles.wrap}>
       <header className={styles.head}>
-        <h2>{t('chat.title')}</h2>
-        <p>{t('chat.intro')}</p>
+        <div>
+          <h2>{t('chat.title')}</h2>
+          <p>{t('chat.intro')}</p>
+        </div>
+        {turns.length > 0 && (
+          <Button variant="ghost" size="sm" icon={Trash2} className={styles.clear} onClick={() => store([])} disabled={Boolean(asking)}>
+            {t('chat.clear')}
+          </Button>
+        )}
       </header>
 
       {!turns.length && !asking && topics.length > 0 && (
         <div className={styles.examples}>
-          <p className={styles.small}>{t('chat.examples')}</p>
+          <h3>{t('chat.examples')}</h3>
           <ul role="list">
             {topics.slice(0, 4).map((topic) => (
               <li key={topic.id}>
                 <button type="button" onClick={() => ask(t('chat.explain', { title: topic.title }))}>
-                  {t('chat.explain', { title: topic.title })}
+                  <span>{t('chat.explain', { title: topic.title })}</span>
+                  <ArrowRight aria-hidden="true" />
                 </button>
               </li>
             ))}
@@ -143,13 +157,14 @@ export function SubjectChat({ subjectId, topics }) {
         </Callout>
       )}
 
-      <form className={styles.form} onSubmit={submit}>
+      <form className={cx(styles.form, turns.length > 0 && styles.formStays)} onSubmit={submit}>
         <Input
           label={t('chat.question')}
           hideLabel
           multiline
           rows={2}
           maxLength={500}
+          inputClassName={styles.field}
           value={question}
           placeholder={t('chat.placeholder')}
           onChange={(event) => setQuestion(event.target.value)}
@@ -157,31 +172,30 @@ export function SubjectChat({ subjectId, topics }) {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) submit(event);
           }}
         />
-        <Button type="submit" icon={SendHorizontal} disabled={question.trim().length < 2 || Boolean(asking)}>
-          {t('chat.ask')}
-        </Button>
+        <div className={styles.formBar}>
+          <SegmentedControl
+            className={styles.language}
+            legend={t('chat.answerIn')}
+            value={answerIn}
+            onChange={(value) => {
+              setAnswerIn(value);
+              writeJSON(LANGUAGE_KEY, value);
+            }}
+            options={[
+              { value: 'materials', label: t('chat.inMaterials') },
+              { value: 'question', label: t('chat.inQuestion') },
+            ]}
+          />
+          <Button type="submit" icon={SendHorizontal} disabled={question.trim().length < 2 || Boolean(asking)}>
+            {t('chat.ask')}
+          </Button>
+        </div>
       </form>
 
-      <SegmentedControl
-        legend={t('chat.answerIn')}
-        value={answerIn}
-        onChange={(value) => {
-          setAnswerIn(value);
-          writeJSON(LANGUAGE_KEY, value);
-        }}
-        options={[
-          { value: 'materials', label: t('chat.inMaterials') },
-          { value: 'question', label: t('chat.inQuestion') },
-        ]}
-      />
       <p className={styles.small}>
-        <MessageCircleQuestion aria-hidden="true" /> {answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
+        <Info aria-hidden="true" />
+        {answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
       </p>
-      {turns.length > 0 && (
-        <Button variant="ghost" size="sm" icon={Trash2} className={styles.clear} onClick={() => store([])} disabled={Boolean(asking)}>
-          {t('chat.clear')}
-        </Button>
-      )}
     </div>
   );
 }

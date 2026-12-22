@@ -19,7 +19,7 @@ export default {
   owner: 'Sahip',
   sharedSets: '{count} paylaşılan set',
   liveQuizzes: '{count} canlı yarışma',
-  eyebrow: 'Birlikte çalışın',
+  aboutLeaderboard: 'Bu hafta en çok kimin çalıştığını gösterir. Listede yalnızca bunu kendisi açan üyeler görünür.',
   intro: 'Alıştırma soruları paylaşın, canlı yarışmalar düzenleyin ve birbirinizi motive edin.',
   newGroup: 'Yeni grup',
   haveInvite: 'Davet kodunuz veya bağlantınız mı var?',

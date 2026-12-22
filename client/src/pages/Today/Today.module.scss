@@ -1,0 +1,237 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// End of the day (the sheet itself comes from sections/Recall) and the first step without questions.
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+  padding: $space-6 $space-5;
+
+  @include up(sm) {
+    padding: $space-8;
+  }
+}
+
+.text {
+  display: grid;
+  justify-items: center;
+  gap: $space-3;
+  color: $text-muted;
+  text-align: center;
+
+  @include up(md) {
+    justify-items: start;
+    text-align: left;
+  }
+}
+
+.title {
+  @include display-heading(clamp(1.5rem, 1.2rem + 1.2vw, #{$text-2xl}));
+  overflow-wrap: anywhere;
+
+  &:focus {
+    outline: none; // gets the focus from code only, to be read aloud
+  }
+}
+
+.action {
+  justify-self: center;
+  margin-top: $space-2;
+
+  @include up(md) {
+    justify-self: start;
+  }
+}
+
+.soft {
+  color: $text-muted;
+  font-size: $text-sm;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.problem {
+  color: $danger-700;
+}
+
+.rows {
+  border-top: 1px solid $border;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0 $space-3;
+    align-items: center;
+    padding: $space-2 0;
+    border-bottom: 1px solid $border;
+
+    @include up(sm) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: $text;
+    font-weight: $weight-semibold;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      color: $primary-600;
+      text-decoration: underline;
+    }
+  }
+}
+
+.result {
+  grid-column: 2;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  @include up(sm) {
+    grid-column: auto;
+  }
+}
+
+.good {
+  color: $primary-600;
+  font-weight: $weight-semibold;
+}
+
+.plan {
+  display: grid;
+  gap: $space-3;
+
+  h3 {
+    font-size: $text-lg;
+  }
+}
+
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: $space-3;
+}
+
+.time {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 56px;
+  padding: $space-2 $space-4;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface;
+  color: $text;
+  font-weight: $weight-semibold;
+  text-align: left;
+  @include transition(background-color, border-color);
+
+  svg {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: $text-muted;
+  }
+
+  &:hover {
+    background: $overlay-hover;
+  }
+
+  &[aria-pressed='true'] {
+    border-color: $primary-600;
+    background: $primary-100;
+    color: $primary-700;
+
+    svg {
+      color: inherit;
+    }
+  }
+}
+
+// ---- First step -----------------------------------------------------------
+
+.first {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: $space-6;
+  width: 100%;
+  max-width: $container-narrow;
+  margin-inline: auto;
+  padding: $space-10 $space-5;
+  @include surface;
+
+  .text {
+    justify-items: center;
+    max-width: 52ch;
+    text-align: center;
+  }
+
+  @include up(md) {
+    padding: $space-12 $space-10;
+  }
+}
+
+.boxes {
+  display: inline-flex;
+  gap: $space-3;
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: 2px solid $border-strong;
+    border-radius: $radius-md;
+    color: $text-subtle;
+    font-size: $text-lg;
+    font-weight: $weight-bold;
+  }
+}
+
+.courses {
+  width: 100%;
+  border-top: 1px solid $border;
+
+  li {
+    border-bottom: 1px solid $border;
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: $space-4;
+    align-items: center;
+    min-height: 64px;
+    padding: $space-2 $space-3;
+    color: $ink-800;
+    font-weight: $weight-semibold;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+      background: $overlay-hover;
+    }
+
+    svg {
+      width: 20px;
+      height: 20px;
+      color: $text-subtle;
+    }
+  }
+}
+
+.spine {
+  width: 26px;
+  height: 34px;
+  border-radius: 2px 5px 5px 2px;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 5px, transparent 5px) $subject-cover;
+}

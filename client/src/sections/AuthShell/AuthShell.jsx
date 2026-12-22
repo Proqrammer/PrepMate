@@ -1,4 +1,5 @@
 import { BookOpen, GraduationCap, ShieldCheck, Target } from 'lucide-react';
+import { cx } from '@/utils/cx';
 import { t, useT } from '@/i18n';
 import styles from './AuthShell.module.scss';
 
@@ -8,28 +9,24 @@ const POINTS = [
   { icon: Target, get title() { return t('landing.features.track.title'); }, get text() { return t('landing.features.track.text'); } },
 ];
 
-/** Login, registration and password pages: the form, and from lg up a panel that says what PrepMate does. */
-export function AuthShell({ title, subtitle, children, footer }) {
+/**
+ * Login, registration and password pages: an open notebook. The form is the page; from lg up the cover next to
+ * it says what PrepMate does. `icon` and `tone` (ok | bad) show the result of a link above the title.
+ */
+export function AuthShell({ title, subtitle, icon: Icon, tone, children, footer }) {
   const t = useT();
   return (
     <div className={styles.page}>
-      <div className={styles.frame}>
-        <div className={styles.main}>
-          <div className={styles.head}>
-            <h1 className={styles.title}>{title}</h1>
-            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+      <div className={styles.book} data-subject="1">
+        <aside className={styles.cover}>
+          <div>
+            <p className={styles.coverTitle}>{t('landing.inside.title')}</p>
+            <p className={styles.coverText}>{t('landing.inside.text')}</p>
           </div>
-          {children}
-          {footer && <div className={styles.footer}>{footer}</div>}
-        </div>
-        <aside className={styles.aside}>
-          <p className={styles.asideTitle}>{t('landing.features.title')}</p>
           <ul className={styles.points} role="list">
-            {POINTS.map(({ icon: Icon, title: name, text }) => (
+            {POINTS.map(({ icon: PointIcon, title: name, text }) => (
               <li key={name}>
-                <span className={styles.pointIcon} aria-hidden="true">
-                  <Icon />
-                </span>
+                <PointIcon aria-hidden="true" />
                 <div>
                   <p className={styles.pointTitle}>{name}</p>
                   <p>{text}</p>
@@ -42,6 +39,20 @@ export function AuthShell({ title, subtitle, children, footer }) {
             {t('landing.privacy.title')}
           </p>
         </aside>
+
+        <div className={styles.main}>
+          <div className={styles.head}>
+            {Icon && (
+              <span className={cx(styles.result, styles[tone])} aria-hidden="true">
+                <Icon />
+              </span>
+            )}
+            <h1 className={styles.title}>{title}</h1>
+            {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+          </div>
+          {children}
+          {footer && <div className={styles.footer}>{footer}</div>}
+        </div>
       </div>
     </div>
   );

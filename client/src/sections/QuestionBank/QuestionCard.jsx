@@ -1,9 +1,9 @@
 import { memo, useId, useMemo, useState } from 'react';
 import { Check, ChevronDown, CircleCheck, CircleX, RotateCcw } from 'lucide-react';
-import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Markdown } from '@/components/Markdown/Markdown';
 import { recordAttempt } from '@/services/progress.service';
+import { AnswerOptions } from '@/sections/MockExamRunner/AnswerOptions';
 import { cx } from '@/utils/cx';
 import { SelfCheck } from './SelfCheck';
 import { ReadAloudControls } from '@/components/ReadAloud/ReadAloudControls'; // R3-B
@@ -12,8 +12,6 @@ import readAloudStyles from '@/components/ReadAloud/CardReadAloud.module.scss';
 import { useT } from '@/i18n';
 import styles from './QuestionBank.module.scss';
 
-const LIKELIHOOD_TONE = { high: 'accent', medium: 'primary', low: 'neutral' };
-const DIFFICULTY_TONE = { easy: 'success', medium: 'warning', hard: 'danger' };
 const LETTERS = 'ABCDEF';
 
 function Answer({ question }) {
@@ -53,39 +51,14 @@ function McqBody({ question }) {
 
   return (
     <>
-      <fieldset className={styles.options} disabled={checked}>
-        <legend className="visually-hidden">{t('common.chooseOneAnswer')}</legend>
-        {question.options.map((option, index) => {
-          const isCorrect = checked && index === question.correctOptionIndex;
-          const isWrongPick = checked && index === selected && !isCorrect;
-          return (
-            <label
-              key={`${index}-${option}`}
-              className={cx(
-                styles.option,
-                selected === index && styles.optionSelected,
-                isCorrect && styles.optionCorrect,
-                isWrongPick && styles.optionWrong,
-              )}
-            >
-              <input
-                type="radio"
-                name={name}
-                value={index}
-                checked={selected === index}
-                onChange={() => setSelected(index)}
-                className={styles.radio}
-              />
-              <span className={styles.letter} aria-hidden="true">
-                {LETTERS[index]}
-              </span>
-              <span className={styles.optionText}>{option}</span>
-              {isCorrect && <CircleCheck className={styles.optionIcon} aria-label={t('common.correctAnswer')} />}
-              {isWrongPick && <CircleX className={styles.optionIcon} aria-label={t('questions.yourAnswerIncorrect')} />}
-            </label>
-          );
-        })}
-      </fieldset>
+      <AnswerOptions
+        options={question.options}
+        name={name}
+        legend={t('common.chooseOneAnswer')}
+        selected={selected}
+        correct={checked ? question.correctOptionIndex : null}
+        onSelect={checked ? undefined : setSelected}
+      />
 
       {checked ? (
         <div className={styles.result} aria-live="polite">
@@ -164,26 +137,40 @@ function OpenBody({ question }) {
   );
 }
 
-export const QuestionCard = memo(function QuestionCard({ question, number, topicTitle }) {
+/** One line of the question list. It opens to the options or the model answer. */
+export const QuestionCard = memo(function QuestionCard({ question, number, topicTitle, defaultOpen = false }) {
   const t = useT();
+  const bodyId = useId();
+  const [open, setOpen] = useState(defaultOpen);
+  // Built at the first opening and kept, so a chosen option is still there after closing.
+  const [opened, setOpened] = useState(defaultOpen);
   const isMcq = question.type === 'mcq' && question.options?.length > 0;
+
+  const toggle = () => {
+    setOpened(true);
+    setOpen((value) => !value);
+  };
+
   return (
-    <li id={`question-${question.id}`} className={styles.card}>
-      <div className={styles.cardMeta}>
-        <span className={styles.number}>{t('questions.short', { number })}</span>
-        <Badge tone={LIKELIHOOD_TONE[question.likelihood]} size="sm">
-          {t(`questions.likelihood.${question.likelihood}`)}
-        </Badge>
-        <Badge tone={DIFFICULTY_TONE[question.difficulty]} size="sm">
-          {t(`questions.difficulty.${question.difficulty}`)}
-        </Badge>
-        <Badge tone="neutral" size="sm">
-          {isMcq ? t('common.multipleChoice') : t('common.openQuestion')}
-        </Badge>
+    <li id={`question-${question.id}`} className={cx(styles.row, open && styles.rowOpen)}>
+      <h4 className={styles.rowTitle}>
+        <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={bodyId} onClick={toggle}>
+          <span className={styles.number}>
+            <span className="visually-hidden">{t('questions.short', { number })}</span>
+            <span aria-hidden="true">{number}</span>
+          </span>
+          <span className={styles.prompt}>{question.prompt}</span>
+          <ChevronDown className={styles.chevron} aria-hidden="true" />
+        </button>
+      </h4>
+      <p className={styles.facts}>
+        <span className={cx(styles.difficulty, styles[`difficulty-${question.difficulty}`])}>{t(`questions.difficulty.${question.difficulty}`)}</span>
+        <span>{isMcq ? t('common.multipleChoice') : t('common.openQuestion')}</span>
+        {topicTitle && <span>{topicTitle}</span>}
+      </p>
+      <div id={bodyId} hidden={!open} className={styles.body}>
+        {opened && (isMcq ? <McqBody question={question} /> : <OpenBody question={question} />)}
       </div>
-      <p className={styles.prompt}>{question.prompt}</p>
-      {topicTitle && <p className={styles.topic}>{topicTitle}</p>}
-      {isMcq ? <McqBody question={question} /> : <OpenBody question={question} />}
     </li>
   );
 });

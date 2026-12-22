@@ -11,6 +11,9 @@ const PROFILE_KEY = 'prepmate:offlineProfile';
 /** Questions and answers of one subject, kept on this device. */
 export const chatKey = (userId, subjectId) => `prepmate:chat:${userId}:${subjectId}`;
 
+/** An answer that is not saved yet, kept on this device. */
+export const recallDraftKey = (userId, questionId) => `prepmate:recall:${userId}:${questionId}`;
+
 const hasCaches = () => typeof window !== 'undefined' && 'caches' in window;
 
 /** Deletes cached API data of every user except `keepUserId` (all when omitted). */
@@ -47,6 +50,7 @@ export async function forgetUserData(userId) {
       removeKey(key);
     }
     for (const key of storedKeys(chatKey(userId, ''))) removeKey(key);
+    for (const key of storedKeys(recallDraftKey(userId, ''))) removeKey(key);
   }
   await clearOfflineData(null);
 }

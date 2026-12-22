@@ -6,7 +6,7 @@ export default {
   optIn: 'Beni bu grubun sıralama tablosunda göster. Üyeler bu hafta kaç alıştırma sorusu cevapladığınızı, ortalama puanınızı ve kaç bilgi kartı tekrar ettiğinizi görür; ne çalıştığınızı asla görmez.',
   loading: 'Sıralama tablosu yükleniyor…',
   failed: 'Sıralama tablosunu yükleyemedik',
-  empty: 'Sıralama tablosuna henüz kimse katılmadı. Varsayılan olarak kapalıdır; ilk siz olmak için yukarıdaki kutuyu işaretleyin.',
+  empty: 'Sıralama tablosuna henüz kimse katılmadı. Varsayılan olarak kapalıdır; ilk siz olmak için yukarıdan açın.',
   caption: 'Katılmayı seçen üyelerin haftalık çalışması',
   rank: 'Sıra',
   member: 'Üye',

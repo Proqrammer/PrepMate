@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Cpu, Languages, Pause, RefreshCw } from 'lucide-react';
+import { ChevronDown, Cpu, Languages, Pause, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
@@ -27,12 +27,14 @@ const RUN_TITLE = {
 /**
  * R3-C: a subject's local-AI card — status, progress ("Translating with local AI (3/15)"), Skip,
  * "Translate now" and the per-subject switches. `compact` (next to the study pack panel) hides the
- * switches. Renders nothing when the local AI is not used on this server and never was.
+ * switches; `collapsible` (above the notes) is one line that opens, so the text comes first.
+ * Renders nothing when the local AI is not used on this server and never was.
  */
-export function LocalAiSubjectPanel({ localAi, compact = false, className }) {
+export function LocalAiSubjectPanel({ localAi, compact = false, collapsible = false, className }) {
   const t = useT();
   const toast = useToast();
   const [busy, setBusy] = useState(null);
+  const [opened, setOpened] = useState(null); // null: open while it works
   const { info, active } = localAi;
   if (!localAi.visible || !info) return null;
   const { run, settings, state, enabled } = info;
@@ -57,23 +59,17 @@ export function LocalAiSubjectPanel({ localAi, compact = false, className }) {
   const nothingOn = !settings.translate && !settings.simple;
   const runLabel = run?.status === 'queued' ? t('localAi.panel.waiting') : serverText(run?.step) || t('generate.working');
 
-  return (
-    <section className={cx(styles.panel, compact && styles.compact, className)} aria-labelledby="local-ai-title" aria-busy={active}>
-      <div className={styles.head}>
-        <span className={styles.iconWrap} aria-hidden="true">
-          <Cpu />
-        </span>
-        <div className={styles.headText}>
-          <h2 id="local-ai-title" className={styles.title}>
-            <Trans k="localAi.panel.title" components={{ tag: <span className={styles.free} /> }} />
-          </h2>
-          <p className={styles.subtitle}>{t('localAi.panel.subtitle')}</p>
-        </div>
-        <Badge size="sm" tone={STATE_TONE[enabled ? state : 'off'] ?? 'neutral'}>
-          {stateText(enabled ? state : 'off')}
-        </Badge>
-      </div>
+  const badge = (
+    <Badge tone={STATE_TONE[enabled ? state : 'off'] ?? 'neutral'}>{stateText(enabled ? state : 'off')}</Badge>
+  );
+  const title = (
+    <h2 id="local-ai-title" className={styles.title}>
+      <Trans k="localAi.panel.title" components={{ tag: <span className={styles.free} /> }} />
+    </h2>
+  );
 
+  const body = (
+    <>
       {active ? (
         <div className={styles.progress}>
           <ProgressBar value={runPercent(run)} label={runLabel} tone="accent" valueText={t('localAi.panel.progress', { done: run.done, total: run.total, step: runLabel })} />
@@ -135,6 +131,43 @@ export function LocalAiSubjectPanel({ localAi, compact = false, className }) {
           </Button>
         </div>
       )}
+    </>
+  );
+
+  if (collapsible) {
+    const news = active ? runLabel : run?.status !== 'completed' && RUN_TITLE[run?.status];
+    return (
+      <section className={cx(styles.bar, className)} aria-labelledby="local-ai-title" aria-busy={active}>
+        <details open={opened ?? active} onToggle={(event) => event.currentTarget.open !== (opened ?? active) && setOpened(event.currentTarget.open)}>
+          <summary className={styles.barHead}>
+            <Cpu className={styles.barIcon} aria-hidden="true" />
+            {title}
+            {news && <span className={styles.news}>{news}</span>}
+            {badge}
+            <ChevronDown className={styles.barChevron} aria-hidden="true" />
+          </summary>
+          <div className={styles.barBody}>
+            <p className={styles.subtitle}>{t('localAi.panel.subtitle')}</p>
+            {body}
+          </div>
+        </details>
+      </section>
+    );
+  }
+
+  return (
+    <section className={cx(styles.panel, className)} aria-labelledby="local-ai-title" aria-busy={active}>
+      <div className={styles.head}>
+        <span className={styles.iconWrap} aria-hidden="true">
+          <Cpu />
+        </span>
+        <div className={styles.headText}>
+          {title}
+          <p className={styles.subtitle}>{t('localAi.panel.subtitle')}</p>
+        </div>
+        {badge}
+      </div>
+      {body}
     </section>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CircleCheck, CircleX, Send } from 'lucide-react';
+import { CircleCheck, Send, Unlink } from 'lucide-react';
 import { AuthShell } from '@/sections/AuthShell/AuthShell';
 import { Button } from '@/components/Button/Button';
 import { Spinner } from '@/components/Spinner/Spinner';
@@ -80,22 +80,15 @@ export default function VerifyEmail() {
 
   if (state.phase === 'done') {
     return (
-      <AuthShell title={state.emailChanged ? t('auth.verify.changed') : t('auth.verify.confirmed')}>
+      <AuthShell title={state.emailChanged ? t('auth.verify.changed') : t('auth.verify.confirmed')} icon={CircleCheck} tone="ok">
         <div className={styles.stack}>
-          <div className={`${styles.status} ${styles.ok}`} role="status">
-            <CircleCheck aria-hidden="true" />
-            <p>
-              {state.emailChanged ? (
-                <>
-                  <Trans k="auth.verify.changedText" values={{ email: state.email }} />
-                </>
-              ) : (
-                <>
-                  <Trans k="auth.verify.confirmedText" values={{ email: state.email }} />
-                </>
-              )}
-            </p>
-          </div>
+          <p className={styles.sent} role="status">
+            {state.emailChanged ? (
+              <Trans k="auth.verify.changedText" values={{ email: state.email }} />
+            ) : (
+              <Trans k="auth.verify.confirmedText" values={{ email: state.email }} />
+            )}
+          </p>
           {next}
         </div>
       </AuthShell>
@@ -114,9 +107,10 @@ export default function VerifyEmail() {
             ? state.message
             : t('auth.verify.invalidText')
       }
+      icon={alreadyDone ? CircleCheck : Unlink}
+      tone={alreadyDone ? 'ok' : 'bad'}
     >
       <div className={styles.stack}>
-        <div className={`${styles.status} ${alreadyDone ? styles.ok : styles.bad}`}>{alreadyDone ? <CircleCheck aria-hidden="true" /> : <CircleX aria-hidden="true" />}</div>
         {canResend && (
           <Button variant="secondary" size="lg" fullWidth icon={Send} loading={sending} onClick={resend}>
             {t('auth.verify.sendNew')}

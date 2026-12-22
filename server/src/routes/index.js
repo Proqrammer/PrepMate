@@ -17,6 +17,8 @@ import studyAidsRoutes from './studyAids.routes.js'; // R3-A
 import localAiRoutes from './localAi.routes.js'; // R3-C
 import speechRoutes from './speech.routes.js';
 import chatRoutes from './chat.routes.js';
+import recallRoutes from './recall.routes.js';
+import shareRoutes from './share.routes.js';
 
 const router = Router();
 
@@ -40,6 +42,8 @@ router.use(studyAidsRoutes); // R3-A: cheat sheet, concept map
 router.use(localAiRoutes); // R3-C: /local-ai/status|test, /subjects/:id/local-ai…, /subjects/:id/translations
 router.use(speechRoutes); // /speech, /speech/voices: natural voices for read-aloud
 router.use(chatRoutes); // /subjects/:id/chat: questions answered from the materials
+router.use(recallRoutes); // /recall/…, /subjects/:id/recall…: answering exam questions from memory
+router.use(shareRoutes); // /subjects/:id/share, public /shared-lists/<token>
 router.use('/admin', adminRoutes);
 
 export default router;

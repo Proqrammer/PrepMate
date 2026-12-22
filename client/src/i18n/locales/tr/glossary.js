@@ -1,4 +1,5 @@
 export default {
+  intro: 'Notlarınızdaki tüm temel terimler, alfabetik sırayla.',
   emptyTitle: 'Henüz temel terim yok',
   emptyText: 'Çalışma notlarınız oluşturulunca temel terimler burada görünür.',
   search: 'Sözlükte arayın',

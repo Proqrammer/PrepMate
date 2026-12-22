@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ListChecks, ListFilter } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { ListChecks, ListFilter, X } from 'lucide-react';
 import { Select } from '@/components/Select/Select';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -7,8 +8,10 @@ import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { useFetch } from '@/hooks/useAsync';
 import { listQuestions } from '@/services/content.service';
+import { cx } from '@/utils/cx';
 import { refId } from '@/utils/ids';
 import { QuestionCard } from './QuestionCard';
+import { ToolHead } from './ToolHead';
 import { t, useT } from '@/i18n';
 import styles from './QuestionBank.module.scss';
 
@@ -33,6 +36,8 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
   const fetcher = useCallback((signal) => listQuestions(subjectId, {}, { signal }), [subjectId]);
   const { data: questions, error, initialLoading, reload } = useFetch(fetcher);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [searchParams] = useSearchParams();
+  const linkedId = searchParams.get('question'); // from the search: this question is open at the start
 
   const topicTitles = useMemo(() => Object.fromEntries(topics.map((topic) => [topic.id, topic.title])), [topics]);
   const topicOrder = useMemo(() => Object.fromEntries(topics.map((topic) => [topic.id, topic.order])), [topics]);
@@ -57,6 +62,17 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
       );
   }, [questions, filters, topicOrder]);
 
+  // One part of the list for each likelihood; the numbers run through the whole list.
+  const groups = useMemo(() => {
+    const parts = new Map();
+    visible.forEach((question, index) => {
+      const likelihood = question.likelihood in LIKELIHOOD_ORDER ? question.likelihood : 'medium';
+      if (!parts.has(likelihood)) parts.set(likelihood, []);
+      parts.get(likelihood).push({ question, number: index + 1 });
+    });
+    return [...parts];
+  }, [visible]);
+
   const update = (field) => (event) => setFilters((current) => ({ ...current, [field]: event.target.value }));
   const filtered = filters.topicId || filters.type || filters.likelihood;
 
@@ -75,52 +91,61 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.filters} role="group" aria-label={t('questions.filters.label')}>
-        <ListFilter className={styles.filterIcon} aria-hidden="true" />
-        <Select label={t('common.topic')} hideLabel size="sm" options={topicOptions} value={filters.topicId} onChange={update('topicId')} />
-        <Select label={t('questions.filters.type')} hideLabel size="sm" options={TYPE_OPTIONS} value={filters.type} onChange={update('type')} />
-        <Select
-          label={t('questions.filters.likelihood')}
-          hideLabel
-          size="sm"
-          options={LIKELIHOOD_OPTIONS}
-          value={filters.likelihood}
-          onChange={update('likelihood')}
-        />
-        {filtered && (
-          <Button variant="ghost" size="sm" onClick={() => setFilters(EMPTY_FILTERS)}>
-            {t('common.clearFilters')}
-          </Button>
-        )}
-      </div>
+      <ToolHead title={t('header.questions')} text={t('questions.showing', { shown: visible.length, count: questions.length })} live />
 
-      <p className={styles.count} aria-live="polite">
-        {t('questions.showing', { shown: visible.length, count: questions.length })}
-      </p>
-
-      {visible.length === 0 ? (
-        <EmptyState
-          compact
-          icon={ListFilter}
-          title={t('questions.noneMatch')}
-          action={
-            <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
+      <div className={styles.listCard}>
+        <div className={styles.filters} role="group" aria-label={t('questions.filters.label')}>
+          <Select label={t('common.topic')} hideLabel size="sm" options={topicOptions} value={filters.topicId} onChange={update('topicId')} />
+          <Select label={t('questions.filters.type')} hideLabel size="sm" options={TYPE_OPTIONS} value={filters.type} onChange={update('type')} />
+          <Select
+            label={t('questions.filters.likelihood')}
+            hideLabel
+            size="sm"
+            options={LIKELIHOOD_OPTIONS}
+            value={filters.likelihood}
+            onChange={update('likelihood')}
+          />
+          {filtered && (
+            <Button variant="ghost" size="sm" icon={X} onClick={() => setFilters(EMPTY_FILTERS)}>
               {t('common.clearFilters')}
             </Button>
-          }
-        />
-      ) : (
-        <ol className={styles.list} role="list">
-          {visible.map((question, index) => (
-            <QuestionCard
-              key={question.id}
-              question={question}
-              number={index + 1}
-              topicTitle={topicTitles[refId(question.topic)]}
-            />
-          ))}
-        </ol>
-      )}
+          )}
+        </div>
+
+        {visible.length === 0 ? (
+          <EmptyState
+            compact
+            className={styles.noRows}
+            icon={ListFilter}
+            title={t('questions.noneMatch')}
+            action={
+              <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
+                {t('common.clearFilters')}
+              </Button>
+            }
+          />
+        ) : (
+          groups.map(([likelihood, items]) => (
+            <section key={likelihood} aria-labelledby={`questions-${likelihood}`}>
+              <h3 id={`questions-${likelihood}`} className={cx(styles.groupTitle, styles[`group-${likelihood}`])}>
+                {t(`questions.likelihood.${likelihood}`)}
+                <span>{t('units.questions', { count: items.length })}</span>
+              </h3>
+              <ol className={styles.list} role="list">
+                {items.map(({ question, number }) => (
+                  <QuestionCard
+                    key={question.id}
+                    question={question}
+                    number={number}
+                    topicTitle={topicTitles[refId(question.topic)]}
+                    defaultOpen={question.id === linkedId}
+                  />
+                ))}
+              </ol>
+            </section>
+          ))
+        )}
+      </div>
     </div>
   );
 }

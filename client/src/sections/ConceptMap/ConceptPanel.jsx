@@ -23,10 +23,10 @@ export function ConceptPanel({ node, graph, topicsById, onSelect, onClose }) {
     <section className={styles.panel} aria-labelledby="concept-panel-title" aria-live="polite">
       <header className={styles.panelHeader}>
         <div>
-          <p className={styles.panelKind}>{isTopic ? t('common.topic') : t('conceptMap.keyTerm')}</p>
           <h3 id="concept-panel-title" className={styles.panelTitle}>
             {node.label}
           </h3>
+          <p className={styles.panelKind}>{isTopic ? t('common.topic') : t('conceptMap.keyTerm')}</p>
         </div>
         <button type="button" className={styles.panelClose} onClick={onClose} aria-label={t('conceptMap.closeDetails')}>
           <X aria-hidden="true" />

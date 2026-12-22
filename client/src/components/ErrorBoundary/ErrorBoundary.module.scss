@@ -3,5 +3,8 @@
 
 .wrap {
   @include container($container-narrow);
+  display: grid;
+  align-content: center;
+  flex: 1;
   padding-block: $space-12;
 }

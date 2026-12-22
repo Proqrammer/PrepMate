@@ -1,4 +1,5 @@
 export default {
+  answerQuestions: 'Answer exam questions',
   loading: 'Loading subject…',
   notFoundTitle: 'Subject not found',
   notFoundText: 'It may have been deleted, or the link is not correct.',
@@ -25,7 +26,6 @@ export default {
     learn: 'Learn',
     practise: 'Practise',
     track: 'Plan and progress',
-    addFiles: 'Upload files and build your study pack',
   },
   loadingNotes: 'Loading your study notes…',
   notesFailed: 'We could not load your study notes',

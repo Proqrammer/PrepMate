@@ -70,6 +70,101 @@ const jsonBlock = (tag, value) => `<${tag}>\n${sanitizeUntrusted(JSON.stringify(
 // extract_outline (fast tier, one call per chunk)
 // ---------------------------------------------------------------------------
 
+const EXTRACT_OUTLINE_JSON_SCHEMA = Object.freeze({
+  type: 'object',
+  properties: {
+    topics: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          points: { type: 'array', items: { type: 'string' } },
+          terms: { type: 'array', items: { type: 'string' } },
+          emphasis: { type: 'string', enum: ['high', 'medium', 'low'] },
+          examHints: { type: 'array', items: { type: 'string' } },
+        },
+        required: ['title', 'points', 'terms', 'emphasis', 'examHints'],
+      },
+    },
+  },
+  required: ['topics'],
+});
+
+const MERGE_TOPICS_JSON_SCHEMA = Object.freeze({
+  type: 'object',
+  properties: {
+    topics: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          description: { type: 'string' },
+          chunkIndexes: { type: 'array', items: { type: 'integer' } },
+          emphasis: { type: 'string', enum: ['high', 'medium', 'low'] },
+        },
+        required: ['title', 'description', 'chunkIndexes', 'emphasis'],
+      },
+    },
+  },
+  required: ['topics'],
+});
+
+const TOPIC_NOTES_JSON_SCHEMA = Object.freeze({
+  type: 'object',
+  properties: {
+    summary: { type: 'string' },
+    explanation: { type: 'string' },
+    keyPoints: { type: 'array', items: { type: 'string' } },
+    keyTerms: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { term: { type: 'string' }, definition: { type: 'string' } },
+        required: ['term', 'definition'],
+      },
+    },
+    examples: { type: 'array', items: { type: 'string' } },
+    isSupplementary: { type: 'boolean' },
+    missingInfo: { type: 'string' },
+  },
+  required: ['summary', 'explanation', 'keyPoints', 'keyTerms', 'examples', 'isSupplementary', 'missingInfo'],
+});
+
+const TOPIC_QUESTIONS_JSON_SCHEMA = Object.freeze({
+  type: 'object',
+  properties: {
+    questions: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          type: { type: 'string', enum: ['mcq', 'open'] },
+          prompt: { type: 'string' },
+          options: { type: 'array', items: { type: 'string' } },
+          correctOptionIndex: { type: ['integer', 'null'] },
+          modelAnswer: { type: 'string' },
+          explanation: { type: 'string' },
+          difficulty: { type: 'string', enum: ['easy', 'medium', 'hard'] },
+          likelihood: { type: 'string', enum: ['high', 'medium', 'low'] },
+        },
+        required: ['type', 'prompt', 'options', 'correctOptionIndex', 'modelAnswer', 'explanation', 'difficulty', 'likelihood'],
+      },
+    },
+  },
+  required: ['questions'],
+});
+
+const GRADE_ANSWER_JSON_SCHEMA = Object.freeze({
+  type: 'object',
+  properties: {
+    score: { type: 'integer' },
+    feedback: { type: 'string' },
+  },
+  required: ['score', 'feedback'],
+});
+
 export const buildExtractOutlinePrompt = ({ subjectName, chunk, totalChunks }) => {
   const system = [
     'You are an expert university teaching assistant who analyses course materials to prepare students for exams.',
@@ -109,7 +204,7 @@ export const buildExtractOutlinePrompt = ({ subjectName, chunk, totalChunks }) =
     excerptBlock([{ chunkIndex: chunk.index, source: (chunk.materialNames || []).join(', '), text: chunk.text }]),
   ].join('\n');
 
-  return { task: 'extract_outline', system, prompt, tier: 'fast', maxTokens: 3000 };
+  return { task: 'extract_outline', system, prompt, tier: 'fast', maxTokens: 3000, schema: EXTRACT_OUTLINE_JSON_SCHEMA };
 };
 
 // ---------------------------------------------------------------------------
@@ -148,7 +243,7 @@ export const buildMergeTopicsPrompt = ({ subjectName, outlines, maxTopics = env.
     jsonBlock('outlines', outlines),
   ].join('\n');
 
-  return { task: 'merge_topics', system, prompt, tier: 'smart', maxTokens: 4000 };
+  return { task: 'merge_topics', system, prompt, tier: 'smart', maxTokens: 4000, schema: MERGE_TOPICS_JSON_SCHEMA };
 };
 
 // ---------------------------------------------------------------------------
@@ -182,7 +277,13 @@ export const buildTopicNotesPrompt = ({ subjectName, topic, excerpts, language }
     subjectLine(subjectName),
     languageLine(lang),
     '',
-    jsonBlock('topic', { title: topic.title, description: topic.description || '' }),
+    jsonBlock('topic', {
+      title: topic.title,
+      description: topic.description || '',
+      ...(topic.outlinePoints?.length ? { outlinePoints: topic.outlinePoints.slice(0, 12) } : {}),
+      ...(topic.outlineTerms?.length ? { keyTermsToInclude: topic.outlineTerms.slice(0, 15) } : {}),
+      ...(topic.examHints?.length ? { examHints: topic.examHints.slice(0, 6) } : {}),
+    }),
     '',
     'Task: write the revision notes for this topic.',
     '- "summary": 2-3 sentences.',
@@ -208,7 +309,7 @@ export const buildTopicNotesPrompt = ({ subjectName, topic, excerpts, language }
     excerptBlock(excerpts),
   ].join('\n');
 
-  return { task: 'topic_notes', system, prompt, tier: 'smart', maxTokens: 8000 };
+  return { task: 'topic_notes', system, prompt, tier: 'smart', maxTokens: 8000, schema: TOPIC_NOTES_JSON_SCHEMA };
 };
 
 // ---------------------------------------------------------------------------
@@ -277,7 +378,7 @@ export const buildTopicQuestionsPrompt = ({ subjectName, topic, notes, excerpts,
     excerptBlock(excerpts),
   ].join('\n');
 
-  return { task: 'topic_questions', system, prompt, tier: 'smart', maxTokens: 6000 };
+  return { task: 'topic_questions', system, prompt, tier: 'smart', maxTokens: 6000, schema: TOPIC_QUESTIONS_JSON_SCHEMA };
 };
 
 // ---------------------------------------------------------------------------
@@ -319,5 +420,5 @@ export const buildGradeAnswerPrompt = ({ question, answer, language }) => {
     JSON.stringify({ score: 7, feedback: '...' }),
   ].join('\n');
 
-  return { task: 'grade_answer', system, prompt, tier: 'smart', maxTokens: 1500 };
+  return { task: 'grade_answer', system, prompt, tier: 'smart', maxTokens: 1500, schema: GRADE_ANSWER_JSON_SCHEMA };
 };

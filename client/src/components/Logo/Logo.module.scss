@@ -3,16 +3,21 @@
 .logo {
   display: inline-flex;
   align-items: center;
-  gap: $space-2;
+  gap: 10px;
 }
 
 .mark {
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
 }
 
 .markBg {
   fill: $brand-mark;
+}
+
+.markSpine {
+  fill: rgb(0 0 0 / 0.26);
 }
 
 .markLetter {
@@ -24,9 +29,8 @@
 }
 
 .word {
-  font-family: $font-display;
   font-size: $text-lg;
-  font-weight: 650;
+  font-weight: $weight-bold;
   letter-spacing: -0.02em;
   color: $ink-800;
 }
@@ -34,6 +38,10 @@
 .inverted {
   .markBg {
     fill: $text-on-dark;
+  }
+
+  .markSpine {
+    fill: rgb(15 22 48 / 0.24);
   }
 
   .markLetter {

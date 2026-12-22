@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/useToast';
 import { cancelEmailChange, requestEmailChange, resendVerification } from '@/services/authEmail.service';
 import { getErrorCode, getErrorMessage, getErrorStatus, getFieldErrors } from '@/utils/errors';
 import { collectErrors, validateEmail } from '@/utils/validators';
+import { SettingRow } from '@/sections/AccountSettings/SettingsCard';
 import { Trans, useT } from '@/i18n';
 import styles from './AccountEmail.module.scss';
 
@@ -120,25 +121,30 @@ export function AccountEmail() {
 
   const verified = user.emailVerified !== false;
   return (
-    <div className={styles.wrap}>
-      <div className={styles.row}>
-        <div className={styles.address}>
-          <span className={styles.label}>{t('common.email')}</span>
-          <span className={styles.value}>{user.email}</span>
+    <>
+      <SettingRow
+        label={user.email}
+        hint={
+          verified ? (
+            <Badge tone="success" icon={CircleCheck}>
+              {t('accountEmail.confirmed')}
+            </Badge>
+          ) : (
+            <Badge tone="warning" icon={MailWarning}>
+              {t('accountEmail.notConfirmed')}
+            </Badge>
+          )
+        }
+      >
+        <div className={styles.end}>
+          <Button variant="secondary" icon={MailPlus} onClick={() => setOpen(true)}>
+            {t('accountEmail.changeEmail')}
+          </Button>
         </div>
-        {verified ? (
-          <Badge tone="success" size="sm" icon={CircleCheck}>
-            {t('accountEmail.confirmed')}
-          </Badge>
-        ) : (
-          <Badge tone="warning" size="sm" icon={MailWarning}>
-            {t('accountEmail.notConfirmed')}
-          </Badge>
-        )}
-      </div>
+      </SettingRow>
 
       {user.pendingEmail && (
-        <div className={styles.pending} role="status">
+        <div className={styles.notice} role="status">
           <p>
             <Trans k="accountEmail.waiting" values={{ email: user.pendingEmail }} />
           </p>
@@ -154,20 +160,17 @@ export function AccountEmail() {
       )}
 
       {!verified && !user.pendingEmail && (
-        <p className={styles.help}>
-          {t('accountEmail.openLink')}{' '}
-          <Button variant="ghost" size="sm" icon={Send} loading={busy === 'resend'} onClick={run('resend', resendVerification, (to) => t('accountEmail.newLinkSent', { email: to }))}>
-            {t('notices.resendLink')}
-          </Button>
-        </p>
+        <div className={styles.notice}>
+          <p>{t('accountEmail.openLink')}</p>
+          <div className={styles.actions}>
+            <Button variant="secondary" size="sm" icon={Send} loading={busy === 'resend'} onClick={run('resend', resendVerification, (to) => t('accountEmail.newLinkSent', { email: to }))}>
+              {t('notices.resendLink')}
+            </Button>
+          </div>
+        </div>
       )}
 
-      <div className={styles.actions}>
-        <Button variant="secondary" icon={MailPlus} onClick={() => setOpen(true)}>
-          {t('accountEmail.changeEmail')}
-        </Button>
-      </div>
       <ChangeEmailDialog open={open} onClose={() => setOpen(false)} currentEmail={user.email} />
-    </div>
+    </>
   );
 }

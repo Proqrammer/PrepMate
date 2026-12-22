@@ -1,22 +1,21 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// One dark strip at the bottom of the screen for the state of the app itself.
 .stack {
   position: fixed;
   z-index: 90;
-  left: $space-3;
   right: $space-3;
-  bottom: $space-3;
+  bottom: calc(#{$space-3} + var(--pm-bottom));
+  left: $space-3;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: $space-2;
   pointer-events: none;
 
   @include up(md) {
-    left: auto;
-    right: $space-6;
-    bottom: $space-6;
-    width: 420px;
+    bottom: calc(#{$space-6} + var(--pm-bottom));
   }
 }
 
@@ -25,15 +24,19 @@
   display: flex;
   align-items: center;
   gap: $space-3;
-  padding: $space-3 $space-4;
+  width: 100%;
+  max-width: 560px;
+  min-height: 56px;
+  padding: $space-2 $space-2 $space-2 $space-4;
   border-radius: $radius-md;
   background: $ink-surface;
   color: $text-on-dark;
   font-size: $text-sm;
+  line-height: $leading-snug;
   box-shadow: $shadow-lg;
   pointer-events: auto;
 
-  svg {
+  > svg {
     flex-shrink: 0;
     width: 20px;
     height: 20px;
@@ -42,6 +45,8 @@
 
   p {
     flex: 1;
+    min-width: 0;
+    padding-right: $space-2;
   }
 
   strong {

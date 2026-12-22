@@ -11,7 +11,6 @@ export default {
   notFoundText: 'Silinmiş ya da grubunun üyesi değilsiniz.',
   failed: 'Bu seti yükleyemedik',
   removed: '“{title}” gruptan kaldırıldı.',
-  eyebrow: 'Paylaşılan soru seti',
   fromSubject: 'ders: “{subject}”',
   practiseAll: 'Tümünü çalış',
   mcqOnly: 'Yalnızca çoktan seçmeli',

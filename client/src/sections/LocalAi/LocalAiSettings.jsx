@@ -5,6 +5,7 @@ import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { Select } from '@/components/Select/Select';
 import { Spinner } from '@/components/Spinner/Spinner';
+import { SettingBlock, SettingsCard } from '@/sections/AccountSettings/SettingsCard';
 import { useAuth } from '@/hooks/useAuth';
 import { useFetch } from '@/hooks/useAsync';
 import { getLocalAiStatus, testLocalAi } from '@/services/localAi.service';
@@ -122,116 +123,109 @@ export function LocalAiSettings() {
   const recommended = status?.recommended ?? [];
 
   return (
-    <section id="local-ai" className={styles.card} aria-labelledby="local-ai-settings-title">
-      <div className={styles.cardHead}>
-        <h2 id="local-ai-settings-title" className={styles.cardTitle}>
-          <Cpu aria-hidden="true" size={20} /> {t('localAi.title')}
-        </h2>
-        <p className={styles.hint}>
-          {t('localAi.intro')}
-        </p>
-      </div>
+    <SettingsCard id="local-ai" titleId="local-ai-settings-title" icon={Cpu} title={t('localAi.title')} text={t('localAi.intro')}>
+      <SettingBlock className={styles.card}>
+        {initialLoading && <Spinner showLabel label={t('localAi.checking')} />}
+        {error && !status && <Callout tone="danger">{getErrorMessage(error)}</Callout>}
 
-      {initialLoading && <Spinner showLabel label={t('localAi.checking')} />}
-      {error && !status && <Callout tone="danger">{getErrorMessage(error)}</Callout>}
-
-      {status && (
-        <>
-          <div className={styles.statusRow}>
-            <Badge tone={STATE_TONE[status.state] ?? 'neutral'}>{stateText(status.state)}</Badge>
-            {status.state === 'ready' && status.mode === 'local' && <Badge tone="neutral">{t('localAi.installedOff')}</Badge>}
-            <Button variant="ghost" size="sm" icon={RefreshCw} loading={refreshing} onClick={refresh}>
-              {t('generate.checkAgain')}
-            </Button>
-          </div>
-          {status.state === 'not_reachable' && (
-            <Callout tone="info" title={t('localAi.notInstalledTitle')}>
-              <p>{t('localAi.notInstalledText')}</p>
-            </Callout>
-          )}
-          {status.state === 'model_missing' && (
-            <Callout tone="warning" title={t('localAi.modelMissingTitle')}>
-              <p>
-                <Trans k="localAi.modelMissingText" values={{ command: `ollama pull ${status.missing[0]}` }} />
-              </p>
-            </Callout>
-          )}
-          {status.state === 'ready' && status.mode === 'local' && (
-            <Callout tone="info" title={t('localAi.readyTitle')}>
-              <p>
-                <Trans k="localAi.readyText" />
-              </p>
-            </Callout>
-          )}
-          <StatusDetails status={status} />
-
-          <div className={styles.block}>
-            <h3 className={styles.subTitle}>{t('localAi.setup.title')}</h3>
-            <ol className={styles.steps}>
-              <li>
-                <Trans k="localAi.setup.download" />
-              </li>
-              <li>
-                <Trans k="localAi.setup.pull" values={{ size: formatNumber(recommended[0]?.downloadGb ?? 3.3), command: `ollama pull ${model}` }} components={{ command: <code className={styles.command} /> }} />
-              </li>
-              <li>
-                <Trans k="localAi.setup.check" values={{ model }} />
-              </li>
-              <li>
-                <Trans k="localAi.setup.env" />
-              </li>
-              <li><Trans k="localAi.setup.press" /></li>
-            </ol>
-            <p className={styles.hint}>
-              <Trans k="localAi.setup.neverDownloads" />
-            </p>
-          </div>
-
-          <div className={styles.block}>
-            <h3 className={styles.subTitle}>{t('localAi.table.caption')}</h3>
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t('localAi.table.model')}</th>
-                    <th scope="col">{t('localAi.table.download')}</th>
-                    <th scope="col">{t('localAi.table.ram')}</th>
-                    <th scope="col">{t('localAi.table.speed')}</th>
-                    <th scope="col">{t('localAi.table.notes')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {recommended.map((m) => (
-                    <tr key={m.name}>
-                      <td>
-                        <code>{m.name}</code>
-                        {m.recommended && (
-                          <>
-                            {' '}
-                            <Badge size="sm" tone="success">
-                              {t('localAi.table.default')}
-                            </Badge>
-                          </>
-                        )}
-                        <div className={styles.muted}>{m.label}</div>
-                      </td>
-                      <td>{t('units.gb', { count: m.downloadGb })}</td>
-                      <td>~{t('units.gb', { count: m.ramGb })}</td>
-                      <td>{SPEED[m.speed] ?? m.speed}</td>
-                      <td>{serverText(m.note)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        {status && (
+          <>
+            <div className={styles.statusRow}>
+              <Badge tone={STATE_TONE[status.state] ?? 'neutral'}>{stateText(status.state)}</Badge>
+              {status.state === 'ready' && status.mode === 'local' && <Badge tone="neutral">{t('localAi.installedOff')}</Badge>}
+              <Button variant="ghost" size="sm" icon={RefreshCw} loading={refreshing} onClick={refresh}>
+                {t('generate.checkAgain')}
+              </Button>
             </div>
-            <p className={styles.hint}>
-              {t('localAi.table.slowNote')}
-            </p>
-          </div>
+            {status.state === 'not_reachable' && (
+              <Callout tone="info" title={t('localAi.notInstalledTitle')}>
+                <p>{t('localAi.notInstalledText')}</p>
+              </Callout>
+            )}
+            {status.state === 'model_missing' && (
+              <Callout tone="warning" title={t('localAi.modelMissingTitle')}>
+                <p>
+                  <Trans k="localAi.modelMissingText" values={{ command: `ollama pull ${status.missing[0]}` }} />
+                </p>
+              </Callout>
+            )}
+            {status.state === 'ready' && status.mode === 'local' && (
+              <Callout tone="info" title={t('localAi.readyTitle')}>
+                <p>
+                  <Trans k="localAi.readyText" />
+                </p>
+              </Callout>
+            )}
+            <StatusDetails status={status} />
 
-          <TestBox ready={status.state === 'ready'} defaultLanguage={user?.preferredLanguage} />
-        </>
-      )}
-    </section>
+            <div className={styles.block}>
+              <h3 className={styles.subTitle}>{t('localAi.setup.title')}</h3>
+              <ol className={styles.steps}>
+                <li>
+                  <Trans k="localAi.setup.download" />
+                </li>
+                <li>
+                  <Trans k="localAi.setup.pull" values={{ size: formatNumber(recommended[0]?.downloadGb ?? 3.3), command: `ollama pull ${model}` }} components={{ command: <code className={styles.command} /> }} />
+                </li>
+                <li>
+                  <Trans k="localAi.setup.check" values={{ model }} />
+                </li>
+                <li>
+                  <Trans k="localAi.setup.env" />
+                </li>
+                <li><Trans k="localAi.setup.press" /></li>
+              </ol>
+              <p className={styles.hint}>
+                <Trans k="localAi.setup.neverDownloads" />
+              </p>
+            </div>
+
+            <div className={styles.block}>
+              <h3 className={styles.subTitle}>{t('localAi.table.caption')}</h3>
+              <div className={styles.tableWrap}>
+                <table className={styles.table}>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('localAi.table.model')}</th>
+                      <th scope="col">{t('localAi.table.download')}</th>
+                      <th scope="col">{t('localAi.table.ram')}</th>
+                      <th scope="col">{t('localAi.table.speed')}</th>
+                      <th scope="col">{t('localAi.table.notes')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recommended.map((m) => (
+                      <tr key={m.name}>
+                        <td>
+                          <code>{m.name}</code>
+                          {m.recommended && (
+                            <>
+                              {' '}
+                              <Badge size="sm" tone="success">
+                                {t('localAi.table.default')}
+                              </Badge>
+                            </>
+                          )}
+                          <div className={styles.muted}>{m.label}</div>
+                        </td>
+                        <td>{t('units.gb', { count: m.downloadGb })}</td>
+                        <td>~{t('units.gb', { count: m.ramGb })}</td>
+                        <td>{SPEED[m.speed] ?? m.speed}</td>
+                        <td>{serverText(m.note)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className={styles.hint}>
+                {t('localAi.table.slowNote')}
+              </p>
+            </div>
+
+            <TestBox ready={status.state === 'ready'} defaultLanguage={user?.preferredLanguage} />
+          </>
+        )}
+      </SettingBlock>
+    </SettingsCard>
   );
 }

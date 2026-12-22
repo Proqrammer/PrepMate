@@ -26,6 +26,8 @@ export const connectDB = async (uri = env.MONGODB_URI) => {
   await mongoose.connect(uri, {
     serverSelectionTimeoutMS: 10_000,
     maxPoolSize: 20,
+    // Without it, the database named in the URI is used (as `npm run local` and `npm start` do).
+    ...(env.MONGODB_DB_NAME ? { dbName: env.MONGODB_DB_NAME } : {}),
   });
   logger.info(`MongoDB connected (${mongoose.connection.name})`);
   return mongoose.connection;

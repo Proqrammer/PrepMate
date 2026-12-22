@@ -71,6 +71,9 @@ describe('cascade on subject and account deletion (every collection)', { skip },
       .post(`/subjects/${subject.id}/exam-questions`)
       .send({ text: '1. Explain organisational culture.\n2. Compare Maslow and Herzberg.' })
       .expect(201);
+    const [examQuestion] = (await api(user).get(`/subjects/${subject.id}/recall`).expect(200)).body.questions;
+    await models.RecallAttempt.create({ owner: user.user.id, subject: subject.id, question: examQuestion.id, day: '2026-01-15', answer: 'From memory', result: 'none' });
+    await api(user).post(`/subjects/${subject.id}/share`).send({});
     const queueRes = (await api(user).get(`/subjects/${subject.id}/flashcards/queue`).expect(200)).body;
     const card = queueRes.cards?.[0] ?? queueRes.queue?.[0];
     await api(user).post(`/flashcards/${card.id}/answer`).send({ rating: 3 }).expect(200);

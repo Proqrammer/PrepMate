@@ -1,5 +1,6 @@
 import { useLocation, useSearchParams } from 'react-router-dom';
 import { Database, Palette, Target, UserRound, Volume2 } from 'lucide-react';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { DataSettings, ProfileSettings } from '@/sections/AccountSettings/AccountSettings';
 import { StudyPreferences } from '@/sections/StudyPreferences/StudyPreferences';
@@ -36,10 +37,7 @@ export default function Account() {
   useHashScroll();
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>{t('account.settings')}</p>
-        <h1 className={styles.title}>{t('account.title')}</h1>
-      </header>
+      <PageHeader title={t('account.title')} />
       <div>
         <Tabs
           variant="pills"
@@ -48,6 +46,7 @@ export default function Account() {
           onChange={(section) => setSearchParams({ section }, { replace: true })}
           idPrefix="account"
           label={t('account.settings')}
+          className={styles.tabs}
         />
         <TabPanel idPrefix="account" id={active.id} key={active.id}>
           <div className={styles.cards}>

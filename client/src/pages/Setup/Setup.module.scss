@@ -1,0 +1,208 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+// One sheet: every part of it is a row between two lines.
+.form,
+.work,
+.failure {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+  padding: $space-5;
+  overflow-wrap: anywhere;
+  @include surface;
+
+  @include up(md) {
+    padding: $space-8;
+  }
+}
+
+.there {
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5;
+  align-items: start;
+
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+    gap: $space-6;
+  }
+}
+
+.field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-3;
+
+  .facts + & {
+    padding-top: $space-6;
+    border-top: 1px solid $border;
+  }
+
+  & + & {
+    padding-top: $space-6;
+    border-top: 1px solid $border;
+  }
+}
+
+.label {
+  color: $ink-800;
+  font-size: $text-md;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+}
+
+.hint {
+  margin-top: $space-1;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.soft {
+  color: $text-muted;
+}
+
+.files {
+  padding-inline: $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: $space-3;
+    align-items: center;
+    min-height: 52px;
+  }
+
+  li + li {
+    border-top: 1px solid $border;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+    color: $primary-600;
+  }
+}
+
+.fileName {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
+.pickRow,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+}
+
+.actions {
+  justify-content: center;
+  padding-top: $space-6;
+  border-top: 1px solid $border;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
+}
+
+// Looks like a secondary button; it is the label of the hidden file field.
+.pick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 44px;
+  padding: $space-2 $space-5;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  cursor: pointer;
+  @include transition(background-color, border-color);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $primary-600;
+  }
+
+  &:hover {
+    border-color: $primary-600;
+    background: $primary-50;
+  }
+
+  &:has(:focus-visible) {
+    @include focus-ring;
+  }
+}
+
+.problem,
+.problems {
+  color: $danger-700;
+  font-weight: $weight-semibold;
+}
+
+.problems {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// ---- While the course is being made ----
+
+.now {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: $space-4;
+  align-items: center;
+  color: $ink-800;
+  font-size: $text-lg;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+}
+
+.keepOpen {
+  padding-top: $space-5;
+  border-top: 1px solid $border;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.subtitle {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  margin-bottom: $space-3;
+  font-size: $text-xl;
+
+  svg {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    margin-top: 2px;
+    color: $danger-500;
+  }
+}

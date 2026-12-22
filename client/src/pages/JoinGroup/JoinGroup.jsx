@@ -53,33 +53,40 @@ export default function JoinGroup() {
   const { group, alreadyMember } = data;
   return (
     <section className={styles.card} aria-labelledby="join-title">
-      <p className={styles.eyebrow}>{t('joinGroup.eyebrow')}</p>
-      <h1 id="join-title" className={styles.title}>
-        {group.name}
-      </h1>
-      {group.description && <p className={styles.description}>{group.description}</p>}
-      <p className={styles.meta}>
-        <Users aria-hidden="true" /> {t('joinGroup.meta', { count: group.memberCount, limit: group.memberLimit, name: group.ownerName })}
-      </p>
-      <Callout tone="info" icon={ShieldCheck} title={t('joinGroup.visibleTitle')}>
-        {t('joinGroup.visibleText')}
-      </Callout>
-      {joinError && (
-        <Callout tone="danger" role="alert">
-          {getErrorMessage(joinError)}
+      <header className={styles.head}>
+        <span className={styles.icon} aria-hidden="true">
+          <Users />
+        </span>
+        <p className={styles.kind}>{t('joinGroup.title')}</p>
+        <h1 id="join-title" className={styles.title}>
+          {group.name}
+        </h1>
+        <p className={styles.meta}>{t('joinGroup.meta', { count: group.memberCount, limit: group.memberLimit, name: group.ownerName })}</p>
+      </header>
+      <div className={styles.body}>
+        {group.description && <p className={styles.description}>{group.description}</p>}
+        <Callout tone="info" icon={ShieldCheck} title={t('joinGroup.visibleTitle')}>
+          {t('joinGroup.visibleText')}
         </Callout>
-      )}
-      <div className={styles.actions}>
-        {alreadyMember ? (
-          <Button to={`/groups/${group.id}`}>{t('joinGroup.alreadyMember')}</Button>
-        ) : (
-          <Button onClick={join} loading={pending} disabled={group.full}>
-            {group.full ? t('joinGroup.full') : t('joinGroup.join')}
-          </Button>
+        {joinError && (
+          <Callout tone="danger" role="alert">
+            {getErrorMessage(joinError)}
+          </Callout>
         )}
-        <Button variant="ghost" to="/groups">
-          {t('joinGroup.notNow')}
-        </Button>
+        <div className={styles.actions}>
+          {alreadyMember ? (
+            <Button size="lg" to={`/groups/${group.id}`}>
+              {t('joinGroup.alreadyMember')}
+            </Button>
+          ) : (
+            <Button size="lg" onClick={join} loading={pending} disabled={group.full}>
+              {group.full ? t('joinGroup.full') : t('joinGroup.join')}
+            </Button>
+          )}
+          <Button size="lg" variant="ghost" to="/groups">
+            {t('joinGroup.notNow')}
+          </Button>
+        </div>
       </div>
     </section>
   );

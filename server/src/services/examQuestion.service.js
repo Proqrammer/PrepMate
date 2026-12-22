@@ -3,12 +3,13 @@ import mongoose from 'mongoose';
 import { ExamQuestion, Material, Question, Subject, Topic } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
-import { MAX_MATERIAL_CHARS, outlineToModelAnswer } from './examQuestions/engine.js';
+import { ENGINE_VERSION, MAX_MATERIAL_CHARS, outlineToModelAnswer } from './examQuestions/engine.js';
 import { fullQuestionText, parseExamQuestions } from './examQuestions/parse.js';
-import { runExamMatching } from './examQuestions/runner.js';
+import { planList } from './examQuestions/relist.js';
+import { runExamMatching, semanticReady } from './examQuestions/runner.js';
 import { loadMaterialTexts } from './generation/pipeline.js';
 import { gradeOpenAnswerLocal } from './local/index.js';
-import { dedupeKey, wordCount } from './local/text.js';
+import { wordCount } from './local/text.js';
 import { createMaterialsFromUploads } from './material.service.js';
 import { assertSubjectOwned } from './subject.service.js';
 import { consumeQuota } from './usage.service.js';
@@ -25,15 +26,14 @@ const nothingFound = () =>
     'NO_QUESTIONS_FOUND',
   );
 
-const textKey = (q) => dedupeKey(`${q.text} ${(q.parts ?? []).join(' ')}`);
-
 // ---------------------------------------------------------------------------
 // Matching (lazy: recomputed when the topics, materials or practice questions changed)
 // ---------------------------------------------------------------------------
 
 /**
  * Fingerprint of everything a match depends on. Generation replaces topics and questions (new ids,
- * new updatedAt), uploads/deletions change the material list, note editing changes updatedAt.
+ * new updatedAt), uploads/deletions change the material list, note editing changes updatedAt. The version of
+ * the matching itself counts too, so better matching reaches the questions that are already stored.
  */
 export const computeMatchKey = async (userId, subjectId) => {
   const scope = { owner: userId, subject: subjectId };
@@ -47,6 +47,8 @@ export const computeMatchKey = async (userId, subjectId) => {
     Question.findOne(scope).sort({ _id: -1 }).select({ _id: 1 }).lean(),
   ]);
   const raw = JSON.stringify([
+    ENGINE_VERSION,
+    semanticReady(),
     materials.map((m) => String(m._id)),
     topics.map((t) => `${t._id}:${t.updatedAt?.getTime?.() ?? ''}`),
     questionCount,
@@ -171,47 +173,46 @@ export async function rematchExamQuestions(userId, subjectId) {
 // ---------------------------------------------------------------------------
 
 /**
- * Stores parsed questions after the subject's existing ones. With `previous` (re-parsing a list),
- * the student's answers, confidence and practice stats are carried over by question text.
+ * Stores parsed questions after the subject's existing ones. When a list is read again, `previous` holds the
+ * questions it had and `elsewhere` the subject's other questions: a question with the same text stays the same
+ * record, with its answers, confidence and everything the student has recalled; only questions that are no longer
+ * in the list are removed.
  */
-const storeQuestions = async (userId, subjectId, parsed, { sourceMaterial = null, sourceName = '', previous = [] } = {}) => {
+const storeQuestions = async (userId, subjectId, parsed, { sourceMaterial = null, sourceName = '', previous = [], elsewhere = [] } = {}) => {
+  const { items, gone, added } = planList(parsed, { previous, elsewhere });
   const existing = await ExamQuestion.countDocuments({ owner: userId, subject: subjectId });
-  if (existing - previous.length + parsed.length > MAX_EXAM_QUESTIONS_PER_SUBJECT) {
+  if (added > 0 && existing - gone.length + added > MAX_EXAM_QUESTIONS_PER_SUBJECT) {
     throw ApiError.conflict(
       `A subject can hold up to ${MAX_EXAM_QUESTIONS_PER_SUBJECT} exam questions. Remove some lists first.`,
       'EXAM_QUESTION_LIMIT',
     );
   }
   const last = await ExamQuestion.findOne({ owner: userId, subject: subjectId }).sort({ order: -1 }).select({ order: 1 }).lean();
-  let order = previous.length ? Math.min(...previous.map((p) => p.order)) : last ? last.order + 1 : 0;
-  const carried = new Map(previous.map((p) => [textKey(p), p]));
-  const docs = parsed.map((q) => {
-    const old = carried.get(textKey(q));
-    return {
-      owner: userId,
-      subject: subjectId,
-      order: order++,
-      text: q.text,
-      parts: q.parts,
-      group: q.group,
-      sourceMaterial,
-      sourceName: String(sourceName || '').slice(0, 255),
-      ...(old ? { userAnswer: old.userAnswer, confidence: old.confidence, practice: old.practice } : {}),
-    };
-  });
-  if (previous.length) {
-    await ExamQuestion.deleteMany({ _id: mongoose.trusted({ $in: previous.map((p) => p._id) }), owner: userId });
+  const start = previous.length ? Math.min(...previous.map((p) => p.order)) : last ? last.order + 1 : 0;
+  if (gone.length) await ExamQuestion.deleteMany({ _id: mongoose.trusted({ $in: gone.map((p) => p._id) }), owner: userId });
+  const shift = items.length - previous.length;
+  if (previous.length && shift) {
     // Questions added after this list keep their place after it.
-    const shift = docs.length - previous.length;
-    if (shift) {
-      await ExamQuestion.updateMany(
-        { owner: userId, subject: subjectId, order: mongoose.trusted({ $gt: Math.max(...previous.map((p) => p.order)) }) },
-        { $inc: { order: shift } },
-      );
-    }
+    await ExamQuestion.updateMany(
+      { owner: userId, subject: subjectId, order: mongoose.trusted({ $gt: Math.max(...previous.map((p) => p.order)) }) },
+      { $inc: { order: shift } },
+    );
   }
-  const created = await ExamQuestion.insertMany(docs);
-  return created.map((d) => d._id);
+  const docs = items.map(({ question: q, same }, i) => ({
+    _id: same?._id ?? new mongoose.Types.ObjectId(),
+    order: start + i,
+    text: q.text,
+    parts: q.parts,
+    group: q.group,
+    sourceMaterial,
+    sourceName: String(sourceName || '').slice(0, 255),
+  }));
+  const fresh = docs.filter((_, i) => !items[i].same).map((d) => ({ ...d, owner: userId, subject: subjectId }));
+  if (fresh.length) await ExamQuestion.insertMany(fresh);
+  await Promise.all(
+    docs.filter((_, i) => items[i].same).map(({ _id, ...changes }) => ExamQuestion.updateOne({ _id, owner: userId }, { $set: changes })),
+  );
+  return docs.map((d) => d._id);
 };
 
 const reload = (userId, ids) =>
@@ -235,14 +236,17 @@ export async function addExamQuestionsFromText(userId, subjectId, text) {
 const importFromMaterial = async (userId, material) => {
   const doc = await Material.findOne({ _id: material._id, owner: userId }).select('+text').lean();
   const { questions } = parseExamQuestions(doc?.text ?? '');
-  const previous = await ExamQuestion.find({ owner: userId, subject: material.subject, sourceMaterial: material._id })
-    .select({ _id: 1, order: 1, text: 1, parts: 1, userAnswer: 1, confidence: 1, practice: 1 })
-    .lean();
   if (!questions.length) return { ids: [], found: 0 };
+  // The same list uploaded once more is a new file with the old questions.
+  const all = await ExamQuestion.find({ owner: userId, subject: material.subject })
+    .select({ _id: 1, order: 1, text: 1, parts: 1, sourceMaterial: 1 })
+    .lean();
+  const ofThisList = (q) => String(q.sourceMaterial ?? '') === String(material._id);
   const ids = await storeQuestions(userId, material.subject, questions, {
     sourceMaterial: material._id,
     sourceName: material.originalName,
-    previous,
+    previous: all.filter(ofThisList),
+    elsewhere: all.filter((q) => !ofThisList(q)),
   });
   return { ids, found: questions.length };
 };

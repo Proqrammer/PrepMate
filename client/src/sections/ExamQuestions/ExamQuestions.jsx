@@ -17,6 +17,7 @@ import {
   rematchExamQuestions,
 } from '@/services/examQuestions.service';
 import { getErrorMessage } from '@/utils/errors';
+import { ToolHead } from '@/sections/QuestionBank/ToolHead';
 import { AddExamQuestions } from './AddExamQuestions';
 import { ExamQuestionCard } from './ExamQuestionCard';
 import { SelfTest } from './SelfTest';
@@ -152,25 +153,38 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
   }
 
   const groups = groupQuestions(visible);
+  const figures = [
+    { label: t('header.questions'), value: questions.length },
+    { label: t('examQuestions.wellCovered'), value: stats.strong },
+    { label: t('mock.results.answered'), value: stats.answered },
+    { label: t('examQuestions.confidence.ready'), value: stats.ready },
+  ];
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.toolbar}>
-        <div>
-          <h2 className={styles.sectionTitle}>{t('subject.tabs.examQuestions')}</h2>
-          <p className={styles.summary} aria-live="polite">
-            {t('examQuestions.summary', { questions: t('units.questions', { count: questions.length }), strong: stats.strong, answered: stats.answered, ready: stats.ready })}
-          </p>
-        </div>
-        <div className={styles.toolbarActions}>
-          <Button variant="secondary" icon={Plus} onClick={() => setAdding(true)}>
-            {t('examQuestions.addQuestions')}
-          </Button>
-          <Button icon={GraduationCap} onClick={() => setSelfTest(true)}>
-            {t('examQuestions.selfTest')}
-          </Button>
-        </div>
-      </div>
+      <ToolHead
+        title={t('subject.tabs.examQuestions')}
+        text={t('examQuestions.add.text')}
+        actions={
+          <>
+            <Button variant="secondary" icon={Plus} onClick={() => setAdding(true)}>
+              {t('examQuestions.addQuestions')}
+            </Button>
+            <Button variant="accent" icon={GraduationCap} onClick={() => setSelfTest(true)}>
+              {t('examQuestions.selfTest')}
+            </Button>
+          </>
+        }
+      />
+
+      <dl className={styles.figures}>
+        {figures.map((figure) => (
+          <div key={figure.label}>
+            <dt>{figure.label}</dt>
+            <dd>{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
 
       {topicCount === 0 && (
         <Callout tone="info" title={t('examQuestions.generateTitle')}>
@@ -183,52 +197,69 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
         </Callout>
       )}
 
-      <div className={styles.filterRow}>
-        <Select label={t('examQuestions.show')} hideLabel size="sm" options={FILTERS} value={filter} onChange={(event) => setFilter(event.target.value)} />
-        <span className={styles.muted}>
-          {t('common.showingOf', { shown: visible.length, total: questions.length })}
-        </span>
-        <Button variant="ghost" size="sm" icon={RefreshCw} onClick={rematch} loading={rematching}>
-          {t('examQuestions.refreshMatches')}
-        </Button>
+      <div className={styles.listCard}>
+        <div className={styles.filterRow}>
+          <Select label={t('examQuestions.show')} hideLabel size="sm" options={FILTERS} value={filter} onChange={(event) => setFilter(event.target.value)} />
+          <span className={styles.muted} aria-live="polite">
+            {t('common.showingOf', { shown: visible.length, total: questions.length })}
+          </span>
+          <Button variant="ghost" size="sm" icon={RefreshCw} onClick={rematch} loading={rematching}>
+            {t('examQuestions.refreshMatches')}
+          </Button>
+        </div>
+
+        {visible.length === 0 ? (
+          <EmptyState
+            compact
+            className={styles.noRows}
+            icon={ClipboardList}
+            title={t('examQuestions.noneInFilter')}
+            action={
+              <Button variant="secondary" onClick={() => setFilter('')}>
+                {t('examQuestions.showAll')}
+              </Button>
+            }
+          />
+        ) : (
+          groups.map((group) => (
+            <section key={`${group.label}-${group.items[0].id}`} aria-label={group.label || t('header.questions')}>
+              {group.label && <h3 className={styles.groupTitle}>{group.label}</h3>}
+              <ol className={styles.list} role="list">
+                {group.items.map((question) => (
+                  <ExamQuestionCard
+                    key={question.id}
+                    subjectId={subjectId}
+                    question={question}
+                    number={numbers.get(question.id)}
+                    defaultOpen={question.id === focusId}
+                    onChange={replaceQuestion}
+                    onDelete={handleDeleteQuestion}
+                  />
+                ))}
+              </ol>
+            </section>
+          ))
+        )}
       </div>
 
       {data.sources?.length > 0 && (
-        <ul className={styles.sourceList} aria-label={t('examQuestions.lists')}>
-          {data.sources.map((source) => (
-            <li key={source.material ?? 'pasted'} className={styles.source}>
-              <ClipboardList aria-hidden="true" />
-              <span className={styles.fileName}>{source.name}</span>
-              <span className={styles.muted}>{t('units.questions', { count: source.count })}</span>
-              <Button variant="dangerGhost" size="sm" iconOnly icon={Trash2} onClick={() => setToDelete({ kind: 'list', source })}>
-                {t('examQuestions.removeList', { name: source.name })}
-              </Button>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {visible.length === 0 ? (
-        <EmptyState compact icon={ClipboardList} title={t('examQuestions.noneInFilter')} action={<Button variant="secondary" onClick={() => setFilter('')}>{t('examQuestions.showAll')}</Button>} />
-      ) : (
-        groups.map((group) => (
-          <section key={`${group.label}-${group.items[0].id}`} className={styles.group} aria-label={group.label || t('header.questions')}>
-            {group.label && <h3 className={styles.groupTitle}>{group.label}</h3>}
-            <ol className={styles.list} role="list">
-              {group.items.map((question) => (
-                <ExamQuestionCard
-                  key={question.id}
-                  subjectId={subjectId}
-                  question={question}
-                  number={numbers.get(question.id)}
-                  defaultOpen={question.id === focusId}
-                  onChange={replaceQuestion}
-                  onDelete={handleDeleteQuestion}
-                />
-              ))}
-            </ol>
-          </section>
-        ))
+        <section className={styles.sources} aria-labelledby="exam-question-lists">
+          <h3 id="exam-question-lists" className={styles.sourcesTitle}>
+            {t('examQuestions.lists')}
+          </h3>
+          <ul className={styles.sourceList} role="list">
+            {data.sources.map((source) => (
+              <li key={source.material ?? 'pasted'}>
+                <ClipboardList aria-hidden="true" />
+                <span className={styles.fileName}>{source.name}</span>
+                <span className={styles.muted}>{t('units.questions', { count: source.count })}</span>
+                <Button variant="dangerGhost" size="sm" iconOnly icon={Trash2} onClick={() => setToDelete({ kind: 'list', source })}>
+                  {t('examQuestions.removeList', { name: source.name })}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {addModal}

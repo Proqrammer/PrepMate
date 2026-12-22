@@ -9,6 +9,8 @@ import { formatDateTime } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
 import { inviteLink } from '@/utils/groups';
 import { t, useT } from '@/i18n';
+import { cx } from '@/utils/cx';
+import { PanelHead } from './PanelHead';
 import styles from './Groups.module.scss';
 
 const EXPIRY = [
@@ -66,35 +68,33 @@ export function InviteCard({ group, onChange }) {
   };
 
   return (
-    <section className={styles.invite} aria-labelledby="invite-title">
-      <h2 id="invite-title" className={styles.sectionTitle}>
-        {t('invite.title')}
-      </h2>
+    <section className={styles.panel} aria-labelledby="invite-title">
+      <PanelHead id="invite-title" title={t('invite.title')} />
       {usable ? (
-        <>
+        <div className={styles.inviteBody}>
           <p className={styles.code} aria-label={t('invite.codeLabel', { code: invite.code.split('').join(' ') })}>
             {invite.code}
           </p>
           <p className={styles.link}>{link}</p>
+          <div className={styles.inviteButtons}>
+            <Button icon={Copy} onClick={copy}>
+              {t('invite.copyLink')}
+            </Button>
+            <Button icon={Link2Off} variant="ghost" onClick={() => setConfirmRevoke(true)}>
+              {t('invite.revoke')}
+            </Button>
+          </div>
           <p className={styles.muted}>
             {invite.expiresAt ? t('invite.validUntil', { date: formatDateTime(invite.expiresAt) }) : t('invite.noExpiry')}{' '}
             {t('invite.anyone', { count: group.memberLimit })}
           </p>
-          <div className={styles.row}>
-            <Button icon={Copy} size="sm" onClick={copy}>
-              {t('invite.copyLink')}
-            </Button>
-            <Button icon={Link2Off} size="sm" variant="ghost" onClick={() => setConfirmRevoke(true)}>
-              {t('invite.revoke')}
-            </Button>
-          </div>
-        </>
+        </div>
       ) : (
-        <p className={styles.muted}>{invite?.expired ? t('invite.expired') : t('invite.none')}</p>
+        <p className={cx(styles.pad, styles.muted)}>{invite?.expired ? t('invite.expired') : t('invite.none')}</p>
       )}
-      <div className={styles.row}>
-        <Select label={t('invite.newLink')} hideLabel size="sm" options={EXPIRY} value={expiry} onChange={(e) => setExpiry(e.target.value)} />
-        <Button icon={RefreshCw} size="sm" variant="secondary" onClick={renew} loading={pending === 'renew'}>
+      <div className={styles.renew}>
+        <Select label={t('invite.newLink')} hideLabel options={EXPIRY} value={expiry} onChange={(e) => setExpiry(e.target.value)} />
+        <Button icon={RefreshCw} variant="secondary" onClick={renew} loading={pending === 'renew'}>
           {usable ? t('invite.replaceLink') : t('invite.createLink')}
         </Button>
       </div>

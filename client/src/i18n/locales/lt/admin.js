@@ -75,7 +75,6 @@ export default {
     audit: 'Veiksmų žurnalas',
     outbox: 'Siunčiami laiškai',
   },
-  eyebrow: 'Administravimas',
   intro: 'Naudojimas, paskyros ir klaidos. Mokymosi turinys (medžiaga, konspektai, atsakymai) čia niekada nerodomas.',
   sections: 'Administravimo skyriai',
   failures: {

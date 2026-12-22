@@ -6,16 +6,16 @@ import { formatPercent, t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
 import styles from './ReadinessCard.module.scss';
 
-const RADIUS = 52;
+const RADIUS = 53;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 /** Readiness ring (0-100) with the components it is made of, as text. */
-export function ReadinessRing({ score, size = 'lg', label = t('progress.readiness.label') }) {
+function ReadinessRing({ score, label = t('progress.readiness.label') }) {
   const t = useT();
   const tone = readinessTone(score);
   const dash = (Math.min(100, Math.max(0, score)) / 100) * CIRCUMFERENCE;
   return (
-    <div className={cx(styles.ring, styles[`ring-${size}`], styles[tone])} role="img" aria-label={t('progress.readiness.ring', { label, score })}>
+    <div className={cx(styles.ring, styles[tone])} role="img" aria-label={t('progress.readiness.ring', { label, score })}>
       <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
         <circle className={styles.track} cx="60" cy="60" r={RADIUS} />
         <circle
@@ -29,6 +29,7 @@ export function ReadinessRing({ score, size = 'lg', label = t('progress.readines
       </svg>
       <span className={styles.value} aria-hidden="true">
         {score}
+        <span>/100</span>
       </span>
     </div>
   );
@@ -46,9 +47,6 @@ export function ReadinessCard({ progress }) {
           <h2 id="readiness-title" className={styles.title}>
             {t('progress.readiness.title')}
           </h2>
-          <p className={styles.score}>
-            <strong>{readiness.score}</strong>/100
-          </p>
           <p className={cx(styles.pace, styles[`pace-${pace.status}`])}>{PACE_TEXT[pace.status]}</p>
           {pace.pointsPerDay > 0 && (
             <p className={styles.small}>{t('progress.readiness.pace', { count: pace.pointsPerDay })}</p>
@@ -63,7 +61,7 @@ export function ReadinessCard({ progress }) {
 
       <ul className={styles.components} role="list" aria-label={t('progress.readiness.components')}>
         {readiness.components.map((component) => (
-          <li key={component.id} className={cx(styles.component, !component.included && styles.excluded)}>
+          <li key={component.id} className={cx(!component.included && styles.excluded)}>
             <div className={styles.componentHead}>
               <span className={styles.componentLabel}>{t(`progress.components.${component.id}`)}</span>
               <span className={styles.componentValue}>

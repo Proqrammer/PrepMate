@@ -2,105 +2,155 @@
 @use '@/styles/mixins' as *;
 
 // R3-B: Privacy Policy and Terms of use (theme tokens; printed light on A4 by global.scss).
+// A document to read: contents at the side and always in reach, the text on one white page.
 .page {
-  @include container($container-narrow);
-  padding: $space-10 $space-4 $space-16;
+  @include container(1100px);
+  padding-block: $space-8 $space-16;
 
   @include up(md) {
     padding-top: $space-12;
   }
 }
 
-.doc {
-  display: flex;
-  flex-direction: column;
-  gap: $space-8;
-  color: $text;
-  line-height: $leading-relaxed;
-}
-
 .head {
   display: flex;
   flex-direction: column;
-  gap: $space-3;
-}
-
-.eyebrow {
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: $accent-700;
-}
-
-.title {
-  @include display-heading($text-3xl);
+  align-items: center;
+  gap: $space-5;
+  margin-bottom: $space-8;
+  text-align: center;
 
   @include up(md) {
-    font-size: $text-4xl;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    text-align: left;
   }
 }
 
-.updated {
-  font-size: $text-sm;
-  color: $text-muted;
+.title {
+  @include display-heading(clamp(2rem, 1.5rem + 2vw, #{$text-4xl}));
 }
 
-.intro {
-  font-size: $text-md;
+.updated {
+  margin-top: $space-2;
   color: $text-muted;
 }
 
 .tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: $space-3 $space-5;
-  margin-top: $space-2;
+  flex-shrink: 0;
+  justify-content: center;
+  gap: $space-2;
 }
 
-.otherLink {
-  font-size: $text-sm;
-  font-weight: $weight-medium;
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+  align-items: start;
+
+  @include up(lg) {
+    grid-template-columns: 256px minmax(0, 1fr);
+    gap: $space-8;
+  }
 }
 
 .toc {
-  padding: $space-5 $space-6;
-  @include surface($radius-lg);
+  @include surface;
+  padding: $space-4 $space-3;
 
-  ol {
+  a {
     display: grid;
-    gap: $space-1 $space-6;
-    padding-left: $space-5;
-    list-style: decimal;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: $space-2;
+    padding: 9px $space-2;
+    border-radius: $radius-md;
+    color: $text-muted;
     font-size: $text-sm;
+    font-weight: $weight-medium;
+    line-height: $leading-snug;
+    text-decoration: none;
 
-    @include up(md) {
-      grid-template-columns: 1fr 1fr;
+    &:hover {
+      background: $overlay-hover;
+      color: $ink-800;
     }
+  }
+
+  @include up(sm) {
+    @include down(lg) {
+      ol {
+        columns: 2;
+        column-gap: $space-4;
+      }
+
+      li {
+        break-inside: avoid;
+      }
+    }
+  }
+
+  @include up(lg) {
+    position: sticky;
+    top: calc(#{$header-height} + #{$space-6});
+    max-height: calc(100dvh - #{$header-height} - #{$space-12});
+    padding: 0;
+    overflow-y: auto;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    scrollbar-width: thin;
   }
 }
 
 .tocTitle {
-  margin-bottom: $space-3;
-  font-size: $text-sm;
-  font-weight: $weight-semibold;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: $text-muted;
+  margin-bottom: $space-2;
+  padding-inline: $space-2;
+  font-size: $text-base;
+  font-weight: $weight-bold;
+}
+
+.number {
+  color: $text-subtle;
+  font-variant-numeric: tabular-nums;
+}
+
+.doc {
+  @include surface;
+  padding: $space-6 $space-5;
+  color: $text;
+  line-height: $leading-relaxed;
+
+  @include up(md) {
+    padding: $space-10 $space-12;
+  }
+
+  a {
+    overflow-wrap: anywhere;
+  }
+}
+
+.intro {
+  color: $ink-800;
+  font-size: $text-md;
 }
 
 .section {
-  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+  margin-top: $space-8;
+  padding-top: $space-8;
+  border-top: 1px solid $border;
+  scroll-margin-top: $header-height;
 }
 
 .sectionTitle {
   @include display-heading($text-xl);
   margin-bottom: $space-3;
-}
 
-.number {
-  color: $text-subtle;
+  .number {
+    margin-right: $space-2;
+  }
 }
 
 .body {
@@ -109,10 +159,10 @@
   gap: $space-3;
 
   h3 {
-    margin-top: $space-2;
+    margin-top: $space-3;
+    margin-bottom: -$space-2;
     font-size: $text-base;
-    font-weight: $weight-semibold;
-    color: $ink-800;
+    font-weight: $weight-bold;
   }
 
   ul {
@@ -123,32 +173,36 @@
     list-style: disc;
   }
 
+  li::marker {
+    color: $text-subtle;
+  }
+
   code {
     padding: 0 $space-1;
     border-radius: $radius-sm;
     background: $surface-sunken;
     font-family: $font-mono;
     font-size: 0.9em;
+    overflow-wrap: anywhere;
   }
 }
 
+// How this installation works right now, and the note about translations.
 .status {
+  margin-top: $space-4;
   padding: $space-3 $space-4;
-  border-left: 3px solid $teal-700;
-  border-radius: $radius-sm;
+  border-radius: $radius-md;
   background: $teal-100;
   color: $teal-700;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
 }
 
 .end {
+  margin-top: $space-10;
   padding-top: $space-6;
   border-top: 1px solid $border;
-  font-size: $text-sm;
   color: $text-muted;
-}
-
-.doc a {
-  overflow-wrap: anywhere;
 }
 
 @media print {
@@ -165,8 +219,14 @@
     padding: 0;
   }
 
+  .columns {
+    display: block;
+  }
+
   .doc {
-    gap: 14pt;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
     font-size: 10.5pt;
     line-height: 1.45;
   }
@@ -175,13 +235,16 @@
     font-size: 22pt;
   }
 
+  .section {
+    margin-top: 14pt;
+    padding-top: 0;
+    border-top: 0;
+    break-inside: auto;
+  }
+
   .sectionTitle {
     font-size: 13pt;
     break-after: avoid;
-  }
-
-  .section {
-    break-inside: auto;
   }
 
   .status {

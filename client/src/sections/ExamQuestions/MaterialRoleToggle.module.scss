@@ -43,6 +43,10 @@
     height: 14px;
   }
 
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
   &:disabled {
     color: $text-subtle;
     cursor: progress;

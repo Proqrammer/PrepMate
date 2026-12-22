@@ -26,7 +26,7 @@ export default {
     uploadAndRead: 'Upload and read questions',
   },
   selfTestScore: 'Self-test {score}/10',
-  summary: '{questions} · well covered by your notes: {strong} · answered: {answered} · ready: {ready}',
+  wellCovered: 'Well covered by your notes',
   outline: {
     slides: 'slides {numbers}',
     slide: 'slide {numbers}',

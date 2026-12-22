@@ -9,6 +9,7 @@
 
 .row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-5;
 
   // The language label is long, so the date column stays narrow and both labels fit on one line.

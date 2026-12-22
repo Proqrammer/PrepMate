@@ -1,14 +1,16 @@
 import { useCallback, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, BookCopy, ClipboardCopy, Play, Shuffle, Trash2, TriangleAlert, Zap } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { BookCopy, ChevronRight, ClipboardCopy, Play, Shuffle, Trash2, TriangleAlert, Zap } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { CopySetModal } from '@/sections/Groups/CopySetModal';
+import { PanelHead } from '@/sections/Groups/PanelHead';
 import { StartRoomModal } from '@/sections/Groups/StartRoomModal';
 import { useFetch } from '@/hooks/useAsync';
 import { useToast } from '@/hooks/useToast';
@@ -20,61 +22,70 @@ import { ITEM_KIND_LABELS, OPTION_LETTERS, setCountsLabel } from '@/utils/groups
 import { formatScore, scoreTone } from '@/utils/score';
 import shared from '@/sections/Groups/Groups.module.scss';
 import { formatList, useT } from '@/i18n';
+import { cx } from '@/utils/cx';
 import styles from './SharedSet.module.scss';
 
 function SetItem({ item }) {
   const t = useT();
   return (
     <li className={shared.item}>
-      <p className={shared.meta}>
-        <span>
-          {item.index + 1}. {ITEM_KIND_LABELS[item.kind]}
-        </span>
-        {item.topicTitle && <span>{item.topicTitle}</span>}
-      </p>
-      <p className={shared.prompt}>{item.prompt}</p>
-      {item.parts?.length > 0 && (
-        <ul className={shared.points}>
-          {item.parts.map((part) => (
-            <li key={part}>{part}</li>
-          ))}
-        </ul>
-      )}
-      {item.kind === 'mcq' && (
-        <ol className={shared.options}>
-          {item.options.map((option, i) => (
-            <li key={`${i}-${option}`}>
-              {OPTION_LETTERS[i]}) {option}
-            </li>
-          ))}
-        </ol>
-      )}
-      <details className={styles.answer}>
-        <summary>{t('sharedSet.showAnswer')}</summary>
-        {item.kind === 'mcq' && (
-          <p className={shared.correct}>
-            {OPTION_LETTERS[item.correctOptionIndex]}) {item.options[item.correctOptionIndex]}
-          </p>
-        )}
-        {item.modelAnswer && <p className={shared.answerText}>{item.modelAnswer}</p>}
-        {item.explanation && <p className={shared.answerText}>{item.explanation}</p>}
-        {item.keyTerms?.length > 0 && (
+      <span className={shared.number} aria-hidden="true">
+        {item.index + 1}
+      </span>
+      <div className={shared.itemBody}>
+        <p className={shared.meta}>
+          <span>
+            <span className="visually-hidden">{item.index + 1}. </span>
+            {ITEM_KIND_LABELS[item.kind]}
+          </span>
+          {item.topicTitle && <span>{item.topicTitle}</span>}
+        </p>
+        <p className={shared.prompt}>{item.prompt}</p>
+        {item.parts?.length > 0 && (
           <ul className={shared.points}>
-            {item.keyTerms.map((t) => (
-              <li key={t.term}>
-                <strong>{t.term}</strong>: {t.definition}
+            {item.parts.map((part) => (
+              <li key={part}>{part}</li>
+            ))}
+          </ul>
+        )}
+        {item.kind === 'mcq' && (
+          <ol className={shared.options}>
+            {item.options.map((option, i) => (
+              <li key={`${i}-${option}`}>
+                {OPTION_LETTERS[i]}) {option}
               </li>
             ))}
-          </ul>
+          </ol>
         )}
-        {item.points?.length > 0 && (
-          <ul className={shared.points}>
-            {item.points.map((p) => (
-              <li key={p.text}>{p.text}</li>
-            ))}
-          </ul>
-        )}
-      </details>
+        <details className={styles.answer}>
+          <summary>
+            <ChevronRight aria-hidden="true" /> {t('sharedSet.showAnswer')}
+          </summary>
+          {item.kind === 'mcq' && (
+            <p className={shared.correct}>
+              {OPTION_LETTERS[item.correctOptionIndex]}) {item.options[item.correctOptionIndex]}
+            </p>
+          )}
+          {item.modelAnswer && <p className={shared.answerText}>{item.modelAnswer}</p>}
+          {item.explanation && <p className={shared.answerText}>{item.explanation}</p>}
+          {item.keyTerms?.length > 0 && (
+            <ul className={shared.points}>
+              {item.keyTerms.map((t) => (
+                <li key={t.term}>
+                  <strong>{t.term}</strong>: {t.definition}
+                </li>
+              ))}
+            </ul>
+          )}
+          {item.points?.length > 0 && (
+            <ul className={shared.points}>
+              {item.points.map((p) => (
+                <li key={p.text}>{p.text}</li>
+              ))}
+            </ul>
+          )}
+        </details>
+      </div>
     </li>
   );
 }
@@ -127,82 +138,81 @@ export default function SharedSet() {
 
   return (
     <div className={styles.page}>
-      <Button to={`/groups/${groupId}`} variant="ghost" size="sm" icon={ArrowLeft} className={styles.back}>
-        {t('group.backToGroup')}
-      </Button>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>{t('sharedSet.eyebrow')}</p>
-        <h1 className={styles.title}>{set.title}</h1>
-        {set.description && <p className={styles.subtitle}>{set.description}</p>}
-        <p className={shared.meta}>
-          <span>{setCountsLabel(set.counts)}</span>
-          <span>
-            {set.sharedByYou ? t('sharedSet.sharedByYou', { date: formatDate(set.createdAt) }) : t('sharedSet.sharedBy', { name: set.sharedBy.name, date: formatDate(set.createdAt) })}
-          </span>
-          {set.sourceSubjectName && <span>{t('sharedSet.fromSubject', { subject: set.sourceSubjectName })}</span>}
-        </p>
-      </header>
+      <PageHeader
+        back={{ to: `/groups/${groupId}`, label: t('group.backToGroup') }}
+        title={set.title}
+        description={set.description}
+        meta={
+          <>
+            <span>{setCountsLabel(set.counts)}</span>
+            <span>
+              {set.sharedByYou ? t('sharedSet.sharedByYou', { date: formatDate(set.createdAt) }) : t('sharedSet.sharedBy', { name: set.sharedBy.name, date: formatDate(set.createdAt) })}
+            </span>
+            {set.sourceSubjectName && <span>{t('sharedSet.fromSubject', { subject: set.sourceSubjectName })}</span>}
+          </>
+        }
+      />
 
-      <Callout tone="warning" icon={TriangleAlert}>
-        {set.sharedByYou ? t('sharedSet.sourceYou') : t('sharedSet.sourceOther', { name: set.sharedBy.name })}
-      </Callout>
+      <div className={styles.layout}>
+        <aside className={styles.aside}>
+          <div className={styles.actions}>
+            <Button icon={Play} onClick={() => practise({})} loading={pending === 'all'}>
+              {t('sharedSet.practiseAll')}
+            </Button>
+            {set.counts.mcq > 0 && set.counts.mcq < set.itemCount && (
+              <Button variant="secondary" icon={Shuffle} onClick={() => practise({ kinds: ['mcq'], shuffle: true })} loading={pending === 'mcq'}>
+                {t('sharedSet.mcqOnly')}
+              </Button>
+            )}
+            {set.counts.mcq > 0 && (
+              <Button variant="secondary" icon={Zap} onClick={() => setModal('room')}>
+                {t('sharedSet.startLiveQuiz')}
+              </Button>
+            )}
+            <Button variant="secondary" icon={ClipboardCopy} onClick={() => setModal('copy')}>
+              {t('sharedSet.copyIntoSubject')}
+            </Button>
+            {set.canDelete && (
+              <Button variant="ghost" icon={Trash2} onClick={() => setModal('delete')}>
+                {t('common.delete')}
+              </Button>
+            )}
+          </div>
 
-      <div className={shared.row}>
-        <Button icon={Play} onClick={() => practise({})} loading={pending === 'all'}>
-          {t('sharedSet.practiseAll')}
-        </Button>
-        {set.counts.mcq > 0 && set.counts.mcq < set.itemCount && (
-          <Button variant="secondary" icon={Shuffle} onClick={() => practise({ kinds: ['mcq'], shuffle: true })} loading={pending === 'mcq'}>
-            {t('sharedSet.mcqOnly')}
-          </Button>
-        )}
-        {set.counts.mcq > 0 && (
-          <Button variant="secondary" icon={Zap} onClick={() => setModal('room')}>
-            {t('sharedSet.startLiveQuiz')}
-          </Button>
-        )}
-        <Button variant="secondary" icon={ClipboardCopy} onClick={() => setModal('copy')}>
-          {t('sharedSet.copyIntoSubject')}
-        </Button>
-        {set.canDelete && (
-          <Button variant="ghost" icon={Trash2} onClick={() => setModal('delete')}>
-            {t('common.delete')}
-          </Button>
-        )}
-      </div>
+          {attempts?.length > 0 && (
+            <section className={styles.runs} aria-labelledby="attempts-title">
+              <h2 id="attempts-title" className={styles.runsTitle}>
+                {t('sharedSet.yourRuns')}
+              </h2>
+              <ul role="list">
+                {attempts.map((a) => (
+                  <li key={a.id}>
+                    <Link to={`/practice/${a.id}`}>{formatDateTime(a.startedAt)}</Link>
+                    {a.status === 'completed' ? (
+                      <Badge tone={scoreTone(a.totalScore)}>{formatScore(a.totalScore)}/10</Badge>
+                    ) : (
+                      <Badge tone="primary">{t('sharedSet.inProgress')}</Badge>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-      {attempts?.length > 0 && (
-        <section className={shared.stack} aria-labelledby="attempts-title">
-          <h2 id="attempts-title" className={shared.sectionTitle}>
-            {t('sharedSet.yourRuns')}
-          </h2>
-          <ul className={styles.attempts}>
-            {attempts.map((a) => (
-              <li key={a.id}>
-                <Button variant="ghost" size="sm" to={`/practice/${a.id}`}>
-                  {formatDateTime(a.startedAt)}
-                </Button>
-                {a.status === 'completed' ? (
-                  <Badge tone={scoreTone(a.totalScore)}>{formatScore(a.totalScore)}/10</Badge>
-                ) : (
-                  <Badge tone="primary">{t('sharedSet.inProgress')}</Badge>
-                )}
-              </li>
+          <Callout tone="warning" icon={TriangleAlert}>
+            {set.sharedByYou ? t('sharedSet.sourceYou') : t('sharedSet.sourceOther', { name: set.sharedBy.name })}
+          </Callout>
+        </aside>
+
+        <section className={cx(shared.panel, styles.items)} aria-labelledby="items-title">
+          <PanelHead id="items-title" title={t('header.questions')} />
+          <ol className={shared.rows}>
+            {set.items.map((item) => (
+              <SetItem key={item.index} item={item} />
             ))}
-          </ul>
+          </ol>
         </section>
-      )}
-
-      <section className={shared.stack} aria-labelledby="items-title">
-        <h2 id="items-title" className={shared.sectionTitle}>
-          {t('header.questions')}
-        </h2>
-        <ol className={shared.list}>
-          {set.items.map((item) => (
-            <SetItem key={item.index} item={item} />
-          ))}
-        </ol>
-      </section>
+      </div>
 
       {modal === 'copy' && (
         <CopySetModal

@@ -8,6 +8,7 @@ import { StudySession } from '../models/index.js';
 import { TopicNote } from '../models/index.js';
 import { CalendarFeed } from '../models/index.js'; // R3-A
 import { AiEnhancement, TopicTranslation } from '../models/index.js'; // R3-C
+import { RecallAttempt, SharedList, UsageEvent } from '../models/index.js';
 import { detachSubjectFromSets } from './groups/cascade.js';
 import { cancelOcr } from './ocr.service.js';
 import { removePageImages } from './pageImages.service.js';
@@ -117,6 +118,10 @@ export async function deleteSubject(userId, subjectId) {
     QuestionAttempt.deleteMany(scope),
     PlanProgress.deleteMany(scope),
     ExamQuestion.deleteMany(scope),
+    RecallAttempt.deleteMany(scope),
+    SharedList.deleteMany(scope),
+    // The counted milestones stay, without the course they belonged to.
+    UsageEvent.updateMany({ owner: userId, 'meta.subject': String(subject._id) }, { $unset: { meta: 1 } }),
     StudySession.deleteMany(scope),
     TopicNote.deleteMany(scope),
     CalendarFeed.deleteMany(scope), // R3-A: subscription link of this subject

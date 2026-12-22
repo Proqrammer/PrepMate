@@ -1,0 +1,148 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  &:has(.note) {
+    @include down(sm) {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+  }
+
+  gap: $space-3;
+  min-height: 52px;
+  padding: $space-2 $space-4 $space-2 $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
+  color: $text;
+}
+
+.choice {
+  border-color: $border-strong;
+  cursor: pointer;
+  @include transition(border-color, background-color);
+
+  &:hover {
+    border-color: $primary-500;
+    background: $primary-50;
+  }
+
+  &:focus-within:has(:focus-visible) {
+    @include focus-ring;
+  }
+
+  fieldset:disabled & {
+    border-color: $border;
+    background: $surface;
+    cursor: not-allowed;
+  }
+}
+
+.radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.letter {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  @include transition(background-color, color);
+
+  svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 3;
+  }
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  flex-shrink: 0;
+  max-width: 40%;
+  color: $text-muted;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  text-align: right;
+
+  // Phones: under the text.
+  @include down(sm) {
+    flex-basis: 100%;
+    max-width: none;
+    padding-left: calc(34px + #{$space-3});
+    text-align: left;
+  }
+}
+
+.selected,
+.selected:hover {
+  border-color: $primary-600;
+  background: $primary-50;
+  box-shadow: inset 0 0 0 1px $primary-600;
+
+  .letter {
+    background: $btn-primary-bg;
+    color: $btn-primary-fg;
+  }
+}
+
+.correct {
+  border-color: $success-500;
+  background: $success-100;
+  box-shadow: none;
+
+  .letter {
+    background: $success-500;
+    color: $on-solid;
+  }
+
+  .note {
+    color: $success-700;
+  }
+}
+
+.wrong {
+  border-color: $danger-500;
+  background: $danger-100;
+  box-shadow: none;
+
+  .letter {
+    background: $danger-500;
+    color: $on-solid;
+  }
+
+  .note {
+    color: $danger-700;
+  }
+}

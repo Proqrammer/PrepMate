@@ -6,7 +6,6 @@ export default {
   invalidTitle: 'Ši kvietimo nuoroda neveikia',
   invalidText: 'Galbūt ji neteisingai įvesta, atšaukta arba nebegalioja. Paprašykite grupės savininko naujos nuorodos.',
   goToGroups: 'Eiti į savo grupes',
-  eyebrow: 'Kvietimas',
   meta: 'Nariai: {count} iš {limit} · sukūrė {name}',
   visibleTitle: 'Ką mato nariai',
   visibleText: 'Nariai mato jūsų vardą, praktikos klausimus, kuriais pasidalijate, viktorinų rezultatus ir — tik jei sutinkate — savaitės pratybų skaičius. Jūsų medžiaga, konspektai, paryškinimai ir el. pašto adresas niekada nebendrinami.',

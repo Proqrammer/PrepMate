@@ -1,0 +1,28 @@
+export default {
+  intro: 'Try it with something you learned at school.',
+  question: 'Why is it warmer in summer than in winter?',
+  placeholder: 'Write two or three sentences.',
+  check: 'Check my answer',
+  notSure: 'I’m not sure',
+  empty: 'Write something first, or choose “I’m not sure”.',
+  wrote: 'What you wrote',
+  wroteNothing: 'Nothing yet, and that is useful to know. Read the ideas, then try again without looking at them.',
+  tryAgain: 'Try again',
+  change: 'Change my answer',
+  good: 'What a good answer contains',
+  tick: 'Tick only what is really in your answer.',
+  tickLater: 'You can tick these once you have written an answer.',
+  ideas: {
+    tilt: 'The Earth’s axis is tilted, by about 23.5 degrees.',
+    angle: 'In summer your half of the Earth leans towards the Sun, so the light arrives at a steeper angle.',
+    days: 'The days are longer, so the ground is heated for more hours.',
+    distance: 'It is not because the Earth is closer to the Sun: in the northern summer it is slightly further away.',
+  },
+  verdict: {
+    blank: 'With your own exam, this question would come back tomorrow.',
+    none: 'Nothing ticked. If none of these ideas is in your answer, it is better to find that out now than in the exam.',
+    some: '{done} of {total}. Knowing the topic and being able to answer are different things.',
+    all: 'All four. Many people name the distance to the Sun here, and that is not the reason.',
+  },
+  start: 'Do this with my exam',
+};

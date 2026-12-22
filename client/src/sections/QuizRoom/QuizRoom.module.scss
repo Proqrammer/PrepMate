@@ -6,31 +6,11 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: $space-5;
-  max-width: 880px;
+  gap: $space-6;
+  width: 100%;
+  max-width: 980px;
   margin-inline: auto;
-}
-
-.top {
-  display: flex;
-  justify-content: space-between;
-  gap: $space-3;
-  margin-bottom: -$space-3;
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-}
-
-.eyebrow {
-  @include eyebrow;
-}
-
-.title {
-  @include display-heading(clamp(1.5rem, 4vw, #{$text-2xl}));
-  overflow-wrap: anywhere;
+  container-type: inline-size;
 }
 
 .muted {
@@ -38,42 +18,73 @@
   font-size: $text-sm;
 }
 
-.inlineIcon {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  vertical-align: -0.125em;
-}
-
 .panel {
-  @include surface($radius-xl);
   display: flex;
   flex-direction: column;
   gap: $space-4;
+  min-width: 0;
   padding: $space-5;
+  @include surface($radius-xl);
 
   @include up(md) {
-    padding: $space-8;
+    padding: $space-6;
   }
 }
 
+.centred {
+  align-items: center;
+  padding-block: $space-8;
+  text-align: center;
+}
+
 .panelTitle {
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: $weight-semibold;
-  color: $ink-800;
+  @include display-heading(clamp(#{$text-xl}, 1.2rem + 1.2vw, #{$text-2xl}));
+}
+
+// The answers are out: the question and the scoreboard side by side.
+.play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: $space-6;
+}
+
+.withBoard {
+  @container (min-width: 840px) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: $space-3;
+  margin-top: $space-2;
 }
 
 // Lobby
+.joined {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  color: $ink-800;
+  font-size: $text-md;
+  font-weight: $weight-bold;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    color: $primary-600;
+  }
+}
+
+// The room fills up: one label for each player.
 .chips {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
   gap: $space-2;
   margin: 0;
   padding: 0;
@@ -83,14 +94,15 @@
 .chip {
   display: inline-flex;
   align-items: center;
-  gap: $space-1;
-  padding: $space-1 $space-3;
+  gap: $space-2;
+  min-height: 40px;
+  padding: $space-1 $space-4;
   border: 1px solid $border;
   border-radius: $radius-pill;
   background: $surface-sunken;
   color: $text;
-  font-size: $text-sm;
-  font-weight: $weight-medium;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
   animation: pop $duration-slow $ease-out;
 
   svg {
@@ -124,10 +136,7 @@
 
 .qCount {
   color: $text-muted;
-  font-size: $text-sm;
   font-weight: $weight-semibold;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
 }
 
 .timeUp {
@@ -135,32 +144,36 @@
   font-weight: $weight-semibold;
 }
 
+// Time left: one bar across the card with the seconds at its end.
 .countdown {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  color: $ink-800;
+}
+
+.countdownValue {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: $space-2;
-  color: $ink-800;
+  min-width: 4.2ch;
+  font-size: $text-2xl;
+  font-weight: $weight-bold;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 
   svg {
-    width: 18px;
-    height: 18px;
+    width: 20px;
+    height: 20px;
     color: $text-muted;
   }
 }
 
-.countdownValue {
-  min-width: 2ch;
-  font-family: $font-display;
-  font-size: $text-2xl;
-  font-weight: $weight-semibold;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
 .countdownBar {
   position: relative;
-  width: 120px;
-  height: 8px;
+  flex: 1;
+  height: 12px;
   overflow: hidden;
   border-radius: $radius-pill;
   background: $surface-sunken;
@@ -190,8 +203,8 @@
 
 .prompt {
   color: $ink-800;
-  font-size: clamp(1.125rem, 2.6vw, 1.5rem);
-  font-weight: $weight-semibold;
+  font-size: clamp(#{$text-md}, 1rem + 1vw, #{$text-xl});
+  font-weight: $weight-bold;
   line-height: $leading-snug;
   overflow-wrap: anywhere;
 }
@@ -201,7 +214,7 @@
   gap: $space-3;
 
   @include up(md) {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -211,9 +224,9 @@
   display: flex;
   align-items: center;
   gap: $space-3;
-  min-height: 64px;
+  min-height: 68px;
   padding: $space-3 $space-4 $space-3 $space-3;
-  border: 2px solid $border;
+  border: 2px solid color-mix(in srgb, var(--answer-fg) 28%, #{$border});
   border-radius: $radius-lg;
   background: $surface;
   color: $text;
@@ -250,8 +263,8 @@
 }
 
 .answer3 {
-  --answer-bg: #{$warning-100};
-  --answer-fg: #{$warning-700};
+  --answer-bg: #{$surface-sunken};
+  --answer-fg: #{$text-muted};
 }
 
 .answerLetter {
@@ -261,8 +274,8 @@
   width: 40px;
   height: 40px;
   border-radius: $radius-md;
-  background: var(--answer-bg);
-  color: var(--answer-fg);
+  background: var(--answer-fg);
+  color: $on-solid;
   font-weight: $weight-bold;
   font-size: $text-md;
 }
@@ -285,6 +298,7 @@
 }
 
 .answerCorrect {
+  --answer-fg: #{$success-500};
   border-color: $success-500;
   background: $success-100;
   color: $success-700;
@@ -292,6 +306,7 @@
 }
 
 .answerWrong {
+  --answer-fg: #{$danger-500};
   border-color: $danger-500;
   background: $danger-100;
   color: $danger-700;
@@ -303,7 +318,19 @@
 
 .status {
   color: $ink-800;
-  font-weight: $weight-semibold;
+  font-weight: $weight-bold;
+}
+
+.statusRight {
+  color: $success-700;
+}
+
+.statusWrong {
+  color: $danger-700;
+}
+
+.lateJoin {
+  align-self: flex-start;
 }
 
 // Answer distribution (one series, the correct option in the success colour + check label)
@@ -318,7 +345,7 @@
 
 .distRow {
   display: grid;
-  grid-template-columns: 32px 1fr 3ch;
+  grid-template-columns: 28px minmax(0, 1fr) 3ch;
   align-items: center;
   gap: $space-3;
 }
@@ -369,22 +396,15 @@
 
 // Scoreboard
 .scoreboard {
+  min-width: 0;
+  overflow: clip;
   @include surface($radius-xl);
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-5;
-
-  @include up(md) {
-    padding: $space-6 $space-8;
-  }
 }
 
 .boardTitle {
-  font-family: $font-display;
+  padding: $space-5 $space-5 $space-4;
   font-size: $text-lg;
-  font-weight: $weight-semibold;
-  color: $ink-800;
+  font-weight: $weight-bold;
 }
 
 .scoreList {
@@ -399,13 +419,8 @@
   display: flex;
   align-items: center;
   gap: $space-3;
-  padding: $space-2 $space-2;
-  border-bottom: 1px solid $border;
-  border-radius: $radius-sm;
-
-  &:last-child {
-    border-bottom: 0;
-  }
+  padding: $space-3 $space-5;
+  border-top: 1px solid $border;
 }
 
 .scoreYou {
@@ -416,8 +431,8 @@
   display: grid;
   flex-shrink: 0;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: $surface-sunken;
   color: $ink-800;
@@ -480,6 +495,21 @@
 }
 
 // Final
+.trophy {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: $radius-lg;
+  background: $accent-500;
+  color: $on-accent;
+
+  svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+
 .youResult {
   color: $text;
   font-size: $text-md;
@@ -490,7 +520,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: $space-2;
-  margin: 0;
+  width: 100%;
+  max-width: 560px;
+  margin: $space-3 0 0;
   padding: 0;
   list-style: none;
 }
@@ -511,7 +543,13 @@
 .podium1 {
   order: 2;
   min-height: 150px;
-  background: $accent-100;
+  background: $accent-500;
+
+  .podiumRank,
+  .podiumName,
+  .podiumScore {
+    color: $on-accent;
+  }
 }
 
 .podium2 {
@@ -525,9 +563,8 @@
 }
 
 .podiumRank {
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: $weight-semibold;
+  font-size: $text-2xl;
+  font-weight: $weight-bold;
   color: $ink-800;
 }
 

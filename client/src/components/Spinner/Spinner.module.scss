@@ -10,11 +10,10 @@
 
 .spinner {
   display: inline-block;
-  border-radius: 50%;
-  border: 3px solid $primary-100;
+  border: 3px solid $primary-200;
   border-top-color: $primary-600;
-  border-right-color: $accent-500;
-  animation: spin 0.9s linear infinite;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
 }
 
 .sm {
@@ -29,8 +28,8 @@
 }
 
 .lg {
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-width: 4px;
 }
 
@@ -39,12 +38,14 @@
   color: $text-muted;
 }
 
+// Quick answers show no loader at all: it comes in after a moment.
 .page {
   display: grid;
   place-items: center;
   flex: 1;
   min-height: 320px;
   padding: $space-12 $space-4;
+  animation: appear $duration-base $ease-out 180ms backwards;
 }
 
 .fullScreen {
@@ -55,6 +56,12 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
   }
 }
 

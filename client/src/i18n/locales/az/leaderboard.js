@@ -6,7 +6,7 @@ export default {
   optIn: 'Məni bu qrupun reytinq cədvəlində göstərin. Onda üzvlər bu həftə neçə məşq sualına cavab verdiyinizi, orta balınızı və neçə fləşkart təkrar etdiyinizi görür — nə oxuduğunuzu isə heç vaxt.',
   loading: 'Reytinq cədvəli yüklənir…',
   failed: 'Reytinq cədvəlini yükləyə bilmədik',
-  empty: 'Hələ heç kim reytinq cədvəlinə qoşulmayıb. Standart olaraq söndürülüb — birinci olmaq üçün yuxarıdakı qutunu işarələyin.',
+  empty: 'Hələ heç kim reytinq cədvəlinə qoşulmayıb. Standart olaraq söndürülüb — birinci olmaq üçün onu yuxarıda açın.',
   caption: 'Razılıq vermiş üzvlərin həftəlik məşqi',
   rank: 'Yer',
   member: 'Üzv',

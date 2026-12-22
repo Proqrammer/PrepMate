@@ -72,6 +72,7 @@ export default {
     PARSE_FAILED: 'Bu fayl oxunmadı. Zədələnmiş və ya parolla qorunan ola bilər.',
     PLAN_CHANGED: 'Hazırlıq planı yenidən yaradılıb. Yeni tapşırıqları görmək üçün onu yeniləyin.',
     QUESTION_CLOSED: 'Bu sualın vaxtı bitib.',
+    QUESTION_NOT_COVERED: 'Slaydlarınızda bu sualın cavabı yoxdur, ona görə cavabınızı müqayisə etməyə heç nə yoxdur. Çatışmayan slaydları əlavə edin və ya müəlliminizdən bunun harada keçildiyini soruşun.',
     RESET_LINK_INVALID: 'Bu parol yeniləmə linki etibarsızdır və ya vaxtı keçib. Yenisini istəyin.',
     ROOM_FINISHED: 'Bu viktorina artıq bitib.',
     ROOM_FULL: 'Bu viktorina otağı doludur.',

@@ -1,5 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Flag, Send } from 'lucide-react';
+import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
@@ -10,12 +11,12 @@ import { useToast } from '@/hooks/useToast';
 import { finishMockExam, getMockExam, submitAnswer } from '@/services/mockExams.service';
 import { getErrorCode, getErrorMessage, getErrorStatus } from '@/utils/errors';
 import { formatScore, isAnswered, scoreTone } from '@/utils/score';
-import { cx } from '@/utils/cx';
+import { AnswerOptions } from './AnswerOptions';
 import { AnsweredItem } from './AnsweredItem';
+import { QuestionMap } from './QuestionMap';
 import { useT } from '@/i18n';
-import styles from './MockExamRunner.module.scss';
+import frame from './ExamFrame.module.scss';
 
-const LETTERS = 'ABCDEF';
 const MAX_ANSWER_LENGTH = 10000;
 
 /**
@@ -113,168 +114,128 @@ export function MockExamRunner({ mockExam, initialIndex, onUpdate, onFinished })
     else finish();
   };
 
+  const formId = `${radioName}-form`;
+  const open = !answered && !completed;
+  // The footer shows one main action: submit, next question, or finish.
+  const finishHere = answered && !completed && (isLast || unanswered === 0);
+  const finishButton = (props) => (
+    <Button icon={Flag} onClick={requestFinish} loading={finishing} disabled={submitting} {...props} />
+  );
+
   return (
-    <div className={styles.runner}>
-      <div className={styles.progressRow}>
-        <p className={styles.position} aria-live="polite">
+    <div className={frame.frame}>
+      <div className={frame.status}>
+        <p className={frame.position} aria-live="polite">
           {t('common.questionOf', { number: current + 1, total: items.length })}
         </p>
-        <ProgressBar
-          value={answeredCount}
-          max={items.length}
-          size="sm"
-          tone="accent"
-          label={t('mock.run.answeredCount', { count: answeredCount })}
-          valueText={t('common.answeredOf', { done: answeredCount, total: items.length })}
-          className={styles.progress}
-        />
       </div>
 
-      <nav className={styles.dots} aria-label={t('header.questions')}>
-        <ol role="list">
-          {items.map((entry, index) => {
-            const done = isAnswered(entry);
-            return (
-              <li key={index}>
-                <button
-                  type="button"
-                  className={cx(styles.dot, done && styles[`dot-${scoreTone(entry.score)}`], index === current && styles.dotCurrent)}
-                  onClick={() => goTo(index)}
-                  aria-current={index === current ? 'step' : undefined}
-                  aria-label={done ? t('mock.dotScored', { number: index + 1, score: formatScore(entry.score) }) : t('mock.dotNotAnswered', { number: index + 1 })}
-                  disabled={submitting}
-                >
-                  {index + 1}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
+      <div className={frame.layout}>
+        <article className={frame.sheet} aria-labelledby="mock-question">
+          <div className={frame.question}>
+            <div className={frame.meta}>
+              <span>{item.type === 'mcq' ? t('common.multipleChoice') : t('common.openQuestion')}</span>
+              {answered && <Badge tone="neutral">{t('setPractice.answered')}</Badge>}
+            </div>
+            <h1 id="mock-question" className={frame.prompt}>
+              {item.prompt}
+            </h1>
 
-      <article className={styles.card} aria-labelledby="mock-question">
-        <div className={styles.cardMeta}>
-          <span className={styles.type}>{item.type === 'mcq' ? t('common.multipleChoice') : t('common.openQuestion')}</span>
-          {answered && <span className={styles.answeredTag}>{t('setPractice.answered')}</span>}
-        </div>
-        <h1 id="mock-question" className={styles.prompt}>
-          {item.prompt}
-        </h1>
-
-        {answered ? (
-          <AnsweredItem item={item} />
-        ) : (
-          <form onSubmit={handleSubmit} className={styles.form} aria-busy={submitting}>
-            {item.type === 'mcq' ? (
-              <fieldset className={styles.options} disabled={submitting || completed}>
-                <legend className="visually-hidden">{t('common.chooseOneAnswer')}</legend>
-                {item.options.map((option, index) => (
-                  <label
-                    key={`${index}-${option}`}
-                    className={cx(styles.option, draft.selectedOptionIndex === index && styles.optionSelected)}
-                  >
-                    <input
-                      type="radio"
-                      name={`${radioName}-${current}`}
-                      value={index}
-                      checked={draft.selectedOptionIndex === index}
-                      onChange={() => setDraft({ selectedOptionIndex: index })}
-                      className={styles.radio}
-                    />
-                    <span className={styles.letter} aria-hidden="true">
-                      {LETTERS[index]}
-                    </span>
-                    <span className={styles.optionText}>{option}</span>
-                  </label>
-                ))}
-              </fieldset>
+            {answered ? (
+              <AnsweredItem item={item} />
             ) : (
-              <Input
-                label={t('common.yourAnswer')}
-                multiline
-                rows={9}
-                value={draft.answer ?? ''}
-                onChange={(event) => setDraft({ answer: event.target.value })}
-                maxLength={MAX_ANSWER_LENGTH}
-                showCount
-                disabled={submitting || completed}
-                hint={t('mock.run.answerHint')}
-              />
-            )}
+              <form id={formId} onSubmit={handleSubmit} className={frame.form} aria-busy={submitting}>
+                {item.type === 'mcq' ? (
+                  <AnswerOptions
+                    options={item.options}
+                    name={`${radioName}-${current}`}
+                    legend={t('common.chooseOneAnswer')}
+                    selected={draft.selectedOptionIndex ?? null}
+                    onSelect={(index) => setDraft({ selectedOptionIndex: index })}
+                    disabled={submitting || completed}
+                  />
+                ) : (
+                  <Input
+                    label={t('common.yourAnswer')}
+                    multiline
+                    rows={9}
+                    value={draft.answer ?? ''}
+                    onChange={(event) => setDraft({ answer: event.target.value })}
+                    maxLength={MAX_ANSWER_LENGTH}
+                    showCount
+                    disabled={submitting || completed}
+                    hint={t('mock.run.answerHint')}
+                  />
+                )}
 
-            {submitError && (
-              <Callout tone="danger" role="alert">
-                {submitError}
-              </Callout>
+                {submitError && (
+                  <Callout tone="danger" role="alert">
+                    {submitError}
+                  </Callout>
+                )}
+                {submitting && <Spinner size="sm" label={item.type === 'open' ? t('mock.run.scoring') : t('mock.run.checking')} showLabel />}
+              </form>
             )}
+          </div>
 
-            {submitting ? (
-              <div className={styles.grading}>
-                <Spinner size="sm" label={item.type === 'open' ? t('mock.run.scoring') : t('mock.run.checking')} showLabel />
-              </div>
-            ) : (
-              !completed && (
-                <div className={styles.submitRow}>
-                  <Button type="submit" icon={Send} disabled={!canSubmit}>
-                    {t('mock.run.submit')}
-                  </Button>
-                  {!isLast && (
-                    <Button variant="ghost" onClick={() => goTo(current + 1)}>
-                      {t('mock.skip')}
-                    </Button>
-                  )}
-                </div>
-              )
-            )}
-          </form>
-        )}
-      </article>
-
-      <div className={styles.footer}>
-        <Button variant="secondary" icon={ArrowLeft} onClick={() => goTo(current - 1)} disabled={current === 0 || submitting}>
-          {t('common.previous')}
-        </Button>
-        <div className={styles.footerRight}>
-          {!isLast && (
-            <Button
-              variant={answered ? 'primary' : 'secondary'}
-              iconRight={ArrowRight}
-              onClick={() => goTo(current + 1)}
-              disabled={submitting}
-              className={styles.nextButton}
-            >
-              {t('common.next')}
+          <div className={frame.nav}>
+            <Button variant="ghost" icon={ArrowLeft} onClick={() => goTo(current - 1)} disabled={current === 0 || submitting} className={frame.back}>
+              {t('common.previous')}
             </Button>
-          )}
-          {completed ? (
-            <Button variant="accent" icon={Flag} onClick={onFinished} className={styles.finishButton}>
-              {t('mock.run.viewResults')}
-            </Button>
-          ) : (
-            (isLast || answeredCount === items.length) && (
-              <Button
-                variant="accent"
-                icon={Flag}
-                onClick={requestFinish}
-                loading={finishing}
-                disabled={submitting}
-                className={styles.finishButton}
-              >
-                {t('mock.run.finish')}
+            <div className={frame.navMain}>
+              {open && !isLast && (
+                <Button variant="secondary" iconRight={ArrowRight} onClick={() => goTo(current + 1)} disabled={submitting}>
+                  {t('mock.skip')}
+                </Button>
+              )}
+              {open && (
+                <Button type="submit" form={formId} icon={Send} disabled={!canSubmit} loading={submitting}>
+                  {t('mock.run.submit')}
+                </Button>
+              )}
+              {!open && !isLast && (
+                <Button variant={finishHere ? 'secondary' : 'primary'} iconRight={ArrowRight} onClick={() => goTo(current + 1)} disabled={submitting}>
+                  {t('common.next')}
+                </Button>
+              )}
+              {finishHere && finishButton({ variant: 'accent', children: t('mock.run.finish') })}
+              {completed && isLast && (
+                <Button icon={Flag} onClick={onFinished}>
+                  {t('mock.run.viewResults')}
+                </Button>
+              )}
+            </div>
+          </div>
+        </article>
+
+        <aside className={frame.side} aria-label={t('common.progress')}>
+          <p className={frame.sideTitle}>{t('common.answeredOf', { done: answeredCount, total: items.length })}</p>
+          <ProgressBar value={answeredCount} max={items.length} size="sm" valueText={t('common.answeredOf', { done: answeredCount, total: items.length })} />
+          <QuestionMap
+            current={current}
+            onSelect={goTo}
+            disabled={submitting}
+            items={items.map((entry, index) =>
+              isAnswered(entry)
+                ? { tone: scoreTone(entry.score), label: t('mock.dotScored', { number: index + 1, score: formatScore(entry.score) }) }
+                : { tone: null, label: t('mock.dotNotAnswered', { number: index + 1 }) },
+            )}
+          />
+          {completed && !isLast && (
+            <div className={frame.sideEnd}>
+              <Button variant="secondary" icon={Flag} onClick={onFinished}>
+                {t('mock.run.viewResults')}
               </Button>
-            )
+            </div>
           )}
-        </div>
+          {!completed && !finishHere && (
+            <div className={frame.sideEnd}>
+              <p className={frame.sideNote}>{t('mock.run.stopEarly')}</p>
+              {finishButton({ variant: 'secondary', children: t('mock.run.finishNow') })}
+            </div>
+          )}
+        </aside>
       </div>
-
-      {!completed && !isLast && answeredCount < items.length && (
-        <p className={styles.finishHint}>
-          {t('mock.run.stopEarly')}{' '}
-          <button type="button" className={styles.linkButton} onClick={requestFinish} disabled={submitting || finishing}>
-            {t('mock.run.finishNow')}
-          </button>
-        </p>
-      )}
 
       <ConfirmDialog
         open={confirmFinish}

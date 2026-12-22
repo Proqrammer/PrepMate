@@ -1,0 +1,28 @@
+export default {
+  intro: 'Məktəbdə keçdiyiniz bir sualla sınayın.',
+  question: 'Yay niyə qışdan isti olur?',
+  placeholder: 'İki-üç cümlə yazın.',
+  check: 'Cavabımı yoxlayın',
+  notSure: 'Əmin deyiləm',
+  empty: 'Əvvəlcə bir şey yazın və ya “Əmin deyiləm” seçin.',
+  wrote: 'Sizin yazdığınız',
+  wroteNothing: 'Hələ heç nə yoxdur, bunu bilmək də faydalıdır. Fikirləri oxuyun, sonra onlara baxmadan yenidən cəhd edin.',
+  tryAgain: 'Yenidən cəhd edin',
+  change: 'Cavabımı dəyişmək istəyirəm',
+  good: 'Yaxşı cavabda nələr olur',
+  tick: 'Yalnız cavabınızda həqiqətən olan fikirləri işarələyin.',
+  tickLater: 'Cavab yazandan sonra bunları işarələyə bilərsiniz.',
+  ideas: {
+    tilt: 'Yerin oxu maildir, təxminən 23,5 dərəcə.',
+    angle: 'Yayda yaşadığınız yarımkürə Günəşə tərəf əyilir, ona görə işıq daha dik düşür.',
+    days: 'Günlər daha uzundur, yəni torpaq daha çox saat qızır.',
+    distance: 'Səbəb Yerin Günəşə yaxınlaşması deyil: şimalda yay olanda Yer Günəşdən bir az daha uzaqdadır.',
+  },
+  verdict: {
+    blank: 'Öz imtahanınızda bu sual sabah yenidən qarşınıza çıxardı.',
+    none: 'Heç nə işarələnməyib. Bu fikirlərin heç biri cavabınızda yoxdursa, bunu imtahanda yox, indi bilmək yaxşıdır.',
+    some: '{total} fikirdən {done}. Mövzunu bilmək başqa, suala cavab verə bilmək başqadır.',
+    all: 'Dördü də var. Çoxları burada Günəşə olan məsafəni deyir, halbuki səbəb o deyil.',
+  },
+  start: 'Öz imtahanımla başlayım',
+};

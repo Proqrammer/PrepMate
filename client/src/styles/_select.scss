@@ -9,13 +9,13 @@
     max-width: min(max(anchor-size(width), 15rem), calc(100vw - #{$space-8}));
     max-height: min(22rem, 45dvh);
     margin-block: $space-2;
-    padding: $space-2;
+    padding: 6px;
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     border: 1px solid $border;
-    border-radius: $radius-lg;
-    background: $surface;
+    border-radius: $radius-md;
+    background: $surface-raised;
     color: $text;
     box-shadow: $shadow-lg;
     opacity: 0;
@@ -45,7 +45,7 @@
     gap: $space-3;
     min-height: 44px;
     padding: $space-2 $space-3;
-    border-radius: $radius-md;
+    border-radius: $radius-sm;
     font-size: $text-sm;
     font-weight: $weight-medium;
     line-height: 1.35;
@@ -64,14 +64,15 @@
       background: $surface-sunken;
     }
 
+    // The highlighter: this is where you are.
     &:checked {
-      background: $primary-100;
-      color: $primary-700;
+      background: $mark;
+      color: $mark-text;
       font-weight: $weight-semibold;
     }
 
-    &:checked:focus-visible {
-      box-shadow: inset 0 0 0 2px $primary-300;
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px $primary-500;
     }
 
     &:disabled {
@@ -83,7 +84,7 @@
     &::checkmark {
       order: 1;
       margin-inline-start: auto;
-      color: $primary-600;
+      color: inherit;
     }
 
     &:not(:checked)::checkmark {

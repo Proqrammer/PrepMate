@@ -79,9 +79,10 @@ cp server/.env.example server/.env
 npm run dev
 ```
 
-Open http://localhost:5173, register, create a subject, upload materials, press Generate.
+Open http://localhost:5173, register, add an exam with your slides and question list, and answer the first question.
 
-To *use* the app rather than develop it, run `npm run local`: same as `npm run dev`, but the API does not restart when files change.
+To *use* the app rather than develop it, run `npm run local`: it uses the database in `MONGODB_URI`, and the API does not restart when files change.
+`npm run dev` works in its own database (`prepmate_dev`, set in `server/dev.env`), so experiments never touch your study data; it starts empty, so register again there.
 
 ## Tests and checks
 

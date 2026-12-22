@@ -1,10 +1,11 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookCopy, LogOut, Pencil, Plus, Trash2, Trophy, Users, Zap } from 'lucide-react';
+import { BookCopy, LogOut, Pencil, Plus, RefreshCw, Trash2, Trophy, Users, Zap } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { PageLoader, Spinner } from '@/components/Spinner/Spinner';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { GroupFormModal } from '@/sections/Groups/GroupFormModal';
@@ -12,6 +13,7 @@ import { InviteCard } from '@/sections/Groups/InviteCard';
 import { Leaderboard } from '@/sections/Groups/Leaderboard';
 import { MemberList } from '@/sections/Groups/MemberList';
 import { RoomList } from '@/sections/Groups/RoomList';
+import { PanelHead } from '@/sections/Groups/PanelHead';
 import { SetList } from '@/sections/Groups/SetList';
 import { ShareSetModal } from '@/sections/Groups/ShareSetModal';
 import { StartRoomModal } from '@/sections/Groups/StartRoomModal';
@@ -93,33 +95,51 @@ export default function Group() {
     panel = (
       <div className={shared.stack}>
         {isOwner && group.memberCount === 1 && <InviteCard group={group} onChange={setGroup} />}
-        <div className={shared.spread}>
-          <p className={shared.muted}>{t('group.setsIntro')}</p>
-          <Button icon={Plus} size="sm" onClick={() => setModal('share')}>
-            {t('group.shareQuestions')}
-          </Button>
-        </div>
-        {!sets && !setsError && <Spinner showLabel label={t('group.loadingSets')} />}
-        {setsError && <ErrorState title={t('group.setsFailed')} error={setsError} onRetry={reloadSets} />}
-        {sets && <SetList groupId={group.id} sets={sets} onShare={() => setModal('share')} />}
+        <section className={shared.panel} aria-labelledby="sets-title">
+          <PanelHead id="sets-title" title={t('group.tabs.sets')} text={t('group.setsIntro')}>
+            {sets?.length > 0 && (
+              <Button icon={Plus} onClick={() => setModal('share')}>
+                {t('group.shareQuestions')}
+              </Button>
+            )}
+          </PanelHead>
+          {!sets && !setsError && (
+            <div className={shared.pad}>
+              <Spinner showLabel label={t('group.loadingSets')} />
+            </div>
+          )}
+          {setsError && !sets && (
+            <div className={shared.pad}>
+              <ErrorState title={t('group.setsFailed')} error={setsError} onRetry={reloadSets} />
+            </div>
+          )}
+          {sets && <SetList groupId={group.id} sets={sets} onShare={() => setModal('share')} />}
+        </section>
       </div>
     );
   } else if (tab === 'quizzes') {
     panel = (
-      <div className={shared.stack}>
-        <div className={shared.spread}>
-          <p className={shared.muted}>{t('group.quizIntro')}</p>
-          <Button icon={Zap} size="sm" onClick={() => setModal('room')} disabled={!sets}>
-            {t('group.startQuiz')}
-          </Button>
-        </div>
-        {rooms ? <RoomList rooms={rooms} canStart onStart={() => setModal('room')} /> : <Spinner showLabel label={t('group.loadingQuizzes')} />}
-        {rooms && (
-          <Button variant="ghost" size="sm" onClick={reloadRooms} className={styles.refresh}>
-            {t('group.refresh')}
-          </Button>
+      <section className={shared.panel} aria-labelledby="quizzes-title">
+        <PanelHead id="quizzes-title" title={t('group.tabs.quizzes')} text={t('group.quizIntro')}>
+          {rooms && (
+            <Button variant="secondary" icon={RefreshCw} onClick={reloadRooms}>
+              {t('group.refresh')}
+            </Button>
+          )}
+          {rooms?.open.length > 0 && (
+            <Button icon={Zap} onClick={() => setModal('room')} disabled={!sets}>
+              {t('group.startQuiz')}
+            </Button>
+          )}
+        </PanelHead>
+        {rooms ? (
+          <RoomList rooms={rooms} canStart={Boolean(sets)} onStart={() => setModal('room')} />
+        ) : (
+          <div className={shared.pad}>
+            <Spinner showLabel label={t('group.loadingQuizzes')} />
+          </div>
         )}
-      </div>
+      </section>
     );
   } else if (tab === 'members') {
     panel = (
@@ -134,37 +154,35 @@ export default function Group() {
 
   return (
     <div className={styles.page}>
-      <Button to="/groups" variant="ghost" size="sm" icon={ArrowLeft} className={styles.back}>
-        {t('group.allGroups')}
-      </Button>
-      <header className={styles.header}>
-        <div className={styles.headText}>
-          <p className={styles.eyebrow}>{isOwner ? t('group.metaOwner') : t('group.metaOwnedBy', { name: group.owner.name })}</p>
-          <h1 className={styles.title}>{group.name}</h1>
-          {group.description && <p className={styles.subtitle}>{group.description}</p>}
-        </div>
-        <div className={shared.row}>
-          {isOwner ? (
+      <PageHeader
+        back={{ to: '/groups', label: t('group.allGroups') }}
+        title={group.name}
+        description={group.description}
+        meta={isOwner ? t('group.metaOwner') : t('group.metaOwnedBy', { name: group.owner.name })}
+        actions={
+          isOwner ? (
             <>
-              <Button variant="secondary" size="sm" icon={Pencil} onClick={() => setModal('edit')}>
+              <Button variant="secondary" icon={Pencil} onClick={() => setModal('edit')}>
                 {t('common.edit')}
               </Button>
-              <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setModal('delete')}>
+              <Button variant="ghost" icon={Trash2} onClick={() => setModal('delete')}>
                 {t('common.delete')}
               </Button>
             </>
           ) : (
-            <Button variant="ghost" size="sm" icon={LogOut} onClick={() => setModal('leave')}>
+            <Button variant="ghost" icon={LogOut} onClick={() => setModal('leave')}>
               {t('group.leave')}
             </Button>
-          )}
-        </div>
-      </header>
+          )
+        }
+      />
 
-      <Tabs tabs={tabs} activeId={tab} onChange={selectTab} idPrefix={ID_PREFIX} label={t('group.sections')} />
-      <TabPanel idPrefix={ID_PREFIX} id={tab}>
-        {panel}
-      </TabPanel>
+      <div>
+        <Tabs tabs={tabs} activeId={tab} onChange={selectTab} idPrefix={ID_PREFIX} label={t('group.sections')} />
+        <TabPanel idPrefix={ID_PREFIX} id={tab}>
+          {panel}
+        </TabPanel>
+      </div>
 
       {modal === 'edit' && (
         <GroupFormModal

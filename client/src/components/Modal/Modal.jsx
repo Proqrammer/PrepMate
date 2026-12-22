@@ -102,7 +102,7 @@ export function Modal({ open, onClose, title, description, size = 'md', dismissi
   );
 }
 
-/** Right-aligned action row for the bottom of a modal. */
+/** Action row of a modal: always visible at the bottom, also when the content scrolls. */
 export function ModalFooter({ children, className }) {
   return <div className={cx(styles.footer, className)}>{children}</div>;
 }

@@ -31,15 +31,16 @@
   color: $danger-700;
 }
 
+// Stays under the top bar while the text scrolls below it.
 .player {
   position: sticky;
   top: calc(#{$header-height} + #{$space-2});
   z-index: 5;
   display: flex;
   flex-direction: column;
-  gap: $space-3;
+  gap: $space-2;
   padding: $space-3 $space-4;
-  border: 1px solid $primary-200;
+  border: 1px solid $border-strong;
   border-radius: $radius-lg;
   background: $surface-raised;
   box-shadow: $shadow-md;
@@ -50,52 +51,65 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: $space-2;
+  gap: 0 $space-3;
 }
 
 .where {
   display: inline-flex;
   align-items: center;
   gap: $space-2;
+  min-width: 0;
   font-size: $text-sm;
   font-weight: $weight-semibold;
-  color: $primary-700;
+  color: $ink-800;
 
   svg {
+    flex-shrink: 0;
     width: 18px;
     height: 18px;
+    color: $primary-600;
   }
 }
 
 .count {
   font-weight: $weight-regular;
   color: $text-muted;
+  font-variant-numeric: tabular-nums;
 }
 
 .caption {
-  max-height: 7.5em;
+  max-height: calc(4.4em + #{$space-4});
   overflow-y: auto;
   padding: $space-2 $space-3;
-  border-left: 3px solid $accent-500;
-  border-radius: $radius-sm;
-  background: $accent-50;
-  font-size: $text-md;
-  line-height: $leading-normal;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+  font-size: $text-base;
+  line-height: 1.45;
   color: $text;
 }
 
 .word {
   padding: 0 1px;
   border-radius: 3px;
-  background: $accent-300;
-  color: $on-accent;
+  background: $mark;
+  color: $mark-text;
 }
 
 .buttons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: $space-1 $space-2;
+  gap: $space-1;
+
+  @include down(md) {
+    > button {
+      min-height: 44px;
+
+      &:not([class*='main']) {
+        min-width: 44px;
+      }
+    }
+  }
 }
 
 .main {
@@ -105,13 +119,13 @@
 .voice {
   margin-left: auto;
   overflow: hidden;
-  max-width: 16rem;
+  max-width: 14rem;
   font-size: $text-xs;
-  color: $text-subtle;
+  color: $text-muted;
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  @include down(sm) {
+  @include down(md) {
     display: none;
   }
 }
@@ -152,4 +166,16 @@
   font-size: $text-sm;
   color: $text-muted;
   font-variant-numeric: tabular-nums;
+}
+
+// Phones: "Voice and speed" and "Stop" show only their icon, so the player keeps to two short rows.
+@include down(sm) {
+  .head {
+    flex-wrap: nowrap;
+  }
+
+  .head > button > span,
+  .buttons > button:not(.main) > span {
+    @include visually-hidden;
+  }
 }

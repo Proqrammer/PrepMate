@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { ArrowLeft, Eye, PartyPopper, RotateCcw, Timer } from 'lucide-react';
+import { ArrowLeft, BookOpen, ChevronRight, RotateCcw, Timer } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
-import { Badge } from '@/components/Badge/Badge';
 import { formatDateTime } from '@/utils/formatDate';
 import { formatDuration } from '@/utils/duration';
+import { refId } from '@/utils/ids';
 import { formatScore, isAnswered, scoreTone } from '@/utils/score';
 import { cx } from '@/utils/cx';
 import { t, useT } from '@/i18n';
@@ -14,7 +14,7 @@ function topicBreakdown(items) {
   const groups = new Map();
   for (const item of items) {
     const title = item.topicTitle || t('mock.results.otherQuestions');
-    const group = groups.get(title) ?? { title, sum: 0, count: 0 };
+    const group = groups.get(title) ?? { title, topicId: item.topicTitle ? refId(item.topic) : null, sum: 0, count: 0 };
     group.sum += isAnswered(item) ? item.score : 0;
     group.count += 1;
     groups.set(title, group);
@@ -22,6 +22,27 @@ function topicBreakdown(items) {
   return [...groups.values()]
     .map((g) => ({ ...g, average: Math.round((g.sum / g.count) * 10) / 10 }))
     .sort((a, b) => a.average - b.average || a.title.localeCompare(b.title));
+}
+
+const RING = 2 * Math.PI * 52;
+
+/** The score as a ring that fills up to 10. */
+function ScoreRing({ score, tone, label }) {
+  return (
+    <div className={cx(styles.ring, styles[tone])}>
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle cx="60" cy="60" r="52" className={styles.ringTrack} />
+        {score > 0 && (
+          <circle cx="60" cy="60" r="52" className={styles.ringValue} strokeDasharray={`${(Math.min(score, 10) / 10) * RING} ${RING}`} transform="rotate(-90 60 60)" />
+        )}
+      </svg>
+      <p className={styles.total}>
+        <span className="visually-hidden">{label}</span>
+        <span aria-hidden="true">{formatScore(score)}</span>
+        <small aria-hidden="true">/10</small>
+      </p>
+    </div>
+  );
 }
 
 function verdict(score) {
@@ -46,139 +67,129 @@ export function MockExamResults({ mockExam, subjectLink, onReview }) {
   const topics = useMemo(() => topicBreakdown(mockExam.items), [mockExam.items]);
   const timed = mockExam.mode === 'exam';
 
+  const weakTopics = topics.some((topic) => topic.average < 8);
+  const notesLink = (topicId) => `/subjects/${refId(mockExam.subject)}?tab=notes&topic=${topicId}`;
+  const facts = [
+    { label: t('mock.results.answered'), value: `${stats.answered}/${mockExam.items.length}` },
+    { label: t('mock.results.strong'), value: stats.strong },
+    { label: t('mock.results.weak'), value: stats.weak },
+  ];
+  if (typeof mockExam.timeUsedSec === 'number') {
+    facts.push({
+      label: t('mock.results.timeUsed'),
+      value: formatDuration(mockExam.timeUsedSec),
+      note: timed && mockExam.timeLimitSec ? t('mock.results.ofLimit', { count: Math.round(mockExam.timeLimitSec / 60) }) : null,
+    });
+  }
+
   return (
     <div className={styles.wrap}>
-      <section className={cx(styles.hero, styles[tone])} aria-labelledby="results-title">
-        <PartyPopper className={styles.heroIcon} aria-hidden="true" />
-        <h1 id="results-title" className={styles.title}>
-          {timed ? t('mock.results.timedDone') : t('mock.results.done')}
-        </h1>
-        {timed && mockExam.autoSubmitted && (
-          <p className={styles.autoNote}>
-            <Timer aria-hidden="true" /> {t('mock.results.autoSubmitted')}
-          </p>
-        )}
-        <p className={styles.total}>
-          <span className="visually-hidden">{t('mock.results.total', { score: formatScore(total) })}</span>
-          <span aria-hidden="true">
-            {formatScore(total)}
-            <small>/10</small>
-          </span>
-        </p>
-        <p className={styles.verdict}>{verdict(total)}</p>
-        <dl className={styles.summary}>
-          <div>
-            <dt>{t('mock.results.answered')}</dt>
-            <dd>
-              {stats.answered}/{mockExam.items.length}
-            </dd>
+      <section className={styles.hero} aria-labelledby="results-title">
+        <div className={styles.heroMain}>
+          <ScoreRing score={total} tone={tone} label={t('mock.results.total', { score: formatScore(total) })} />
+          <div className={styles.heroText}>
+            <h1 id="results-title" className={styles.title}>
+              {timed ? t('mock.results.timedDone') : t('mock.results.done')}
+            </h1>
+            <p className={styles.verdict}>{verdict(total)}</p>
+            {timed && mockExam.autoSubmitted && (
+              <p className={styles.autoNote}>
+                <Timer aria-hidden="true" /> {t('mock.results.autoSubmitted')}
+              </p>
+            )}
+            <div className={styles.actions}>
+              <Button to={subjectLink} icon={RotateCcw}>
+                {t('mock.results.startAnother')}
+              </Button>
+              <Button to={subjectLink} variant="secondary" icon={ArrowLeft}>
+                {t('cheatSheet.backToSubject')}
+              </Button>
+            </div>
           </div>
-          <div>
-            <dt>{t('mock.results.strong')}</dt>
-            <dd>{stats.strong}</dd>
-          </div>
-          <div>
-            <dt>{t('mock.results.weak')}</dt>
-            <dd>{stats.weak}</dd>
-          </div>
-          {typeof mockExam.timeUsedSec === 'number' && (
-            <div>
-              <dt>{t('mock.results.timeUsed')}</dt>
+        </div>
+        <dl className={styles.facts}>
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt>{fact.label}</dt>
               <dd>
-                {formatDuration(mockExam.timeUsedSec)}
-                {timed && mockExam.timeLimitSec ? (
-                  <span className={styles.ofLimit}> {t('mock.results.ofLimit', { count: Math.round(mockExam.timeLimitSec / 60) })}</span>
-                ) : null}
+                {fact.value}
+                {fact.note && <span className={styles.ofLimit}> {fact.note}</span>}
               </dd>
             </div>
-          )}
+          ))}
         </dl>
-        {mockExam.completedAt && <p className={styles.date}>{t('mock.results.finished', { date: formatDateTime(mockExam.completedAt) })}</p>}
-        <p className={styles.method}>{t('mock.results.method')}</p>
+        <p className={styles.method}>
+          {mockExam.completedAt && <>{t('mock.results.finished', { date: formatDateTime(mockExam.completedAt) })} · </>}
+          {t('mock.results.method')}
+        </p>
       </section>
 
-      {topics.length > 1 && (
-        <section aria-labelledby="topics-title" className={styles.breakdown}>
-          <h2 id="topics-title" className={styles.breakdownTitle}>
-            {t('mock.results.byTopic')}
+      <section aria-labelledby="topics-title" className={styles.part}>
+        <div>
+          <h2 id="topics-title" className={styles.partTitle}>
+            {weakTopics ? t('mock.results.studyNext') : t('mock.results.byTopic')}
           </h2>
-          <table className={styles.topicTable}>
-            <caption className="visually-hidden">{t('mock.results.byTopicCaption')}</caption>
-            <thead>
-              <tr>
-                <th scope="col">{t('common.topic')}</th>
-                <th scope="col">{t('header.questions')}</th>
-                <th scope="col">{t('mock.results.average')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topics.map((topic) => (
-                <tr key={topic.title}>
-                  <th scope="row">{topic.title}</th>
-                  <td>{topic.count}</td>
-                  <td>
-                    <span className={cx(styles.topicScore, styles[`text-${scoreTone(topic.average)}`])}>
-                      {formatScore(topic.average)}/10
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      )}
+          <p className={styles.partText}>{t('mock.results.byTopicCaption')}</p>
+        </div>
+        <ul className={styles.list} role="list">
+          {topics.map((topic) => (
+            <li key={topic.title} className={styles.topic}>
+              <div className={styles.topicText}>
+                <h3 className={styles.topicTitle}>{topic.title}</h3>
+                <p className={styles.small}>{t('units.questions', { count: topic.count })}</p>
+              </div>
+              <div className={cx(styles.topicScore, styles[scoreTone(topic.average)])}>
+                <span className={styles.bar} aria-hidden="true">
+                  <span style={{ width: `${topic.average * 10}%` }} />
+                </span>
+                <strong>{formatScore(topic.average)}/10</strong>
+              </div>
+              {topic.topicId && (
+                <Button to={notesLink(topic.topicId)} variant={topic.average < 8 ? 'secondary' : 'ghost'} size="sm" icon={BookOpen} className={styles.topicAction}>
+                  {t('conceptMap.openNotes')}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      <section aria-labelledby="breakdown-title" className={styles.breakdown}>
-        <h2 id="breakdown-title" className={styles.breakdownTitle}>
+      <section aria-labelledby="breakdown-title" className={styles.part}>
+        <h2 id="breakdown-title" className={styles.partTitle}>
           {t('mock.results.byQuestion')}
         </h2>
         <ol className={styles.list} role="list">
           {mockExam.items.map((item, index) => {
             const answered = isAnswered(item);
+            const score = answered ? formatScore(item.score) : '0';
             return (
               <li key={index} className={styles.item}>
                 <span className={cx(styles.itemScore, styles[scoreTone(answered ? item.score : 0)])}>
-                  <span className="visually-hidden">
-                    {t('mock.scoreOutOf', { score: answered ? formatScore(item.score) : '0' })}
-                  </span>
+                  <span className="visually-hidden">{t('mock.scoreOutOf', { score })}</span>
                   <span aria-hidden="true">
-                    {answered ? formatScore(item.score) : '0'}
+                    {score}
                     <small>/10</small>
                   </span>
                 </span>
                 <div className={styles.itemBody}>
-                  <p className={styles.itemPrompt}>
-                    <span className={styles.itemNumber}>{index + 1}.</span> {item.prompt}
+                  <button type="button" className={styles.itemPrompt} onClick={() => onReview(index)}>
+                    <span>
+                      {index + 1}. {item.prompt}
+                    </span>
+                    <span className="visually-hidden"> {t('mock.history.review')}</span>
+                  </button>
+                  <p className={styles.small}>
+                    {item.type === 'mcq' ? t('common.multipleChoice') : t('mock.results.open')}
+                    {!answered && <strong className={styles.missed}> · {t('common.notAnswered')}</strong>}
                   </p>
-                  <div className={styles.itemMeta}>
-                    <Badge tone="neutral" size="sm">
-                      {item.type === 'mcq' ? t('common.multipleChoice') : t('mock.results.open')}
-                    </Badge>
-                    {!answered && (
-                      <Badge tone="warning" size="sm">
-                        {t('common.notAnswered')}
-                      </Badge>
-                    )}
-                  </div>
                   {answered && item.feedback && <p className={styles.itemFeedback}>{item.feedback}</p>}
                 </div>
-                <Button variant="ghost" size="sm" icon={Eye} onClick={() => onReview(index)} className={styles.review}>
-                  {t('mock.history.review')}
-                </Button>
+                <ChevronRight className={styles.itemArrow} aria-hidden="true" />
               </li>
             );
           })}
         </ol>
       </section>
-
-      <div className={styles.actions}>
-        <Button to={subjectLink} variant="secondary" icon={ArrowLeft}>
-          {t('cheatSheet.backToSubject')}
-        </Button>
-        <Button to={subjectLink} icon={RotateCcw}>
-          {t('mock.results.startAnother')}
-        </Button>
-      </div>
     </div>
   );
 }

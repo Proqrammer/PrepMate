@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/useToast';
 import { deleteFlashcard, updateFlashcard } from '@/services/flashcards.service';
 import { getErrorMessage } from '@/utils/errors';
 import { cx } from '@/utils/cx';
+import { DeckExport } from './DeckExport';
 import { BUCKET_LABELS, KIND_LABELS, cardKind, dueLabel } from './flashcardUtils';
 import { t, useT } from '@/i18n';
 import styles from './Flashcards.module.scss';
@@ -71,17 +72,14 @@ const CardRow = memo(function CardRow({ card, busy, onEdit, onToggleSuspend, onD
   const kind = cardKind(card);
   const due = card.suspended ? null : dueLabel(card);
   const bodyId = `card-body-${card.id}`;
+  // Closed: only the question. The options of a multiple-choice card come with the whole card.
+  const front = expanded || kind !== 'mcq' ? card.front : card.front.split(/\n{2,}/)[0];
+  const facts = [KIND_LABELS[kind], due, card.topicTitle].filter(Boolean);
   return (
     <li className={cx(styles.row, card.suspended && styles.rowSuspended)}>
-      <div className={styles.rowMain}>
-        <p className={cx(styles.rowFront, !expanded && styles.clamp2)}>{card.front}</p>
-        <p id={bodyId} className={cx(styles.rowBack, !expanded && styles.clamp2)}>
-          {card.back}
-        </p>
-        <div className={styles.rowMeta}>
-          <Badge size="sm" tone="neutral">
-            {KIND_LABELS[kind]}
-          </Badge>
+      <div className={styles.rowFrontSide}>
+        <p className={cx(styles.rowFront, !expanded && styles.clamp)}>{front}</p>
+        <p className={styles.rowMeta}>
           {card.suspended ? (
             <Badge size="sm" tone="danger">
               {t('flashcards.suspended')}
@@ -96,10 +94,12 @@ const CardRow = memo(function CardRow({ card, busy, onEdit, onToggleSuspend, onD
               {t('flashcards.leech')}
             </Badge>
           )}
-          {due && <span className={styles.rowDue}>{due}</span>}
-          {card.topicTitle && <span className={styles.rowTopic}>{card.topicTitle}</span>}
-        </div>
+          <span>{facts.join(' · ')}</span>
+        </p>
       </div>
+      <p id={bodyId} className={cx(styles.rowBack, !expanded && styles.clamp)}>
+        {card.back}
+      </p>
       <div className={styles.rowActions}>
         <Button
           variant="ghost"
@@ -139,7 +139,7 @@ const CardRow = memo(function CardRow({ card, busy, onEdit, onToggleSuspend, onD
 });
 
 /** Searchable, filterable list of a subject's cards with edit / suspend / delete actions. */
-export function CardBrowser({ cards, topics, onEdit, onCardChanged, onCardDeleted, onAddCard }) {
+export function CardBrowser({ subjectId, cards, topics, onEdit, onCardChanged, onCardDeleted, onAddCard }) {
   const t = useT();
   const toast = useToast();
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -194,70 +194,81 @@ export function CardBrowser({ cards, topics, onEdit, onCardChanged, onCardDelete
   return (
     <section className={styles.browser} aria-labelledby="card-browser-title">
       <div className={styles.browserHeader}>
-        <h2 id="card-browser-title" className={styles.sectionTitle}>
-          {t('flashcards.allCards')}
-        </h2>
-        <p className={styles.count} aria-live="polite">
-          {filtered ? t('flashcards.countOf', { shown: visible.length, count: cards.length }) : t('units.cards', { count: cards.length })}
-        </p>
+        <div>
+          <h3 id="card-browser-title" className={styles.sectionTitle}>
+            {t('flashcards.allCards')}
+          </h3>
+          <p className={styles.count} aria-live="polite">
+            {filtered ? t('flashcards.countOf', { shown: visible.length, count: cards.length }) : t('units.cards', { count: cards.length })}
+          </p>
+        </div>
+        <DeckExport subjectId={subjectId} disabled={!cards.length} />
       </div>
 
-      <div className={styles.filters} role="search" aria-label={t('flashcards.filterCards')}>
-        <Input
-          label={t('flashcards.searchCards')}
-          hideLabel
-          type="search"
-          placeholder={t('flashcards.searchPlaceholder')}
-          value={filters.q}
-          onChange={update('q')}
-          endAdornment={<Search aria-hidden="true" className={styles.searchIcon} />}
-          maxLength={200}
-        />
-        <Select label={t('common.topic')} hideLabel size="sm" options={topicOptions} value={filters.topicId} onChange={update('topicId')} />
-        <Select label={t('flashcards.cardType')} hideLabel size="sm" options={KIND_OPTIONS} value={filters.kind} onChange={update('kind')} />
-        <Select label={t('flashcards.cardState')} hideLabel size="sm" options={STATE_OPTIONS} value={filters.state} onChange={update('state')} />
-      </div>
+      <div className={styles.listCard}>
+        {cards.length > 0 && (
+          <div className={styles.filters} role="search" aria-label={t('flashcards.filterCards')}>
+            <Input
+              label={t('flashcards.searchCards')}
+              hideLabel
+              type="search"
+              placeholder={t('flashcards.searchPlaceholder')}
+              value={filters.q}
+              onChange={update('q')}
+              endAdornment={<Search aria-hidden="true" className={styles.searchIcon} />}
+              maxLength={200}
+            />
+            <Select label={t('common.topic')} hideLabel size="sm" options={topicOptions} value={filters.topicId} onChange={update('topicId')} />
+            <Select label={t('flashcards.cardType')} hideLabel size="sm" options={KIND_OPTIONS} value={filters.kind} onChange={update('kind')} />
+            <Select label={t('flashcards.cardState')} hideLabel size="sm" options={STATE_OPTIONS} value={filters.state} onChange={update('state')} />
+          </div>
+        )}
 
-      {cards.length === 0 ? (
-        <EmptyState
-          compact
-          icon={Layers}
-          title={t('flashcards.noCardsTitle')}
-          description={t('flashcards.noCardsText')}
-          action={<Button onClick={onAddCard}>{t('flashcards.createCard')}</Button>}
-        />
-      ) : visible.length === 0 ? (
-        <EmptyState
-          compact
-          icon={ListFilter}
-          title={t('flashcards.noneMatch')}
-          action={
-            <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
-              {t('common.clearFilters')}
-            </Button>
-          }
-        />
-      ) : (
-        <>
-          <ul className={styles.rows} role="list">
-            {visible.slice(0, limit).map((card) => (
-              <CardRow
-                key={card.id}
-                card={card}
-                busy={busyId === card.id}
-                onEdit={onEdit}
-                onToggleSuspend={toggleSuspend}
-                onDelete={setToDelete}
-              />
-            ))}
-          </ul>
-          {visible.length > limit && (
-            <Button variant="secondary" onClick={() => setLimit((value) => value + PAGE_SIZE)} className={styles.more}>
-              {t('flashcards.showMore', { count: Math.min(PAGE_SIZE, visible.length - limit) })}
-            </Button>
-          )}
-        </>
-      )}
+        {cards.length === 0 ? (
+          <EmptyState
+            compact
+            className={styles.noRows}
+            icon={Layers}
+            title={t('flashcards.noCardsTitle')}
+            description={t('flashcards.noCardsText')}
+            action={<Button onClick={onAddCard}>{t('flashcards.createCard')}</Button>}
+          />
+        ) : visible.length === 0 ? (
+          <EmptyState
+            compact
+            className={styles.noRows}
+            icon={ListFilter}
+            title={t('flashcards.noneMatch')}
+            action={
+              <Button variant="secondary" onClick={() => setFilters(EMPTY_FILTERS)}>
+                {t('common.clearFilters')}
+              </Button>
+            }
+          />
+        ) : (
+          <>
+            <ul className={styles.rows} role="list">
+              {visible.slice(0, limit).map((card) => (
+                <CardRow
+                  key={card.id}
+                  card={card}
+                  busy={busyId === card.id}
+                  onEdit={onEdit}
+                  onToggleSuspend={toggleSuspend}
+                  onDelete={setToDelete}
+                />
+              ))}
+            </ul>
+            {visible.length > limit && (
+              <div className={styles.more}>
+                <Button variant="secondary" onClick={() => setLimit((value) => value + PAGE_SIZE)}>
+                  {t('flashcards.showMore', { count: Math.min(PAGE_SIZE, visible.length - limit) })}
+                </Button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
 
       <ConfirmDialog
         open={Boolean(toDelete)}

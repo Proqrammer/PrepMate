@@ -16,17 +16,42 @@ const getClient = () => {
 
 export const modelFor = (tier) => (tier === 'fast' ? env.GEMINI_MODEL_FAST : env.GEMINI_MODEL_SMART);
 
-export async function complete({ system, prompt, model, maxTokens = 4096, signal }) {
+const toGeminiSchema = (node) => {
+  if (!node || typeof node !== 'object') return node;
+  const copy = { ...node };
+  if (Array.isArray(copy.type)) {
+    const nullable = copy.type.includes('null');
+    const primary = copy.type.find((t) => t !== 'null') || 'string';
+    copy.type = primary.toUpperCase();
+    if (nullable) copy.nullable = true;
+  } else if (typeof copy.type === 'string') {
+    copy.type = copy.type.toUpperCase();
+  }
+  if (copy.properties && typeof copy.properties === 'object') {
+    copy.properties = Object.fromEntries(Object.entries(copy.properties).map(([k, v]) => [k, toGeminiSchema(v)]));
+  }
+  if (copy.items) copy.items = toGeminiSchema(copy.items);
+  return copy;
+};
+
+export async function complete({ system, prompt, model, maxTokens = 4096, schema, signal }) {
+  const config = {
+    systemInstruction: system,
+    responseMimeType: 'application/json',
+    temperature: 0.2,
+    // Thinking models count thinking tokens against this budget; leave headroom.
+    maxOutputTokens: Math.min(32000, maxTokens * 2),
+    abortSignal: signal,
+  };
+  if (schema) config.responseSchema = toGeminiSchema(schema);
   const response = await getClient().models.generateContent({
     model,
     contents: prompt,
-    config: {
-      systemInstruction: system,
-      responseMimeType: 'application/json',
-      // Thinking models count thinking tokens against this budget; leave headroom.
-      maxOutputTokens: Math.min(32000, maxTokens * 2),
-      abortSignal: signal,
-    },
+    config,
   });
+  const finishReason = response.candidates?.[0]?.finishReason;
+  if (finishReason === 'SAFETY' || finishReason === 'PROHIBITED_CONTENT' || finishReason === 'BLOCKLIST') {
+    throw Object.assign(new Error(`Gemini blocked output (${finishReason})`), { status: 400 });
+  }
   return response.text ?? '';
 }

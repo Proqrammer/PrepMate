@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCheck, RotateCcw, X } from 'lucide-react';
-import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -9,6 +8,9 @@ import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { useToast } from '@/hooks/useToast';
 import { gradeExamAnswer, updateExamQuestion } from '@/services/examQuestions.service';
+import frame from '@/sections/MockExamRunner/ExamFrame.module.scss';
+import answerStyles from '@/sections/MockExamRunner/AnsweredItem.module.scss';
+import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/errors';
 import { formatScore, scoreTone } from '@/utils/score';
 import { AnswerOutline } from './AnswerOutline';
@@ -85,72 +87,99 @@ export function SelfTest({ subjectId, questions, onChange, onExit }) {
   return (
     <section className={styles.selfTest} aria-labelledby="self-test-title">
       <div className={styles.selfTestHead}>
-        <h2 id="self-test-title" className={styles.sectionTitle}>
-          {t('examQuestions.selfTest')}
-        </h2>
-        <Button variant="ghost" size="sm" icon={X} onClick={onExit}>
+        <div>
+          <h2 id="self-test-title" className={styles.selfTestTitle}>
+            {t('examQuestions.selfTest')}
+          </h2>
+          <p className={styles.muted}>{t('common.questionOf', { number: index + 1, total: queue.length })}</p>
+        </div>
+        <Button variant="secondary" size="sm" icon={X} onClick={onExit}>
           {t('examQuestions.test.end')}
         </Button>
       </div>
-      <ProgressBar value={Math.round((index / queue.length) * 100)} label={t('common.questionOf', { number: index + 1, total: queue.length })} />
+      <ProgressBar value={index + 1} max={queue.length} size="sm" valueText={t('common.questionOf', { number: index + 1, total: queue.length })} />
 
-      <div className={styles.card}>
-        {question.group && <p className={styles.eyebrow}>{question.group}</p>}
-        <h3 className={styles.questionText}>{question.text}</h3>
-        {question.parts?.length > 0 && (
-          <ul className={styles.parts}>
-            {question.parts.map((part) => (
-              <li key={part}>{part}</li>
-            ))}
-          </ul>
-        )}
-
-        {!result ? (
-          <>
-            <Input
-              label={t('common.yourAnswer')}
-              hint={t('examQuestions.test.answerHint')}
-              multiline
-              rows={7}
-              maxLength={20_000}
-              value={answer}
-              onChange={(event) => setAnswer(event.target.value)}
-              data-autofocus
-            />
-            <label className={styles.checkbox}>
-              <input type="checkbox" checked={saveAnswer} onChange={(event) => setSaveAnswer(event.target.checked)} />
-              {t('examQuestions.test.saveAsAnswer')}
-            </label>
-            {error && (
-              <Callout tone="danger" role="alert">
-                {error}
-              </Callout>
+      <div className={frame.sheet}>
+        <div className={frame.question}>
+          <div>
+            {question.group && <p className={styles.questionGroup}>{question.group}</p>}
+            <h3 className={frame.prompt}>{question.text}</h3>
+            {question.parts?.length > 0 && (
+              <ul className={styles.parts}>
+                {question.parts.map((part) => (
+                  <li key={part}>{part}</li>
+                ))}
+              </ul>
             )}
-            <div className={styles.selfTestActions}>
-              <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={() => go(index - 1)}>
+          </div>
+
+          {!result ? (
+            <>
+              <Input
+                label={t('common.yourAnswer')}
+                hint={t('examQuestions.test.answerHint')}
+                multiline
+                rows={8}
+                maxLength={20_000}
+                value={answer}
+                onChange={(event) => setAnswer(event.target.value)}
+                data-autofocus
+              />
+              <label className={styles.checkbox}>
+                <input type="checkbox" checked={saveAnswer} onChange={(event) => setSaveAnswer(event.target.checked)} />
+                {t('examQuestions.test.saveAsAnswer')}
+              </label>
+              {error && (
+                <Callout tone="danger" role="alert">
+                  {error}
+                </Callout>
+              )}
+            </>
+          ) : (
+            <div className={styles.result} aria-live="polite">
+              <div className={cx(answerStyles.score, answerStyles[scoreTone(result.score)])}>
+                <p className={answerStyles.value}>
+                  <span className="visually-hidden">{t('examQuestions.test.score', { score: formatScore(result.score) })}</span>
+                  <span aria-hidden="true">
+                    {formatScore(result.score)}
+                    <small>/10</small>
+                  </span>
+                </p>
+                <p className={answerStyles.feedback}>{result.feedback}</p>
+              </div>
+              <details className={styles.yourAnswer}>
+                <summary>{t('common.yourAnswer')}</summary>
+                <p>{answer}</p>
+              </details>
+              <AnswerOutline subjectId={subjectId} question={question} />
+              <SegmentedControl
+                legend={t('examQuestions.test.howReady')}
+                options={CONFIDENCE_OPTIONS}
+                value={question.confidence ?? ''}
+                onChange={setConfidence}
+                className={styles.confidence}
+              />
+            </div>
+          )}
+        </div>
+
+        <div className={frame.nav}>
+          {!result ? (
+            <>
+              <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={() => go(index - 1)} className={frame.back}>
                 {t('common.previous')}
               </Button>
-              <Button variant="secondary" onClick={() => go((index + 1) % queue.length)}>
-                {t('examQuestions.test.skip')}
-              </Button>
-              <Button icon={CheckCheck} onClick={check} loading={pending} disabled={!answer.trim()}>
-                {t('examQuestions.test.check')}
-              </Button>
-            </div>
-          </>
-        ) : (
-          <div className={styles.result} aria-live="polite">
-            <div className={styles.scoreRow}>
-              <Badge tone={scoreTone(result.score)}>{t('examQuestions.test.score', { score: formatScore(result.score) })}</Badge>
-              <p className={styles.feedback}>{result.feedback}</p>
-            </div>
-            <details className={styles.yourAnswer}>
-              <summary>{t('common.yourAnswer')}</summary>
-              <p>{answer}</p>
-            </details>
-            <AnswerOutline subjectId={subjectId} question={question} />
-            <SegmentedControl legend={t('examQuestions.test.howReady')} options={CONFIDENCE_OPTIONS} value={question.confidence ?? ''} onChange={setConfidence} />
-            <div className={styles.selfTestActions}>
+              <div className={frame.navMain}>
+                <Button variant="secondary" onClick={() => go((index + 1) % queue.length)}>
+                  {t('examQuestions.test.skip')}
+                </Button>
+                <Button icon={CheckCheck} onClick={check} loading={pending} disabled={!answer.trim()}>
+                  {t('examQuestions.test.check')}
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className={frame.navMain}>
               <Button variant="secondary" icon={RotateCcw} onClick={() => go(index)}>
                 {t('common.tryAgain')}
               </Button>
@@ -162,8 +191,8 @@ export function SelfTest({ subjectId, questions, onChange, onExit }) {
                 <Button onClick={onExit}>{t('setPractice.finish')}</Button>
               )}
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

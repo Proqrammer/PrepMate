@@ -1,6 +1,6 @@
 export default {
   page: {
-    translation: 'Bu mətn tərcümədir. İngiliscə versiya ilə fərq olarsa, ingiliscə versiya əsas götürülür. Səhifənin aşağısında dili dəyişərək ingiliscə versiyanı oxuya bilərsiniz.',
+    translation: 'Bu mətn tərcümədir. İngiliscə versiya ilə fərq olarsa, ingiliscə versiya əsas götürülür. İngiliscə versiyanı oxumaq üçün dili Hesab səhifəsində, daxil olmamısınızsa, səhifənin yuxarısında dəyişin.',
     updated: 'Son yenilənmə: {date}',
     print: 'Çap edin və ya PDF kimi saxlayın',
     contents: 'Mündəricat',
@@ -12,12 +12,12 @@ export default {
     engineLocal: 'Hazırda bu quraşdırma PrepMate-in öz daxili mühərrikindən istifadə edir. Heç bir süni intellekt şirkəti məlumatlarınızı almır.',
     engineOllama: 'Hazırda bu quraşdırma PrepMate-in öz daxili mühərrikindən və operatorun öz kompüterində işləyən lokal Ollama modelindən istifadə edir. Heç bir süni intellekt şirkəti məlumatlarınızı almır.',
     cookies: {
-      local: 'Lokal yaddaş: görünüş və interfeys dili, daxil olduğunuza dair qeyd, parametrlərinizin surəti, fokus taymerinin və xatırlatmanın vəziyyəti, oflayn olduğunuz müddətdə göndərilməyi gözləyən fokus sessiyaları.',
+      local: 'Lokal yaddaş: görünüş və interfeys dili, daxil olduğunuza dair qeyd, parametrlərinizin surəti, fokus taymerinin və xatırlatmanın vəziyyəti, oflayn olduğunuz müddətdə göndərilməyi gözləyən fokus sessiyaları və hələ yadda saxlamadığınız cavablar.',
       title: 'Kukilər və brauzerinizdəki yaddaş',
       intro: 'PrepMate bir kukidən və brauzerinizin lokal yaddaşından istifadə edir. Hər ikisi tətbiqin işləməsi üçün lazımdır.',
       refresh: '<code>refreshToken</code>: 7 günə qədər daxil olmuş qalmağınızı təmin edir. Yalnız giriş ünvanlarımıza göndərilir və skriptlər onu oxuya bilmir.',
       offline: 'Oflayn keş: internetsiz oxuya bilməyiniz üçün açdığınız səhifələr və tədris məlumatları. Hər hesab üçün ayrıca saxlanılır və hesabdan çıxanda silinir.',
-      noBanner: 'Analitika, reklam və izləmə kukilərindən istifadə etmirik. İstədiyiniz xidmət üçün mütləq zəruri olan yaddaş Aİ qaydalarına görə razılıq tələb etmir, ona görə PrepMate-də kuki bildirişi yoxdur.',
+      noBanner: 'Reklam və izləmə kukilərindən istifadə etmirik. İstədiyiniz xidmət üçün mütləq zəruri olan yaddaş Aİ qaydalarına görə razılıq tələb etmir, ona görə PrepMate-də kuki bildirişi yoxdur.',
     },
     who: {
       title: 'PrepMate-i kim idarə edir',
@@ -28,7 +28,7 @@ export default {
       title: 'Qısaca',
       collect: 'Tətbiqin işləməsi üçün lazım olanları toplayırıq: hesabınız, yüklədiyiniz materialların mətni və dərs zamanı gördüyünüz işlər.',
       files: 'Yüklənən fayllar mətni və slayd şəkilləri götürülən kimi silinir. Yalnız onlar saxlanılır və onları yalnız siz görürsünüz.',
-      noSelling: 'Məlumatlarınızı satmırıq, reklam göstərmirik, analitika və ya izləmə vasitələrindən istifadə etmirik.',
+      noSelling: 'Məlumatlarınızı satmırıq, reklam göstərmirik, kənar izləmə vasitələrindən istifadə etmirik.',
       noAi: 'Standart olaraq heç bir süni intellekt şirkəti materiallarınızı görmür. PrepMate onları serverimizdə öz mühərriki ilə təhlil edir.',
       delete: 'Hesabınızı silmək məlumatlarınızı dərhal silir.',
     },
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Təhsil fəaliyyətiniz',
-        text: 'Sınaq imtahanlarında və məşqdə cavablarınız və ballarınız, fləşkart təkrarları, hazırlıq planındakı işarələr, fokus taymeri sessiyaları, imtahan suallarına öz cavablarınız, düzəlişləriniz, şəxsi qeydləriniz və işarələmələriniz. PrepMate bunlardan irəliləyişinizi və zəif mövzularınızı göstərmək üçün istifadə edir.',
+        text: 'Sınaq imtahanlarında və məşqdə cavablarınız və ballarınız, fləşkart təkrarları, hazırlıq planındakı işarələr, fokus taymeri sessiyaları, imtahan suallarına öz cavablarınız, düzəlişləriniz, şəxsi qeydləriniz və işarələmələriniz. PrepMate bunlardan nəyə cavab verə bildiyinizi göstərmək və buraxdığınız sualları geri gətirmək üçün istifadə edir. Bundan başqa, öz bazasında beş hadisənin gününü qeyd edir: hazırlığın tamamlanması, ilk cavab, bitirilmiş gün, başqa gün qayıtmağınız və paylaşılan siyahı. Bu qeydlər proqramın kömək edib-etmədiyini göstərir, mətnlərinizi saxlamır və heç kimə ötürülmür.',
       },
       settings: {
         title: 'Parametrlər',
@@ -82,7 +82,7 @@ export default {
     notDo: {
       title: 'Nə etmirik',
       selling: 'Məlumatlarınızı satmırıq, icarəyə vermirik və marketinq üçün paylaşmırıq.',
-      tracking: 'Reklam, analitika, izləmə pikselləri və sosial şəbəkə plaginləri yoxdur. Şriftlər və skriptlər öz serverimizdən gəlir.',
+      tracking: 'Reklam, kənar analitika xidmətləri, izləmə pikselləri və sosial şəbəkə plaginləri yoxdur. Şriftlər və skriptlər öz serverimizdən gəlir.',
       automated: 'Sizin barənizdə hüquqi və ya buna oxşar ciddi nəticələri olan qərarları avtomatik üsulla qəbul etmirik. Sınaq imtahanlarının balları yalnız məşq üçün təxmini qiymətdir.',
       training: 'Materiallarınızdan süni intellekt modellərini öyrətmək üçün istifadə etmirik.',
     },
@@ -161,7 +161,7 @@ export default {
       title: 'Materiallarınız və müəllif hüquqları',
       allowed: 'Mühazirə slaydları, kitablar və qeydlər adətən müəlliflərinə məxsusdur. Yalnız istifadə etməyə icazəniz olan materialları yükləyin, məsələn, öz qeydlərinizi və ya universitetinizin dərsiniz üçün verdiyi və yalnız öz təhsiliniz üçün istifadə etdiyiniz faylları. Əmin deyilsinizsə, müəlliminizdən soruşun.',
       rights: 'Yüklədiklərinizə dair bütün hüquqlar sizdə qalır. Siz bizə onları yalnız PrepMate-i sizin üçün işlətmək məqsədilə saxlamağa və emal etməyə icazə verirsiniz: mətni çıxarmaq, hazırlıq paketinizi qurmaq və sizə göstərmək. Materiallarınız və onlardan götürülən mətn yalnız hesabınıza açıqdır. Onları dərc etmirik, başqa istifadəçilərlə paylaşmırıq və başqa heç nə üçün istifadə etmirik.',
-      sharing: 'Təhsil qrupunda sual dəstləri paylaşa bilərsiniz. Paylaşılan dəstdə seçdiyiniz sualların, nümunə cavabların və cavab planlarının surətləri olur, materialların özü isə heç vaxt. Nümunə cavablar materiallarınızdan sitat gətirə bilər, ona görə yalnız paylaşmağa icazəniz olanı paylaşın.',
+      sharing: 'Təhsil qrupunda sual dəstləri paylaşa bilərsiniz. Paylaşılan dəstdə seçdiyiniz sualların, nümunə cavabların və cavab planlarının surətləri olur, materialların özü isə heç vaxt. Nümunə cavablar materiallarınızdan sitat gətirə bilər, ona görə yalnız paylaşmağa icazəniz olanı paylaşın. Fənnin sual siyahısını linklə də paylaşa bilərsiniz: linki olan hər kəs fənnin adını, sualları və slayd nömrələrini görür, adınızı, fayllarınızı və cavablarınızı isə görmür. Linki istənilən vaxt dayandıra bilərsiniz.',
       report: 'PrepMate-dəki nəyinsə müəllif hüquqlarınızı pozduğunu düşünürsünüzsə, təfərrüatları (nədir, harada görünür və hüquqlar niyə sizə məxsusdur) bu ünvana yazın: {mail}. Tez baxacaq və hüququ pozan məzmunu siləcəyik.',
     },
     use: {

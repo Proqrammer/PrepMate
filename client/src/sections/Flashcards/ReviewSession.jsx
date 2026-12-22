@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CalendarClock, CircleCheck, EyeOff, PartyPopper, RefreshCw, Undo2 } from 'lucide-react';
-import { Badge } from '@/components/Badge/Badge';
+import { CalendarClock, Check, EyeOff, RefreshCw, Undo2 } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
@@ -275,7 +274,7 @@ export function ReviewSession({ subjectId = null, showSubject = false, onExit, e
       <section className={styles.summary} aria-labelledby="review-summary-title">
         {liveRegion}
         <div className={styles.summaryIcon} aria-hidden="true">
-          {reviewed ? <PartyPopper /> : <CircleCheck />}
+          <Check />
         </div>
         <h2 id="review-summary-title" className={styles.summaryTitle} tabIndex={-1} ref={summaryRef}>
           {reviewed ? t('flashcards.session.complete') : t('flashcards.session.caughtUp')}
@@ -307,13 +306,20 @@ export function ReviewSession({ subjectId = null, showSubject = false, onExit, e
         )}
 
         {reviewed > 0 && (
-          <ul className={styles.tally} aria-label={t('flashcards.session.yourAnswers')}>
-            {GRADES.map((g) => (
-              <li key={g.rating} className={styles[`tally-${g.tone}`]}>
-                <span>{g.label}</span> <strong>{tally[g.rating]}</strong>
-              </li>
-            ))}
-          </ul>
+          <div className={styles.tally}>
+            <div className={styles.tallyBar} aria-hidden="true">
+              {GRADES.filter((g) => tally[g.rating]).map((g) => (
+                <span key={g.rating} className={styles[`tone-${g.tone}`]} style={{ flexGrow: tally[g.rating] }} />
+              ))}
+            </div>
+            <ul role="list" aria-label={t('flashcards.session.yourAnswers')}>
+              {GRADES.map((g) => (
+                <li key={g.rating} className={styles[`tone-${g.tone}`]}>
+                  <span>{g.label}</span> <strong>{tally[g.rating]}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {(meta.laterToday > 0 || nextDue) && (
@@ -347,16 +353,22 @@ export function ReviewSession({ subjectId = null, showSubject = false, onExit, e
   }
 
   const kind = cardKind(current);
+  const facts = [showSubject && current.subjectName, current.topicTitle].filter(Boolean);
+  // Cards of the pile that show under the current one.
+  const under = Math.min(2, Math.max(0, remaining - 1));
   return (
     <section ref={sessionRef} className={styles.session} aria-label={t('flashcards.session.label')} aria-busy={submitting}>
       {liveRegion}
-      <div className={styles.topRow}>
+      <div className={styles.top}>
         <p className={styles.counts} aria-label={t('flashcards.session.dueLabel', { new: meta.counts.new, learning: meta.counts.learning, review: meta.counts.review })}>
-          <span className={styles.countNew}>{meta.counts.new}</span>
-          <span className={styles.countLearning}>{meta.counts.learning}</span>
-          <span className={styles.countReview}>{meta.counts.review}</span>
-          <span className={styles.countLegend} aria-hidden="true">
-            {t('flashcards.session.legend')}
+          <span className={styles.countNew}>
+            <Trans k="flashcards.dueNew" values={{ count: meta.counts.new }} />
+          </span>
+          <span className={styles.countLearning}>
+            <Trans k="flashcards.dueLearning" values={{ count: meta.counts.learning }} />
+          </span>
+          <span className={styles.countReview}>
+            <Trans k="flashcards.dueReview" values={{ count: meta.counts.review }} />
           </span>
         </p>
         <div className={styles.topActions}>
@@ -377,73 +389,73 @@ export function ReviewSession({ subjectId = null, showSubject = false, onExit, e
         value={reviewed}
         max={Math.max(1, reviewed + remaining)}
         size="sm"
-        tone="accent"
         valueText={t('flashcards.session.progress', { done: reviewed, left: remaining })}
       />
 
-      <article className={cx(styles.card, revealed && styles.cardRevealed)}>
-        <div className={styles.cardMeta}>
-          {showSubject && current.subjectName && <span className={styles.subjectName}>{current.subjectName}</span>}
-          {current.topicTitle && <span className={styles.topicName}>{current.topicTitle}</span>}
-          <span className={styles.badges}>
-            <Badge size="sm" tone="neutral">
-              {KIND_LABELS[kind]}
-            </Badge>
-            <Badge size="sm" tone={current.state === 'new' ? 'primary' : current.state === 'review' ? 'success' : 'warning'}>
-              {STATE_LABELS[current.state]}
-            </Badge>
-          </span>
-        </div>
-
-        <div ref={frontRef} tabIndex={-1} className={styles.face}>
-          <h2 className="visually-hidden">{t('readAloud.cardQuestion')}</h2>
-          <CardText text={current.front} className={cx(styles.front, kind === 'term' && styles.frontTerm)} />
-        </div>
-
-        {revealed ? (
-          <div ref={answerRef} tabIndex={-1} className={styles.answer} aria-labelledby="review-answer-label">
-            <p id="review-answer-label" className={styles.answerLabel}>
-              {t('readAloud.cardAnswer')}
-            </p>
-            <p className={styles.back}>{current.back}</p>
-          </div>
-        ) : (
-          <div className={styles.revealRow}>
-            <Button size="lg" onClick={reveal} aria-keyshortcuts="Space">
-              {t('flashcards.session.showAnswer')}
-            </Button>
-            <span className={styles.hint} aria-hidden="true">
-              <kbd>{t('flashcards.session.space')}</kbd>
+      <div className={cx(styles.pile, styles[`under${under}`])}>
+        <article key={current.id} className={cx(styles.card, revealed && styles.turned)}>
+          <div className={styles.cardMeta}>
+            <span className={styles.cardTopic}>{facts.join(' · ')}</span>
+            <span className={styles.cardKind}>
+              {KIND_LABELS[kind]} · {STATE_LABELS[current.state]}
             </span>
           </div>
-        )}
-        <CardReadAloud card={current} revealed={revealed} />
-      </article>
 
-      {revealed && (
-        <div ref={gradesRef} className={styles.grades} role="group" aria-label={t('flashcards.session.howWell')}>
-          {GRADES.map((g) => {
-            const label = current.preview?.[g.key]?.label;
-            return (
-              <button
-                key={g.rating}
-                type="button"
-                className={cx(styles.grade, styles[`grade-${g.tone}`])}
-                onClick={() => grade(g.rating)}
-                disabled={submitting}
-                aria-keyshortcuts={String(g.rating)}
-                aria-label={t('flashcards.session.gradeLabel', { grade: g.label, delay: spokenDelay(label) })}
-              >
-                <span className={styles.gradeInterval}>{label ? shortDelay(label) : '—'}</span>
-                <span className={styles.gradeLabel}>{g.label}</span>
-                <kbd className={styles.gradeKey} aria-hidden="true">
-                  {g.rating}
-                </kbd>
-              </button>
-            );
-          })}
-        </div>
-      )}
+          <div ref={frontRef} tabIndex={-1} className={styles.face}>
+            <h2 className="visually-hidden">{t('readAloud.cardQuestion')}</h2>
+            <CardText text={current.front} className={cx(styles.front, kind === 'term' && styles.frontTerm)} />
+          </div>
+
+          {revealed && (
+            <div ref={answerRef} tabIndex={-1} className={styles.answer} aria-labelledby="review-answer-label">
+              <p id="review-answer-label" className={styles.answerLabel}>
+                {t('readAloud.cardAnswer')}
+              </p>
+              <p className={styles.back}>{current.back}</p>
+            </div>
+          )}
+          <div className={styles.listen}>
+            <CardReadAloud card={current} revealed={revealed} />
+          </div>
+        </article>
+      </div>
+
+      {/* One place for the next step: show the answer, then grade it. */}
+      <div className={styles.dock}>
+        {revealed ? (
+          <>
+            <p className={styles.dockLabel} aria-hidden="true">
+              {t('flashcards.session.howWell')}
+            </p>
+            <div ref={gradesRef} className={styles.grades} role="group" aria-label={t('flashcards.session.howWell')}>
+              {GRADES.map((g) => {
+                const label = current.preview?.[g.key]?.label;
+                return (
+                  <button
+                    key={g.rating}
+                    type="button"
+                    className={cx(styles.grade, styles[`tone-${g.tone}`])}
+                    onClick={() => grade(g.rating)}
+                    disabled={submitting}
+                    aria-keyshortcuts={String(g.rating)}
+                    aria-label={t('flashcards.session.gradeLabel', { grade: g.label, delay: spokenDelay(label) })}
+                  >
+                    <span className={styles.gradeLabel}>{g.label}</span>
+                    <span className={styles.gradeInterval}>{label ? shortDelay(label) : '—'}</span>
+                    <kbd className={styles.gradeKey} aria-hidden="true">
+                      {g.rating}
+                    </kbd>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <Button size="lg" fullWidth onClick={reveal} aria-keyshortcuts="Space">
+            {t('flashcards.session.showAnswer')}
+          </Button>
+        )}
+      </div>
 
       <p className={styles.shortcuts}>
         <Trans k="flashcards.session.shortcuts" />

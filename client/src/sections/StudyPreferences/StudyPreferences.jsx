@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Bell, BellRing, Download, Save } from 'lucide-react';
+import { useEffect, useId, useState } from 'react';
+import { Bell, BellOff, BellRing, Check, ChevronDown, Download, Languages, MonitorDown, Palette, Save, Target, Timer } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
-import { Callout } from '@/components/Callout/Callout';
 import { Input } from '@/components/Input/Input';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { LanguageSelect } from '@/components/LanguageSelect/LanguageSelect';
@@ -11,6 +10,7 @@ import { useToast } from '@/hooks/useToast';
 import { getErrorMessage } from '@/utils/errors';
 import { notificationPermission, requestNotificationPermission, showLocalNotification } from '@/pwa/notify';
 import { isStandalone, onInstallAvailable, promptInstall } from '@/pwa/install';
+import { SettingBlock, SettingRow, SettingsCard, SettingsFooter, Switch } from '@/sections/AccountSettings/SettingsCard';
 import { formatWith, t, Trans, useT } from '@/i18n';
 import styles from './StudyPreferences.module.scss';
 
@@ -21,20 +21,32 @@ const dayLabel = (value) => formatWith({ weekday: 'short', timeZone: 'UTC' }, ne
 const toInt = (value) => (value === '' ? '' : Math.trunc(Number(value)));
 const inRange = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
 
-function NumberField({ label, value, onChange, min, max, hint, error, suffix }) {
+function NumberRow({ label, value, onChange, min, max, error, suffix }) {
+  const id = useId();
   return (
-    <Input
-      label={label}
-      type="number"
-      inputMode="numeric"
-      min={min}
-      max={max}
-      value={value}
-      onChange={(event) => onChange(toInt(event.target.value))}
-      hint={hint}
-      error={error}
-      endAdornment={suffix ? <span className={styles.suffix}>{suffix}</span> : undefined}
-    />
+    <SettingRow inline label={label} htmlFor={id}>
+      <Input
+        id={id}
+        className={styles.number}
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={max}
+        value={value}
+        onChange={(event) => onChange(toInt(event.target.value))}
+        error={error}
+        endAdornment={suffix ? <span className={styles.suffix}>{suffix}</span> : undefined}
+      />
+    </SettingRow>
+  );
+}
+
+function SwitchRow({ label, checked, onChange }) {
+  const id = useId();
+  return (
+    <SettingRow inline label={label} htmlFor={id}>
+      <Switch id={id} checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    </SettingRow>
   );
 }
 
@@ -86,30 +98,34 @@ function GoalForm() {
   };
 
   return (
-    <form className={styles.form} onSubmit={save} noValidate>
-      <div className={styles.row3}>
-        <NumberField label={t('subject.tabs.flashcards')} value={goal.flashcards} min={0} max={1000} onChange={(v) => setGoal((g) => ({ ...g, flashcards: v }))} error={errors.flashcards} />
-        <NumberField label={t('generate.parts.questions')} value={goal.questions} min={0} max={500} onChange={(v) => setGoal((g) => ({ ...g, questions: v }))} error={errors.questions} />
-        <NumberField label={t('prefs.goal.minutes')} value={goal.minutes} min={0} max={720} onChange={(v) => setGoal((g) => ({ ...g, minutes: v }))} error={errors.minutes} />
-      </div>
-      <SegmentedControl
-        legend={t('prefs.goal.mode')}
-        value={goal.mode}
-        onChange={(mode) => setGoal((g) => ({ ...g, mode }))}
-        options={[
-          { value: 'any', label: t('prefs.goal.any') },
-          { value: 'all', label: t('prefs.goal.all') },
-        ]}
-      />
-      <p className={styles.help}>
-        {t('prefs.goal.help')}
-      </p>
-      {empty && <p className={styles.error}>{t('prefs.goal.needOne')}</p>}
-      <div className={styles.actions}>
+    <form onSubmit={save} noValidate>
+      <NumberRow label={t('subject.tabs.flashcards')} value={goal.flashcards} min={0} max={1000} onChange={(v) => setGoal((g) => ({ ...g, flashcards: v }))} error={errors.flashcards} />
+      <NumberRow label={t('generate.parts.questions')} value={goal.questions} min={0} max={500} onChange={(v) => setGoal((g) => ({ ...g, questions: v }))} error={errors.questions} />
+      <NumberRow label={t('prefs.goal.minutes')} value={goal.minutes} min={0} max={720} onChange={(v) => setGoal((g) => ({ ...g, minutes: v }))} error={errors.minutes} />
+      <SettingRow label={t('prefs.goal.mode')} ownLabel>
+        <SegmentedControl
+          className={styles.ownLegend}
+          legend={t('prefs.goal.mode')}
+          value={goal.mode}
+          onChange={(mode) => setGoal((g) => ({ ...g, mode }))}
+          options={[
+            { value: 'any', label: t('prefs.goal.any') },
+            { value: 'all', label: t('prefs.goal.all') },
+          ]}
+        />
+      </SettingRow>
+      <SettingsFooter
+        note={
+          <>
+            {empty && <p className={styles.error}>{t('prefs.goal.needOne')}</p>}
+            <p>{t('prefs.goal.help')}</p>
+          </>
+        }
+      >
         <Button type="submit" icon={Save} loading={saving} disabled={invalid || !dirty}>
           {t('prefs.goal.save')}
         </Button>
-      </div>
+      </SettingsFooter>
     </form>
   );
 }
@@ -121,6 +137,8 @@ function ReminderForm() {
   const [reminder, setReminder] = useState(preferences.reminder);
   const [saving, setSaving] = useState(false);
   const [permission, askPermission] = usePermission();
+  const timeId = useId();
+  const PermissionIcon = permission === 'denied' || permission === 'unsupported' ? BellOff : Bell;
 
   const dirty = JSON.stringify(reminder) !== JSON.stringify(preferences.reminder);
   const invalid = reminder.enabled && (!/^([01]\d|2[0-3]):[0-5]\d$/.test(reminder.time) || !reminder.days.length);
@@ -154,55 +172,64 @@ function ReminderForm() {
   };
 
   return (
-    <form className={styles.form} onSubmit={save} noValidate>
-      <label className={styles.check}>
-        <input type="checkbox" checked={reminder.enabled} onChange={(event) => setReminder((r) => ({ ...r, enabled: event.target.checked }))} />
-        <span>{t('prefs.reminder.enable')}</span>
-      </label>
-      <div className={styles.reminderRow}>
+    <form onSubmit={save} noValidate>
+      <SwitchRow label={t('prefs.reminder.enable')} checked={reminder.enabled} onChange={(enabled) => setReminder((r) => ({ ...r, enabled }))} />
+      <SettingRow inline label={t('prefs.reminder.time')} htmlFor={timeId}>
         <Input
-          label={t('prefs.reminder.time')}
+          id={timeId}
           type="time"
           value={reminder.time}
           onChange={(event) => setReminder((r) => ({ ...r, time: event.target.value }))}
           disabled={!reminder.enabled}
           className={styles.time}
         />
+      </SettingRow>
+      <SettingRow label={t('prefs.reminder.days')} ownLabel>
         <fieldset className={styles.days} disabled={!reminder.enabled}>
-          <legend className={styles.daysLegend}>{t('prefs.reminder.days')}</legend>
-          <div className={styles.dayList}>
-            {DAYS.map((day) => (
-              <label key={day} className={styles.day}>
-                <input type="checkbox" checked={reminder.days.includes(day)} onChange={() => toggleDay(day)} />
-                <span>{dayLabel(day)}</span>
-              </label>
-            ))}
-          </div>
+          <legend className="visually-hidden">{t('prefs.reminder.days')}</legend>
+          {DAYS.map((day) => (
+            <label key={day} className={styles.day}>
+              <input type="checkbox" checked={reminder.days.includes(day)} onChange={() => toggleDay(day)} />
+              <span>{dayLabel(day)}</span>
+            </label>
+          ))}
         </fieldset>
-      </div>
-      {invalid && <p className={styles.error}>{t('prefs.reminder.invalid')}</p>}
-      <Callout tone="info" title={t('prefs.reminder.closedTitle')}>
-        <ul className={styles.list}>
-          <li>
-            <Trans k="prefs.reminder.appOpen" />
-          </li>
-          <li>
-            <Trans k="prefs.reminder.appClosed" />
-          </li>
-          <li>{t('prefs.reminder.clock')}</li>
-        </ul>
-      </Callout>
-      <p className={styles.permission}>
-        <Bell aria-hidden="true" /> {PERMISSION_TEXT[permission] ?? PERMISSION_TEXT.default}
-      </p>
-      <div className={styles.actions}>
-        <Button type="submit" icon={Save} loading={saving} disabled={invalid || !dirty}>
-          {t('prefs.reminder.save')}
-        </Button>
+      </SettingRow>
+      {invalid && (
+        <SettingBlock>
+          <p className={styles.error}>{t('prefs.reminder.invalid')}</p>
+        </SettingBlock>
+      )}
+      <SettingBlock className={styles.disclosure}>
+        <details>
+          <summary>
+            {t('prefs.reminder.closedTitle')} <ChevronDown aria-hidden="true" />
+          </summary>
+          <ul className={styles.list}>
+            <li>
+              <Trans k="prefs.reminder.appOpen" />
+            </li>
+            <li>
+              <Trans k="prefs.reminder.appClosed" />
+            </li>
+            <li>{t('prefs.reminder.clock')}</li>
+          </ul>
+        </details>
+      </SettingBlock>
+      <SettingsFooter
+        note={
+          <p className={styles.permission}>
+            <PermissionIcon aria-hidden="true" /> {PERMISSION_TEXT[permission] ?? PERMISSION_TEXT.default}
+          </p>
+        }
+      >
         <Button variant="secondary" icon={BellRing} onClick={test} disabled={permission === 'denied' || permission === 'unsupported'}>
           {t('prefs.reminder.test')}
         </Button>
-      </div>
+        <Button type="submit" icon={Save} loading={saving} disabled={invalid || !dirty}>
+          {t('prefs.reminder.save')}
+        </Button>
+      </SettingsFooter>
     </form>
   );
 }
@@ -245,33 +272,19 @@ function TimerForm() {
   const set = (key) => (value) => setTimer((t) => ({ ...t, [key]: value }));
 
   return (
-    <form className={styles.form} onSubmit={save} noValidate>
-      <div className={styles.row4}>
-        <NumberField label={t('timer.phases.focus')} suffix={t('prefs.minutesSuffix')} value={timer.focusMin} min={1} max={120} onChange={set('focusMin')} error={errors.focusMin} />
-        <NumberField label={t('timer.phases.short')} suffix={t('prefs.minutesSuffix')} value={timer.shortBreakMin} min={1} max={60} onChange={set('shortBreakMin')} error={errors.shortBreakMin} />
-        <NumberField label={t('timer.phases.long')} suffix={t('prefs.minutesSuffix')} value={timer.longBreakMin} min={1} max={90} onChange={set('longBreakMin')} error={errors.longBreakMin} />
-        <NumberField label={t('timer.longAfter')} suffix={t('timer.focusSuffix')} value={timer.longBreakEvery} min={2} max={12} onChange={set('longBreakEvery')} error={errors.longBreakEvery} />
-      </div>
-      <div className={styles.checks}>
-        <label className={styles.check}>
-          <input type="checkbox" checked={timer.sound} onChange={(event) => set('sound')(event.target.checked)} />
-          <span>{t('timer.chime')}</span>
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" checked={timer.notify} onChange={(event) => set('notify')(event.target.checked)} />
-          <span>{t('timer.notify')}</span>
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" checked={timer.autoStart} onChange={(event) => set('autoStart')(event.target.checked)} />
-          <span>{t('timer.auto')}</span>
-        </label>
-      </div>
-      <p className={styles.help}>{t('timer.help')}</p>
-      <div className={styles.actions}>
+    <form onSubmit={save} noValidate>
+      <NumberRow label={t('timer.phases.focus')} suffix={t('prefs.minutesSuffix')} value={timer.focusMin} min={1} max={120} onChange={set('focusMin')} error={errors.focusMin} />
+      <NumberRow label={t('timer.phases.short')} suffix={t('prefs.minutesSuffix')} value={timer.shortBreakMin} min={1} max={60} onChange={set('shortBreakMin')} error={errors.shortBreakMin} />
+      <NumberRow label={t('timer.phases.long')} suffix={t('prefs.minutesSuffix')} value={timer.longBreakMin} min={1} max={90} onChange={set('longBreakMin')} error={errors.longBreakMin} />
+      <NumberRow label={t('timer.longAfter')} suffix={t('timer.focusSuffix')} value={timer.longBreakEvery} min={2} max={12} onChange={set('longBreakEvery')} error={errors.longBreakEvery} />
+      <SwitchRow label={t('timer.chime')} checked={timer.sound} onChange={set('sound')} />
+      <SwitchRow label={t('timer.notify')} checked={timer.notify} onChange={set('notify')} />
+      <SwitchRow label={t('timer.auto')} checked={timer.autoStart} onChange={set('autoStart')} />
+      <SettingsFooter note={<p>{t('timer.help')}</p>}>
         <Button type="submit" icon={Save} loading={saving} disabled={invalid || !dirty}>
           {t('timer.save')}
         </Button>
-      </div>
+      </SettingsFooter>
     </form>
   );
 }
@@ -284,18 +297,19 @@ function InstallApp() {
   const installed = isStandalone();
 
   return (
-    <div className={styles.form}>
-      <p className={styles.help}>
-        {installed
-          ? t('prefs.install.installed')
-          : t('prefs.install.text')}
-      </p>
-      <ul className={styles.list}>
-        <li>{t('prefs.install.offline')}</li>
-        <li>{t('prefs.install.removed')}</li>
-      </ul>
+    <>
+      <SettingBlock className={styles.install}>
+        <p>{installed ? t('prefs.install.installed') : t('prefs.install.text')}</p>
+        <ul className={styles.points} role="list">
+          {[t('prefs.install.offline'), t('prefs.install.removed')].map((text) => (
+            <li key={text}>
+              <Check aria-hidden="true" /> <span>{text}</span>
+            </li>
+          ))}
+        </ul>
+      </SettingBlock>
       {!installed && (
-        <div className={styles.actions}>
+        <SettingsFooter note={!available && <p>{t('prefs.install.notOffered')}</p>}>
           <Button
             variant="secondary"
             icon={Download}
@@ -307,10 +321,9 @@ function InstallApp() {
           >
             {t('prefs.install.button')}
           </Button>
-          {!available && <p className={styles.help}>{t('prefs.install.notOffered')}</p>}
-        </div>
+        </SettingsFooter>
       )}
-    </div>
+    </>
   );
 }
 
@@ -321,22 +334,28 @@ export function StudyPreferences({ only }) {
   // Forms reset to the saved values whenever those change (saved here, on another device or tab).
   const keyOf = (value) => JSON.stringify(value);
   const sections = [
-    { id: 'language', title: t('prefs.sections.language'), text: t('prefs.sections.languageText'), body: <LanguageSelect className={styles.language} /> },
-    { id: 'appearance', title: t('prefs.sections.appearance'), text: t('prefs.sections.appearanceText'), body: <ThemeToggle /> },
-    { id: 'daily-goal', title: t('prefs.sections.goal'), text: t('prefs.sections.goalText'), body: <GoalForm key={keyOf(preferences.dailyGoal)} /> },
-    { id: 'reminders', title: t('prefs.sections.reminder'), text: t('prefs.sections.reminderText'), body: <ReminderForm key={keyOf(preferences.reminder)} /> },
-    { id: 'focus-timer', title: t('timer.title'), text: t('prefs.sections.timerText'), body: <TimerForm key={keyOf(preferences.pomodoro)} /> },
-    { id: 'install', title: t('prefs.sections.install'), text: t('prefs.sections.installText'), body: <InstallApp /> },
+    { id: 'language', icon: Languages, title: t('prefs.sections.language'), text: t('prefs.sections.languageText'), action: <LanguageSelect className={styles.language} /> },
+    {
+      id: 'appearance',
+      icon: Palette,
+      title: t('prefs.sections.appearance'),
+      text: t('prefs.sections.appearanceText'),
+      body: (
+        <SettingBlock>
+          <ThemeToggle />
+        </SettingBlock>
+      ),
+    },
+    { id: 'daily-goal', icon: Target, title: t('prefs.sections.goal'), text: t('prefs.sections.goalText'), body: <GoalForm key={keyOf(preferences.dailyGoal)} /> },
+    { id: 'reminders', icon: Bell, title: t('prefs.sections.reminder'), text: t('prefs.sections.reminderText'), body: <ReminderForm key={keyOf(preferences.reminder)} /> },
+    { id: 'focus-timer', icon: Timer, title: t('timer.title'), text: t('prefs.sections.timerText'), body: <TimerForm key={keyOf(preferences.pomodoro)} /> },
+    { id: 'install', icon: MonitorDown, title: t('prefs.sections.install'), text: t('prefs.sections.installText'), body: <InstallApp /> },
   ];
-  return sections.filter((section) => only.includes(section.id)).map((section) => (
-    <section key={section.id} id={section.id} className={styles.card} aria-labelledby={`${section.id}-title`}>
-      <div className={styles.cardHead}>
-        <h2 id={`${section.id}-title`} className={styles.cardTitle}>
-          {section.title}
-        </h2>
-        <p className={styles.cardText}>{section.text}</p>
-      </div>
-      {section.body}
-    </section>
-  ));
+  return sections
+    .filter((section) => only.includes(section.id))
+    .map(({ id, body, ...section }) => (
+      <SettingsCard key={id} id={id} titleId={`${id}-title`} {...section}>
+        {body}
+      </SettingsCard>
+    ));
 }

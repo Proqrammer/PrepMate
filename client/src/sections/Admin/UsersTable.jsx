@@ -24,7 +24,11 @@ const SORTS = [
   { value: 'email:asc', get label() { return t('admin.sort.email'); } },
 ];
 const LIMIT = 20;
+const TONES = ['primary', 'teal', 'accent', 'success'];
 const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('');
+
+/** Always the same colour for the same person. */
+const toneOf = (name = '') => TONES[[...name].reduce((sum, letter) => sum + letter.charCodeAt(0), 0) % TONES.length];
 
 /** Users table: search, sort, paging; disable/enable normal accounts (audit-logged on the server). */
 export function UsersTable({ currentUserId, onChanged }) {
@@ -67,26 +71,30 @@ export function UsersTable({ currentUserId, onChanged }) {
 
   return (
     <section className={styles.section} aria-labelledby="users-title">
-      <h2 id="users-title" className={styles.sectionTitle}>
-        {t('admin.tabs.users')}
-      </h2>
-      <div className={styles.toolbar}>
-        <Input
-          label={t('admin.users.search')}
-          hideLabel
-          placeholder={t('admin.users.search')}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          endAdornment={<Search aria-hidden="true" />}
-          maxLength={100}
-          className={styles.search}
-          type="search"
-        />
-        <Select label={t('admin.users.sort')} hideLabel options={SORTS} value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} />
-        {loading && data && <Spinner size="sm" />}
+      <div className={styles.sectionHead}>
+        <h2 id="users-title" className={styles.sectionTitle}>
+          {t('admin.tabs.users')} {loading && data && <Spinner size="sm" />}
+        </h2>
+        <div className={styles.toolbar}>
+          <Input
+            label={t('admin.users.search')}
+            hideLabel
+            placeholder={t('admin.users.search')}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            endAdornment={<Search aria-hidden="true" />}
+            maxLength={100}
+            className={styles.search}
+            type="search"
+          />
+          <Select label={t('admin.users.sort')} hideLabel options={SORTS} value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} />
+        </div>
       </div>
-      {error && !data && <ErrorState title={t('admin.users.failed')} error={error} onRetry={reload} />}
-      {!data && !error && <Spinner showLabel label={t('admin.users.loading')} />}
+      {!data && (
+        <div className={styles.pad}>
+          {error ? <ErrorState title={t('admin.users.failed')} error={error} onRetry={reload} /> : <Spinner showLabel label={t('admin.users.loading')} />}
+        </div>
+      )}
       {data && (
         <>
           <div className={styles.tableWrap}>
@@ -94,12 +102,12 @@ export function UsersTable({ currentUserId, onChanged }) {
               <caption className="visually-hidden">{t('admin.users.caption', { count: data.total })}</caption>
               <thead>
                 <tr>
-                  <th scope="col" className={styles.personHead}>
-                    {t('common.accountPage')}
-                  </th>
+                  <th scope="col">{t('common.accountPage')}</th>
                   <th scope="col">{t('admin.users.created')}</th>
                   <th scope="col">{t('admin.users.lastActive')}</th>
-                  <th scope="col">{t('header.subjects')}</th>
+                  <th scope="col" className={styles.num}>
+                    {t('header.subjects')}
+                  </th>
                   <th scope="col">{t('admin.users.role')}</th>
                   <th scope="col">
                     <span className="visually-hidden">{t('admin.users.actions')}</span>
@@ -111,7 +119,7 @@ export function UsersTable({ currentUserId, onChanged }) {
                   <tr key={u.id} className={u.disabled ? styles.disabledRow : undefined}>
                     <td className={styles.personCell}>
                       <div className={styles.person}>
-                        <span className={styles.avatar} aria-hidden="true">
+                        <span className={cx(styles.avatar, styles[`tone-${toneOf(u.name)}`])} aria-hidden="true">
                           {initials(u.name)}
                         </span>
                         <span className={styles.personText}>
@@ -122,16 +130,16 @@ export function UsersTable({ currentUserId, onChanged }) {
                     </td>
                     <td data-label={t('admin.users.created')}>{formatDate(u.createdAt)}</td>
                     <td data-label={t('admin.users.lastActive')}>{u.lastActiveAt ? formatDateTime(u.lastActiveAt) : '—'}</td>
-                    <td data-label={t('header.subjects')}>
-                      <span className={styles.countPill}>{u.subjectCount}</span>
+                    <td data-label={t('header.subjects')} className={styles.num}>
+                      <strong>{u.subjectCount}</strong>
                     </td>
                     <td data-label={t('admin.users.role')}>
                       <span className={styles.badges}>
-                        <Badge tone={u.role === 'admin' ? 'accent' : 'neutral'} size="sm">
+                        <Badge tone={u.role === 'admin' ? 'accent' : 'neutral'}>
                           {t(`admin.roles.${u.role}`)}
                         </Badge>
                         {u.disabled && (
-                          <Badge tone="danger" size="sm">
+                          <Badge tone="danger">
                             {t('admin.users.disabled')}
                           </Badge>
                         )}
@@ -139,7 +147,7 @@ export function UsersTable({ currentUserId, onChanged }) {
                     </td>
                     <td className={styles.actionCell}>
                       {u.role !== 'admin' && u.id !== currentUserId && (
-                        <Button size="sm" variant={u.disabled ? 'secondary' : 'ghost'} icon={u.disabled ? RotateCcw : Ban} onClick={() => setTarget(u)}>
+                        <Button size="sm" variant="secondary" icon={u.disabled ? RotateCcw : Ban} onClick={() => setTarget(u)}>
                           {u.disabled ? t('admin.users.enable') : t('admin.users.disable')}
                         </Button>
                       )}

@@ -29,7 +29,6 @@ export default {
   emptyText: 'Sugeneruokite mokymosi rinkinį ir gaukite tikėtinus egzamino klausimus su pavyzdiniais atsakymais.',
   showing: { one: 'Rodoma {shown} iš {count} klausimo · tikėtiniausi pirmi', few: 'Rodoma {shown} iš {count} klausimų · tikėtiniausi pirmi', many: 'Rodoma {shown} iš {count} klausimo · tikėtiniausi pirmi', other: 'Rodoma {shown} iš {count} klausimų · tikėtiniausi pirmi' },
   noneMatch: 'Šių filtrų neatitinka joks klausimas',
-  yourAnswerIncorrect: 'Jūsų atsakymas, neteisingas',
   correct: 'Teisingai!',
   notQuite: 'Ne visai. Teisingas atsakymas: {letter}.',
   hideAnswer: 'Slėpti pavyzdinį atsakymą',

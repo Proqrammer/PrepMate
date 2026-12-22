@@ -1,4 +1,5 @@
 export default {
+  answerQuestions: 'Suallara cavab ver',
   loading: 'Fənn yüklənir…',
   notFoundTitle: 'Fənn tapılmadı',
   notFoundText: 'Ola bilsin, silinib və ya link düzgün deyil.',
@@ -25,7 +26,6 @@ export default {
     learn: 'Öyrənmə',
     practise: 'Məşq',
     track: 'Plan və irəliləyiş',
-    addFiles: 'Fayl yükləyin, hazırlıq paketi yaradın',
   },
   loadingNotes: 'Qeydləriniz yüklənir…',
   notesFailed: 'Qeydlərinizi yükləyə bilmədik',

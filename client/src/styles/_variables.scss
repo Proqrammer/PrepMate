@@ -1,5 +1,5 @@
-// PrepMate design tokens. "Focused study": deep ink indigo, warm paper surfaces,
-// a saffron accent used sparingly for emphasis and progress.
+// PrepMate design tokens. Blue pen (primary) for actions and what the student knows, highlighter yellow
+// (accent) for what matters now, white cards on a cool light page, one typeface.
 
 // ---- Palette ---------------------------------------------------------------
 // Theme-aware (W2-B, dark mode): each colour is a CSS custom property whose light and dark values
@@ -59,21 +59,28 @@ $on-dark-danger: var(--pm-on-dark-danger);
 $btn-primary-bg: var(--pm-btn-primary-bg);
 $btn-primary-fg: var(--pm-btn-primary-fg);
 $btn-primary-hover: var(--pm-btn-primary-hover);
-$header-bg: var(--pm-header-bg);
 $overlay-hover: var(--pm-overlay-hover);
 $backdrop: var(--pm-backdrop);
 $code-bg: var(--pm-code-bg);
+$mark: var(--pm-mark);
+$mark-text: var(--pm-mark-text);
+
+// Colour of a subject ("notebook"): set by data-subject="1…8" on any parent (hooks/useSubjects).
+// $subject-cover = solid cover (white text on it), $subject-ink = icons and text, $subject-tint = light fill.
+$subject-cover: var(--subject-cover);
+$subject-ink: var(--subject-ink);
+$subject-tint: var(--subject-tint);
 
 // ---- Typography -----------------------------------------------------------
-$font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-$font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-body: 'Source Sans 3 Variable', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+$font-display: $font-body;
 $font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-$text-xs: 0.75rem; // 12
-$text-sm: 0.875rem; // 14
-$text-base: 1rem; // 16
-$text-md: 1.125rem; // 18
-$text-lg: 1.25rem; // 20
+$text-xs: 0.8125rem; // 13
+$text-sm: 0.9375rem; // 15
+$text-base: 1.0625rem; // 17
+$text-md: 1.1875rem; // 19
+$text-lg: 1.3125rem; // 21
 $text-xl: 1.5rem; // 24
 $text-2xl: 1.875rem; // 30
 $text-3xl: 2.375rem; // 38
@@ -106,9 +113,9 @@ $space-24: 6rem;
 
 // ---- Shape & depth --------------------------------------------------------
 $radius-sm: 6px;
-$radius-md: 10px;
-$radius-lg: 16px;
-$radius-xl: 24px;
+$radius-md: 8px;
+$radius-lg: 14px;
+$radius-xl: 20px;
 $radius-pill: 999px;
 
 // Shadow colour/strength are theme tokens (darker, stronger shadows in dark mode).
@@ -128,6 +135,9 @@ $duration-slow: 320ms;
 
 // ---- Layout ---------------------------------------------------------------
 $container-max: 1180px;
+$sidebar-width: 268px;
+$rail-width: 76px;
+$bottom-nav-height: 62px;
 $container-narrow: 760px;
 $header-height: 64px;
 $focus-ring-color: $primary-500;

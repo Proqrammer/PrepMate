@@ -1,4 +1,5 @@
 export default {
+  intro: 'Visos pagrindinės jūsų konspektų sąvokos abėcėlės tvarka.',
   emptyTitle: 'Pagrindinių sąvokų dar nėra',
   emptyText: 'Pagrindinės sąvokos čia atsiras sugeneravus konspektus.',
   search: 'Ieškoti žodynėlyje',

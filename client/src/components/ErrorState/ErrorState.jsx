@@ -11,16 +11,18 @@ export function ErrorState({ title = t('errorState.title'), error, message, onRe
   const text = message ?? getErrorMessage(error);
   return (
     <div className={cx(styles.error, className)} role="alert">
-      <CircleAlert className={styles.icon} aria-hidden="true" />
+      <span className={styles.icon} aria-hidden="true">
+        <CircleAlert />
+      </span>
       <div className={styles.content}>
         <h2 className={styles.title}>{title}</h2>
         <p className={styles.message}>{text}</p>
-        {onRetry && (
-          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={onRetry} className={styles.retry}>
-            {t('common.tryAgain')}
-          </Button>
-        )}
       </div>
+      {onRetry && (
+        <Button variant="secondary" icon={RefreshCw} onClick={onRetry} className={styles.retry}>
+          {t('common.tryAgain')}
+        </Button>
+      )}
     </div>
   );
 }

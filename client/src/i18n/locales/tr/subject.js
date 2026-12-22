@@ -1,4 +1,5 @@
 export default {
+  answerQuestions: 'Soruları cevapla',
   loading: 'Ders yükleniyor…',
   notFoundTitle: 'Ders bulunamadı',
   notFoundText: 'Silinmiş olabilir ya da bağlantı doğru değil.',
@@ -25,7 +26,6 @@ export default {
     learn: 'Öğrenme',
     practise: 'Alıştırma',
     track: 'Plan ve ilerleme',
-    addFiles: 'Dosya yükleyin, çalışma paketi oluşturun',
   },
   loadingNotes: 'Çalışma notlarınız yükleniyor…',
   notesFailed: 'Çalışma notlarınızı yükleyemedik',

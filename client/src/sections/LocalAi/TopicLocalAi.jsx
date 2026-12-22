@@ -1,4 +1,4 @@
-import { Languages, Lightbulb, TriangleAlert } from 'lucide-react';
+import { ChevronDown, Languages, Lightbulb, TriangleAlert } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { useT } from '@/i18n';
 import styles from './LocalAi.module.scss';
@@ -27,17 +27,18 @@ export function TopicLocalAi({ topic, translation, view, model }) {
           <summary>
             <Lightbulb aria-hidden="true" /> {t('localAi.topic.simple')} <span className={styles.muted}>· {t('localAi.topic.localAi')}</span>{' '}
             {translation.stale?.simple && (
-              <Badge size="sm" tone="warning">
+              <Badge tone="warning">
                 {t('localAi.topic.stale')}
               </Badge>
             )}
+            <ChevronDown className={styles.simpleChevron} aria-hidden="true" />
           </summary>
           <ul className={styles.simpleList}>
             {simple.map((sentence, i) => (
               <li key={`${i}-${sentence.text}`}>
                 {sentence.text}
                 {!sentence.grounded && (
-                  <Badge size="sm" tone="warning" icon={TriangleAlert} className={styles.notInMaterials}>
+                  <Badge tone="warning" icon={TriangleAlert} className={styles.notInMaterials}>
                     {t('localAi.topic.notInMaterials')}
                   </Badge>
                 )}

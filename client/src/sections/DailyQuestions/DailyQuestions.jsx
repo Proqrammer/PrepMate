@@ -1,0 +1,56 @@
+import { useCallback } from 'react';
+import { Check, ListChecks, PenLine } from 'lucide-react';
+import { Button } from '@/components/Button/Button';
+import { useFetch } from '@/hooks/useAsync';
+import { getRecallToday } from '@/services/recall.service';
+import { cx } from '@/utils/cx';
+import { useT } from '@/i18n';
+import styles from './DailyQuestions.module.scss';
+
+/** Dashboard card: today's three exam questions, or the way to get some. Hidden when it cannot be loaded. */
+export function DailyQuestions() {
+  const t = useT();
+  const fetcher = useCallback((signal) => getRecallToday({ signal }), []);
+  const { data } = useFetch(fetcher);
+  if (!data) return null;
+
+  const { course, doneToday, target } = data;
+  const ready = Boolean(course?.total);
+  const done = Math.min(doneToday.length, target);
+  const finished = ready && !data.next;
+  let text = t('dailyQuestions.askText');
+  if (finished) text = t('dailyQuestions.done');
+  else if (ready) text = t('dailyQuestions.progress', { course: course.name, done, total: target });
+
+  return (
+    <section className={styles.card} aria-labelledby="daily-title">
+      {ready && (
+        <span className={styles.boxes} aria-hidden="true">
+          {Array.from({ length: target }, (_, index) => (
+            <span key={index} className={cx(index < done && styles.filled)}>
+              {index < done ? <Check /> : index + 1}
+            </span>
+          ))}
+        </span>
+      )}
+      <div className={styles.text}>
+        <h2 id="daily-title" className={styles.title}>
+          {ready ? t('dailyQuestions.title') : t('dailyQuestions.ask')}
+        </h2>
+        <p>{text}</p>
+      </div>
+      <div className={styles.actions}>
+        {!finished && (
+          <Button to={ready ? `/today?subject=${course.id}` : course ? `/subjects/${course.id}/questions` : '/setup'} variant="accent" icon={PenLine}>
+            {ready ? t('dailyQuestions.start') : t('dailyQuestions.setup')}
+          </Button>
+        )}
+        {ready && (
+          <Button to={`/subjects/${course.id}/questions`} variant="onDark" icon={ListChecks}>
+            {t('dailyQuestions.more')}
+          </Button>
+        )}
+      </div>
+    </section>
+  );
+}

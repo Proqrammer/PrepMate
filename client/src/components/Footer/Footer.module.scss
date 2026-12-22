@@ -1,6 +1,8 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+$line: color-mix(in srgb, #{$text-on-dark} 16%, transparent);
+
 .footer {
   margin-top: auto;
   background: $footer-bg;
@@ -38,68 +40,52 @@
   }
 
   @include up(lg) {
-    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 2.2fr) repeat(3, minmax(0, 1fr));
     gap: $space-10;
   }
 }
 
 .about {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-  max-width: 40ch;
-  line-height: $leading-relaxed;
-
   @include down(lg) {
     grid-column: 1 / -1;
-    align-items: center;
-    justify-self: center;
     text-align: center;
   }
 }
 
 .brand {
   display: inline-flex;
-  align-self: flex-start;
   border-radius: $radius-sm;
-
-  @include down(lg) {
-    align-self: center;
-  }
 }
 
-.privacy {
-  display: flex;
-  align-items: flex-start;
-  gap: $space-2;
-
-  svg {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 3px;
-    color: $on-dark-success;
-  }
+.tagline {
+  max-width: 34ch;
+  margin-top: $space-4;
+  color: $text-on-dark;
+  font-size: $text-md;
+  line-height: $leading-snug;
 
   @include down(lg) {
-    flex-direction: column;
-    align-items: center;
+    max-width: 48ch;
+    margin-inline: auto;
   }
 }
 
 .column {
-  li + li {
-    margin-top: $space-1;
-  }
+  min-width: 0;
+  overflow-wrap: anywhere;
 
   li a {
     display: inline-flex;
     align-items: center;
-    min-height: 32px;
+    min-height: 34px;
   }
 
   @include down(md) {
     text-align: center;
+
+    li a {
+      min-height: 44px;
+    }
 
     // Three columns in a two-column grid: the last one takes the whole row.
     &:last-child {
@@ -109,45 +95,125 @@
 }
 
 .heading {
-  margin-bottom: $space-3;
-  @include eyebrow;
-  color: $accent-300;
+  margin-bottom: $space-2;
+  color: $text-on-dark;
+  font-size: $text-base;
+  font-weight: $weight-bold;
+}
+
+.privacy {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  margin-top: $space-10;
+  padding-block: $space-4;
+  border-top: 1px solid $line;
+
+  svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: $on-dark-success;
+  }
+
+  @include down(md) {
+    flex-direction: column;
+    gap: $space-2;
+    text-align: center;
+  }
 }
 
 .bottom {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $space-5;
-  margin-top: $space-10;
-  padding-top: $space-6;
-  border-top: 1px solid color-mix(in srgb, #{$text-on-dark} 14%, transparent);
+  gap: $space-3 $space-6;
+  padding-top: $space-5;
+  border-top: 1px solid $line;
+  font-size: $text-xs;
+  text-align: center;
 
   @include up(md) {
     flex-direction: row;
-    justify-content: space-between;
+    text-align: left;
   }
 }
 
-.copy {
-  max-width: 62ch;
-  font-size: $text-xs;
+.year {
+  flex-shrink: 0;
+  color: $text-on-dark;
+  font-weight: $weight-semibold;
+}
 
-  p + p {
-    margin-top: $space-1;
-  }
-
-  @include down(md) {
-    text-align: center;
-  }
+.check {
+  flex: 1;
+  max-width: 78ch;
 }
 
 // W2-B: theme switch (System / Light / Dark).
 .theme {
   flex-shrink: 0;
+
+  @include up(md) {
+    margin-left: auto;
+  }
+}
+
+// The app has its menu at the side: only one quiet line.
+.compact {
+  margin-top: auto;
+  border-top: 1px solid $border;
+  color: $text-subtle;
+  font-size: $text-xs;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: $text-muted;
+    font-weight: $weight-medium;
+    text-decoration: none;
+
+    &:hover {
+      color: $ink-800;
+      text-decoration: underline;
+    }
+  }
+}
+
+.compactInner {
+  @include container;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2 $space-8;
+  padding-block: $space-3;
+  text-align: center;
+
+  p {
+    max-width: 62ch;
+  }
+
+  @include up(md) {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    text-align: left;
+  }
+}
+
+.compactEnd {
+  display: flex;
+  max-width: 100%;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1 $space-5;
 }
 
 @media print {
+  .compact,
   .footer {
     display: none;
   }

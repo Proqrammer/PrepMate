@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Activity, AlertTriangle, LayoutDashboard, Mail, ScrollText, Server, Users } from 'lucide-react';
+import { AlertTriangle, LayoutDashboard, Mail, ScrollText, Server, Users } from 'lucide-react';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { DailyBarChart } from '@/sections/Admin/DailyBarChart';
@@ -41,7 +42,7 @@ function Overview() {
           partLabel={t('admin.failed')}
         />
       </div>
-      <p className={styles.mutedCenter}>{t('admin.updated', { date: formatDateTime(overview.generatedAt) })}</p>
+      <p className={styles.updated}>{t('admin.updated', { date: formatDateTime(overview.generatedAt) })}</p>
     </div>
   );
 }
@@ -75,17 +76,13 @@ export default function Admin() {
   };
   return (
     <div className={styles.page}>
-      <header className={styles.pageHead}>
-        <p className={styles.eyebrow}>
-          <Activity aria-hidden="true" className={styles.inlineIcon} /> {t('admin.eyebrow')}
-        </p>
-        <h1 className={styles.title}>{t('header.adminPanel')}</h1>
-        <p className={styles.muted}>{t('admin.intro')}</p>
-      </header>
-      <Tabs variant="pills" tabs={tabs} activeId={tab} onChange={selectTab} idPrefix="admin" label={t('admin.sections')} />
-      <TabPanel idPrefix="admin" id={tab}>
-        {panels[tab]}
-      </TabPanel>
+      <PageHeader title={t('header.adminPanel')} description={t('admin.intro')} />
+      <div>
+        <Tabs variant="pills" tabs={tabs} activeId={tab} onChange={selectTab} idPrefix="admin" label={t('admin.sections')} className={styles.tabs} />
+        <TabPanel idPrefix="admin" id={tab}>
+          {panels[tab]}
+        </TabPanel>
+      </div>
     </div>
   );
 }

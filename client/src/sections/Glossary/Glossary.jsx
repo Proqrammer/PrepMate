@@ -70,6 +70,20 @@ export function Glossary({ topics }) {
 
   return (
     <div className={styles.wrap}>
+      <header className={styles.head}>
+        <div>
+          <h2 className={styles.title}>{t('subject.tabs.glossary')}</h2>
+          <p className={styles.intro}>{t('glossary.intro')}</p>
+        </div>
+        <ReadAloudControls
+          id={`glossary:${deferredQuery.trim().toLocaleLowerCase()}`}
+          segments={speechSegments}
+          containerRef={listRef}
+          label={deferredQuery.trim() ? t('glossary.listenFiltered') : t('glossary.listenAll')}
+          className={styles.listen}
+        />
+      </header>
+
       <div className={styles.toolbar}>
         <Input
           label={t('glossary.search')}
@@ -85,12 +99,6 @@ export function Glossary({ topics }) {
           {t('units.terms', { count: resultCount })}
         </p>
       </div>
-      <ReadAloudControls
-        id={`glossary:${deferredQuery.trim().toLocaleLowerCase()}`}
-        segments={speechSegments}
-        containerRef={listRef}
-        label={deferredQuery.trim() ? t('glossary.listenFiltered') : t('glossary.listenAll')}
-      />
 
       {groups.length > 0 && (
         <nav className={styles.letters} aria-label={t('glossary.jumpToLetter')}>
@@ -108,9 +116,9 @@ export function Glossary({ topics }) {
         <div ref={listRef} className={styles.groups}>
           {groups.map(([letter, entries]) => (
             <section key={letter} id={`glossary-${letter}`} className={styles.group} aria-labelledby={`glossary-h-${letter}`}>
-              <h2 id={`glossary-h-${letter}`} className={styles.letter}>
+              <h3 id={`glossary-h-${letter}`} className={styles.letter}>
                 {letter}
-              </h2>
+              </h3>
               <dl className={styles.entries}>
                 {entries.map((entry) => (
                   <div key={entry.key} className={styles.entry}>

@@ -11,7 +11,7 @@ import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/errors';
 import { formatScore, scoreTone } from '@/utils/score';
 import { AnswerOutline } from './AnswerOutline';
-import { CONFIDENCE_OPTIONS, MATCH_META, notesLink, questionLink } from './examQuestionUtils';
+import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS, CONFIDENCE_TONES, MATCH_META, notesLink, questionLink } from './examQuestionUtils';
 import { useT } from '@/i18n';
 import styles from './ExamQuestions.module.scss';
 
@@ -49,66 +49,55 @@ export const ExamQuestionCard = memo(function ExamQuestionCard({ subjectId, ques
   const practice = question.practice ?? {};
 
   return (
-    <li id={`exam-question-${question.id}`} className={styles.card}>
-      <div className={styles.cardHead}>
-        <span className={styles.number} aria-hidden="true">
-          {number}.
-        </span>
-        <div className={styles.cardMain}>
-          <h3 className={styles.questionText}>
-            <span className="visually-hidden">{t('common.questionNumber', { number })}:{' '}</span>
-            {question.text}
-          </h3>
-          {question.parts?.length > 0 && (
-            <ul className={styles.parts}>
-              {question.parts.map((part) => (
-                <li key={part}>{part}</li>
-              ))}
-            </ul>
-          )}
-        </div>
-      </div>
+    <li id={`exam-question-${question.id}`} className={styles.row}>
+      <h4 className={styles.rowTitle}>
+        <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={outlineId} onClick={() => setOpen((value) => !value)}>
+          <span className={styles.number}>
+            <span className="visually-hidden">{t('common.questionNumber', { number })}: </span>
+            <span aria-hidden="true">{number}</span>
+          </span>
+          <span className={styles.rowText}>{question.text}</span>
+          <span className={styles.chevron} title={open ? t('examQuestions.hideOutline') : t('examQuestions.showOutline')}>
+            <span className="visually-hidden">{open ? t('examQuestions.hideOutline') : t('examQuestions.showOutline')}</span>
+            <ChevronDown aria-hidden="true" />
+          </span>
+        </button>
+      </h4>
 
-      <div className={styles.meta}>
-        <Badge tone={match.tone} icon={MatchIcon} title={match.hint}>
-          {match.label}
-        </Badge>
-        {question.matchedTopics?.map((m) => (
-          <Link key={m.topic} to={notesLink(subjectId, m.topic)} className={styles.topicChip}>
-            {m.title}
-          </Link>
-        ))}
-        {typeof practice.lastScore === 'number' && (
-          <Badge tone={scoreTone(practice.lastScore)} size="sm">
-            {t('examQuestions.selfTestScore', { score: formatScore(practice.lastScore) })}
-          </Badge>
+      <div className={styles.under}>
+        {question.parts?.length > 0 && (
+          <ul className={styles.parts}>
+            {question.parts.map((part) => (
+              <li key={part}>{part}</li>
+            ))}
+          </ul>
         )}
+        <div className={styles.meta}>
+          <span className={cx(styles.match, styles[`match-${match.tone}`])} title={match.hint}>
+            <MatchIcon aria-hidden="true" />
+            {match.label}
+          </span>
+          {question.matchedTopics?.map((m) => (
+            <Link key={m.topic} to={notesLink(subjectId, m.topic)} className={styles.topicLink}>
+              {m.title}
+            </Link>
+          ))}
+          {typeof practice.lastScore === 'number' && (
+            <Badge tone={scoreTone(practice.lastScore)}>{t('examQuestions.selfTestScore', { score: formatScore(practice.lastScore) })}</Badge>
+          )}
+          {question.confidence && <Badge tone={CONFIDENCE_TONES[question.confidence]}>{CONFIDENCE_LABELS[question.confidence]}</Badge>}
+        </div>
+        {question.matchStrength === 'none' && <p className={styles.noMatch}>{match.hint}</p>}
       </div>
-
-      {question.matchStrength === 'none' && <p className={styles.noMatch}>{match.hint}</p>}
-
-      <button
-        type="button"
-        className={styles.disclosure}
-        aria-expanded={open}
-        aria-controls={outlineId}
-        onClick={() => setOpen((value) => !value)}
-      >
-        <ChevronDown className={cx(styles.chevron, open && styles.chevronOpen)} aria-hidden="true" />
-        {open ? t('examQuestions.hideOutline') : t('examQuestions.showOutline')}
-      </button>
 
       {open && (
         <div id={outlineId} className={styles.body}>
           <AnswerOutline subjectId={subjectId} question={question} />
 
           {question.relatedQuestions?.length > 0 && (
-            <p className={styles.related}>
-              <ListChecks aria-hidden="true" />
-              <Link to={questionLink(subjectId, question.relatedQuestions[0])}>
-                {t('examQuestions.practiseRelated', { count: question.relatedQuestions.length })}
-              </Link>
-            </p>
+            <Button to={questionLink(subjectId, question.relatedQuestions[0])} variant="secondary" size="sm" icon={ListChecks} className={styles.related}>
+              {t('examQuestions.practiseRelated', { count: question.relatedQuestions.length })}
+            </Button>
           )}
 
           <div className={styles.answerBox}>
@@ -127,12 +116,13 @@ export const ExamQuestionCard = memo(function ExamQuestionCard({ subjectId, ques
                 options={CONFIDENCE_OPTIONS}
                 value={question.confidence ?? ''}
                 onChange={(value) => save({ confidence: value })}
+                className={styles.confidence}
               />
               <div className={styles.answerButtons}>
-                <Button variant="dangerGhost" size="sm" iconOnly icon={Trash2} onClick={() => onDelete(question)}>
+                <Button variant="dangerGhost" icon={Trash2} iconOnly onClick={() => onDelete(question)}>
                   {t('examQuestions.deleteQuestion')}
                 </Button>
-                <Button size="sm" icon={Save} onClick={() => save({ userAnswer: answer }, t('examQuestions.answerSaved'))} disabled={!dirty} loading={saving && dirty}>
+                <Button icon={Save} onClick={() => save({ userAnswer: answer }, t('examQuestions.answerSaved'))} disabled={!dirty} loading={saving && dirty}>
                   {t('examQuestions.saveAnswer')}
                 </Button>
               </div>

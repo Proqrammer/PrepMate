@@ -1,31 +1,52 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// The first page of a notebook that is still empty: a cover with the icon, what will be here, one button.
 .empty {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: $space-3;
-  padding: $space-12 $space-6;
+  padding: $space-12 $space-5;
+  @include surface;
   text-align: center;
-  border: 1px dashed $border-strong;
-  border-radius: $radius-lg;
-  background: $surface-raised;
+
+  @include up(md) {
+    padding: $space-16 $space-8;
+  }
 }
 
+// Inside a card or a panel: no card of its own.
 .compact {
-  padding: $space-8 $space-5;
+  gap: $space-2;
+  padding: $space-8 $space-4;
+  border: 0;
+  background: $surface-sunken;
+  box-shadow: none;
 }
 
+// A small notebook in the colour of its subject (blue outside of one).
 .iconWrap {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: $space-1;
-  border-radius: $radius-lg;
-  background: $primary-50;
-  color: $primary-600;
+  width: 58px;
+  height: 70px;
+  margin-bottom: $space-2;
+  padding-left: 9px;
+  border-radius: 4px $radius-md $radius-md 4px;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 9px, transparent 9px) $subject-cover;
+  color: #fff;
+  box-shadow:
+    3px 3px 0 $surface,
+    4px 4px 0 $border-strong;
+}
+
+.compact .iconWrap {
+  width: 44px;
+  height: 52px;
+  padding-left: 7px;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 7px, transparent 7px) $subject-cover;
 }
 
 .icon {
@@ -33,13 +54,26 @@
   height: 26px;
 }
 
+.compact .icon {
+  width: 20px;
+  height: 20px;
+}
+
 .title {
   @include display-heading($text-xl);
 }
 
+.compact .title {
+  font-size: $text-md;
+}
+
 .description {
-  max-width: 52ch;
+  max-width: 56ch;
   color: $text-muted;
+}
+
+.compact .description {
+  font-size: $text-sm;
 }
 
 .action {
@@ -47,5 +81,5 @@
   flex-wrap: wrap;
   justify-content: center;
   gap: $space-3;
-  margin-top: $space-2;
+  margin-top: $space-3;
 }

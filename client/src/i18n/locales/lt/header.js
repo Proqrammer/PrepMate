@@ -1,4 +1,5 @@
 export default {
+  dailyQuestions: 'Dienos klausimai',
   questions: 'Klausimai',
   loggedOut: 'Atsijungėte.',
   home: '„PrepMate“ pradžia',

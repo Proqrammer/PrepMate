@@ -20,7 +20,10 @@ export const modelFor = (tier) => (tier === 'fast' ? env.OPENAI_MODEL_FAST : env
 const REASONING_HEADROOM = 2;
 const MAX_COMPLETION_TOKENS = 32000;
 
-export async function complete({ system, prompt, model, maxTokens = 4096, signal }) {
+export async function complete({ task, system, prompt, model, maxTokens = 4096, schema, signal }) {
+  const responseFormat = schema
+    ? { type: 'json_schema', json_schema: { name: String(task || 'response').replace(/[^a-zA-Z0-9_-]/g, '_'), strict: false, schema } }
+    : { type: 'json_object' };
   const completion = await getClient().chat.completions.create(
     {
       model,
@@ -28,7 +31,7 @@ export async function complete({ system, prompt, model, maxTokens = 4096, signal
         { role: 'system', content: system },
         { role: 'user', content: prompt },
       ],
-      response_format: { type: 'json_object' },
+      response_format: responseFormat,
       max_completion_tokens: Math.min(MAX_COMPLETION_TOKENS, maxTokens * REASONING_HEADROOM),
     },
     { signal, timeout: env.AI_REQUEST_TIMEOUT_MS, maxRetries: 0 },

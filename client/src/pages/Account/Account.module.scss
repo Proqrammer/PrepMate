@@ -4,37 +4,13 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: $space-8;
-  width: 100%;
-  max-width: $container-narrow;
-  margin-inline: auto;
-  text-align: center;
+  gap: $space-6;
+}
 
-  :is(input, select) {
-    text-align: center;
-  }
-
-  select {
-    padding-inline: $space-10; // the same room on both sides of the text
-  }
-
-  legend {
-    margin-inline: auto;
-  }
-
-  // Lists and tables: the block stands in the middle, its lines start at one edge.
-  :is(ul, ol, dl, table) {
-    text-align: start;
-  }
-
-  :is(ul, ol) {
-    width: fit-content;
-    margin-inline: auto;
-  }
-
-  dialog,
-  dialog input {
-    text-align: start;
+// The settings line up with the title; the buttons are centred only on phones.
+.page .tabs [role='tablist'] {
+  @include up(md) {
+    justify-content: flex-start;
   }
 }
 
@@ -42,13 +18,4 @@
   display: flex;
   flex-direction: column;
   gap: $space-6;
-}
-
-.eyebrow {
-  @include eyebrow;
-  margin-bottom: $space-2;
-}
-
-.title {
-  @include display-heading(clamp(1.875rem, 4vw, #{$text-3xl}));
 }

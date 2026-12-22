@@ -1,48 +1,45 @@
 @use '@/styles/variables' as *;
 
-.wrap,
 .form {
   display: flex;
   flex-direction: column;
   gap: $space-4;
 }
 
-.row {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-3;
-}
-
-.address {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-  min-width: 0;
-}
-
-.label {
+.help {
   font-size: $text-sm;
-  font-weight: $weight-medium;
   color: $text-muted;
 }
 
-.value {
-  font-weight: $weight-semibold;
-  color: $ink-800;
-  overflow-wrap: anywhere;
+
+.end {
+  display: flex;
+  justify-content: flex-end;
+
+  @container (max-width: 619.98px) {
+    > * {
+      flex: 1;
+    }
+  }
 }
 
-.pending {
+// Something is still open: a tinted line across the card.
+.notice {
   display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-4;
-  border: 1px solid $warning-200;
-  border-radius: $radius-md;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3 $space-6;
+  padding: $space-4 clamp(#{$space-4}, 3cqi, #{$space-6});
+  border-top: 1px solid $warning-200;
   background: $warning-100;
   color: $warning-700;
   font-size: $text-sm;
+
+  p {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
 
   strong {
     overflow-wrap: anywhere;
@@ -52,11 +49,5 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: $space-2;
-}
-
-.help {
-  font-size: $text-sm;
-  color: $text-muted;
 }

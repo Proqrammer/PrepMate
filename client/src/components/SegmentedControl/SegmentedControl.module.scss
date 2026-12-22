@@ -8,7 +8,7 @@
 }
 
 .legend {
-  margin-bottom: $space-2;
+  margin-bottom: 6px;
   padding: 0;
   font-size: $text-sm;
   font-weight: $weight-semibold;
@@ -17,23 +17,23 @@
 
 .group {
   display: flex;
-  padding: 4px;
-  gap: 4px;
-  border: 1px solid $border-strong;
+  gap: 3px;
+  padding: 3px;
   border-radius: $radius-md;
-  background: $surface-sunken;
+  background: color-mix(in srgb, #{$border-strong} 30%, transparent);
 }
 
 .item {
   position: relative;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .input {
   position: absolute;
-  opacity: 0;
   inset: 0;
   margin: 0;
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -41,13 +41,16 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 38px;
-  padding: 0 $space-3;
+  height: 100%;
+  min-height: 40px;
+  padding: $space-1 $space-2;
   border-radius: $radius-sm;
   font-size: $text-sm;
   font-weight: $weight-semibold;
+  line-height: $leading-tight;
   color: $text-muted;
   text-align: center; // long labels wrap on phones
+  overflow-wrap: anywhere;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
   @include transition(background-color, color, box-shadow);
@@ -55,11 +58,15 @@
   &:hover {
     color: $ink-800;
   }
+
+  @include down(md) {
+    min-height: 44px;
+  }
 }
 
 .input:checked + .label {
-  background: $surface;
-  color: $ink-800;
+  background: $surface-raised;
+  color: $primary-700;
   box-shadow: $shadow-sm;
 }
 

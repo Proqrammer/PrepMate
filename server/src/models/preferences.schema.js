@@ -55,6 +55,16 @@ const readAloudSchema = new mongoose.Schema(
   { _id: false },
 );
 
+/** When the student wants to answer the next day's questions (services/recall.service.js). */
+export const RECALL_TIMES = Object.freeze(['morning', 'afterLectures', 'evening']);
+const recallPlanSchema = new mongoose.Schema(
+  {
+    when: { type: String, enum: RECALL_TIMES, required: true },
+    forDate: { type: String, match: /^\d{4}-\d{2}-\d{2}$/, required: true },
+  },
+  { _id: false },
+);
+
 export const preferencesSchema = new mongoose.Schema(
   {
     theme: { type: String, enum: THEMES },
@@ -63,6 +73,7 @@ export const preferencesSchema = new mongoose.Schema(
     reminder: { type: reminderSchema, default: undefined },
     pomodoro: { type: pomodoroSchema, default: undefined },
     readAloud: { type: readAloudSchema, default: undefined }, // R3-B
+    recallPlan: { type: recallPlanSchema, default: undefined },
   },
   { _id: false },
 );

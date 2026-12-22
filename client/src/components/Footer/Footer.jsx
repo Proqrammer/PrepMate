@@ -6,10 +6,26 @@ import { useAuth } from '@/hooks/useAuth';
 import { useT } from '@/i18n';
 import styles from './Footer.module.scss';
 
-export function Footer() {
+/** `compact`: one quiet line under the pages of the app, which has its menu at the side. */
+export function Footer({ compact = false }) {
   const t = useT();
   const { status } = useAuth();
   const signedIn = status === 'authenticated';
+
+  if (compact) {
+    return (
+      <footer className={styles.compact}>
+        <div className={styles.compactInner}>
+          <p>{t('footer.check')}</p>
+          <div className={styles.compactEnd}>
+            <Link to="/privacy">{t('common.privacyPolicy')}</Link>
+            <Link to="/terms">{t('common.termsOfUse')}</Link>
+            <ThemeToggle compact />
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   const columns = [
     {
@@ -55,11 +71,7 @@ export function Footer() {
             <Link to="/" className={styles.brand} aria-label={t('header.home')}>
               <Logo inverted />
             </Link>
-            <p>{t('footer.tagline')}</p>
-            <p className={styles.privacy}>
-              <ShieldCheck aria-hidden="true" />
-              <span>{t('footer.privacyNote')}</span>
-            </p>
+            <p className={styles.tagline}>{t('footer.tagline')}</p>
           </div>
 
           {columns.map(({ id, name, links }) => (
@@ -78,11 +90,14 @@ export function Footer() {
           ))}
         </div>
 
+        <p className={styles.privacy}>
+          <ShieldCheck aria-hidden="true" />
+          <span>{t('footer.privacyNote')}</span>
+        </p>
+
         <div className={styles.bottom}>
-          <div className={styles.copy}>
-            <p>{t('footer.copy', { year: String(new Date().getFullYear()) })}</p>
-            <p>{t('footer.check')}</p>
-          </div>
+          <p className={styles.year}>{t('footer.copy', { year: String(new Date().getFullYear()) })}</p>
+          <p className={styles.check}>{t('footer.check')}</p>
           <ThemeToggle compact className={styles.theme} />
         </div>
       </div>

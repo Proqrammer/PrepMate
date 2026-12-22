@@ -13,8 +13,8 @@ const EXTERNAL_PROVIDERS = Object.freeze({
   gemini: { name: 'Google (Gemini)', location: 'USA' },
 });
 
-/** Local Ollama (R3-C) runs on the operator's own machine; it is on with AI_MODE=hybrid. */
-const ollamaEnabled = () => env.AI_MODE === 'hybrid';
+/** Local Ollama (R3-C) runs on the operator's own machine; it is active in hybrid or full ollama mode. */
+const ollamaEnabled = () => env.AI_MODE === 'hybrid' || env.AI_PROVIDER === 'ollama';
 
 export function getSiteInfo() {
   const external = EXTERNAL_PROVIDERS[env.AI_PROVIDER] ?? null;

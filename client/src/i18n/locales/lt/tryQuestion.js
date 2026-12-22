@@ -1,0 +1,28 @@
+export default {
+  intro: 'Išbandykite su klausimu, kurį mokėtės mokykloje.',
+  question: 'Kodėl vasarą šilčiau negu žiemą?',
+  placeholder: 'Parašykite du ar tris sakinius.',
+  check: 'Patikrinti atsakymą',
+  notSure: 'Nesu tikras (-a)',
+  empty: 'Pirma ką nors parašykite arba pasirinkite „Nesu tikras (-a)“.',
+  wrote: 'Ką parašėte',
+  wroteNothing: 'Kol kas nieko, ir tai naudinga žinoti. Perskaitykite mintis, tada bandykite dar kartą į jas nežiūrėdami.',
+  tryAgain: 'Bandyti dar kartą',
+  change: 'Pakeisti atsakymą',
+  good: 'Kas yra gerame atsakyme',
+  tick: 'Pažymėkite tik tai, kas tikrai yra jūsų atsakyme.',
+  tickLater: 'Pažymėti galėsite, kai parašysite atsakymą.',
+  ideas: {
+    tilt: 'Žemės ašis pasvirusi maždaug 23,5 laipsnio kampu.',
+    angle: 'Vasarą jūsų pusrutulis pasviręs į Saulę, todėl šviesa krinta statesniu kampu.',
+    days: 'Dienos ilgesnės, todėl žemė šildoma daugiau valandų.',
+    distance: 'Priežastis nėra ta, kad Žemė arčiau Saulės: kai šiaurėje vasara, ji net šiek tiek toliau.',
+  },
+  verdict: {
+    blank: 'Ruošiantis jūsų egzaminui šis klausimas grįžtų rytoj.',
+    none: 'Nieko nepažymėta. Jei nė vienos iš šių minčių jūsų atsakyme nėra, geriau tai sužinoti dabar negu per egzaminą.',
+    some: '{done} iš {total}. Žinoti temą ir mokėti atsakyti yra du skirtingi dalykai.',
+    all: 'Visos keturios. Daugelis čia nurodo atstumą iki Saulės, bet priežastis ne ta.',
+  },
+  start: 'Pradėti su savo egzaminu',
+};

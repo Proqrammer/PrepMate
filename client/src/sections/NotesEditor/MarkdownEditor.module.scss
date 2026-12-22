@@ -2,6 +2,7 @@
 @use '@/styles/mixins' as *;
 
 .editor {
+  container: editor / inline-size;
   display: flex;
   flex-direction: column;
   gap: $space-2;
@@ -22,23 +23,23 @@
 
 .tabs {
   display: inline-flex;
-  padding: 2px;
+  padding: 3px;
   border: 1px solid $border;
-  border-radius: $radius-pill;
+  border-radius: $radius-md;
   background: $surface-sunken;
 
-  @include up(lg) {
+  @container editor (min-width: 660px) {
     display: none;
   }
 }
 
 .tab {
-  min-height: 32px;
+  min-height: 34px;
   padding: 0 $space-3;
   border: 0;
-  border-radius: $radius-pill;
+  border-radius: $radius-sm;
   background: transparent;
-  font-size: $text-xs;
+  font-size: $text-sm;
   font-weight: $weight-semibold;
   color: $text-muted;
   @include focus-visible;
@@ -54,7 +55,7 @@
   display: grid;
   gap: $space-3;
 
-  @include up(lg) {
+  @container editor (min-width: 660px) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
@@ -63,7 +64,7 @@
   width: 100%;
   min-height: 12rem;
   padding: $space-3;
-  border: 1px solid $border-strong;
+  border: 1px solid color-mix(in srgb, #{$border-strong} 55%, #{$text-subtle});
   border-radius: $radius-md;
   background: $surface;
   color: $text;
@@ -80,11 +81,11 @@
   max-height: 32rem;
   overflow-y: auto;
   padding: $space-3 $space-4;
-  border: 1px dashed $border-strong;
+  border: 1px solid $border;
   border-radius: $radius-md;
-  background: $surface-raised;
+  background: $surface-sunken;
 
-  @include up(lg) {
+  @container editor (min-width: 660px) {
     display: block;
   }
 }
@@ -93,7 +94,7 @@
   .textarea {
     display: none;
 
-    @include up(lg) {
+    @container editor (min-width: 660px) {
       display: block;
     }
   }
@@ -113,7 +114,7 @@
   justify-content: space-between;
   gap: $space-3;
   font-size: $text-xs;
-  color: $text-subtle;
+  color: $text-muted;
 }
 
 .count {

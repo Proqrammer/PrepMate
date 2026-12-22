@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, ListChecks, Search, X } from 'lucide-react';
 import { Highlight } from '@/components/Highlight/Highlight';
 import { Spinner } from '@/components/Spinner/Spinner';
 import { SEARCH_TYPE_LABELS, searchContent, searchResultLink } from '@/services/search.service';
@@ -11,6 +11,7 @@ import styles from './SearchBox.module.scss';
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
+const TYPE_ICONS = { topic: BookOpen, question: ListChecks, exam_question: GraduationCap };
 
 /**
  * Header search (combobox): live results from the user's own notes, practice questions and exam
@@ -137,33 +138,38 @@ export function SearchBox({ className }) {
             <p className={styles.status}>{t('search.noMatches', { query: trimmed })}</p>
           ) : (
             <ul id={listId} role="listbox" aria-label={t('search.results')} className={styles.list}>
-              {results.map((result, index) => (
-                <li key={`${result.type}-${result.id}`} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
-                  <Link
-                    to={searchResultLink(result)}
-                    className={cx(styles.option, index === active && styles.optionActive)}
-                    tabIndex={-1}
-                    onMouseEnter={() => setActive(index)}
-                    onClick={() => setOpen(false)}
-                  >
-                    <span className={styles.optionMeta}>
-                      {SEARCH_TYPE_LABELS[result.type]} · {result.subjectName}
-                    </span>
-                    <span className={styles.optionTitle}>
-                      <Highlight text={result.title} ranges={result.titleHighlights} />
-                    </span>
-                    {result.snippet && (
-                      <span className={styles.optionSnippet}>
-                        <Highlight text={result.snippet} ranges={result.snippetHighlights} />
+              {results.map((result, index) => {
+                const Icon = TYPE_ICONS[result.type] ?? BookOpen;
+                return (
+                  <li key={`${result.type}-${result.id}`} id={`${listId}-${index}`} role="option" aria-selected={index === active}>
+                    <Link
+                      to={searchResultLink(result)}
+                      className={cx(styles.option, index === active && styles.optionActive)}
+                      tabIndex={-1}
+                      onMouseEnter={() => setActive(index)}
+                      onClick={() => setOpen(false)}
+                    >
+                      <Icon className={styles.optionIcon} aria-hidden="true" />
+                      <span className={styles.optionTitle}>
+                        <Highlight text={result.title} ranges={result.titleHighlights} />
                       </span>
-                    )}
-                  </Link>
-                </li>
-              ))}
+                      {result.snippet && (
+                        <span className={styles.optionSnippet}>
+                          <Highlight text={result.snippet} ranges={result.snippetHighlights} />
+                        </span>
+                      )}
+                      <span className={styles.optionMeta}>
+                        {SEARCH_TYPE_LABELS[result.type]} · {result.subjectName}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <button type="button" className={styles.all} onClick={goToAll}>
             {t('search.seeAll', { query: trimmed })}
+            <ArrowRight aria-hidden="true" />
           </button>
         </div>
       )}

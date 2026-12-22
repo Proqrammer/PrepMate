@@ -25,3 +25,6 @@ export { MailOutbox, MAIL_KINDS } from './MailOutbox.js'; // R3-B
 export { CalendarFeed } from './CalendarFeed.js'; // R3-A
 export { TopicTranslation } from './TopicTranslation.js'; // R3-C
 export { AiEnhancement, ENHANCEMENT_STATUSES, ACTIVE_ENHANCEMENT_STATUSES } from './AiEnhancement.js'; // R3-C
+export { UsageEvent, USAGE_EVENTS } from './UsageEvent.js';
+export { RecallAttempt } from './RecallAttempt.js';
+export { SharedList } from './SharedList.js';

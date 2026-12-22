@@ -6,9 +6,9 @@ import styles from './FileDropzone.module.scss';
 
 /**
  * Drag-and-drop area backed by a real file input (keyboard and screen-reader friendly).
- * Calls `onFiles(File[])` with whatever the user picked or dropped.
+ * Calls `onFiles(File[])` with whatever the user picked or dropped. `compact`: one low row.
  */
-export function FileDropzone({ onFiles, accept, multiple = true, disabled = false, title, hint, className }) {
+export function FileDropzone({ onFiles, accept, multiple = true, disabled = false, title, hint, compact = false, className }) {
   const inputId = useId();
   const hintId = useId();
   const inputRef = useRef(null);
@@ -54,7 +54,7 @@ export function FileDropzone({ onFiles, accept, multiple = true, disabled = fals
   return (
     <label
       htmlFor={inputId}
-      className={cx(styles.zone, dragging && styles.dragging, disabled && styles.disabled, className)}
+      className={cx(styles.zone, compact && styles.compact, dragging && styles.dragging, disabled && styles.disabled, className)}
       onDragEnter={handleDragEnter}
       onDragLeave={handleDragLeave}
       onDragOver={handleDragOver}
@@ -74,18 +74,14 @@ export function FileDropzone({ onFiles, accept, multiple = true, disabled = fals
       <span className={styles.iconWrap} aria-hidden="true">
         <CloudUpload className={styles.icon} />
       </span>
-      <span className={styles.title}>
-        {title ?? (
-          <>
-            <Trans k="dropzone.chooseOrDrag" components={{ link: <span className={styles.link} /> }} />
-          </>
+      <span className={styles.text}>
+        <span className={styles.title}>{title ?? <Trans k="dropzone.chooseOrDrag" components={{ link: <span className={styles.link} /> }} />}</span>
+        {hint && (
+          <span id={hintId} className={styles.hint}>
+            {hint}
+          </span>
         )}
       </span>
-      {hint && (
-        <span id={hintId} className={styles.hint}>
-          {hint}
-        </span>
-      )}
     </label>
   );
 }

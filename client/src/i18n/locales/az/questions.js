@@ -29,7 +29,6 @@ export default {
   emptyText: 'Nümunə cavabları olan ehtimal olunan imtahan suallarını almaq üçün hazırlıq paketinizi yaradın.',
   showing: 'Göstərilir: {shown} / {count} sual · əvvəlcə ən ehtimallılar',
   noneMatch: 'Bu filtrlərə uyğun sual yoxdur',
-  yourAnswerIncorrect: 'Cavabınız, səhvdir',
   correct: 'Düzdür!',
   notQuite: 'Tam deyil. Düzgün cavab: {letter}.',
   hideAnswer: 'Nümunə cavabı gizlədin',

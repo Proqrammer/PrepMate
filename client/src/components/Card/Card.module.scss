@@ -3,8 +3,8 @@
 
 .card {
   position: relative;
-  @include surface;
   min-width: 0;
+  @include surface;
 }
 
 .pad-none {
@@ -24,7 +24,7 @@
 }
 
 .pad-lg {
-  padding: $space-6;
+  padding: $space-5;
 
   @include up(md) {
     padding: $space-8;
@@ -35,22 +35,32 @@
   @include transition(box-shadow, border-color, transform);
 
   &:hover {
-    border-color: $primary-200;
+    border-color: $border-strong;
     box-shadow: $shadow-md;
+    transform: translateY(-2px);
+
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
   }
 
   &:focus-within {
-    border-color: $primary-300;
+    border-color: $primary-500;
   }
 }
 
 .sunken {
+  border-color: transparent;
   background: $surface-sunken;
   box-shadow: none;
 }
 
 .ink {
-  background: $ink-surface;
   border-color: $ink-surface;
+  background: $ink-surface;
   color: $text-on-dark;
+
+  :is(h1, h2, h3, h4) {
+    color: $text-on-dark;
+  }
 }

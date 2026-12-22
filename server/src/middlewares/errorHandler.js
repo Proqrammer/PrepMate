@@ -45,10 +45,11 @@ const normalizeError = (err) => {
   return null;
 };
 
-/** URL for the log: calendar subscription tokens and link tokens are secrets. */
+/** URL for the log: calendar subscription, shared list and link tokens are secrets. */
 export const loggableUrl = (url = '') =>
   String(url)
     .replace(/(\/calendar\/)[^/?#]+(\.ics)/i, '$1[token]$2')
+    .replace(/(\/shared-lists\/)[^/?#]+/i, '$1[token]')
     .replace(/([?&]token=)[^&#]*/gi, '$1[token]');
 
 // Express recognises error middleware by its four-argument signature.

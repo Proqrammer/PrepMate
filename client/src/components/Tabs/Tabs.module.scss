@@ -1,12 +1,21 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// The coloured index tabs of a notebook: they stand on a line and the open one is marked with the highlighter.
 // Below lg the bar bleeds to the page edges (container padding) so tabs can scroll edge to
 // edge, while the list's own padding lines the first tab up with the page content.
 .bar {
   position: relative;
   margin-inline: -$space-4;
-  border-bottom: 1px solid $border;
+
+  // The line under the tabs.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: $border-strong;
+  }
 
   @include up(md) {
     margin-inline: -$space-6;
@@ -33,7 +42,6 @@
 
 .list {
   display: flex;
-  justify-content: center;
   gap: $space-1;
   width: max-content;
   min-width: 100%;
@@ -46,12 +54,16 @@
   @include up(lg) {
     padding-inline: 0;
   }
+
+  @include down(md) {
+    justify-content: center;
+  }
 }
 
 .fade {
   position: absolute;
   top: 0;
-  bottom: 0;
+  bottom: 1px;
   z-index: 1;
   width: $space-10;
   pointer-events: none;
@@ -78,31 +90,20 @@
   display: inline-flex;
   align-items: center;
   gap: $space-2;
-  min-height: 48px;
+  min-height: 46px;
   padding: $space-2 $space-4;
   border: 0;
+  border-radius: $radius-md $radius-md 0 0;
   background: transparent;
   color: $text-muted;
   font-size: $text-sm;
   font-weight: $weight-semibold;
-  border-radius: $radius-sm $radius-sm 0 0;
-  @include transition(color, background-color);
-
-  &::after {
-    content: '';
-    position: absolute;
-    left: $space-3;
-    right: $space-3;
-    bottom: 0;
-    height: 3px;
-    border-radius: 3px 3px 0 0;
-    background: transparent;
-    @include transition(background-color);
-  }
+  white-space: nowrap;
+  @include transition(color, background-color, border-color);
 
   &:hover {
-    color: $ink-800;
     background: $overlay-hover;
+    color: $ink-800;
   }
 
   &:focus-visible {
@@ -110,31 +111,36 @@
   }
 }
 
-.selected {
-  color: $ink-800;
-
-  &::after {
-    background: $accent-500;
-  }
+.selected,
+.selected:hover {
+  background: $mark;
+  color: $mark-text;
+  box-shadow: inset 0 -2px 0 $ink-800;
 }
 
 .icon {
-  width: 17px;
-  height: 17px;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
 }
 
 .count {
-  min-width: 22px;
-  padding: 1px 7px;
-  border-radius: $radius-pill;
-  background: $primary-50;
-  color: $primary-700;
+  min-width: 24px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentcolor 12%, transparent);
+  color: inherit;
   font-size: $text-xs;
+  font-weight: $weight-bold;
   font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
+// Separate buttons instead of a line of tabs.
 .pills {
-  border-bottom: 0;
+  &::before {
+    content: none;
+  }
 
   .list {
     gap: $space-2;
@@ -151,6 +157,7 @@
 
     .list {
       flex-wrap: wrap;
+      justify-content: center;
       width: auto;
       padding-inline: 0;
     }
@@ -159,27 +166,43 @@
   .tab {
     min-height: 44px;
     border: 1px solid $border-strong;
-    border-radius: $radius-pill;
+    border-radius: $radius-md;
     background: $surface;
 
-    &::after {
-      content: none;
+    &:hover {
+      border-color: $primary-500;
+    }
+  }
+
+  &.wrap {
+    .scroller {
+      overflow: visible;
     }
 
-    &:hover {
-      border-color: $primary-300;
+    .list {
+      flex-wrap: wrap;
+      justify-content: center;
+      width: auto;
+    }
+
+    @include down(md) {
+      margin-inline: 0;
+
+      .list {
+        padding-inline: 0;
+      }
+
+      .fade {
+        display: none;
+      }
     }
   }
 
   .selected,
   .selected:hover {
-    border-color: $primary-500;
-    background: $primary-100;
-    color: $primary-700;
-  }
-
-  .selected .count {
-    background: $surface;
+    border-color: $mark;
+    background: $mark;
+    box-shadow: none;
   }
 }
 
@@ -191,7 +214,7 @@
   // Every section opens softly, also when its loaded content replaces the spinner.
   @media screen {
     > * {
-      animation: open 450ms $ease-out backwards;
+      animation: open $duration-slow $ease-out backwards;
     }
   }
 
@@ -204,6 +227,6 @@
 @keyframes open {
   from {
     opacity: 0;
-    translate: 0 14px;
+    translate: 0 8px;
   }
 }

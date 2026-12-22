@@ -72,5 +72,11 @@ import examDates from './examDates.js';
 import sources from './sources.js';
 import chat from './chat.js';
 import backups from './backups.js';
+import recall from './recall.js';
+import courses from './courses.js';
+import setup from './setup.js';
+import share from './share.js';
+import tryQuestion from './tryQuestion.js';
+import dailyQuestions from './dailyQuestions.js';
 
-export default { backups, chat, sources, examDates, account, accountEmail, activity, admin, app, appStatus, auth, calendar, cheatSheet, common, conceptMap, copySet, crash, dashboard, dates, dropzone, dueCards, editor, errorState, errors, exam, examQuestions, files, flashcards, footer, generate, gettingStarted, glossary, group, groups, header, highlights, invite, joinGroup, landing, languages, leaderboard, localAi, mastery, materials, members, mock, notFound, notesEditor, notices, ocr, outbox, plan, prefs, print, progress, questions, quiz, readAloud, reminders, review, search, server, setPractice, shareSet, sharedSet, startRoom, subject, subjectForm, theme, timer, today, topicNotes, units, validation };
+export default { recall, courses, setup, share, tryQuestion, dailyQuestions, backups, chat, sources, examDates, account, accountEmail, activity, admin, app, appStatus, auth, calendar, cheatSheet, common, conceptMap, copySet, crash, dashboard, dates, dropzone, dueCards, editor, errorState, errors, exam, examQuestions, files, flashcards, footer, generate, gettingStarted, glossary, group, groups, header, highlights, invite, joinGroup, landing, languages, leaderboard, localAi, mastery, materials, members, mock, notFound, notesEditor, notices, ocr, outbox, plan, prefs, print, progress, questions, quiz, readAloud, reminders, review, search, server, setPractice, shareSet, sharedSet, startRoom, subject, subjectForm, theme, timer, today, topicNotes, units, validation };

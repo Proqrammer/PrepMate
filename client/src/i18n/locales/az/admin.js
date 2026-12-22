@@ -75,7 +75,6 @@ export default {
     audit: 'Əməliyyat jurnalı',
     outbox: 'Göndərilənlər',
   },
-  eyebrow: 'İdarəetmə',
   intro: 'İstifadə, hesablar və xətalar. Tədris məzmunu (materiallar, qeydlər, cavablar) burada heç vaxt göstərilmir.',
   sections: 'Admin bölmələri',
   failures: {

@@ -8,6 +8,7 @@ import { removeMember, transferOwnership } from '@/services/groups.service';
 import { formatDate } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
 import { useT } from '@/i18n';
+import { PanelHead } from './PanelHead';
 import styles from './Groups.module.scss';
 
 const initials = (name = '') =>
@@ -42,16 +43,9 @@ export function MemberList({ group, onChange }) {
   };
 
   return (
-    <section className={styles.stack} aria-labelledby="members-title">
-      <div className={styles.spread}>
-        <h2 id="members-title" className={styles.sectionTitle}>
-          {t('group.tabs.members')}
-        </h2>
-        <span className={styles.muted}>
-          {t('members.countOf', { count: group.memberCount, limit: group.memberLimit })}
-        </span>
-      </div>
-      <ul className={styles.memberList}>
+    <section className={styles.panel} aria-labelledby="members-title">
+      <PanelHead id="members-title" title={t('group.tabs.members')} text={t('members.countOf', { count: group.memberCount, limit: group.memberLimit })} />
+      <ul className={styles.rows}>
         {group.members.map((member) => (
           <li key={member.userId} className={styles.member}>
             <span className={styles.avatar} aria-hidden="true">
@@ -68,11 +62,11 @@ export function MemberList({ group, onChange }) {
               </Badge>
             )}
             {isOwner && !member.isYou && (
-              <span className={styles.row}>
-                <Button size="sm" variant="ghost" icon={UserRoundCog} iconOnly onClick={() => setAction({ kind: 'transfer', member })}>
+              <span className={styles.memberActions}>
+                <Button variant="ghost" icon={UserRoundCog} iconOnly onClick={() => setAction({ kind: 'transfer', member })}>
                   {t('members.makeOwner', { name: member.name })}
                 </Button>
-                <Button size="sm" variant="ghost" icon={UserMinus} iconOnly onClick={() => setAction({ kind: 'remove', member })}>
+                <Button variant="ghost" icon={UserMinus} iconOnly onClick={() => setAction({ kind: 'remove', member })}>
                   {t('members.remove', { name: member.name })}
                 </Button>
               </span>

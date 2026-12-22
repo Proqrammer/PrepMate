@@ -1,0 +1,278 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// lg: a rail with icons. xl: the full menu.
+.sidebar {
+  display: none;
+
+  @include up(lg) {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    width: $rail-width;
+    height: 100vh;
+    height: 100dvh;
+    border-right: 1px solid $border;
+    background: $surface;
+  }
+
+  @include up(xl) {
+    width: $sidebar-width;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.text {
+  min-width: 0;
+
+  @include down(xl) {
+    @include visually-hidden;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: $header-height;
+  padding-inline: $space-5;
+  border-radius: $radius-sm;
+  text-decoration: none;
+
+  @include down(xl) {
+    justify-content: center;
+    padding-inline: 0;
+
+    span span {
+      @include visually-hidden;
+    }
+  }
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: $border transparent;
+  padding: $space-3;
+}
+
+.pages {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 42px;
+  padding: $space-2 $space-3;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-decoration: none;
+  @include transition(background-color, color);
+
+  svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
+  }
+
+  @include down(xl) {
+    justify-content: center;
+    min-height: 46px;
+  }
+}
+
+.active,
+.active:hover {
+  background: $mark;
+  color: $mark-text;
+}
+
+// Inside a subject the marker is on its section; "Subjects" is only stronger.
+.inside {
+  color: $ink-800;
+}
+
+.subjects {
+  margin-top: $space-4;
+  padding-top: $space-4;
+  border-top: 1px solid $border;
+}
+
+.open {
+  @include down(xl) {
+    display: none;
+  }
+}
+
+// Full menu inside a subject: its sections replace the list of subjects.
+.hasOpen .list {
+  @include up(xl) {
+    display: none;
+  }
+}
+
+.heading {
+  padding: 0 $space-3 $space-2;
+  color: $text-subtle;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+
+  @include down(xl) {
+    @include visually-hidden;
+  }
+}
+
+.subject {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 40px;
+  padding: $space-1 $space-3;
+  border-radius: $radius-md;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  text-decoration: none;
+
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
+  }
+
+  @include down(xl) {
+    justify-content: center;
+    min-height: 48px;
+  }
+}
+
+.current {
+  @include down(xl) {
+    background: $mark;
+  }
+}
+
+.subjectName {
+  line-height: $leading-snug;
+
+  @include up(xl) {
+    @include line-clamp(2);
+  }
+}
+
+// Notebook with a darker spine and the first letter of the subject.
+.cover {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 32px;
+  padding-left: 5px;
+  border-radius: 3px 5px 5px 3px;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.28) 5px, transparent 5px) $subject-cover;
+  color: #fff;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  flex-shrink: 0;
+  padding: $space-3;
+  border-top: 1px solid $border;
+
+  @include down(xl) {
+    flex-direction: column;
+  }
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: $space-3;
+  min-width: 0;
+  min-height: 44px;
+  padding: $space-1 $space-2;
+  border-radius: $radius-md;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-decoration: none;
+
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
+  }
+
+  &.active {
+    color: $mark-text;
+  }
+}
+
+.userName {
+  @include up(xl) {
+    @include truncate;
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: $ink-surface;
+  color: $accent-300;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.logout {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: $radius-md;
+  background: none;
+  color: $text-muted;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
+  }
+}

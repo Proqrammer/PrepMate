@@ -6,7 +6,7 @@ export default {
   optIn: "Show me on this group's leaderboard. Members then see how many practice questions you answered this week, your average score and how many flashcards you reviewed — never what you studied.",
   loading: 'Loading the leaderboard…',
   failed: 'We could not load the leaderboard',
-  empty: 'Nobody has joined the leaderboard yet. It is off by default — tick the box above to be the first.',
+  empty: 'Nobody has joined the leaderboard yet. It is off by default — turn it on above to be the first.',
   caption: 'Weekly practice of the members who opted in',
   rank: 'Rank',
   member: 'Member',

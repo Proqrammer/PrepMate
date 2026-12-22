@@ -57,8 +57,8 @@ export function TopicFiles({ files }) {
   const t = useT();
   if (!files.length) return null;
   return (
-    <section className={styles.block} aria-labelledby="topic-files">
-      <h3 id="topic-files" className={styles.title}>
+    <section className={styles.made} aria-labelledby="topic-files">
+      <h3 id="topic-files" className={styles.madeTitle}>
         <FileText aria-hidden="true" /> {t('sources.title')}
       </h3>
       <ul className={styles.files} role="list">

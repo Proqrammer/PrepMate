@@ -4,201 +4,194 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
+  gap: $space-5;
+}
+
+.listCard {
+  @include surface;
+}
+
+// Empty state inside the card: no second surface.
+.listCard .noRows {
+  background: none;
 }
 
 .filters {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: $space-2;
   padding: $space-3;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $surface;
+  border-bottom: 1px solid $border;
+  border-radius: $radius-lg $radius-lg 0 0;
+  background: $surface-sunken;
+
+  > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  // Clear filters
+  > button {
+    grid-column: 1 / -1;
+  }
 
   @include up(md) {
-    grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
     align-items: center;
-  }
-}
 
-.filterIcon {
-  display: none;
-  width: 20px;
-  height: 20px;
-  margin-inline: $space-2;
-  color: $text-subtle;
+    &:has(> button) {
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    }
 
-  @include up(md) {
-    display: block;
-  }
-}
-
-.count {
-  font-size: $text-sm;
-  color: $text-muted;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-5;
-  @include surface;
-
-  @include up(md) {
-    padding: $space-6;
-  }
-}
-
-.cardMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2;
-
-  :global(span) {
-    text-transform: capitalize;
-  }
-}
-
-.number {
-  font-family: $font-display;
-  font-weight: 600;
-  color: $accent-700;
-  margin-right: $space-1;
-}
-
-.prompt {
-  font-family: $font-display;
-  font-size: $text-lg;
-  line-height: $leading-snug;
-  color: $ink-800;
-  white-space: pre-line;
-}
-
-.topic {
-  font-size: $text-xs;
-  color: $text-subtle;
-}
-
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  margin: $space-1 0 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.option {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: $space-3;
-  min-height: 48px;
-  padding: $space-2 $space-4 $space-2 $space-2;
-  border: 1px solid $border-strong;
-  border-radius: $radius-md;
-  background: $surface;
-  cursor: pointer;
-  @include transition(border-color, background-color, box-shadow);
-
-  &:hover {
-    border-color: $primary-300;
-    background: $primary-50;
-  }
-
-  &:focus-within {
-    @include focus-ring(2px);
-  }
-
-  fieldset:disabled & {
-    cursor: default;
-
-    &:hover {
-      border-color: $border-strong;
-      background: $surface;
+    > :first-child,
+    > button {
+      grid-column: auto;
     }
   }
 }
 
-.radio {
-  position: absolute;
-  opacity: 0;
-  width: 1px;
-  height: 1px;
-  margin: 0;
-}
-
-.letter {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: $radius-sm;
-  background: $surface-sunken;
-  font-size: $text-sm;
+// ---- Parts of the list -----------------------------------------------------------
+.groupTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 $space-3;
+  padding: $space-5 $space-4 $space-2;
+  font-size: $text-base;
   font-weight: $weight-bold;
-  color: $ink-700;
-  @include transition(background-color, color);
+
+  @include up(md) {
+    padding-inline: $space-6;
+  }
+
+  span {
+    color: $text-muted;
+    font-size: $text-sm;
+    font-weight: $weight-regular;
+  }
+
+  section + section > & {
+    border-top: 1px solid $border;
+  }
 }
 
-.optionText {
+// ---- One question -----------------------------------------------------------------
+.row {
+  padding-inline: $space-4;
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+
+  &:last-child {
+    border-radius: 0 0 $radius-lg $radius-lg;
+  }
+
+  & + & {
+    border-top: 1px solid $border;
+  }
+
+  @include up(md) {
+    padding-inline: $space-6;
+  }
+}
+
+.rowTitle {
+  line-height: inherit;
+}
+
+.toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  width: 100%;
+  padding: $space-4 0 2px;
+  border: 0;
+  border-radius: $radius-sm;
+  background: none;
+  color: $ink-800;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  text-align: left;
+
+  &:hover .prompt {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+}
+
+.number {
+  flex-shrink: 0;
+  width: 1.75rem;
+  color: $subject-ink;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt {
   flex: 1;
   min-width: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
-.optionIcon {
+.chevron {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-}
+  margin-top: 1px;
+  color: $text-muted;
+  @include transition(transform);
 
-.optionSelected {
-  border-color: $primary-500;
-  background: $primary-50;
-
-  .letter {
-    background: $ink-surface;
-    color: $text-on-dark;
+  [aria-expanded='true'] > & {
+    transform: rotate(180deg);
   }
 }
 
-.optionCorrect,
-fieldset:disabled .optionCorrect:hover {
-  border-color: $success-500;
-  background: $success-100;
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $space-4;
+  padding: 0 $space-8 $space-4 calc(1.75rem + #{$space-3});
+  color: $text-muted;
+  font-size: $text-sm;
 
-  .letter {
-    background: $success-500;
-    color: $on-solid;
-  }
-
-  .optionIcon {
-    color: $success-700;
+  > span::first-letter {
+    text-transform: uppercase;
   }
 }
 
-.optionWrong,
-fieldset:disabled .optionWrong:hover {
-  border-color: $danger-500;
-  background: $danger-100;
+.difficulty {
+  position: relative;
+  display: inline-block;
+  padding-left: 16px;
 
-  .letter {
-    background: $danger-500;
-    color: $on-solid;
+  &::before {
+    position: absolute;
+    top: 0.5em;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--level);
+    content: '';
   }
+}
 
-  .optionIcon {
-    color: $danger-700;
+.difficulty-easy {
+  --level: #{$success-500};
+}
+
+.difficulty-medium {
+  --level: #{$warning-500};
+}
+
+.difficulty-hard {
+  --level: #{$danger-500};
+}
+
+.body {
+  padding-bottom: $space-6;
+
+  @include up(md) {
+    padding-left: calc(1.75rem + #{$space-3});
   }
 }
 
@@ -206,6 +199,17 @@ fieldset:disabled .optionWrong:hover {
   display: flex;
   flex-wrap: wrap;
   gap: $space-2;
+  margin-top: $space-4;
+
+  &:first-child {
+    margin-top: 0;
+  }
+
+  button {
+    @include down(md) {
+      min-height: 44px;
+    }
+  }
 }
 
 .reveal svg {
@@ -220,7 +224,8 @@ fieldset:disabled .optionWrong:hover {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: $space-3;
+  gap: $space-4;
+  margin-top: $space-4;
 }
 
 .correct,
@@ -228,9 +233,10 @@ fieldset:disabled .optionWrong:hover {
   display: flex;
   align-items: center;
   gap: $space-2;
-  font-weight: $weight-semibold;
+  font-weight: $weight-bold;
 
   svg {
+    flex-shrink: 0;
     width: 20px;
     height: 20px;
   }
@@ -247,15 +253,24 @@ fieldset:disabled .optionWrong:hover {
 .answer {
   display: flex;
   flex-direction: column;
-  gap: $space-4;
+  gap: $space-5;
   width: 100%;
   padding: $space-4;
   border-radius: $radius-md;
-  background: $paper;
-  border: 1px solid $border;
+  background: $surface-sunken;
+
+  .actions + div > & {
+    margin-top: $space-4;
+  }
+
+  @include up(md) {
+    padding: $space-5;
+  }
 }
 
 .answerLabel {
   margin-bottom: $space-1;
-  @include eyebrow;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
 }

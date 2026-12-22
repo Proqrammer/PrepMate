@@ -1,63 +1,60 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// Flex instead of grid: the cards of a row that is not full stay in the middle.
 .grid {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: $space-5;
 }
 
+// A notebook: coloured cover with a spine, the first page under it.
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: $space-3;
-  flex: 0 1 100%;
   min-width: 0;
-  padding: $space-6 $space-5 $space-4;
-  text-align: center;
-  @include surface;
-  @include transition(box-shadow, border-color, transform);
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: $surface;
+  box-shadow: $shadow-sm;
+  @include transition(box-shadow, transform);
 
-  @include up(md) {
-    flex-basis: calc((100% - #{$space-5}) / 2);
-  }
-
-  @include up(lg) {
-    flex-basis: calc((100% - 2 * #{$space-5}) / 3);
-  }
-
-  &:hover {
-    border-color: $primary-300;
-    box-shadow: $shadow-md;
-    transform: translateY(-2px);
-  }
-
+  &:hover,
   &:focus-within {
-    border-color: $primary-300;
-    box-shadow: $shadow-md;
+    box-shadow: $shadow-lg;
+    transform: translateY(-3px);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    &:hover {
+    &:hover,
+    &:focus-within {
       transform: none;
     }
   }
 }
 
+.cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: $space-4;
+  min-height: 132px;
+  padding: $space-4 $space-4 $space-4 calc(#{$space-4} + 12px);
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 12px, transparent 12px) $subject-cover;
+  color: #fff;
+}
+
 .cardTitle {
-  font-family: $font-display;
+  color: #fff;
   font-size: $text-lg;
-  font-weight: 600;
+  font-weight: $weight-bold;
   line-height: $leading-snug;
   overflow-wrap: anywhere;
 }
 
 .cardLink {
-  color: $ink-800;
+  color: #fff;
   text-decoration: none;
 
   // The whole card is clickable through the title link.
@@ -65,30 +62,51 @@
     content: '';
     position: absolute;
     inset: 0;
-    border-radius: $radius-lg;
+    border-radius: inherit;
   }
 
   &:hover {
-    color: $primary-700;
+    color: #fff;
   }
 
   &:focus-visible {
     outline: none;
 
     &::after {
-      @include focus-ring(2px);
+      @include focus-ring(-3px);
     }
   }
 }
 
+// White paper label in both themes.
 .exam {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
-  font-size: $text-sm;
-  color: $text-muted;
+  align-items: baseline;
+  align-self: flex-start;
+  gap: 0 $space-2;
+  padding: $space-1 $space-3;
+  border-radius: 3px;
+  background: #fff;
+  color: #4b5263;
+  font-size: $text-xs;
+
+  strong {
+    color: #17203f;
+    font-size: $text-sm;
+  }
+
+  .soon {
+    color: #962c25;
+  }
+}
+
+.inside {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4 $space-4 $space-3 calc(#{$space-4} + 12px);
 }
 
 .facts {
@@ -98,16 +116,12 @@
 
 .readiness {
   position: relative;
-  width: 100%;
-  margin-top: auto;
-  padding-top: $space-2;
-  text-align: left;
 }
 
 // On the label line of the progress bar.
 .percent {
   position: absolute;
-  top: $space-2;
+  top: 0;
   right: 0;
   font-size: $text-sm;
   font-weight: $weight-semibold;
@@ -118,19 +132,18 @@
 .next {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: $space-2;
-  width: 100%;
-  margin-top: $space-1;
-  padding-top: $space-3;
-  border-top: 1px solid $border;
+  margin-top: auto;
+  padding-top: $space-2;
   font-size: $text-sm;
   font-weight: $weight-semibold;
-  color: $primary-600;
+  line-height: $leading-snug;
+  color: $subject-ink;
 
   svg {
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
   }
 }

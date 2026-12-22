@@ -1,0 +1,28 @@
+export default {
+  intro: 'Okulda öğrendiğiniz bir soruyla deneyin.',
+  question: 'Yaz neden kıştan daha sıcaktır?',
+  placeholder: 'İki üç cümle yazın.',
+  check: 'Cevabımı kontrol et',
+  notSure: 'Emin değilim',
+  empty: 'Önce bir şey yazın ya da “Emin değilim”i seçin.',
+  wrote: 'Yazdığınız cevap',
+  wroteNothing: 'Henüz bir şey yok; bunu bilmek de işe yarar. Fikirleri okuyun, sonra bakmadan yeniden deneyin.',
+  tryAgain: 'Yeniden dene',
+  change: 'Cevabımı değiştir',
+  good: 'İyi bir cevapta neler olur',
+  tick: 'Yalnızca cevabınızda gerçekten olanları işaretleyin.',
+  tickLater: 'Bir cevap yazdıktan sonra bunları işaretleyebilirsiniz.',
+  ideas: {
+    tilt: 'Dünya’nın ekseni eğiktir, yaklaşık 23,5 derece.',
+    angle: 'Yazın yaşadığınız yarımküre Güneş’e doğru eğilir, bu yüzden ışık daha dik gelir.',
+    days: 'Günler daha uzundur, yani yer daha uzun süre ısınır.',
+    distance: 'Nedeni Dünya’nın Güneş’e yaklaşması değildir: kuzeyde yaz yaşanırken Dünya Güneş’ten biraz daha uzaktadır.',
+  },
+  verdict: {
+    blank: 'Kendi sınavınızda bu soru yarın yeniden karşınıza çıkardı.',
+    none: 'Hiçbiri işaretlenmedi. Bu fikirlerin hiçbiri cevabınızda yoksa bunu sınavda değil, şimdi öğrenmek daha iyi.',
+    some: '{total} fikirden {done}. Konuyu bilmek başka, soruyu cevaplayabilmek başkadır.',
+    all: 'Dördü de var. Çoğu kişi burada Güneş’e uzaklığı söyler, oysa neden o değildir.',
+  },
+  start: 'Bunu kendi sınavımla yap',
+};

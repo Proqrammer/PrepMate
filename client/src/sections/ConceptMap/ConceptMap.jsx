@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { List, Maximize2, Network, Search, ZoomIn, ZoomOut } from 'lucide-react';
+import { List, Maximize2, Search, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { Select } from '@/components/Select/Select';
@@ -128,6 +128,11 @@ export function ConceptMap({ map }) {
 
   return (
     <div className={styles.wrap}>
+      <header className={styles.head}>
+        <h2 className={styles.title}>{t('subject.tabs.conceptMap')}</h2>
+        <p className={styles.intro}>{t('conceptMap.stats', { topics: t('units.topics', { count: stats.topicCount }), terms: t('units.keyTerms', { count: stats.termCount }), count: stats.edgeCount })}{stats.truncated && ` ${t('conceptMap.truncated')}`}</p>
+      </header>
+
       <div className={styles.toolbar}>
         <div className={styles.searchBox}>
           <Search aria-hidden="true" className={styles.searchIcon} />
@@ -144,7 +149,6 @@ export function ConceptMap({ map }) {
         <Select
           label={t('common.topic')}
           hideLabel
-          size="sm"
           value={topicFilter}
           onChange={(event) => {
             setTopicFilter(event.target.value);
@@ -195,36 +199,38 @@ export function ConceptMap({ map }) {
 
       <div className={`${styles.body} ${selected ? styles.withPanel : ''}`}>
         {view === 'graph' ? (
-          <div className={styles.canvas} ref={canvasRef}>
-            {ready ? (
-              <ConceptGraph
-                nodes={layout.graph.nodes}
-                edges={layout.graph.edges}
-                positions={layout.positions}
-                transform={transform}
-                onTransform={setTransform}
-                selectedId={selectedId && visible.byId.has(selectedId) ? selectedId : null}
-                related={related}
-                matches={matches}
-                onSelect={select}
-                onMoveNode={moveNode}
-                label={t('conceptMap.graphLabel', { topics: t('units.topics', { count: stats.topicCount }), terms: t('units.keyTerms', { count: stats.termCount }) })}
-              />
-            ) : (
-              <div className={styles.arranging}>
-                <Spinner label={t('conceptMap.arranging')} showLabel />
+          <div className={styles.board}>
+            <div className={styles.canvas} ref={canvasRef}>
+              {ready ? (
+                <ConceptGraph
+                  nodes={layout.graph.nodes}
+                  edges={layout.graph.edges}
+                  positions={layout.positions}
+                  transform={transform}
+                  onTransform={setTransform}
+                  selectedId={selectedId && visible.byId.has(selectedId) ? selectedId : null}
+                  related={related}
+                  matches={matches}
+                  onSelect={select}
+                  onMoveNode={moveNode}
+                  label={t('conceptMap.graphLabel', { topics: t('units.topics', { count: stats.topicCount }), terms: t('units.keyTerms', { count: stats.termCount }) })}
+                />
+              ) : (
+                <div className={styles.arranging}>
+                  <Spinner label={t('conceptMap.arranging')} showLabel />
+                </div>
+              )}
+              <div className={styles.zoomControls}>
+                <Button variant="secondary" size="sm" iconOnly icon={ZoomIn} onClick={() => zoom(1.3)}>
+                  {t('conceptMap.zoomIn')}
+                </Button>
+                <Button variant="secondary" size="sm" iconOnly icon={ZoomOut} onClick={() => zoom(1 / 1.3)}>
+                  {t('conceptMap.zoomOut')}
+                </Button>
+                <Button variant="secondary" size="sm" iconOnly icon={Maximize2} onClick={fit}>
+                  {t('conceptMap.fit')}
+                </Button>
               </div>
-            )}
-            <div className={styles.zoomControls}>
-              <Button variant="secondary" size="sm" iconOnly icon={ZoomIn} onClick={() => zoom(1.3)}>
-                {t('conceptMap.zoomIn')}
-              </Button>
-              <Button variant="secondary" size="sm" iconOnly icon={ZoomOut} onClick={() => zoom(1 / 1.3)}>
-                {t('conceptMap.zoomOut')}
-              </Button>
-              <Button variant="secondary" size="sm" iconOnly icon={Maximize2} onClick={fit}>
-                {t('conceptMap.fit')}
-              </Button>
             </div>
             <ul className={styles.legend} aria-label={t('conceptMap.legend')}>
               <li>
@@ -252,11 +258,11 @@ export function ConceptMap({ map }) {
         )}
       </div>
 
-      <p className={styles.footnote}>
-        <Network aria-hidden="true" /> {t('conceptMap.stats', { topics: t('units.topics', { count: stats.topicCount }), terms: t('units.keyTerms', { count: stats.termCount }), count: stats.edgeCount })}
-        {stats.truncated && ` ${t('conceptMap.truncated')}`}{' '}
-        <List aria-hidden="true" /> {t('conceptMap.keyboardHint')}
-      </p>
+      {view === 'graph' && (
+        <p className={styles.footnote}>
+          <List aria-hidden="true" /> {t('conceptMap.keyboardHint')}
+        </p>
+      )}
     </div>
   );
 }

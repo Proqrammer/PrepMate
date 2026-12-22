@@ -1,0 +1,78 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid $border;
+  background: $surface;
+
+  @media print {
+    display: none;
+  }
+}
+
+.inner {
+  @include container;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-4;
+  height: $header-height;
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: $radius-sm;
+  text-decoration: none;
+
+  @include up(lg) {
+    display: none;
+  }
+}
+
+// Below md the search has its own page in the bottom menu.
+.search {
+  display: none;
+
+  @include up(md) {
+    display: block;
+  }
+
+  @include up(lg) {
+    max-width: 480px;
+  }
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: $radius-md;
+  background: none;
+  color: $text-muted;
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  &:hover,
+  &[aria-current] {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+
+  @include up(lg) {
+    display: none;
+  }
+}

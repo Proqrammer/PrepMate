@@ -1,10 +1,11 @@
-import { Hero } from '@/sections/Hero/Hero';
-import { Overview } from '@/sections/Overview/Overview';
-import { HowItWorks } from '@/sections/HowItWorks/HowItWorks';
-import { Features } from '@/sections/Features/Features';
-import { PrivacyNote } from '@/sections/PrivacyNote/PrivacyNote';
-import { Faq } from '@/sections/Faq/Faq';
-import { CallToAction } from '@/sections/CallToAction/CallToAction';
+import { HeroTry } from '@/sections/Landing/HeroTry';
+import { InsideApp } from '@/sections/Landing/InsideApp';
+import { StudyDay } from '@/sections/Landing/StudyDay';
+import { ComesBack } from '@/sections/Landing/ComesBack';
+import { Toolbox } from '@/sections/Landing/Toolbox';
+import { Promises } from '@/sections/Landing/Promises';
+import { Questions } from '@/sections/Landing/Questions';
+import { StartBanner } from '@/sections/Landing/StartBanner';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
 import styles from './Landing.module.scss';
@@ -14,13 +15,14 @@ export default function Landing() {
   const page = useScrollReveal();
   return (
     <div ref={page} className={styles.page}>
-      <Hero />
-      <Overview />
-      <HowItWorks />
-      <Features />
-      <PrivacyNote />
-      <Faq />
-      <CallToAction />
+      <HeroTry />
+      <InsideApp />
+      <StudyDay />
+      <ComesBack />
+      <Toolbox />
+      <Promises />
+      <Questions />
+      <StartBanner />
     </div>
   );
 }

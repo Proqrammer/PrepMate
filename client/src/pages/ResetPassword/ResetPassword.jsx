@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { KeyRound, LinkIcon } from 'lucide-react';
+import { KeyRound, Unlink } from 'lucide-react';
 import { AuthShell } from '@/sections/AuthShell/AuthShell';
 import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
 import { Button } from '@/components/Button/Button';
@@ -87,16 +87,13 @@ export default function ResetPassword() {
       <AuthShell
         title={t('auth.reset.invalidTitle')}
         subtitle={t('auth.reset.invalidText')}
+        icon={Unlink}
+        tone="bad"
         footer={<Link to="/login">{t('auth.backToLogin')}</Link>}
       >
-        <div className={styles.stack}>
-          <div className={`${styles.status} ${styles.bad}`}>
-            <LinkIcon aria-hidden="true" />
-          </div>
-          <Button to="/forgot-password" size="lg" fullWidth>
-            {t('auth.reset.sendNew')}
-          </Button>
-        </div>
+        <Button to="/forgot-password" size="lg" fullWidth>
+          {t('auth.reset.sendNew')}
+        </Button>
       </AuthShell>
     );
   }

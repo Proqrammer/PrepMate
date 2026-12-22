@@ -4,16 +4,19 @@ import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { Input } from '@/components/Input/Input';
+import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { Spinner } from '@/components/Spinner/Spinner';
 import { useToast } from '@/hooks/useToast';
 import { finishMockExam, getMockExam, saveExamAnswer } from '@/services/mockExams.service';
 import { getErrorCode, getErrorMessage } from '@/utils/errors';
 import { cx } from '@/utils/cx';
+import { AnswerOptions } from '@/sections/MockExamRunner/AnswerOptions';
+import { QuestionMap } from '@/sections/MockExamRunner/QuestionMap';
+import frame from '@/sections/MockExamRunner/ExamFrame.module.scss';
 import { Countdown } from './Countdown';
 import { useT } from '@/i18n';
 import styles from './ExamModeRunner.module.scss';
 
-const LETTERS = 'ABCDEF';
 const MAX_ANSWER_LENGTH = 10000;
 const AUTOSAVE_MS = 1500;
 
@@ -172,16 +175,22 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
     error: t('exam.notSaved'),
   }[status[current]];
 
+  const isLast = current === items.length - 1;
+  const requestSubmit = () => (unanswered > 0 ? setConfirmSubmit(true) : submit());
+  const submitButton = (variant) => (
+    <Button variant={variant} icon={Send} onClick={requestSubmit} loading={submitting} disabled={timeUp}>
+      {t('exam.submit')}
+    </Button>
+  );
+
   return (
-    <div className={styles.runner}>
-      <div className={styles.topRow}>
+    <div className={frame.frame}>
+      <div className={cx(frame.status, frame.statusSticky)}>
         <div>
-          <p className={styles.position} aria-live="polite">
+          <p className={frame.position} aria-live="polite">
             {t('common.questionOf', { number: current + 1, total: items.length })}
           </p>
-          <p className={styles.savedCount}>
-            {t('common.answeredOf', { done: savedCount, total: items.length })}
-          </p>
+          <p className={frame.positionNote}>{t('common.answeredOf', { done: savedCount, total: items.length })}</p>
         </div>
         <Countdown deadline={deadline} offsetMs={offsetMs} onExpire={handleExpire} />
       </div>
@@ -192,102 +201,81 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
         </Callout>
       )}
 
-      <nav className={styles.dots} aria-label={t('header.questions')}>
-        <ol role="list">
-          {items.map((entry, index) => {
-            const saved = status[index] === 'saved';
-            return (
-              <li key={index}>
-                <button
-                  type="button"
-                  className={cx(styles.dot, saved && styles.dotSaved, index === current && styles.dotCurrent)}
-                  onClick={() => goTo(index)}
-                  aria-current={index === current ? 'step' : undefined}
-                  aria-label={t(saved ? 'mock.dotAnswered' : 'mock.dotNotAnswered', { number: index + 1 })}
-                  disabled={submitting}
-                >
-                  {index + 1}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-
-      <article className={styles.card} aria-labelledby="exam-question">
-        <div className={styles.cardMeta}>
-          <span className={styles.type}>{item.type === 'mcq' ? t('common.multipleChoice') : t('common.openQuestion')}</span>
-          {statusText && (
-            <span className={cx(styles.saveState, styles[`save-${status[current]}`])} role="status">
-              {status[current] === 'saving' ? <Spinner size="sm" label={t('exam.savingLabel')} /> : status[current] === 'saved' ? <Check aria-hidden="true" /> : null}
-              {statusText}
-            </span>
-          )}
-        </div>
-        <h1 id="exam-question" className={styles.prompt}>
-          {item.prompt}
-        </h1>
-
-        {item.type === 'mcq' ? (
-          <fieldset className={styles.options} disabled={submitting || timeUp}>
-            <legend className="visually-hidden">{t('exam.chooseAnswer')}</legend>
-            {item.options.map((option, index) => (
-              <label
-                key={`${index}-${option}`}
-                className={cx(styles.option, draft.selectedOptionIndex === index && styles.optionSelected)}
-              >
-                <input
-                  type="radio"
-                  name={`${radioName}-${current}`}
-                  value={index}
-                  checked={draft.selectedOptionIndex === index}
-                  onChange={() => selectOption(index)}
-                  className={styles.radio}
-                />
-                <span className={styles.letter} aria-hidden="true">
-                  {LETTERS[index]}
+      <div className={frame.layout}>
+        <article className={frame.sheet} aria-labelledby="exam-question">
+          <div className={frame.question}>
+            <div className={frame.meta}>
+              <span>{item.type === 'mcq' ? t('common.multipleChoice') : t('common.openQuestion')}</span>
+              {statusText && (
+                <span className={cx(styles.saveState, styles[`save-${status[current]}`])} role="status">
+                  {status[current] === 'saving' ? <Spinner size="sm" label={t('exam.savingLabel')} /> : status[current] === 'saved' ? <Check aria-hidden="true" /> : null}
+                  {statusText}
                 </span>
-                <span className={styles.optionText}>{option}</span>
-              </label>
-            ))}
-          </fieldset>
-        ) : (
-          <Input
-            key={current}
-            label={t('common.yourAnswer')}
-            multiline
-            rows={9}
-            value={draft.answer}
-            onChange={(event) => changeOpen(event.target.value)}
-            onBlur={() => flushOpen(current)}
-            maxLength={MAX_ANSWER_LENGTH}
-            showCount
-            disabled={submitting || timeUp}
-            hint={t('exam.answerHint')}
-          />
-        )}
-      </article>
+              )}
+            </div>
+            <h1 id="exam-question" className={frame.prompt}>
+              {item.prompt}
+            </h1>
 
-      <div className={styles.footer}>
-        <Button variant="secondary" icon={ArrowLeft} onClick={() => goTo(current - 1)} disabled={current === 0 || submitting}>
-          {t('common.previous')}
-        </Button>
-        <div className={styles.footerRight}>
-          {current < items.length - 1 && (
-            <Button variant="secondary" iconRight={ArrowRight} onClick={() => goTo(current + 1)} disabled={submitting}>
-              {t('common.next')}
+            {item.type === 'mcq' ? (
+              <AnswerOptions
+                options={item.options}
+                name={`${radioName}-${current}`}
+                legend={t('exam.chooseAnswer')}
+                selected={draft.selectedOptionIndex}
+                onSelect={selectOption}
+                disabled={submitting || timeUp}
+              />
+            ) : (
+              <Input
+                key={current}
+                label={t('common.yourAnswer')}
+                multiline
+                rows={9}
+                value={draft.answer}
+                onChange={(event) => changeOpen(event.target.value)}
+                onBlur={() => flushOpen(current)}
+                maxLength={MAX_ANSWER_LENGTH}
+                showCount
+                disabled={submitting || timeUp}
+                hint={t('exam.answerHint')}
+              />
+            )}
+          </div>
+
+          <div className={frame.nav}>
+            <Button variant="ghost" icon={ArrowLeft} onClick={() => goTo(current - 1)} disabled={current === 0 || submitting} className={frame.back}>
+              {t('common.previous')}
             </Button>
-          )}
-          <Button
-            variant="accent"
-            icon={Send}
-            onClick={() => (unanswered > 0 ? setConfirmSubmit(true) : submit())}
-            loading={submitting}
-            disabled={timeUp}
-          >
-            {t('exam.submit')}
-          </Button>
-        </div>
+            <div className={frame.navMain}>
+              {isLast ? (
+                submitButton('accent')
+              ) : (
+                <Button iconRight={ArrowRight} onClick={() => goTo(current + 1)} disabled={submitting}>
+                  {t('common.next')}
+                </Button>
+              )}
+            </div>
+          </div>
+        </article>
+
+        <aside className={cx(frame.side, frame.sideBelowClock)} aria-label={t('common.progress')}>
+          <p className={frame.sideTitle}>{t('common.answeredOf', { done: savedCount, total: items.length })}</p>
+          <ProgressBar value={savedCount} max={items.length} size="sm" valueText={t('common.answeredOf', { done: savedCount, total: items.length })} />
+          <QuestionMap
+            current={current}
+            onSelect={goTo}
+            disabled={submitting}
+            items={items.map((entry, index) => {
+              const saved = status[index] === 'saved';
+              return { tone: saved ? 'saved' : null, label: t(saved ? 'mock.dotAnswered' : 'mock.dotNotAnswered', { number: index + 1 }) };
+            })}
+          />
+          <div className={frame.sideEnd}>
+            <p className={frame.sideNote}>{t('exam.noChanges')}</p>
+            {!isLast && submitButton(unanswered === 0 ? 'accent' : 'secondary')}
+          </div>
+        </aside>
       </div>
 
       <ConfirmDialog

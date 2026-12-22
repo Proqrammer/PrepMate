@@ -1,89 +1,210 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-.header {
-  display: flex;
-  flex-direction: column;
+// A notebook lying on the desk: coloured cover, darker spine, white paper label with the exam date.
+.cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   gap: $space-5;
+  padding: $space-5 $space-5 $space-6 calc(#{$space-5} + 14px);
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 14px, transparent 14px) $subject-cover;
+  box-shadow: $shadow-md;
+  color: #fff;
+  text-align: center;
+
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: $space-6 $space-8;
+    padding: $space-6 $space-8 $space-6 calc(#{$space-8} + 14px);
+    text-align: left;
+  }
+}
+
+.titles {
+  min-width: 0;
 }
 
 .back {
   display: inline-flex;
   align-items: center;
   gap: $space-2;
-  align-self: flex-start;
   min-height: 32px;
+  margin-bottom: $space-2;
+  border-radius: $radius-sm;
+  color: rgb(255 255 255 / 0.86);
   font-size: $text-sm;
   font-weight: $weight-semibold;
-  color: $text-muted;
   text-decoration: none;
-  border-radius: $radius-sm;
 
   svg {
     width: 16px;
     height: 16px;
-    @include transition(transform);
   }
 
   &:hover {
-    color: $ink-800;
+    color: #fff;
+    text-decoration: underline;
+  }
 
-    svg {
-      transform: translateX(-2px);
-    }
+  &:focus-visible {
+    outline-color: #fff;
+  }
+
+  // The side menu shows the way already.
+  @include up(xl) {
+    display: none;
   }
 }
 
-.top {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-5;
-  text-align: center;
-}
-
-.titles {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-3;
-  min-width: 0;
-}
-
 .title {
-  @include display-heading(clamp(1.625rem, 4.5vw, #{$text-3xl}));
+  @include display-heading(clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem));
+  color: #fff;
   overflow-wrap: anywhere;
 }
 
 .description {
-  max-width: 70ch;
-  color: $text-muted;
+  max-width: 60ch;
+  margin-top: $space-2;
+  color: rgb(255 255 255 / 0.9);
 }
 
-.meta {
+.facts {
+  margin-top: $space-3;
+  color: rgb(255 255 255 / 0.86);
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+}
+
+// The paper label stays white in both themes, like a real one.
+.label {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: $space-2 $space-4;
+  min-width: 200px;
+  padding: $space-4 $space-5;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: inset 0 0 0 4px #fff, inset 0 0 0 5px rgb(23 32 63 / 0.18);
+  color: #4b5263;
+  font-size: $text-sm;
+  text-align: center;
+
+  strong {
+    color: #17203f;
+    font-size: $text-lg;
+    line-height: $leading-snug;
+  }
+
+  .soon {
+    color: #962c25;
+  }
 }
 
-.metaItem {
+.noDate {
+  padding-block: $space-2;
+  box-shadow: none;
+}
+
+.setDate {
   display: inline-flex;
   align-items: center;
-  gap: $space-1;
-  font-size: $text-sm;
-  color: $text-muted;
+  gap: $space-2;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #1a3aa3;
+  font-weight: $weight-semibold;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 
   svg {
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
   }
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
   gap: $space-2;
+  width: 100%;
+
+  @include up(md) {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+.manage {
+  display: contents;
+
+  @include up(md) {
+    display: inline-flex;
+    gap: $space-2;
+    margin-left: auto;
+  }
+}
+
+.compact {
+  gap: $space-4;
+  padding-block: $space-4;
+
+  .title {
+    font-size: clamp(1.375rem, 1.2rem + 0.8vw, #{$text-2xl});
+  }
+
+  .description {
+    display: none;
+  }
+
+  .facts {
+    margin-top: $space-1;
+  }
+
+  .label {
+    padding-block: $space-3;
+
+    strong {
+      font-size: $text-md;
+    }
+  }
+
+  // The tools below need the room: the actions are on the first page and in the menu.
+  .actions {
+    display: none;
+  }
+}
+
+// Phones, above a study tool: as low as possible, the exam in one line.
+@include down(md) {
+  .compact {
+    gap: $space-2;
+    padding-block: $space-3 $space-4;
+
+    .back {
+      margin-bottom: 0;
+    }
+
+    .label {
+      min-width: 0;
+      padding: $space-1 $space-3;
+      box-shadow: none;
+
+      strong {
+        font-size: $text-sm;
+      }
+
+      span {
+        display: none;
+      }
+    }
+  }
 }

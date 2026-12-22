@@ -26,9 +26,11 @@ export function GettingStarted({ name, onCreate }) {
             <span className={styles.index} aria-hidden="true">
               {index + 1}
             </span>
-            <Icon className={styles.icon} aria-hidden="true" />
             <div>
-              <h3 className={styles.stepTitle}>{title}</h3>
+              <h3 className={styles.stepTitle}>
+                <Icon aria-hidden="true" />
+                {title}
+              </h3>
               <p className={styles.stepText}>{text}</p>
             </div>
           </li>

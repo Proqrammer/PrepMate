@@ -767,3 +767,18 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
   `services/lecture/worker.py` (Whisper large-v3-turbo); model from `npm run lectures --prefix server`.
 - Read-aloud: `/speech/voices` returns `mp3`; `POST /speech/mp3`, `GET|DELETE /speech/mp3/:id`, `GET /speech/mp3/:id/file`.
 - Backups: `BACKUP_ENABLED`, `BACKUP_DIR`; once a day, the last 14 are kept; `/admin/backups` (admins only). Without the mail outbox and the audit log.
+
+## Round 5 (22 Dec 2026): answering from memory, shared lists, design v3
+- **Recall** (`routes/recall.routes.js`, `services/recall*`, model `RecallAttempt`): the student answers the lecturer's exam questions with the
+  slides closed, ticks the ideas they wrote, and gets a state: none, part, once, known, gap (nothing in the slides), unsure. A question returns
+  after 1 day (missed), 3 (part), 4, then 10, then 21 days (full), never later than the day before the exam. Three questions a day.
+- **Matching** (`services/examQuestions/{engine,lexicon,passages,retrieval}.js`, `services/matching`): finds the slides that answer a question; says so when
+  there are none. `MATCHING_MODEL=on` adds a local model (off by default: it was not clearly better). Old questions are matched again at the next list call.
+- **Shared lists** (`share.*`, model `SharedList`): a public link `/lists/<token>` to the questions of a subject. Tokens are masked in the logs.
+- **Usage events** (model `UsageEvent`): counts only, no texts.
+- `npm run dev` uses the database `prepmate_dev` (`server/dev.env`); `npm run local` uses the real one.
+- **Client pages**: `/today`, `/setup`, `/subjects/:id/questions`, `/subjects/:id/questions/:questionId`, `/lists/:token`.
+- **Frame** (`layouts/AppLayout`): `Sidebar` (full from 1280 px, icons from 1024 px), `TopBar`, `BottomNav` (below 1024 px). `Header` is for public pages only.
+  `SubjectsProvider` holds the list of subjects; `useSubjects()`, `useSubjectColour(id)`. The services send `SUBJECTS_CHANGED` after a change.
+- **Look**: every subject is a notebook: `data-subject="1…8"` on a parent gives `$subject-cover`, `$subject-ink`, `$subject-tint`. Yellow `$mark` = where the
+  student is. Every page starts with `components/PageHeader`; the parts of a subject are listed once, in `sections/SubjectNav/subjectSections.js`.

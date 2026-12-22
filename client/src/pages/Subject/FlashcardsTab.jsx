@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Layers } from 'lucide-react';
+import { Layers, Plus, Settings2 } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
@@ -9,6 +9,7 @@ import { CardFormModal } from '@/sections/Flashcards/CardFormModal';
 import { DeckSettingsModal } from '@/sections/Flashcards/DeckSettingsModal';
 import { FlashcardOverview } from '@/sections/Flashcards/FlashcardOverview';
 import { ReviewSession } from '@/sections/Flashcards/ReviewSession';
+import { ToolHead } from '@/sections/QuestionBank/ToolHead';
 import { useFetch } from '@/hooks/useAsync';
 import { useToast } from '@/hooks/useToast';
 import { getFlashcardStats, listFlashcards } from '@/services/flashcards.service';
@@ -94,14 +95,23 @@ export function FlashcardsTab({ subjectId, topics, onGoToMaterials }) {
   } else {
     content = (
       <>
-        <FlashcardOverview
-          subjectId={subjectId}
-          stats={stats}
-          onStudy={() => setStudying(true)}
-          onAddCard={() => setEditing('new')}
-          onOptions={() => setOptionsOpen(true)}
+        <ToolHead
+          title={t('subject.tabs.flashcards')}
+          text={`${t('units.cards', { count: stats.counts.total })} · ${t('flashcards.notStudied', { count: stats.counts.new })}`}
+          actions={
+            <>
+              <Button variant="ghost" icon={Settings2} onClick={() => setOptionsOpen(true)}>
+                {t('flashcards.options')}
+              </Button>
+              <Button variant="secondary" icon={Plus} onClick={() => setEditing('new')}>
+                {t('flashcards.newCard')}
+              </Button>
+            </>
+          }
         />
+        <FlashcardOverview stats={stats} onStudy={() => setStudying(true)} />
         <CardBrowser
+          subjectId={subjectId}
           cards={cards}
           topics={topics}
           onEdit={setEditing}

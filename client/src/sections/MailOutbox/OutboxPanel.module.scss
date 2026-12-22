@@ -1,48 +1,47 @@
 @use '@/styles/variables' as *;
 
-.head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: $space-3;
+$pad: clamp(#{$space-4}, 3cqi, #{$space-6});
+
+.state {
+  padding: 0 $pad $space-5;
 }
 
 .list {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
 }
 
 .item {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  padding: $space-4;
-  border: 1px solid $border;
-  border-radius: $radius-md;
-  background: $surface;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-1;
+  padding: $space-4 $pad;
+  border-top: 1px solid $border;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: $space-3;
-  font-size: $text-sm;
+  justify-content: space-between;
+  gap: $space-1 $space-3;
 }
 
 .subject {
-  font-weight: $weight-semibold;
   color: $ink-800;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
 }
 
 .to {
-  font-size: $text-sm;
   color: $text-muted;
+  font-size: $text-sm;
+}
+
+.address {
+  color: $text;
+  overflow-wrap: anywhere;
 }
 
 .linkRow {
@@ -50,13 +49,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: $space-2 $space-3;
+  margin-top: $space-2;
 }
 
 .link {
   flex: 1 1 280px;
   min-width: 0;
   padding: $space-2 $space-3;
-  border: 1px solid $border;
   border-radius: $radius-sm;
   background: $surface-sunken;
   color: $text;
@@ -74,14 +73,24 @@
   font-size: $text-sm;
 
   summary {
-    cursor: pointer;
+    width: fit-content;
+    min-height: 32px;
+    align-content: center;
+    border-radius: $radius-sm;
     color: $primary-600;
+    font-weight: $weight-semibold;
+    cursor: pointer;
+
+    &:hover {
+      color: $primary-700;
+      text-decoration: underline;
+    }
   }
 }
 
 .text {
   margin-top: $space-2;
-  padding: $space-3;
+  padding: $space-3 $space-4;
   border-radius: $radius-sm;
   background: $surface-sunken;
   font-family: $font-mono;

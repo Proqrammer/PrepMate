@@ -3,11 +3,11 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Eye, Flag, RotateCcw, Send } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
-import { Callout } from '@/components/Callout/Callout';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Input } from '@/components/Input/Input';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { useFetch } from '@/hooks/useAsync';
@@ -19,13 +19,16 @@ import { ITEM_KIND_LABELS, OPTION_LETTERS } from '@/utils/groups';
 import { formatScore, scoreTone } from '@/utils/score';
 import { cx } from '@/utils/cx';
 import { t, useT } from '@/i18n';
+import { AnswerOptions } from '@/sections/MockExamRunner/AnswerOptions';
+import { QuestionMap } from '@/sections/MockExamRunner/QuestionMap';
+import frame from '@/sections/MockExamRunner/ExamFrame.module.scss';
 import styles from './SetPractice.module.scss';
 
 const answered = (item) => Boolean(item.answeredAt);
 const SELF = [
-  { value: 'knew', get label() { return t('setPractice.self.knew'); }, tone: 'success' },
-  { value: 'partly', get label() { return t('setPractice.self.partly'); }, tone: 'warning' },
-  { value: 'missed', get label() { return t('setPractice.self.missed'); }, tone: 'danger' },
+  { value: 'knew', get label() { return t('setPractice.self.knew'); } },
+  { value: 'partly', get label() { return t('setPractice.self.partly'); } },
+  { value: 'missed', get label() { return t('setPractice.self.missed'); } },
 ];
 
 function Solution({ item }) {
@@ -40,14 +43,14 @@ function Solution({ item }) {
       )}
       {item.modelAnswer && (
         <div>
-          <strong>{t('common.modelAnswer')}</strong>
+          <p className={styles.label}>{t('common.modelAnswer')}</p>
           <p className={styles.pre}>{item.modelAnswer}</p>
         </div>
       )}
       {item.explanation && <p className={styles.pre}>{item.explanation}</p>}
       {item.points?.length > 0 && (
         <div>
-          <strong>{t('setPractice.answerOutline')}</strong>
+          <p className={styles.label}>{t('setPractice.answerOutline')}</p>
           <ul>
             {item.points.map((p) => (
               <li key={p.text}>{p.text}</li>
@@ -59,7 +62,8 @@ function Solution({ item }) {
   );
 }
 
-function ItemView({ attempt, index, onAnswered }) {
+/** `children`: the bar under the question (previous, next, finish). */
+function ItemView({ attempt, index, onAnswered, children }) {
   const t = useT();
   const toast = useToast();
   const radioName = useId();
@@ -83,91 +87,99 @@ function ItemView({ attempt, index, onAnswered }) {
   };
 
   return (
-    <article className={styles.item} aria-labelledby={`${radioName}-prompt`}>
-      <p className={styles.kind}>
-        {ITEM_KIND_LABELS[item.kind]}
-        {item.topicTitle ? ` · ${item.topicTitle}` : ''}
-      </p>
-      <h2 id={`${radioName}-prompt`} className={styles.prompt}>
-        {item.prompt}
-      </h2>
-      {item.parts?.length > 0 && (
-        <ul className={styles.parts}>
-          {item.parts.map((part) => (
-            <li key={part}>{part}</li>
-          ))}
-        </ul>
-      )}
-
-      {item.kind === 'mcq' && (
-        <fieldset className={styles.options} disabled={locked || pending}>
-          <legend className="visually-hidden">{t('common.chooseOneAnswer')}</legend>
-          {item.options.map((option, i) => {
-            const chosen = locked ? item.selectedOptionIndex === i : selected === i;
-            const correct = locked && item.correctOptionIndex === i;
-            const wrong = locked && chosen && !correct;
-            return (
-              <label key={`${i}-${option}`} className={cx(styles.option, chosen && styles.optionSelected, correct && styles.optionCorrect, wrong && styles.optionWrong)}>
-                <input type="radio" name={radioName} className="visually-hidden" checked={chosen} onChange={() => setSelected(i)} />
-                <span className={styles.letter} aria-hidden="true">
-                  {OPTION_LETTERS[i]}
-                </span>
-                <span className={styles.optionText}>{option}</span>
-              </label>
-            );
-          })}
-        </fieldset>
-      )}
-
-      {item.kind === 'open' && !locked && (
-        <Input label={t('common.yourAnswer')} multiline rows={6} value={text} onChange={(e) => setText(e.target.value)} maxLength={10000} />
-      )}
-      {item.kind === 'open' && locked && item.answer && <p className={styles.yourAnswer}>{item.answer}</p>}
-
-      {!locked && (
-        <div className={styles.actions}>
-          {item.kind === 'mcq' && (
-            <Button icon={Send} onClick={() => send({ selectedOptionIndex: selected })} disabled={selected === null} loading={pending}>
-              {t('common.checkAnswer')}
-            </Button>
-          )}
-          {item.kind === 'open' && (
-            <Button icon={Send} onClick={() => send({ answer: text })} disabled={!text.trim()} loading={pending}>
-              {t('setPractice.grade')}
-            </Button>
-          )}
-          {item.kind !== 'mcq' && !revealed && (
-            <Button variant="secondary" icon={Eye} onClick={() => setRevealed(true)}>
-              {item.kind === 'outline' ? t('setPractice.revealOutline') : t('setPractice.revealMyself')}
-            </Button>
+    <article className={frame.sheet} aria-labelledby={`${radioName}-prompt`}>
+      <div className={frame.question}>
+        <div className={frame.meta}>
+          <span>
+            {ITEM_KIND_LABELS[item.kind]}
+            {item.topicTitle ? ` · ${item.topicTitle}` : ''}
+          </span>
+          {locked && !done && <Badge tone="neutral">{t('common.notAnswered')}</Badge>}
+        </div>
+        <div>
+          <h2 id={`${radioName}-prompt`} className={frame.prompt}>
+            {item.prompt}
+          </h2>
+          {item.parts?.length > 0 && (
+            <ul className={styles.parts}>
+              {item.parts.map((part) => (
+                <li key={part}>{part}</li>
+              ))}
+            </ul>
           )}
         </div>
-      )}
-      {!locked && revealed && (
-        <Callout tone="info" title={t('setPractice.howWell')}>
-          <p className={styles.muted}>{t('setPractice.rateFirst')}</p>
-          <div className={styles.actions}>
-            {SELF.map((s) => (
-              <Button key={s.value} variant="secondary" size="sm" onClick={() => send({ selfAssessment: s.value })} disabled={pending}>
-                {s.label}
-              </Button>
-            ))}
+
+        {item.kind === 'mcq' && (
+          <AnswerOptions
+            options={item.options}
+            name={radioName}
+            legend={t('common.chooseOneAnswer')}
+            selected={locked ? item.selectedOptionIndex : selected}
+            correct={locked ? item.correctOptionIndex : null}
+            onSelect={locked ? undefined : setSelected}
+            disabled={pending}
+          />
+        )}
+
+        {item.kind === 'open' && !locked && (
+          <Input label={t('common.yourAnswer')} multiline rows={7} value={text} onChange={(e) => setText(e.target.value)} maxLength={10000} />
+        )}
+        {item.kind === 'open' && locked && item.answer && (
+          <div>
+            <p className={styles.label}>{t('common.yourAnswer')}</p>
+            <p className={styles.pre}>{item.answer}</p>
           </div>
-        </Callout>
-      )}
+        )}
 
-      {locked && (
-        <div className={styles.result}>
-          {done ? (
-            <Badge tone={scoreTone(item.score)}>
-              {item.selfAssessment ? SELF.find((s) => s.value === item.selfAssessment)?.label : t('setPractice.score')} · {formatScore(item.score)}/10
-            </Badge>
-          ) : (
-            <Badge tone="neutral">{t('common.notAnswered')}</Badge>
-          )}
-          <Solution item={item} />
-        </div>
-      )}
+        {!locked && (
+          <div className={styles.actions}>
+            {item.kind === 'mcq' && (
+              <Button icon={Send} onClick={() => send({ selectedOptionIndex: selected })} disabled={selected === null} loading={pending}>
+                {t('common.checkAnswer')}
+              </Button>
+            )}
+            {item.kind === 'open' && (
+              <Button icon={Send} onClick={() => send({ answer: text })} disabled={!text.trim()} loading={pending}>
+                {t('setPractice.grade')}
+              </Button>
+            )}
+            {item.kind !== 'mcq' && !revealed && (
+              <Button variant={item.kind === 'open' ? 'secondary' : 'primary'} icon={Eye} onClick={() => setRevealed(true)}>
+                {item.kind === 'outline' ? t('setPractice.revealOutline') : t('setPractice.revealMyself')}
+              </Button>
+            )}
+          </div>
+        )}
+        {!locked && revealed && (
+          <div className={styles.selfBox} role="group" aria-label={t('setPractice.howWell')}>
+            <p className={styles.label}>{t('setPractice.howWell')}</p>
+            <p className={styles.muted}>{t('setPractice.rateFirst')}</p>
+            <div className={styles.selfButtons}>
+              {SELF.map((s) => (
+                <Button key={s.value} variant="secondary" onClick={() => send({ selfAssessment: s.value })} disabled={pending}>
+                  {s.label}
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {locked && (
+          <div className={styles.result}>
+            {done && (
+              <p className={cx(styles.itemScore, styles[scoreTone(item.score)])}>
+                <span className={styles.itemValue}>
+                  {formatScore(item.score)}
+                  <small>/10</small>
+                </span>
+                {item.selfAssessment ? SELF.find((s) => s.value === item.selfAssessment)?.label : t('setPractice.score')}
+              </p>
+            )}
+            <Solution item={item} />
+          </div>
+        )}
+      </div>
+      {children}
     </article>
   );
 }
@@ -222,82 +234,84 @@ export default function SetPractice() {
   };
 
   const allDone = firstOpen === -1;
+  const last = index >= attempt.itemCount - 1;
+  const currentDone = answered(attempt.items[index]);
+  const answeredText = t('common.answeredOf', { done: attempt.answeredCount, total: attempt.itemCount });
   return (
     <div className={styles.page}>
-      <Button to={setLink} variant="ghost" size="sm" icon={ArrowLeft} className={styles.back}>
-        {t('setPractice.backToSet')}
-      </Button>
-      <header className={styles.header}>
-        <p className={styles.eyebrow}>{finished ? t('setPractice.results') : t('setPractice.practising')}</p>
-        <h1 className={styles.title}>{attempt.setTitle}</h1>
-      </header>
+      <PageHeader
+        back={{ to: setLink, label: t('setPractice.backToSet') }}
+        title={attempt.setTitle}
+        description={finished ? t('setPractice.results') : t('setPractice.practising')}
+      />
 
       {finished && (
         <section className={styles.summary} aria-label={t('setPractice.result')}>
-          <p className={styles.bigScore}>
+          <p className={cx(styles.bigScore, styles[scoreTone(attempt.totalScore)])}>
             {formatScore(attempt.totalScore)}
             <span>/10</span>
           </p>
-          <p className={styles.muted}>
-            {t('setPractice.summary', { done: attempt.answeredCount, total: attempt.itemCount })}
-          </p>
-          <div className={styles.actions}>
-            <Button icon={RotateCcw} onClick={again}>
-              {t('setPractice.again')}
-            </Button>
-            <Button variant="secondary" to={setLink}>
-              {t('setPractice.backToSet')}
-            </Button>
-          </div>
+          <p className={styles.summaryText}>{t('setPractice.summary', { done: attempt.answeredCount, total: attempt.itemCount })}</p>
+          <Button icon={RotateCcw} onClick={again}>
+            {t('setPractice.again')}
+          </Button>
         </section>
       )}
 
-      <div className={styles.progressRow}>
-        <span className={styles.position}>
-          {t('common.questionOf', { number: index + 1, total: attempt.itemCount })}
-        </span>
-        <ProgressBar value={attempt.answeredCount} max={attempt.itemCount} label={t('setPractice.answered')} valueText={t('common.answeredOf', { done: attempt.answeredCount, total: attempt.itemCount })} className={styles.progress} />
-      </div>
-      <nav aria-label={t('header.questions')} className={styles.dots}>
-        <ol>
-          {attempt.items.map((item, i) => (
-            <li key={item.index}>
-              <button
-                type="button"
-                className={cx(styles.dot, answered(item) && styles[`dot-${scoreTone(item.score)}`], i === index && styles.dotCurrent)}
-                aria-current={i === index ? 'step' : undefined}
-                aria-label={answered(item) ? t('setPractice.dotScored', { number: i + 1, score: formatScore(item.score) }) : t('common.questionNumber', { number: i + 1 })}
-                onClick={() => setCurrent(i)}
-              >
-                {i + 1}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      <div className={frame.frame}>
+        <div className={frame.status}>
+          <p className={frame.position} aria-live="polite">
+            {t('common.questionOf', { number: index + 1, total: attempt.itemCount })}
+          </p>
+        </div>
+        <div className={frame.layout}>
+          <ItemView
+            key={`${attempt.id}-${index}`}
+            attempt={attempt}
+            index={index}
+            onAnswered={(next) => {
+              setCurrent(index); // stay on the question to show the feedback
+              setData(next);
+            }}
+          >
+            <div className={frame.nav}>
+              <Button variant="ghost" icon={ArrowLeft} onClick={() => setCurrent(Math.max(0, index - 1))} disabled={index === 0} className={frame.back}>
+                {t('common.previous')}
+              </Button>
+              <div className={frame.navMain}>
+                <Button
+                  variant={currentDone && !last && !finished ? 'primary' : 'secondary'}
+                  iconRight={ArrowRight}
+                  onClick={() => setCurrent(Math.min(attempt.itemCount - 1, index + 1))}
+                  disabled={last}
+                >
+                  {t('common.next')}
+                </Button>
+              </div>
+            </div>
+          </ItemView>
 
-      <ItemView
-        key={`${attempt.id}-${index}`}
-        attempt={attempt}
-        index={index}
-        onAnswered={(next) => {
-          setCurrent(index); // stay on the question to show the feedback
-          setData(next);
-        }}
-      />
-
-      <div className={styles.nav}>
-        <Button variant="secondary" icon={ArrowLeft} onClick={() => setCurrent(Math.max(0, index - 1))} disabled={index === 0}>
-          {t('common.previous')}
-        </Button>
-        {!finished && (
-          <Button variant={allDone ? 'primary' : 'ghost'} icon={Flag} onClick={() => (allDone ? finish() : setConfirmFinish(true))} loading={pending}>
-            {t('setPractice.finish')}
-          </Button>
-        )}
-        <Button variant="secondary" iconRight={ArrowRight} onClick={() => setCurrent(Math.min(attempt.itemCount - 1, index + 1))} disabled={index >= attempt.itemCount - 1}>
-          {t('common.next')}
-        </Button>
+          <aside className={frame.side} aria-label={t('common.progress')}>
+            <p className={frame.sideTitle}>{answeredText}</p>
+            <ProgressBar value={attempt.answeredCount} max={attempt.itemCount} size="sm" valueText={answeredText} />
+            <QuestionMap
+              current={index}
+              onSelect={setCurrent}
+              items={attempt.items.map((item, i) =>
+                answered(item)
+                  ? { tone: scoreTone(item.score), label: t('setPractice.dotScored', { number: i + 1, score: formatScore(item.score) }) }
+                  : { tone: null, label: t('common.questionNumber', { number: i + 1 }) },
+              )}
+            />
+            {!finished && (
+              <div className={frame.sideEnd}>
+                <Button variant={allDone ? 'accent' : 'secondary'} icon={Flag} onClick={() => (allDone ? finish() : setConfirmFinish(true))} loading={pending}>
+                  {t('setPractice.finish')}
+                </Button>
+              </div>
+            )}
+          </aside>
+        </div>
       </div>
       <ConfirmDialog
         open={confirmFinish}

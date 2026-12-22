@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck, GraduationCap, Hourglass, Target, Timer } from 'lucide-react';
+import { ArrowRight, GraduationCap, Hourglass, Target, Timer } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -28,9 +28,9 @@ export function MockExamHistory({ mockExams, loading, error, onRetry }) {
 
   return (
     <section aria-labelledby="mock-history-title" className={styles.wrap}>
-      <h2 id="mock-history-title" className={styles.title}>
+      <h3 id="mock-history-title" className={styles.title}>
         {t('mock.history.title')}
-      </h2>
+      </h3>
       <ul className={styles.list} role="list">
         {mockExams.map((mock) => {
           const completed = mock.status === 'completed';
@@ -58,30 +58,26 @@ export function MockExamHistory({ mockExams, loading, error, onRetry }) {
                     ? ` · ${formatDuration(mock.timeUsedSec)}${mock.autoSubmitted ? ` ${t('mock.history.timeRanOut')}` : ''}`
                     : ''}
                 </p>
-                {(mock.mode === 'exam' || mock.focus === 'weak') && (
+                {(!completed || mock.mode === 'exam' || mock.focus === 'weak') && (
                   <p className={styles.tags}>
+                    {!completed && (
+                      <Badge tone="warning" size="sm" icon={Hourglass}>
+                        {t('sharedSet.inProgress')}
+                      </Badge>
+                    )}
                     {mock.mode === 'exam' && (
-                      <Badge tone="accent" size="sm" icon={Timer}>
+                      <Badge tone="neutral" size="sm" icon={Timer}>
                         {mock.timeLimitSec ? t('mock.timedMinutes', { count: Math.round(mock.timeLimitSec / 60) }) : t('mock.timed')}
                       </Badge>
                     )}
                     {mock.focus === 'weak' && (
-                      <Badge tone="teal" size="sm" icon={Target}>
+                      <Badge tone="neutral" size="sm" icon={Target}>
                         {t('mock.weakTopics')}
                       </Badge>
                     )}
                   </p>
                 )}
               </div>
-              {completed ? (
-                <Badge tone="success" icon={CircleCheck} className={styles.badge}>
-                  {t('mock.history.completed')}
-                </Badge>
-              ) : (
-                <Badge tone="warning" icon={Hourglass} className={styles.badge}>
-                  {t('sharedSet.inProgress')}
-                </Badge>
-              )}
               <Button
                 to={`/mock-exams/${mock.id}`}
                 size="sm"

@@ -5,17 +5,19 @@
 .mark {
   position: relative;
   display: inline-block;
-  margin-inline-start: $space-2;
-  padding: 1px 7px;
-  border: 1px solid $primary-200;
-  border-radius: $radius-pill;
-  background: $primary-50;
-  color: $primary-700;
+  min-width: 22px;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $text-muted;
   font-family: $font-body;
   font-size: $text-xs;
   font-style: normal;
   font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
   line-height: 1.5;
+  text-align: center;
   vertical-align: 1px;
   white-space: nowrap;
   user-select: none;
@@ -26,8 +28,9 @@
 }
 
 button.mark {
+  border: 0;
   cursor: pointer;
-  @include transition(background-color, border-color);
+  @include transition(background-color, color);
 
   // A finger needs more room than the small number.
   &::after {
@@ -37,8 +40,8 @@ button.mark {
   }
 
   &:hover {
-    border-color: $primary-500;
     background: $primary-100;
+    color: $primary-700;
   }
 
   &:focus-visible {

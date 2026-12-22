@@ -29,7 +29,6 @@ export default {
   emptyText: 'Generate your study pack to get likely exam questions with model answers.',
   showing: { one: 'Showing {shown} of {count} question · most likely first', other: 'Showing {shown} of {count} questions · most likely first' },
   noneMatch: 'No questions match these filters',
-  yourAnswerIncorrect: 'Your answer, incorrect',
   correct: 'Correct!',
   notQuite: 'Not quite. The correct answer is {letter}.',
   hideAnswer: 'Hide model answer',

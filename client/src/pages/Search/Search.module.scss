@@ -4,29 +4,24 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: $space-8;
-  max-width: 900px;
-  width: 100%;
-  margin-inline: auto;
+  gap: $space-6;
+  container-type: inline-size;
 }
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-}
-
-.title {
-  @include display-heading(clamp(1.875rem, 4vw, #{$text-3xl}));
-}
-
+// ---- Search field, subject and button in one bar ----
 .form {
   display: grid;
-  gap: $space-2;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $space-3;
 
-  @include up(md) {
-    grid-template-columns: minmax(0, 1fr) 220px auto;
-    align-items: center;
+  @container (max-width: 639.98px) {
+    > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container (min-width: 640px) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 240px) auto;
   }
 }
 
@@ -47,120 +42,275 @@
 
 .input {
   width: 100%;
-  min-height: 48px;
-  padding: $space-3 $space-4 $space-3 calc(#{$space-4} + 30px);
+  min-height: 46px;
+  padding: $space-2 $space-4 $space-2 calc(#{$space-4} + 30px);
   border: 1px solid $border-strong;
   border-radius: $radius-md;
   background: $surface;
   font: inherit;
   color: $text;
+  @include transition(border-color, box-shadow);
+
+  &:hover {
+    border-color: $primary-300;
+  }
 
   &:focus {
     outline: none;
     border-color: $primary-500;
-    box-shadow: 0 0 0 3px $primary-100;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #{$primary-500} 18%, transparent);
   }
 }
 
-.count {
-  font-size: $text-sm;
-  color: $text-muted;
-}
+// ---- Results: contents list beside the subjects, above them where there is no room ----
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: $space-6;
 
-.group {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-}
+  @container (min-width: 860px) {
+    grid-template-columns: minmax(0, 1fr) 250px;
 
-.groupTitle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-2;
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
-  text-align: center;
-
-  a {
-    color: $ink-800;
-    text-decoration: none;
-
-    &:hover {
-      text-decoration: underline;
+    .jump {
+      order: 1;
     }
   }
 }
 
-.groupCount {
-  padding: 2px $space-3;
-  border-radius: $radius-pill;
-  background: $surface-sunken;
-  font-family: $font-body;
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
-  color: $text-muted;
+.jump {
+  min-width: 0;
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-2;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-height: 40px;
+    padding: $space-1 $space-3;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $surface;
+    color: $ink-800;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    line-height: $leading-snug;
+    text-decoration: none;
+
+    &:hover {
+      border-color: $subject-ink;
+      color: $subject-ink;
+    }
+  }
+
+  @container (min-width: 860px) {
+    position: sticky;
+    top: calc(#{$header-height} + #{$space-6});
+
+    ul {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      @include surface;
+    }
+
+    li + li {
+      border-top: 1px solid $border;
+    }
+
+    a {
+      min-height: 48px;
+      padding: $space-2 $space-4;
+      border: 0;
+      background: none;
+    }
+  }
 }
 
-.results {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-3;
+.book {
+  flex-shrink: 0;
+  width: 14px;
+  height: 18px;
+  border-radius: 2px 3px 3px 2px;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 4px, transparent 4px) $subject-cover;
+}
 
-  @include up(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: $space-4;
+.jumpName {
+  flex: 1;
+  min-width: 0;
+}
+
+.jumpCount {
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  min-width: 0;
+}
+
+// The matches of one subject lie in its notebook.
+.group {
+  overflow: clip;
+  border: 1px solid $border;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: $surface;
+  box-shadow: $shadow-sm;
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+}
+
+.cover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-1 $space-4;
+  padding: $space-3 $space-5 $space-3 calc(#{$space-5} + 12px);
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 12px, transparent 12px) $subject-cover;
+  color: #fff;
+}
+
+.groupTitle {
+  min-width: 0;
+  color: #fff;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+
+  a {
+    border-radius: $radius-sm;
+    color: #fff;
+    text-decoration: none;
+
+    &:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline-color: #fff;
+    }
   }
+
+  svg {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    vertical-align: -2px;
+  }
+}
+
+.groupCount {
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+}
+
+.results li + li {
+  border-top: 1px solid $border;
 }
 
 .result {
   display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: $space-2;
-  height: 100%;
-  padding: $space-5;
+  gap: $space-4;
+  padding: $space-4 $space-5;
   color: $text;
   text-decoration: none;
-  @include surface;
-  @include transition(border-color, box-shadow, transform);
+  @include transition(background-color);
 
   &:hover {
-    border-color: $primary-300;
+    background: $subject-tint;
     color: $text;
-    box-shadow: $shadow-md;
-    transform: translateY(-2px);
+
+    .resultTitle {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+    }
   }
 
   &:focus-visible {
-    @include focus-ring(2px);
+    @include focus-ring(-3px);
   }
 }
 
-.resultTitle {
+.typeIcon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-md;
+  background: $subject-tint;
+  color: $subject-ink;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.resultText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.type {
+  color: $subject-ink;
+  font-size: $text-xs;
   font-weight: $weight-semibold;
-  line-height: $leading-tight;
+}
+
+.resultTitle {
   color: $ink-800;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
   overflow-wrap: anywhere;
 }
 
 .snippet {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
-  font-size: $text-sm;
-  line-height: $leading-normal;
+  max-width: 80ch;
+  margin-top: 2px;
   color: $text-muted;
+  font-size: $text-sm;
   overflow-wrap: anywhere;
+  @include line-clamp(2);
 }
 
 .more {
-  align-self: center;
-}
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-top: 1px solid $border;
+  background: none;
+  color: $primary-600;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
 
-.title,
-.count {
-  text-align: center;
+  &:hover {
+    background: $surface-sunken;
+    color: $primary-700;
+  }
+
+  &:focus-visible {
+    @include focus-ring(-3px);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
 }

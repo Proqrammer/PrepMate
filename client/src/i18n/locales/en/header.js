@@ -1,4 +1,5 @@
 export default {
+  dailyQuestions: 'Daily questions',
   questions: 'Questions',
   loggedOut: 'You have been logged out.',
   home: 'PrepMate home',

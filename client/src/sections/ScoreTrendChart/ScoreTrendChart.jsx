@@ -8,8 +8,9 @@ import { formatWith, t, useT } from '@/i18n';
 import styles from './ScoreTrendChart.module.scss';
 
 const DEFAULT_W = 560;
-const H = 220;
-const PAD = { top: 16, right: 16, bottom: 28, left: 34 };
+const H = 240;
+const PAD = { top: 20, right: 34, bottom: 30, left: 30 };
+const TICKS = [0, 2, 4, 6, 8, 10];
 const DIRECTION = {
   improving: { get label() { return t('progress.trend.improving'); }, icon: TrendingUp, tone: 'up' },
   declining: { get label() { return t('progress.trend.declining'); }, icon: TrendingDown, tone: 'down' },
@@ -22,7 +23,7 @@ export function ScoreTrendChart({ points, direction }) {
   const t = useT();
   const titleId = useId();
   const [active, setActive] = useState(null);
-  // The drawing uses the real width so text stays 12px on every screen (no viewBox scaling).
+  // The drawing uses the real width so text stays 13px on every screen (no viewBox scaling).
   const plotRef = useRef(null);
   const [W, setW] = useState(DEFAULT_W);
   useEffect(() => {
@@ -60,15 +61,19 @@ export function ScoreTrendChart({ points, direction }) {
         <>
           <div className={styles.plot} ref={plotRef}>
             <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} role="img" aria-label={t('progress.trend.chartLabel', { count: points.length, score: formatScore(points.at(-1).score) })}>
-              {[0, 5, 10].map((tick) => (
+              {TICKS.map((tick) => (
                 <g key={tick} aria-hidden="true">
                   <line x1={PAD.left} x2={W - PAD.right} y1={y(tick)} y2={y(tick)} className={styles.grid} />
-                  <text x={PAD.left - 8} y={y(tick) + 4} className={styles.axis} textAnchor="end">
+                  <text x={PAD.left - 8} y={y(tick) + 5} className={styles.axis} textAnchor="end">
                     {tick}
                   </text>
                 </g>
               ))}
               {points.length > 1 && <path d={path} className={styles.line} aria-hidden="true" />}
+              {/* The latest score is written at its point; the others are in the tooltip and the table. */}
+              <text x={x(points.length - 1)} y={y(points.at(-1).score) - 13} className={styles.latest} textAnchor="middle" aria-hidden="true">
+                {formatScore(points.at(-1).score)}
+              </text>
               {points.map((p, i) => {
                 const cx_ = x(i);
                 const cy = y(p.score);
@@ -81,11 +86,11 @@ export function ScoreTrendChart({ points, direction }) {
                     aria-hidden="true"
                   >
                     {/* Larger invisible hit target than the mark. */}
-                    <circle cx={cx_} cy={cy} r={14} className={styles.hit} />
+                    <circle cx={cx_} cy={cy} r={18} className={styles.hit} />
                     {timed ? (
-                      <rect x={cx_ - 5} y={cy - 5} width={10} height={10} rx={2} className={cx(styles.point, active === i && styles.pointActive)} />
+                      <rect x={cx_ - 6} y={cy - 6} width={12} height={12} rx={2} className={cx(styles.point, active === i && styles.pointActive)} />
                     ) : (
-                      <circle cx={cx_} cy={cy} r={5} className={cx(styles.point, active === i && styles.pointActive)} />
+                      <circle cx={cx_} cy={cy} r={6} className={cx(styles.point, active === i && styles.pointActive)} />
                     )}
                   </g>
                 );

@@ -13,10 +13,11 @@ function prefersReducedMotion() {
  * WAI-ARIA tablist with roving tabindex and automatic activation.
  * On narrow screens the bar scrolls horizontally (touch, trackpad, keyboard); the active tab is
  * moved to the middle and edge fades show only when there is more to scroll in that direction.
- * variant 'pills': rounded buttons; from md up they wrap to a second line, so all of them are visible.
+ * variant 'pills': rounded buttons; from md up they wrap to a second line, so all of them are visible
+ * (with `wrap` also on phones: for a few short tabs).
  * tabs: [{ id, label, icon?, count? }]
  */
-export function Tabs({ tabs, activeId, onChange, idPrefix, label, className, variant = 'bar' }) {
+export function Tabs({ tabs, activeId, onChange, idPrefix, label, className, variant = 'bar', wrap = false }) {
   const refs = useRef({});
   const scrollerRef = useRef(null);
   const firstScroll = useRef(true);
@@ -81,7 +82,7 @@ export function Tabs({ tabs, activeId, onChange, idPrefix, label, className, var
   };
 
   return (
-    <div className={cx(styles.bar, variant === 'pills' && styles.pills, className)}>
+    <div className={cx(styles.bar, variant === 'pills' && styles.pills, wrap && styles.wrap, className)}>
       <div className={styles.scroller} ref={scrollerRef}>
         <div role="tablist" aria-label={label} className={styles.list}>
           {tabs.map((tab, index) => {

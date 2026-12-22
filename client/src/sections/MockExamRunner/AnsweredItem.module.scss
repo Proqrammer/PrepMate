@@ -1,0 +1,77 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.graded {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+}
+
+// The mark first, then why.
+.score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3 $space-5;
+  padding: $space-4 $space-5;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+}
+
+.value {
+  color: $ink-800;
+  font-size: $text-3xl;
+  font-weight: $weight-bold;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+  }
+}
+
+.feedback {
+  flex: 1 1 260px;
+  color: $text;
+  white-space: pre-line;
+}
+
+.success {
+  background: $success-100;
+
+  .value {
+    color: $success-700;
+  }
+}
+
+.warning {
+  background: $warning-100;
+
+  .value {
+    color: $warning-700;
+  }
+}
+
+.danger {
+  background: $danger-100;
+
+  .value {
+    color: $danger-700;
+  }
+}
+
+.label {
+  margin-bottom: $space-2;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+}
+
+.answer {
+  padding: $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

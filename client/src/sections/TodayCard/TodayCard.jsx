@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlarmClock, ArrowRight, CalendarCheck, Check, ChevronDown, Flame, Play, Settings2, Target, TriangleAlert } from 'lucide-react';
+import { AlarmClock, ArrowRight, Check, ChevronDown, Flame, Play, Settings2, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { usePomodoro } from '@/hooks/usePomodoro';
+import { useSubjects } from '@/hooks/useSubjects';
 import { useToast } from '@/hooks/useToast';
 import { setPlanTask } from '@/services/progress.service';
 import { getErrorMessage } from '@/utils/errors';
@@ -26,6 +27,7 @@ export function TodayCard({ state }) {
   const t = useT();
   const { data: today, error, initialLoading, setData } = state;
   const pomodoro = usePomodoro();
+  const { colourOf } = useSubjects();
   const toast = useToast();
   const [saving, setSaving] = useState(null);
 
@@ -67,53 +69,45 @@ export function TodayCard({ state }) {
 
   return (
     <section className={styles.wrap} aria-labelledby="today-title">
-      <header className={styles.head}>
-        <div>
-          <p className={styles.eyebrow}>{t('common.today')}</p>
-          <h2 id="today-title" className={styles.title}>
-            {longDate.format(asDate(today.date))}
-          </h2>
-        </div>
-        <span className={cx(styles.streak, today.streak > 0 && styles.streakOn)}>
-          <Flame aria-hidden="true" />
-          {today.streak > 0 ? t('today.goalStreak', { count: today.streak }) : t('today.noStreak')}
-        </span>
-      </header>
+      <h2 id="today-title" className={styles.title}>
+        {longDate.format(asDate(today.date))}
+      </h2>
 
-      <div className={styles.grid}>
-        <div className={cx(styles.panel, styles.goal)}>
-          <div className={styles.goalHead}>
-            <h3 className={styles.subTitle}>
-              <Target aria-hidden="true" /> {t('prefs.sections.goal')}
-            </h3>
-            <span className={cx(styles.goalBadge, today.goalMet && styles.goalMet)}>
-              {today.goalMet ? (
-                <>
-                  <Check aria-hidden="true" /> {t('today.goalDone')}
-                </>
-              ) : (
-                formatPercent(today.percent / 100)
-              )}
-            </span>
+      <div className={styles.goal}>
+        <div className={styles.goalMain}>
+          <p className={cx(styles.percent, today.goalMet && styles.met)}>{formatPercent(today.percent / 100)}</p>
+          <div>
+            <h3 className={styles.subTitle}>{t('prefs.sections.goal')}</h3>
+            {today.goalMet ? (
+              <p className={styles.goalMet}>
+                <Check aria-hidden="true" /> {t('today.goalDone')}
+              </p>
+            ) : (
+              <p className={styles.muted}>{goalText}</p>
+            )}
           </div>
-          <p className={styles.muted}>{goalText}</p>
-          <ul className={styles.targets} role="list">
-            {today.targets.map((target) => (
-              <li key={target.id}>
-                <ProgressBar
-                  value={target.done}
-                  max={target.target}
-                  tone={target.met ? 'success' : 'accent'}
-                  size="sm"
-                  label={TARGET_LABELS[target.id]}
-                  valueText={t('today.doneOf', { done: target.done, target: target.target })}
-                />
-                <span className={styles.count} aria-hidden="true">
-                  {target.done}/{target.target}
-                </span>
-              </li>
-            ))}
-          </ul>
+        </div>
+
+        <ul className={styles.targets} role="list">
+          {today.targets.map((target) => (
+            <li key={target.id}>
+              <span className={styles.count} aria-hidden="true">
+                {target.done}
+                <span>/{target.target}</span>
+              </span>
+              <ProgressBar
+                value={target.done}
+                max={target.target}
+                tone={target.met ? 'success' : 'primary'}
+                size="sm"
+                label={TARGET_LABELS[target.id]}
+                valueText={t('today.doneOf', { done: target.done, target: target.target })}
+              />
+            </li>
+          ))}
+        </ul>
+
+        <div className={styles.weekRow}>
           <ol className={styles.week} aria-label={t('today.weekLabel')}>
             {today.week.map((day) => (
               <li
@@ -121,37 +115,42 @@ export function TodayCard({ state }) {
                 className={cx(styles.day, day.met && styles.dayMet, day.date === today.date && styles.dayToday)}
                 title={`${longDate.format(asDate(day.date))}: ${day.met ? t('today.goalMet') : formatPercent(day.percent / 100)}`}
               >
-                <span aria-hidden="true">{weekday.format(asDate(day.date))}</span>
+                <span aria-hidden="true">{day.met ? <Check /> : weekday.format(asDate(day.date))}</span>
                 <span className="visually-hidden">
                   {longDate.format(asDate(day.date))}: {day.met ? t('today.goalMet') : t('today.percentOfGoal', { percent: formatPercent(day.percent / 100) })}
                 </span>
               </li>
             ))}
           </ol>
-          <div className={styles.goalActions}>
-            {timerIdle && (
-              <Button size="sm" variant="secondary" icon={Play} onClick={pomodoro.start}>
-                {t('today.startFocus', { count: pomodoro.settings.focusMin })}
-              </Button>
-            )}
-            <Link to="/account#daily-goal" className={styles.smallLink}>
-              <Settings2 aria-hidden="true" /> {t('today.goalAndReminders')}
-            </Link>
-          </div>
+          <p className={cx(styles.streak, today.streak > 0 && styles.streakOn)}>
+            <Flame aria-hidden="true" />
+            {today.streak > 0 ? t('today.goalStreak', { count: today.streak }) : t('today.noStreak')}
+          </p>
+        </div>
+
+        <div className={styles.goalFoot}>
+          {timerIdle && (
+            <Button size="sm" variant="secondary" icon={Play} onClick={pomodoro.start}>
+              {t('today.startFocus', { count: pomodoro.settings.focusMin })}
+            </Button>
+          )}
+          <Button to="/account#daily-goal" size="sm" variant="ghost" icon={Settings2}>
+            {t('today.goalAndReminders')}
+          </Button>
           <p className={styles.reminder}>
             <AlarmClock aria-hidden="true" />
             {today.reminder.enabled ? t('today.reminderAt', { time: today.reminder.time }) : t('today.noReminder')}
           </p>
         </div>
+      </div>
 
-        <div className={cx(styles.panel, styles.due)}>
-          <h3 className={styles.subTitle}>
-            <CalendarCheck aria-hidden="true" /> {t('today.dueToday')}
-          </h3>
-          {!planToday.length && <p className={styles.muted}>{t('today.nothing')}</p>}
+      <div className={cx(styles.grid, !today.weakTopics.length && styles.single)}>
+        <div className={styles.panel}>
+          <h3 className={styles.subTitle}>{t('today.dueToday')}</h3>
+          {!planToday.length && <p className={styles.nothing}>{t('today.nothing')}</p>}
 
           {planToday.map((entry, index) => (
-            <details key={entry.subjectId} className={styles.subject} open={index === 0}>
+            <details key={entry.subjectId} className={styles.subject} data-subject={colourOf(entry.subjectId)} open={index === 0}>
               <summary>
                 <span className={styles.subjectName}>{entry.subjectName}</span>
                 <span className={styles.subjectCount}>
@@ -180,25 +179,30 @@ export function TodayCard({ state }) {
               </div>
             </details>
           ))}
-          {moved > 0 && <p className={styles.muted}>{t('today.moved', { count: moved })}</p>}
-          {overdue > 0 && (
-            <p className={styles.overdue}>
-              <TriangleAlert aria-hidden="true" /> {t('today.overdue', { count: overdue })}
-            </p>
+          {(moved > 0 || overdue > 0) && (
+            <div className={styles.notes}>
+              {moved > 0 && <p className={styles.muted}>{t('today.moved', { count: moved })}</p>}
+              {overdue > 0 && (
+                <p className={styles.overdue}>
+                  <TriangleAlert aria-hidden="true" /> {t('today.overdue', { count: overdue })}
+                </p>
+              )}
+            </div>
           )}
         </div>
 
         {today.weakTopics.length > 0 && (
-          <div className={cx(styles.panel, styles.weakPanel)}>
-            <h3 className={styles.subTitle}>
-              <TriangleAlert aria-hidden="true" /> {t('today.weakTopics')}
-            </h3>
+          <div className={styles.panel}>
+            <h3 className={styles.subTitle}>{t('today.weakTopics')}</h3>
             <ul className={styles.weak} role="list">
               {today.weakTopics.slice(0, 3).map((topic) => (
-                <li key={`${topic.subjectId}-${topic.id}`}>
-                  <Link to={`/subjects/${topic.subjectId}?tab=notes&topic=${topic.id}`}>{topic.title}</Link>
-                  <span className={styles.muted}>
-                    {topic.subjectName} · {t('today.mastery', { percent: formatPercent(topic.mastery ?? 0) })}
+                <li key={`${topic.subjectId}-${topic.id}`} data-subject={colourOf(topic.subjectId)}>
+                  <span className={styles.book} aria-hidden="true" />
+                  <span>
+                    <Link to={`/subjects/${topic.subjectId}?tab=notes&topic=${topic.id}`}>{topic.title}</Link>
+                    <span className={styles.muted}>
+                      {topic.subjectName} · {t('today.mastery', { percent: formatPercent(topic.mastery ?? 0) })}
+                    </span>
                   </span>
                 </li>
               ))}

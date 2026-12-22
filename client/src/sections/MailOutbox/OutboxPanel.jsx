@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ChevronLeft, ChevronRight, Copy, ExternalLink, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Copy, ExternalLink, Mail, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/useToast';
 import { clearOutbox, getOutbox } from '@/services/mailOutbox.service';
 import { getErrorMessage } from '@/utils/errors';
 import { formatDateTime } from '@/utils/formatDate';
+import { cx } from '@/utils/cx';
 import adminStyles from '@/sections/Admin/Admin.module.scss';
 import { t, Trans, useT } from '@/i18n';
 import styles from './OutboxPanel.module.scss';
@@ -61,26 +62,31 @@ export function OutboxPanel() {
 
   return (
     <section className={adminStyles.section} aria-labelledby="outbox-title">
-      <div className={styles.head}>
-        <h2 id="outbox-title" className={adminStyles.sectionTitle}>
+      <div className={adminStyles.sectionHead}>
+        <span className={cx(adminStyles.sectionIcon, adminStyles['tone-primary'])} aria-hidden="true">
+          <Mail />
+        </span>
+        <h2 id="outbox-title" className={cx(adminStyles.sectionTitle, adminStyles.sectionText)}>
           {t('outbox.title')}
         </h2>
         {data.total > 0 && (
-          <Button variant="ghost" size="sm" icon={Trash2} onClick={() => setConfirmClear(true)}>
+          <Button variant="secondary" size="sm" icon={Trash2} onClick={() => setConfirmClear(true)}>
             {t('outbox.empty')}
           </Button>
         )}
       </div>
-      {data.delivery === 'outbox' ? (
-        <Callout tone="info" title={t('outbox.notSentTitle')}>
-          {t('outbox.notSentText', { count: data.retentionDays })}
-        </Callout>
-      ) : (
-        <Callout tone="success">{t('outbox.smtpReady')}</Callout>
-      )}
+      <div className={styles.state}>
+        {data.delivery === 'outbox' ? (
+          <Callout tone="info" title={t('outbox.notSentTitle')}>
+            {t('outbox.notSentText', { count: data.retentionDays })}
+          </Callout>
+        ) : (
+          <Callout tone="success">{t('outbox.smtpReady')}</Callout>
+        )}
+      </div>
 
       {!data.entries.length ? (
-        <p className={adminStyles.mutedCenter}>{t('outbox.none')}</p>
+        <p className={cx(adminStyles.muted, adminStyles.pad)}>{t('outbox.none')}</p>
       ) : (
         <ul className={styles.list}>
           {data.entries.map((entry) => {
@@ -88,14 +94,14 @@ export function OutboxPanel() {
             return (
               <li key={entry.id} className={styles.item}>
                 <div className={styles.meta}>
-                  <Badge size="sm" tone={kind.tone}>
+                  <Badge tone={kind.tone}>
                     {kind.label}
                   </Badge>
                   <span className={adminStyles.muted}>{formatDateTime(entry.createdAt)}</span>
                 </div>
                 <p className={styles.subject}>{entry.subject}</p>
                 <p className={styles.to}>
-                  <Trans k="outbox.to" values={{ email: entry.to }} components={{ address: <span className={adminStyles.email} /> }} />
+                  <Trans k="outbox.to" values={{ email: entry.to }} components={{ address: <span className={styles.address} /> }} />
                 </p>
                 {entry.link && (
                   <div className={styles.linkRow}>

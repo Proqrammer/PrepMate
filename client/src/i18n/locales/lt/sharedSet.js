@@ -11,7 +11,6 @@ export default {
   notFoundText: 'Jis ištrintas arba jūs nesate tos grupės narys.',
   failed: 'Šio rinkinio įkelti nepavyko',
   removed: 'Rinkinys „{title}“ pašalintas iš grupės.',
-  eyebrow: 'Bendrinamas klausimų rinkinys',
   fromSubject: 'iš dalyko „{subject}“',
   practiseAll: 'Spręsti visus',
   mcqOnly: 'Tik su pasirinkimais',

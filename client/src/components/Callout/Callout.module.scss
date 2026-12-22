@@ -1,12 +1,16 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// A note in the text: tinted paper, the icon on the first line. One tone, no frame.
 .callout {
+  --callout-ink: #{$primary-700};
+  --callout-fill: #{$primary-50};
+
   display: flex;
   gap: $space-3;
-  padding: $space-4;
-  border: 1px solid transparent;
+  padding: 14px $space-4;
   border-radius: $radius-md;
+  background: var(--callout-fill);
   text-align: start; // next to its icon, also on centred pages
 }
 
@@ -14,19 +18,22 @@
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  margin-top: 1px;
+  margin-top: 2px;
+  color: var(--callout-ink);
 }
 
 .body {
   display: flex;
   flex-direction: column;
-  gap: $space-1;
+  flex: 1;
+  gap: 2px;
   min-width: 0;
   font-size: $text-sm;
 }
 
 .title {
-  font-weight: $weight-semibold;
+  font-weight: $weight-bold;
+  color: var(--callout-ink);
 }
 
 .content {
@@ -38,41 +45,20 @@
 }
 
 .info {
-  background: $primary-50;
-  border-color: $primary-100;
-
-  .icon,
-  .title {
-    color: $primary-700;
-  }
+  --callout-fill: #{$primary-100};
 }
 
 .warning {
-  background: $warning-100;
-  border-color: $warning-200;
-
-  .icon,
-  .title {
-    color: $warning-700;
-  }
+  --callout-ink: #{$warning-700};
+  --callout-fill: #{$warning-100};
 }
 
 .danger {
-  background: $danger-100;
-  border-color: color-mix(in srgb, #{$danger-500} 20%, transparent);
-
-  .icon,
-  .title {
-    color: $danger-700;
-  }
+  --callout-ink: #{$danger-700};
+  --callout-fill: #{$danger-100};
 }
 
 .success {
-  background: $success-100;
-  border-color: color-mix(in srgb, #{$success-500} 20%, transparent);
-
-  .icon,
-  .title {
-    color: $success-700;
-  }
+  --callout-ink: #{$success-700};
+  --callout-fill: #{$success-100};
 }

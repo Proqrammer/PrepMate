@@ -75,7 +75,6 @@ export default {
     audit: 'Denetim günlüğü',
     outbox: 'Giden kutusu',
   },
-  eyebrow: 'Yönetim',
   intro: 'Kullanım, hesaplar ve hatalar. Çalışma içeriği (materyaller, notlar, cevaplar) burada asla gösterilmez.',
   sections: 'Yönetici bölümleri',
   failures: {

@@ -4,29 +4,90 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: $space-5;
-  max-width: $container-narrow;
-  margin-inline: auto;
+  gap: $space-6;
 }
 
-.back {
-  align-self: flex-start;
-  margin-bottom: -$space-3;
-}
-
-.header {
+// ---- Result of the whole run ---------------------------------------------------
+.summary {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: $space-3 $space-8;
+  padding: $space-6;
+  text-align: center;
+  @include surface;
+
+  @include up(md) {
+    flex-direction: row;
+    padding-inline: $space-8;
+    text-align: left;
+  }
+}
+
+.bigScore {
+  color: $ink-800;
+  font-size: $text-4xl;
+  font-weight: $weight-bold;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    color: $text-muted;
+    font-size: $text-lg;
+    font-weight: $weight-regular;
+  }
+}
+
+.summaryText {
+  flex: 1;
+  color: $text-muted;
+}
+
+.success {
+  color: $success-700;
+}
+
+.warning {
+  color: $warning-700;
+}
+
+.danger {
+  color: $danger-700;
+}
+
+// ---- One question --------------------------------------------------------------
+.parts {
+  margin-top: $space-3;
+  padding-left: $space-5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: $space-2;
+
+  @include down(sm) {
+    flex-direction: column;
+  }
 }
 
-.eyebrow {
-  @include eyebrow;
+.selfBox {
+  padding: $space-5;
+  border-radius: $radius-md;
+  background: $surface-sunken;
 }
 
-.title {
-  @include display-heading(clamp(1.5rem, 4vw, #{$text-2xl}));
-  overflow-wrap: anywhere;
+.selfButtons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: $space-2;
+  margin-top: $space-4;
+}
+
+.label {
+  margin-bottom: $space-1;
+  color: $ink-800;
+  font-weight: $weight-bold;
 }
 
 .muted {
@@ -34,220 +95,7 @@
   font-size: $text-sm;
 }
 
-.summary {
-  @include surface($radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-6;
-}
-
-.bigScore {
-  font-family: $font-display;
-  font-size: $text-4xl;
-  font-weight: $weight-semibold;
-  line-height: 1;
-  color: $ink-800;
-
-  span {
-    font-size: $text-xl;
-    color: $text-muted;
-  }
-}
-
-.progressRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-3 $space-6;
-}
-
-.position {
-  font-family: $font-display;
-  font-size: $text-lg;
-  font-weight: $weight-semibold;
-  color: $ink-800;
-}
-
-.progress {
-  flex: 1 1 220px;
-  max-width: 360px;
-}
-
-.dots ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-2;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dot {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border: 1px solid $border-strong;
-  border-radius: $radius-sm;
-  background: $surface;
-  color: $text-muted;
-  font-size: $text-sm;
-  font-weight: $weight-semibold;
-  cursor: pointer;
-  @include focus-visible;
-}
-
-.dot-success {
-  border-color: transparent;
-  background: $success-100;
-  color: $success-700;
-}
-
-.dot-warning {
-  border-color: transparent;
-  background: $warning-100;
-  color: $warning-700;
-}
-
-.dot-danger {
-  border-color: transparent;
-  background: $danger-100;
-  color: $danger-700;
-}
-
-.dotCurrent {
-  border-color: $ink-800;
-  box-shadow: 0 0 0 2px $ink-800;
-}
-
-.item {
-  @include surface($radius-lg);
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-  padding: $space-5;
-
-  @include up(md) {
-    padding: $space-6;
-  }
-}
-
-.kind {
-  color: $text-subtle;
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.prompt {
-  color: $ink-800;
-  font-size: $text-md;
-  font-weight: $weight-semibold;
-  line-height: $leading-snug;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.parts {
-  margin: 0;
-  padding-left: $space-5;
-  color: $text;
-}
-
-.options {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-
-.option {
-  display: flex;
-  align-items: center;
-  gap: $space-3;
-  min-height: 52px;
-  padding: $space-2 $space-4 $space-2 $space-2;
-  border: 1px solid $border-strong;
-  border-radius: $radius-md;
-  background: $surface;
-  color: $text;
-  cursor: pointer;
-  @include transition(border-color, background-color);
-
-  &:hover {
-    border-color: $primary-300;
-  }
-
-  &:focus-within {
-    @include focus-ring;
-  }
-}
-
-.letter {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: $radius-sm;
-  background: $surface-sunken;
-  color: $ink-800;
-  font-weight: $weight-bold;
-}
-
-.optionText {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.optionSelected {
-  border-color: $primary-500;
-  background: $primary-50;
-
-  .letter {
-    background: $ink-surface;
-    color: $text-on-dark;
-  }
-}
-
-.optionCorrect {
-  border-color: $success-500;
-  background: $success-100;
-
-  .letter {
-    background: $success-700;
-    color: $on-solid;
-  }
-}
-
-.optionWrong {
-  border-color: $danger-500;
-  background: $danger-100;
-
-  .letter {
-    background: $danger-700;
-    color: $on-solid;
-  }
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-2 $space-3;
-}
-
-.yourAnswer {
-  padding: $space-3 $space-4;
-  border-left: 3px solid $border-strong;
-  background: $surface-sunken;
-  color: $text;
+.pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -255,31 +103,35 @@
 .result {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  gap: $space-5;
+  padding-top: $space-5;
+  border-top: 1px solid $border;
+}
+
+.itemScore {
+  display: flex;
+  align-items: baseline;
   gap: $space-3;
+  font-weight: $weight-semibold;
+}
+
+.itemValue {
+  font-size: $text-2xl;
+  font-weight: $weight-bold;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    font-size: $text-base;
+  }
 }
 
 .solution {
   display: flex;
   flex-direction: column;
-  gap: $space-3;
-  color: $text;
-  font-size: $text-sm;
+  gap: $space-4;
 
   ul {
-    margin: $space-1 0 0;
     padding-left: $space-5;
   }
-}
-
-.pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: $space-3;
 }

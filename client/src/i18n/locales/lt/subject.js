@@ -1,4 +1,5 @@
 export default {
+  answerQuestions: 'Atsakyti į klausimus',
   loading: 'Įkeliamas dalykas…',
   notFoundTitle: 'Dalykas nerastas',
   notFoundText: 'Galbūt jis ištrintas arba nuoroda neteisinga.',
@@ -25,7 +26,6 @@ export default {
     learn: 'Mokymasis',
     practise: 'Praktika',
     track: 'Planas ir pažanga',
-    addFiles: 'Įkelkite failus ir sukurkite mokymosi rinkinį',
   },
   loadingNotes: 'Įkeliami jūsų konspektai…',
   notesFailed: 'Jūsų konspektų įkelti nepavyko',

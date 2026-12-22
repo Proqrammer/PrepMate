@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarClock } from 'lucide-react';
+import { CalendarClock, CalendarPlus } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Input } from '@/components/Input/Input';
 import { Callout } from '@/components/Callout/Callout';
@@ -7,6 +7,7 @@ import { Modal, ModalFooter } from '@/components/Modal/Modal';
 import { useToast } from '@/hooks/useToast';
 import { updateSubject } from '@/services/subjects.service';
 import { todayInputValue } from '@/utils/formatDate';
+import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/errors';
 import { readJSON, writeJSON } from '@/utils/storage';
 import { useT } from '@/i18n';
@@ -100,7 +101,7 @@ export function ExamDatePrompt({ subjects, onSaved, postpone = false }) {
   };
 
   return (
-    <section className={styles.prompt} aria-labelledby="exam-dates-title">
+    <section className={cx(styles.prompt, !postpone && styles.apart)} aria-labelledby="exam-dates-title">
       <span className={styles.icon} aria-hidden="true">
         <CalendarClock />
       </span>
@@ -111,7 +112,7 @@ export function ExamDatePrompt({ subjects, onSaved, postpone = false }) {
         <p className={styles.detail}>{t('examDates.text')}</p>
       </div>
       <div className={styles.actions}>
-        <Button variant="accent" onClick={() => setOpen(true)}>
+        <Button icon={CalendarPlus} onClick={() => setOpen(true)}>
           {t('examDates.enter')}
         </Button>
         {postpone && (

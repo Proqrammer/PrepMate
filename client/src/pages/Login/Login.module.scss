@@ -8,7 +8,14 @@
 
 // R3-B: "Forgot password?" under the password field.
 .forgot {
-  margin-top: calc(-1 * #{$space-3});
+  margin-top: -$space-3;
   font-size: $text-sm;
+  font-weight: $weight-semibold;
   text-align: right;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
 }

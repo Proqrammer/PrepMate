@@ -1,30 +1,36 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+$spine: 12px;
+$spine-wide: 20px;
+
 .page {
-  display: flex;
+  display: grid;
   flex: 1;
-  align-items: flex-start;
-  justify-content: center;
-  padding: $space-8 $space-4 $space-16;
-  background: radial-gradient(60rem 30rem at 50% -10%, color-mix(in srgb, #{$primary-500} 12%, transparent), transparent 70%);
+  align-content: center;
+  padding: $space-6 $space-4 $space-12;
 
   @include up(md) {
-    padding-top: $space-12;
+    padding-block: $space-12 $space-16;
   }
 }
 
-.frame {
+// Phones and tablets: a page with the spine of its notebook. From lg up: cover and page side by side.
+.book {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
+  margin-inline: auto;
   overflow: hidden;
-  @include surface($radius-xl);
+  border: 1px solid $border;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: linear-gradient(to right, $subject-cover $spine, $surface $spine);
   box-shadow: $shadow-lg;
 
   @include up(lg) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    max-width: 960px;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
+    max-width: 1000px;
+    background: $surface;
   }
 }
 
@@ -33,14 +39,15 @@
   flex-direction: column;
   justify-content: center;
   min-width: 0;
-  padding: $space-8 $space-5;
+  padding: $space-8 $space-5 $space-6 calc(#{$space-5} + #{$spine});
 
   @include up(sm) {
-    padding: $space-10 $space-8;
+    padding: $space-10 $space-8 $space-8 calc(#{$space-8} + #{$spine});
   }
 
   @include up(lg) {
-    padding: $space-12 $space-10;
+    min-height: 580px;
+    padding: $space-10 $space-12;
   }
 }
 
@@ -49,7 +56,11 @@
   flex-direction: column;
   gap: $space-2;
   margin-bottom: $space-6;
-  text-align: center;
+
+  @include down(lg) {
+    align-items: center;
+    text-align: center;
+  }
 }
 
 .title {
@@ -60,82 +71,111 @@
   color: $text-muted;
 }
 
+.result {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: $space-2;
+  border-radius: $radius-lg;
+  background: $primary-100;
+  color: $primary-700;
+
+  svg {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+.ok {
+  background: $success-100;
+  color: $success-700;
+}
+
+.bad {
+  background: $danger-100;
+  color: $danger-700;
+}
+
 .footer {
   margin-top: $space-6;
   padding-top: $space-5;
   border-top: 1px solid $border;
-  font-size: $text-sm;
   color: $text-muted;
-  text-align: center;
+
+  a {
+    font-weight: $weight-semibold;
+  }
+
+  @include down(lg) {
+    text-align: center;
+  }
 }
 
-.aside {
+.cover {
   display: none;
 
   @include up(lg) {
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: $space-8;
-    order: -1;
-    padding: $space-12 $space-10;
-    background: $ink-surface;
-    color: $text-on-dark-muted;
-    font-size: $text-sm;
-    line-height: $leading-relaxed;
+    gap: $space-10;
+    padding: $space-10 $space-10 $space-8 calc(#{$space-10} + #{$spine-wide});
+    background: linear-gradient(to right, rgb(0 0 0 / 0.26) $spine-wide, transparent $spine-wide) $subject-cover;
+    color: #fff;
   }
 }
 
-.asideTitle {
-  @include display-heading($text-2xl);
-  color: $text-on-dark;
-  text-wrap: balance;
+.coverTitle {
+  @include display-heading($text-3xl);
+  color: #fff;
+}
+
+.coverText {
+  margin-top: $space-3;
 }
 
 .points {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
-
   li {
     display: flex;
     gap: $space-4;
+    padding-block: $space-4;
+    border-top: 1px solid rgb(255 255 255 / 0.28);
+    font-size: $text-sm;
   }
-}
-
-.pointIcon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: $radius-md;
-  background: color-mix(in srgb, #{$text-on-dark} 10%, transparent);
-  color: $accent-300;
 
   svg {
-    width: 20px;
-    height: 20px;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    color: $accent-300;
   }
 }
 
 .pointTitle {
   font-size: $text-base;
-  font-weight: $weight-semibold;
-  color: $text-on-dark;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
 }
 
+// White paper label, as on every notebook.
 .private {
   display: flex;
   align-items: center;
+  align-self: flex-start;
   gap: $space-2;
-  padding-top: $space-5;
-  border-top: 1px solid color-mix(in srgb, #{$text-on-dark} 14%, transparent);
+  margin-top: auto;
+  padding: $space-2 $space-3;
+  border-radius: 4px;
+  background: #fff;
+  color: #17203f;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
 
   svg {
     flex-shrink: 0;
     width: 18px;
     height: 18px;
-    color: $on-dark-success;
+    color: #22603f;
   }
 }

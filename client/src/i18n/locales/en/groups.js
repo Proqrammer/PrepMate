@@ -19,7 +19,7 @@ export default {
   owner: 'Owner',
   sharedSets: { one: '{count} shared set', other: '{count} shared sets' },
   liveQuizzes: { one: '{count} live quiz', other: '{count} live quizzes' },
-  eyebrow: 'Study together',
+  aboutLeaderboard: 'See who practised most this week. Only members who switch it on are listed.',
   intro: 'Share practice questions, run live quizzes and keep each other going.',
   newGroup: 'New group',
   haveInvite: 'Have an invite code or link?',

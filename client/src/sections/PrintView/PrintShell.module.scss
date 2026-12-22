@@ -1,0 +1,153 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  min-height: 100vh;
+  background: $surface-sunken;
+
+  @media print {
+    min-height: 0;
+    background: #fff;
+  }
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-2;
+  padding: $space-2 $space-4 $space-4;
+  border-bottom: 1px solid $border;
+  background: $surface;
+
+  @include up(md) {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: $space-4;
+    min-height: $header-height;
+    padding: $space-2 $space-6;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.back {
+  justify-self: start;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  line-height: $leading-tight;
+  color: $ink-800;
+  text-align: center;
+  overflow-wrap: anywhere;
+
+  @include up(md) {
+    text-align: left;
+    @include truncate;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+
+  @include down(md) {
+    margin-top: $space-2;
+
+    > * {
+      flex: 1 1 160px;
+    }
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-4;
+  padding: $space-4 $space-4 $space-12;
+
+  @include up(md) {
+    gap: $space-6;
+    padding: $space-6 $space-6 $space-12;
+  }
+
+  @include up(lg) {
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  @include up(xl) {
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+
+  @media print {
+    display: block;
+    padding: 0;
+  }
+}
+
+.single {
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// Wide windows: one card beside the paper. Narrow windows: two cards, one above and one below it.
+.panel {
+  display: contents;
+
+  @include up(lg) {
+    position: sticky;
+    top: calc(#{$header-height} + #{$space-6});
+    display: block;
+    max-height: calc(100vh - #{$header-height} - #{$space-12});
+    overflow-y: auto;
+    @include surface;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
+  padding: $space-5;
+
+  @include down(lg) {
+    @include surface;
+  }
+}
+
+.choices {
+  order: 2;
+
+  @include up(lg) {
+    border-top: 1px solid $border;
+  }
+}
+
+.partTitle {
+  @include display-heading($text-lg);
+
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+.paper {
+  order: 1;
+  min-width: 0;
+}

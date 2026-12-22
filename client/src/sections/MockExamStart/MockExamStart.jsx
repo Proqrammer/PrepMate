@@ -1,20 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Play, Timer } from 'lucide-react';
+import { Play, SquareCheckBig, Timer } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { useToast } from '@/hooks/useToast';
 import { createMockExam } from '@/services/mockExams.service';
 import { getErrorCode, getErrorMessage } from '@/utils/errors';
+import { cx } from '@/utils/cx';
 import { percent } from '@/utils/mastery';
 import { t, useT } from '@/i18n';
 import styles from './MockExamStart.module.scss';
 
 const COUNT_OPTIONS = [5, 10, 15, 20].map((value) => ({ value, label: String(value) }));
 const MODE_OPTIONS = [
-  { value: 'practice', get label() { return t('setPractice.practice'); } },
-  { value: 'exam', get label() { return t('mock.start.examMode'); } },
+  { value: 'practice', get label() { return t('setPractice.practice'); }, get text() { return t('mock.start.practiceText'); }, icon: SquareCheckBig },
+  { value: 'exam', get label() { return t('mock.start.examMode'); }, get text() { return t('mock.start.examText'); }, icon: Timer },
 ];
 const FOCUS_OPTIONS = [
   { value: 'all', get label() { return t('common.allTopics'); } },
@@ -107,18 +108,23 @@ export function MockExamStart({ subjectId, topics, questionCount, mastery }) {
 
   return (
     <section className={styles.card} aria-labelledby="mock-start-title">
-      <div className={styles.head}>
-        <h2 id="mock-start-title" className={styles.title}>
-          {t('mock.start.title')}
-        </h2>
-        <p className={styles.text}>
-          {mode === 'exam'
-            ? t('mock.start.examText')
-            : t('mock.start.practiceText')}
-        </p>
-      </div>
+      <h3 id="mock-start-title" className={styles.title}>
+        {t('mock.start.title')}
+      </h3>
 
-      <SegmentedControl legend={t('mock.start.mode')} options={MODE_OPTIONS} value={mode} onChange={setMode} />
+      <fieldset className={styles.modes}>
+        <legend>{t('mock.start.mode')}</legend>
+        {MODE_OPTIONS.map(({ value, label, text, icon: Icon }) => (
+          <label key={value} className={cx(styles.mode, mode === value && styles.modeOn)}>
+            <input type="radio" name="mock-mode" value={value} checked={mode === value} onChange={() => setMode(value)} />
+            <Icon aria-hidden="true" />
+            <span className={styles.modeText}>
+              <strong>{label}</strong>
+              <span>{text}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
 
       <SegmentedControl legend={t('startRoom.questionCount')} options={COUNT_OPTIONS} value={count} onChange={setCount} />
       {questionCount > 0 && questionCount < count && (
@@ -128,7 +134,7 @@ export function MockExamStart({ subjectId, topics, questionCount, mastery }) {
       {mode === 'exam' && (
         <div className={styles.timeField}>
           <label htmlFor="mock-time-limit" className={styles.timeLabel}>
-            <Timer aria-hidden="true" /> {t('mock.start.timeLimit')}
+            {t('mock.start.timeLimit')}
           </label>
           <input
             id="mock-time-limit"

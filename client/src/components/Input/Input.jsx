@@ -1,4 +1,5 @@
 import { forwardRef, useId } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { cx } from '@/utils/cx';
 import styles from './Input.module.scss';
 
@@ -62,6 +63,7 @@ export const Input = forwardRef(function Input(
           <div className={styles.messages}>
             {error && (
               <p id={errorId} className={styles.error}>
+                <CircleAlert aria-hidden="true" />
                 {error}
               </p>
             )}

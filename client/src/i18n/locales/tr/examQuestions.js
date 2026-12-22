@@ -26,7 +26,7 @@ export default {
     uploadAndRead: 'Yükle ve soruları oku',
   },
   selfTestScore: 'Öz sınama {score}/10',
-  summary: '{questions} · notlarınızda iyi işlenen: {strong} · cevaplanan: {answered} · hazır: {ready}',
+  wellCovered: 'Notlarınızda iyi işlenen',
   outline: {
     slides: 'slayt {numbers}',
     slide: 'slayt {numbers}',

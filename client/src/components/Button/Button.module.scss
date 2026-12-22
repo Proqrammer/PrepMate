@@ -18,6 +18,13 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
+
+  // Long labels of other languages get a second line on small phones.
+  @include down(sm) {
+    white-space: normal;
+    text-wrap: balance;
+  }
+
   @include transition(background-color, border-color, color, box-shadow, transform);
 
   &:active:not(:disabled) {
@@ -60,19 +67,20 @@
 .sm {
   min-height: 36px;
   padding: $space-1 $space-3;
-  font-size: $text-sm;
   border-radius: $radius-sm;
-}
 
-.md {
-  font-size: $text-sm;
+  // Fingers need more than a mouse.
+  @include down(md) {
+    min-height: 44px;
+    padding-inline: 14px;
+    border-radius: $radius-md;
+  }
 }
 
 .lg {
   min-height: 52px;
   padding: $space-3 $space-6;
   font-size: $text-base;
-  border-radius: $radius-md;
 }
 
 .iconOnly {
@@ -81,6 +89,10 @@
 
   &.sm {
     width: 36px;
+
+    @include down(md) {
+      width: 44px;
+    }
   }
 
   &.lg {
@@ -91,7 +103,6 @@
 .primary {
   background: $btn-primary-bg;
   color: $btn-primary-fg;
-  box-shadow: $shadow-sm;
 
   &:hover:not(:disabled) {
     background: $btn-primary-hover;
@@ -102,7 +113,6 @@
 .accent {
   background: $accent-500;
   color: $on-accent;
-  box-shadow: $shadow-sm;
 
   &:hover:not(:disabled) {
     background: $accent-300;
@@ -113,12 +123,12 @@
 .secondary {
   background: $surface;
   color: $ink-800;
-  border-color: $border-strong;
+  border-color: color-mix(in srgb, #{$border-strong} 75%, #{$border});
 
   &:hover:not(:disabled) {
     background: $primary-50;
-    border-color: $primary-300;
-    color: $ink-800;
+    border-color: $primary-500;
+    color: $primary-700;
   }
 }
 
@@ -127,8 +137,24 @@
   color: $ink-700;
 
   &:hover:not(:disabled) {
-    background: $surface-sunken;
+    background: color-mix(in srgb, #{$ink-800} 8%, transparent);
     color: $ink-800;
+  }
+}
+
+// On a coloured or ink cover.
+.onDark {
+  background: rgb(255 255 255 / 0.12);
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.28);
+
+  &:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.22);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline-color: #fff;
   }
 }
 

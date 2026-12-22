@@ -1,4 +1,5 @@
 @use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
 
 .form {
   display: flex;
@@ -7,45 +8,53 @@
 }
 
 .note {
-  font-size: $text-xs;
-  color: $text-subtle;
-  text-align: center;
+  font-size: $text-sm;
+  line-height: $leading-snug;
+  color: $text-muted;
+
+  @include down(lg) {
+    text-align: center;
+  }
 }
 
 // R3-B: "I agree to the Terms of use and the Privacy Policy" checkbox.
 .terms {
   display: flex;
   flex-direction: column;
-  gap: $space-1;
+  gap: 2px;
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
 }
 
 .check {
   display: flex;
   align-items: flex-start;
   gap: $space-3;
-  font-size: $text-sm;
-  line-height: $leading-normal;
+  padding-block: $space-1;
+  font-weight: $weight-medium;
+  line-height: $leading-snug;
   color: $text;
   cursor: pointer;
 
   input {
     flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
-    accent-color: $primary-600;
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    accent-color: $btn-primary-bg;
   }
 }
 
 .termsHint {
-  padding-left: calc(18px + #{$space-3});
+  padding-left: calc(20px + #{$space-3});
   font-size: $text-xs;
-  color: $text-subtle;
+  color: $text-muted;
 }
 
 .termsError {
-  padding-left: calc(18px + #{$space-3});
+  padding-left: calc(20px + #{$space-3});
   font-size: $text-sm;
-  font-weight: $weight-medium;
+  font-weight: $weight-semibold;
   color: $danger-700;
 }

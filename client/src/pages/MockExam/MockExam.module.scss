@@ -1,14 +1,13 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// Quiet page without the menus of the app: only the way out stays.
 .page {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  background:
-    radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, #{$primary-500} 7%, transparent), transparent 70%),
-    $paper;
+  background: $paper;
 }
 
 .topbar {
@@ -22,25 +21,35 @@
   height: $header-height;
   padding-inline: $space-4;
   border-bottom: 1px solid $border;
-  background: color-mix(in srgb, #{$paper} 92%, transparent);
-  backdrop-filter: blur(8px);
+  background: $surface;
+
+  > :last-child {
+    justify-self: end;
+  }
+
+  @include up(sm) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
 
   @include up(md) {
-    padding-inline: $space-8;
+    padding-inline: $space-6;
   }
 }
 
 .brand {
   display: inline-flex;
+  justify-self: start;
   border-radius: $radius-sm;
   text-decoration: none;
 }
 
 .label {
   display: none;
+  color: $ink-800;
   font-size: $text-sm;
-  font-weight: $weight-semibold;
-  color: $text-muted;
+  font-weight: $weight-bold;
+  text-align: center;
 
   @include up(sm) {
     display: block;
@@ -48,9 +57,13 @@
 }
 
 .main {
-  @include container($container-narrow);
+  @include container(1080px);
   flex: 1;
-  padding-block: $space-8 $space-16;
+  padding-block: $space-5 $space-16;
+
+  @include up(md) {
+    padding-block: $space-8 $space-16;
+  }
 
   &:focus {
     outline: none;

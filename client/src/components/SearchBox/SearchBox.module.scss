@@ -16,64 +16,74 @@
 
 .icon {
   position: absolute;
-  left: $space-3;
+  left: 13px;
   width: 18px;
   height: 18px;
-  color: $text-subtle;
+  color: $text-muted;
   pointer-events: none;
 }
 
 .input {
   width: 100%;
-  min-height: 40px;
-  padding: $space-2 $space-8 $space-2 calc(#{$space-3} + 26px);
-  border: 1px solid $border-strong;
-  border-radius: $radius-pill;
-  background: $surface;
+  min-height: 42px;
+  padding: $space-2 $space-10 $space-2 42px;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  background: $surface-sunken;
   color: $text;
   font: inherit;
   font-size: $text-sm;
-  @include transition(border-color, box-shadow);
+  @include transition(border-color, box-shadow, background-color);
 
   &::placeholder {
     color: $text-subtle;
+    opacity: 1;
   }
 
   &::-webkit-search-cancel-button {
     display: none;
   }
 
+  &:hover {
+    border-color: $border-strong;
+  }
+
   &:focus {
     outline: none;
-    border-color: $primary-500;
-    box-shadow: 0 0 0 3px $primary-100;
+    border-color: $primary-600;
+    background: $surface;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #{$primary-500} 22%, transparent);
+  }
+
+  @include down(md) {
+    min-height: 46px;
   }
 }
 
 .clear {
   position: absolute;
-  right: $space-2;
+  right: 4px;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   border: 0;
-  border-radius: 50%;
+  border-radius: $radius-sm;
   background: none;
-  color: $text-subtle;
-  cursor: pointer;
+  color: $text-muted;
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
   }
 
   &:hover {
-    background: $surface-sunken;
+    background: $overlay-hover;
+    color: $ink-800;
   }
 
   &:focus-visible {
-    @include focus-ring;
+    @include focus-ring(-2px);
   }
 }
 
@@ -83,56 +93,62 @@
   left: 0;
   right: 0;
   z-index: 60;
-  min-width: min(420px, calc(100vw - 2 * #{$space-4}));
+  min-width: min(480px, calc(100vw - 2 * #{$space-4}));
   overflow: hidden;
   border: 1px solid $border;
   border-radius: $radius-lg;
-  background: $surface;
+  background: $surface-raised;
   box-shadow: $shadow-lg;
 }
 
 .status {
-  padding: $space-4;
+  padding: $space-6 $space-4;
   font-size: $text-sm;
+  text-align: center;
   color: $text-muted;
 }
 
 .list {
-  max-height: min(60vh, 460px);
   display: flex;
   flex-direction: column;
-  gap: $space-1;
+  max-height: min(60vh, 460px);
+  padding: 6px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  padding: $space-2;
 }
 
 .option {
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-  gap: $space-1;
-  padding: $space-3;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 1px $space-3;
+  padding: 10px $space-3;
   border-radius: $radius-md;
   color: $text;
   text-decoration: none;
+
+  > * {
+    grid-column: 2;
+  }
+
+  > .optionIcon {
+    grid-column: 1;
+    grid-row: 1;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    color: $primary-600;
+  }
 }
 
 .optionActive {
-  background: $primary-50;
-}
-
-.optionMeta {
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
-  color: $text-subtle;
-  @include truncate;
+  background: $primary-100;
 }
 
 .optionTitle {
   font-size: $text-sm;
   font-weight: $weight-semibold;
+  line-height: $leading-snug;
   color: $ink-800;
   @include line-clamp(2);
 }
@@ -143,19 +159,35 @@
   @include line-clamp(2);
 }
 
+.optionMeta {
+  font-size: $text-xs;
+  color: $text-subtle;
+  @include truncate;
+}
+
 .all {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
   width: 100%;
-  padding: $space-3 $space-4;
+  min-height: 46px;
+  padding: $space-2 $space-4;
   border: 0;
   border-top: 1px solid $border;
-  background: $paper;
+  background: transparent;
   color: $primary-700;
   font: inherit;
   font-size: $text-sm;
   font-weight: $weight-semibold;
-  text-align: center;
-  cursor: pointer;
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+  }
 
   &:hover {
     background: $primary-50;

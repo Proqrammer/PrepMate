@@ -1,0 +1,68 @@
+# Putting PrepMate online
+
+One container runs everything: the API and the web app at one address. It needs no graphics card. Off in this
+version: natural voices (the browser's own voice reads instead), Ollama (translation, chat, simple explanations),
+lecture recordings and the extra search model.
+
+**The Dockerfile has not been built yet**: Docker was not installed where it was written. Expect a first test run.
+
+## Decide first
+
+| Decision | Why |
+|---|---|
+| Host | Must run a Docker container all the time, with a persistent disk. 2 GB of memory; with 1 GB set `OCR_ENABLED=false` (no text from scanned files). Paid. |
+| Domain | HTTPS is required, the login does not work without it. The domain is a yearly cost, the certificate usually comes with the host. |
+| Region | Keep the server and the database in the EU, and write the place into `DATA_LOCATION`. |
+| Database | The free Atlas cluster is small and has no backups of its own. A paid one has them. |
+| Email | An SMTP account. Without it nobody can confirm an address or reset a password. |
+| Legal | A lawyer should read the privacy policy and the terms before strangers sign up. |
+
+## Variables
+
+Set them at the host, never in a file of the repository. `server/.env.example` explains each one.
+
+- Required: `MONGODB_URI`, `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (new ones, 32 characters or more, not those of your
+  PC), `CLIENT_URL` (the public address, with `https://`), `ADMIN_EMAILS`, `OPERATOR_NAME`, `OPERATOR_EMAIL`, `DATA_LOCATION`
+- Email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`
+- Optional: `MONGODB_DB_NAME` (another database on the same cluster), `PORT`, `OCR_ENABLED`, `DAILY_GENERATION_LIMIT`, `BACKUP_ENABLED`
+- Already in the image: `NODE_ENV`, `SERVE_CLIENT`, `AI_PROVIDER`, `AI_MODE` and the folders in `/data`
+
+## Steps
+
+1. **Database.** Make a new Atlas database user with a long password for the server only. Under Network Access allow the
+   fixed outgoing IP address of the host. If the host has none, the only choice is `0.0.0.0/0`: then the password alone
+   protects the data, so prefer a host with a fixed address. Use a new database, not the one with your own courses.
+2. **Build and try it:**
+   ```bash
+   docker build -t prepmate .
+   docker run --rm -p 5000:5000 -v prepmate-data:/data --env-file <file outside the repository> prepmate
+   ```
+   `http://localhost:5000/api/v1/health` answers `{"status":"ok"}`. Login needs the real HTTPS address.
+3. **Host.** Deploy the image, mount a persistent disk at `/data` (writable for user 1000) and set the variables. Health check
+   path: `/api/v1/health`. Exactly **one** instance: the request limits, the job queue and blocked accounts are kept in memory,
+   so a second one would not know about them. Turn automatic scaling off.
+4. **Proxy.** The app trusts one proxy in front of it. With two (for example a CDN and the host's own) the request
+   limits see the wrong address; `trust proxy` in `server/src/app.js` must then be changed.
+5. **Email.** Add the SPF and DKIM records of the SMTP provider to the domain. Then test sign-up, confirmation and
+   "forgot password" with an outside address.
+6. **Check.** Sign up, upload a file, answer a question, share a list and open it signed out, stop sharing, delete the test account.
+
+## Backups
+
+The app writes one compressed backup of all accounts a day to `/data/backups` and keeps 14. They are on the same disk
+as the app, so copy them somewhere else regularly (encrypted: they hold personal data) or use a cluster with its own backups.
+
+**Restore drill, before the launch and then every few months**, on your PC with the development database:
+
+1. Stop `npm run local`. Put a backup file into `server/uploads/dev/backups` without renaming it.
+2. Run `npm run dev`. It uses the database `prepmate_dev`, not your real one. Sign up with an address from `ADMIN_EMAILS`.
+3. Account, data tab: restore the backup. Sign in with an account from the backup and look at a course.
+4. Delete the database `prepmate_dev` and the file: they hold real people's data.
+
+A restore also brings back shared links that were stopped after the backup was made. Stop them again.
+
+## Licences
+
+- **OmniVoice** (Turkish, Azerbaijani, Lithuanian voices): the weights are CC-BY-NC. They must not be used in a public service.
+- **Supertonic**: OpenRAIL-M, which has rules on use that must be passed on to users. Read them before turning it on.
+- Neither is in the image. Do not copy the voices folder of your PC to the server.

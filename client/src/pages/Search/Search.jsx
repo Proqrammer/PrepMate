@@ -1,22 +1,21 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, ChevronDown, ChevronUp, ClipboardList, ListChecks, Search as SearchIcon, SearchX } from 'lucide-react';
-import { Badge } from '@/components/Badge/Badge';
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, ClipboardList, ListChecks, Search as SearchIcon, SearchX } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Highlight } from '@/components/Highlight/Highlight';
+import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { Select } from '@/components/Select/Select';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { useFetch } from '@/hooks/useAsync';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { useSubjectColour, useSubjects } from '@/hooks/useSubjects';
 import { SEARCH_TYPE_LABELS, searchContent, searchResultLink } from '@/services/search.service';
-import { listSubjects } from '@/services/subjects.service';
 import { formatNumber, useT } from '@/i18n';
 import styles from './Search.module.scss';
 
 const TYPE_ICONS = { topic: BookOpen, question: ListChecks, exam_question: ClipboardList };
-const TYPE_TONES = { topic: 'primary', question: 'neutral', exam_question: 'accent' };
 const MIN_CHARS = 2;
 const FIRST_RESULTS = 4;
 
@@ -28,11 +27,10 @@ export default function Search() {
   const subjectId = params.get('subject') ?? '';
   useDocumentTitle(q ? t('search.docTitle', { query: q }) : t('header.search'));
 
-  const subjectsFetcher = useCallback((signal) => listSubjects({ signal }), []);
-  const subjects = useFetch(subjectsFetcher);
+  const subjects = useSubjects();
   const subjectOptions = useMemo(
-    () => [{ value: '', label: t('search.allSubjects') }, ...(subjects.data ?? []).map((s) => ({ value: s.id, label: s.name }))],
-    [subjects.data, t],
+    () => [{ value: '', label: t('search.allSubjects') }, ...(subjects?.data ?? []).map((s) => ({ value: s.id, label: s.name }))],
+    [subjects?.data, t],
   );
 
   const fetcher = useCallback((signal) => searchContent(q, { subjectId: subjectId || undefined, limit: 50, signal }), [q, subjectId]);
@@ -48,20 +46,15 @@ export default function Search() {
       return next;
     });
 
+  const found = q.length >= MIN_CHARS && data?.total > 0;
   let content;
   if (q.length < MIN_CHARS) {
-    content = (
-      <EmptyState
-        icon={SearchIcon}
-        title={t('search.introTitle')}
-        description={t('search.introText')}
-      />
-    );
+    content = <EmptyState icon={SearchIcon} title={t('search.introTitle')} description={t('search.introText')} />;
   } else if (loading && !data) {
     content = <PageLoader label={t('search.searching')} />;
   } else if (error && !data) {
     content = <ErrorState title={t('search.failed')} error={error} onRetry={reload} />;
-  } else if (!data?.total) {
+  } else if (!found) {
     content = (
       <EmptyState
         icon={SearchX}
@@ -72,32 +65,60 @@ export default function Search() {
     );
   } else {
     content = (
-      <>
-        <p className={styles.count} aria-live="polite">
-          {t(data.total >= 50 ? 'search.summaryLimited' : 'search.summary', { count: data.total, query: data.query })}
-        </p>
-        {data.groups.map((group) => (
-          <SubjectResults key={`${group.subject.id}-${data.query}`} group={group} />
-        ))}
-      </>
+      <div className={styles.layout}>
+        {data.groups.length > 1 && (
+          <nav className={styles.jump} aria-label={t('search.results')}>
+            <ul role="list">
+              {data.groups.map(({ subject, results }) => (
+                <JumpLink key={subject.id} subject={subject} count={results.length} />
+              ))}
+            </ul>
+          </nav>
+        )}
+        <div className={styles.groups}>
+          {data.groups.map((group) => (
+            <SubjectResults key={`${group.subject.id}-${data.query}`} group={group} />
+          ))}
+        </div>
+      </div>
     );
   }
 
   return (
     <div className={styles.page}>
-      <header className={styles.header}>
-        <h1 className={styles.title}>{t('header.search')}</h1>
-        <SearchForm
-          key={q}
-          initial={q}
-          subjectId={subjectId}
-          subjectOptions={subjectOptions}
-          onSearch={(value) => update({ q: value })}
-          onSubject={(value) => update({ subject: value })}
-        />
-      </header>
+      <PageHeader
+        title={t('header.search')}
+        description={
+          <span aria-live="polite">{found && t(data.total >= 50 ? 'search.summaryLimited' : 'search.summary', { count: data.total, query: data.query })}</span>
+        }
+      />
+      <SearchForm
+        key={q}
+        initial={q}
+        subjectId={subjectId}
+        subjectOptions={subjectOptions}
+        onSearch={(value) => update({ q: value })}
+        onSubject={(value) => update({ subject: value })}
+      />
       {content}
     </div>
+  );
+}
+
+/** One line of the contents list: jumps to the matches of a subject. */
+function JumpLink({ subject, count }) {
+  const t = useT();
+  return (
+    <li data-subject={useSubjectColour(subject.id)}>
+      <a href={`#group-${subject.id}`}>
+        <span className={styles.book} aria-hidden="true" />
+        <span className={styles.jumpName}>{subject.name}</span>
+        <span className={styles.jumpCount}>
+          <span aria-hidden="true">{formatNumber(count)}</span>
+          <span className="visually-hidden">{t('search.matches', { count })}</span>
+        </span>
+      </a>
+    </li>
   );
 }
 
@@ -109,45 +130,45 @@ function SubjectResults({ group }) {
   const titleId = `group-${subject.id}`;
   const listId = `results-${subject.id}`;
   return (
-    <section className={styles.group} aria-labelledby={titleId}>
-      <h2 id={titleId} className={styles.groupTitle}>
-        <Link to={`/subjects/${subject.id}`}>{subject.name}</Link>
+    <section id={titleId} className={styles.group} aria-labelledby={`${titleId}-title`} data-subject={useSubjectColour(subject.id)}>
+      <header className={styles.cover}>
+        <h2 id={`${titleId}-title`} className={styles.groupTitle}>
+          <Link to={`/subjects/${subject.id}`}>
+            {subject.name} <ArrowRight aria-hidden="true" />
+          </Link>
+        </h2>
         <span className={styles.groupCount}>{t('search.matches', { count: results.length })}</span>
-      </h2>
+      </header>
       <ul id={listId} className={styles.results} role="list">
         {(expanded ? results : results.slice(0, FIRST_RESULTS)).map((result) => {
           const Icon = TYPE_ICONS[result.type];
           return (
             <li key={`${result.type}-${result.id}`}>
               <Link to={searchResultLink(result)} className={styles.result}>
-                <Badge tone={TYPE_TONES[result.type]} icon={Icon}>
-                  {SEARCH_TYPE_LABELS[result.type]}
-                </Badge>
-                <span className={styles.resultTitle}>
-                  <Highlight text={result.title} ranges={result.titleHighlights} />
+                <span className={styles.typeIcon} aria-hidden="true">
+                  <Icon />
                 </span>
-                {result.snippet && (
-                  <span className={styles.snippet}>
-                    <Highlight text={result.snippet} ranges={result.snippetHighlights} />
+                <span className={styles.resultText}>
+                  <span className={styles.type}>{SEARCH_TYPE_LABELS[result.type]}</span>
+                  <span className={styles.resultTitle}>
+                    <Highlight text={result.title} ranges={result.titleHighlights} />
                   </span>
-                )}
+                  {result.snippet && (
+                    <span className={styles.snippet}>
+                      <Highlight text={result.snippet} ranges={result.snippetHighlights} />
+                    </span>
+                  )}
+                </span>
               </Link>
             </li>
           );
         })}
       </ul>
       {results.length > FIRST_RESULTS && (
-        <Button
-          variant="secondary"
-          size="sm"
-          className={styles.more}
-          icon={expanded ? ChevronUp : ChevronDown}
-          aria-expanded={expanded}
-          aria-controls={listId}
-          onClick={() => setExpanded((open) => !open)}
-        >
+        <button type="button" className={styles.more} aria-expanded={expanded} aria-controls={listId} onClick={() => setExpanded((open) => !open)}>
           {expanded ? t('flashcards.showLess') : `${t('examQuestions.showAll')} (${formatNumber(results.length)})`}
-        </Button>
+          {expanded ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+        </button>
       )}
     </section>
   );

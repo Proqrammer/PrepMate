@@ -27,7 +27,7 @@ export function spokenDelay(label) {
 
 /** Short interval for the grade buttons: "10m", "1d" as sent by the API → "10 dəq", "1 d." … */
 export function shortDelay(label) {
-  const match = /^(<?)([\\d.]+)(mo|m|h|d|y)$/.exec(label ?? '');
+  const match = /^(<?)([\d.]+)(mo|m|h|d|y)$/.exec(label ?? '');
   if (!match) return label ?? '';
   return `${match[1]}${t(`flashcards.interval.${match[3]}`, { count: Number(match[2]) })}`;
 }

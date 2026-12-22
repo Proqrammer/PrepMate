@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { BookOpen, CalendarCheck, CalendarDays, Layers, ListChecks, Sparkles, Target, Timer, Upload } from 'lucide-react';
+import { BookOpen, CalendarCheck, CalendarDays, Layers, ListChecks, Target, Timer, Upload } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
@@ -23,7 +23,7 @@ export function NextSteps({ recommendations, onAction }) {
   return (
     <section className={styles.card} aria-labelledby={titleId}>
       <h2 id={titleId} className={styles.title}>
-        <Sparkles aria-hidden="true" /> {t('progress.whatNext')}
+        {t('progress.whatNext')}
       </h2>
       <ol className={styles.list} role="list">
         {recommendations.map((rec, index) => {

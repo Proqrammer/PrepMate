@@ -21,7 +21,7 @@ export function DueCardsBanner() {
   return (
     <section className={styles.banner} aria-labelledby="due-cards-title">
       <span className={styles.icon} aria-hidden="true">
-        <Layers />
+        {totals.total || <Layers />}
       </span>
       <div className={styles.text}>
         <h2 id="due-cards-title" className={styles.title}>
@@ -34,7 +34,7 @@ export function DueCardsBanner() {
         </p>
       </div>
       {totals.total > 0 && (
-        <Button to="/review" variant="accent" icon={Play}>
+        <Button to="/review" icon={Play}>
           {t('review.start')}
         </Button>
       )}

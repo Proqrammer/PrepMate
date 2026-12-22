@@ -4,12 +4,17 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: $space-5;
-  max-width: 760px;
+  gap: $space-6;
+  width: 100%;
+  max-width: 800px;
   margin-inline: auto;
 }
 
 .head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
   text-align: center;
 
   h2 {
@@ -20,40 +25,84 @@
     margin-top: $space-1;
     color: $text-muted;
   }
-}
 
-.small {
-  font-size: $text-sm;
-  color: $text-muted;
-  text-align: center;
-
-  svg {
-    width: 16px;
-    height: 16px;
-    vertical-align: -3px;
+  @include up(md) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-6;
+    text-align: start;
   }
 }
 
-.examples ul {
+.clear {
+  flex-shrink: 0;
+}
+
+.small {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: flex-start;
   gap: $space-2;
-  margin-top: $space-2;
+  font-size: $text-sm;
+  color: $text-muted;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+  }
+}
+
+// ---- First questions to try ------------------------------------------------------------------------
+
+.examples {
+  @include surface;
+  padding: $space-4 $space-5 $space-2;
+
+  h3 {
+    padding-bottom: $space-2;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    color: $text-muted;
+  }
+
+  li {
+    border-top: 1px solid $border;
+  }
 
   button {
-    padding: $space-2 $space-4;
-    border: 1px solid $border-strong;
-    border-radius: $radius-lg;
-    background: $surface;
-    color: $text;
-    font-size: $text-sm;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-4;
+    width: 100%;
+    min-height: 52px;
+    padding: $space-2 0;
+    border: 0;
+    border-radius: $radius-sm;
+    background: none;
+    color: $ink-800;
+    font-weight: $weight-semibold;
+    line-height: $leading-snug;
     text-align: start;
-    @include transition(border-color, background-color);
+    @include transition(color);
+
+    svg {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      color: $text-muted;
+      @include transition(transform, color);
+    }
 
     &:hover {
-      border-color: $primary-500;
-      background: $primary-50;
+      color: $primary-600;
+
+      svg {
+        color: $primary-600;
+        transform: translateX(3px);
+      }
     }
 
     &:focus-visible {
@@ -62,16 +111,18 @@
   }
 }
 
+// ---- The conversation ------------------------------------------------------------------------------
+
 .turns {
   display: flex;
   flex-direction: column;
-  gap: $space-6;
+  gap: $space-8;
 
   &:empty {
     display: none;
   }
 
-  li {
+  > li {
     min-width: 0;
   }
 }
@@ -80,46 +131,47 @@
   width: fit-content;
   max-width: 88%;
   margin-inline-start: auto;
-  padding: $space-3 $space-4;
+  padding: $space-3 $space-5;
   border-radius: $radius-lg $radius-lg $radius-sm $radius-lg;
   background: $primary-100;
   color: $ink-800;
+  font-weight: $weight-medium;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .answer {
+  @include surface;
   display: flex;
   flex-direction: column;
-  gap: $space-4;
-  margin-top: $space-3;
-  padding: $space-5;
-  @include surface;
+  gap: $space-5;
+  margin-top: $space-4;
+  padding: $space-5 $space-6;
   overflow-wrap: anywhere;
+
+  @include down(sm) {
+    padding: $space-4;
+  }
 }
 
 .sources {
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
   padding-top: $space-4;
   border-top: 1px solid $border;
 
-  h4 {
+  h3 {
+    margin-bottom: $space-3;
     font-size: $text-sm;
-    font-weight: $weight-semibold;
+    font-weight: $weight-bold;
   }
 
   ul {
     display: flex;
     flex-direction: column;
-    gap: $space-3;
+    gap: $space-4;
   }
 
   blockquote {
     margin: $space-1 0 0;
-    padding-inline-start: $space-3;
-    border-inline-start: 3px solid $accent-300;
     font-size: $text-sm;
     color: $text-muted;
   }
@@ -128,16 +180,44 @@
 .file {
   font-size: $text-sm;
   font-weight: $weight-semibold;
+  color: $ink-800;
 }
 
-.form {
-  display: flex;
-  align-items: flex-end;
-  gap: $space-3;
+// ---- The question field ----------------------------------------------------------------------------
 
-  > :first-child {
-    flex: 1;
-    min-width: 0;
+.form {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4;
+}
+
+// With a long conversation the field stays at hand (not on low or narrow screens: it would cover the text).
+.formStays {
+  @media (min-width: 768px) and (min-height: 720px) {
+    position: sticky;
+    bottom: calc(var(--pm-bottom) + #{$space-4});
+    z-index: 4;
+    box-shadow: $shadow-lg;
+  }
+}
+
+.form .field {
+  min-height: 76px;
+}
+
+.formBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-3 $space-4;
+
+  > button {
+    flex: 0 0 auto;
+    min-width: 120px;
+    min-height: 48px;
   }
 
   @include down(sm) {
@@ -146,6 +226,17 @@
   }
 }
 
-.clear {
-  align-self: center;
+.language {
+  flex: 1 1 320px;
+  max-width: 520px;
+
+  @include down(sm) {
+    flex: none; // the bar is a column here
+  }
+
+  legend {
+    font-size: $text-xs;
+    margin-bottom: $space-1;
+    color: $text-muted;
+  }
 }

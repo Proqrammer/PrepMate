@@ -14,9 +14,9 @@
   h2,
   h3,
   h4 {
-    margin-top: 1.6em;
+    margin-top: 1.7em;
     font-family: $font-display;
-    font-weight: 600;
+    font-weight: $weight-bold;
     color: $ink-800;
     line-height: $leading-snug;
   }
@@ -30,11 +30,16 @@
   }
 
   h3 {
-    font-size: 1.12em;
+    font-size: 1.15em;
   }
 
   h4 {
     font-size: 1em;
+  }
+
+  // A title belongs to the text under it.
+  :is(h1, h2, h3, h4) + * {
+    margin-top: 0.5em;
   }
 
   > :first-child {
@@ -46,12 +51,21 @@
     padding-left: 1.4em;
   }
 
+  // Always dots, also when the text stands inside another list (answers of the chat).
+  ul {
+    list-style-type: disc;
+  }
+
+  li ul {
+    list-style-type: circle;
+  }
+
   li + li {
     margin-top: 0.35em;
   }
 
   li::marker {
-    color: $accent-600;
+    color: $subject-ink;
   }
 
   strong {
@@ -61,9 +75,8 @@
 
   blockquote {
     padding: $space-3 $space-4;
-    border-left: 3px solid $accent-500;
-    background: $accent-50;
-    border-radius: 0 $radius-sm $radius-sm 0;
+    border-radius: $radius-md;
+    background: $surface-sunken;
     color: $text;
   }
 
@@ -104,7 +117,7 @@
   td {
     padding: $space-2 $space-3;
     border: 1px solid $border;
-    text-align: left;
+    text-align: start;
     vertical-align: top;
   }
 
@@ -116,6 +129,7 @@
 
 .tableWrap {
   overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .sm {
@@ -126,16 +140,21 @@
   font-size: $text-base;
 }
 
+// Long reading: 65 to 72 characters in a line at most.
 .lg {
-  font-size: $text-md;
+  max-width: 41rem;
+  font-size: $text-base;
+
+  @include up(md) {
+    font-size: $text-md;
+  }
 }
 
 // Paragraphs the AI marks as "not in your materials".
 .outsideNote {
   padding: $space-3 $space-4;
-  border: 1px dashed $warning-200;
-  border-left: 3px solid $warning-500;
-  border-radius: 0 $radius-sm $radius-sm 0;
+  border: 1px solid $warning-200;
+  border-radius: $radius-md;
   background: $warning-100;
 
   > strong:first-child {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CircleAlert, CircleCheck, File, FileText, Presentation, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
+import { AudioLines, CircleAlert, CircleCheck, File, FileText, Presentation, ScanText, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
 import { FileDropzone } from '@/components/FileDropzone/FileDropzone';
 import { Button } from '@/components/Button/Button';
 import { Badge } from '@/components/Badge/Badge';
@@ -13,12 +13,11 @@ import { formatDateTime } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
 import { MaterialRoleToggle } from '@/sections/ExamQuestions/MaterialRoleToggle';
 import { MaterialOcrStatus } from '@/sections/OcrStatus/MaterialOcrStatus';
-import { ScanText } from 'lucide-react';
 import { t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
 import styles from './MaterialsPanel.module.scss';
 
-const KIND_ICONS = { pdf: FileText, docx: FileText, pptx: Presentation, text: File };
+const KIND_ICONS = { pdf: FileText, docx: FileText, pptx: Presentation, text: File, audio: AudioLines };
 const KIND_LABELS = { get pdf() { return t('materials.kinds.pdf'); }, get docx() { return t('materials.kinds.word'); }, get pptx() { return t('materials.kinds.powerpoint'); }, get text() { return t('materials.kinds.text'); }, get audio() { return t('materials.kinds.audio'); } };
 
 function materialMeta(material) {
@@ -106,6 +105,7 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
         onFiles={handleFiles}
         accept={MATERIAL_ACCEPT_ATTRIBUTE}
         disabled={uploading}
+        compact={materials.length > 0 || staged.length > 0}
         hint={`${t('materials.formats', { size: MAX_FILE_SIZE_MB, count: MAX_FILES_PER_UPLOAD })}. ${t('materials.audioFormats', { size: MAX_AUDIO_SIZE_MB })}`}
       />
 
@@ -169,10 +169,6 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
         </Callout>
       )}
 
-      <p className={styles.privacy}>
-        <ShieldCheck aria-hidden="true" />
-        {t('footer.privacyNote')}
-      </p>
 
       {materials.length > 0 ? (
         <ul className={styles.list} role="list" aria-label={t('materials.uploaded')}>
@@ -218,6 +214,11 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
       ) : (
         !staged.length && <p className={styles.emptyList}>{t('materials.empty')}</p>
       )}
+
+      <p className={styles.privacy}>
+        <ShieldCheck aria-hidden="true" />
+        {t('footer.privacyNote')}
+      </p>
 
       <ConfirmDialog
         open={Boolean(toDelete)}

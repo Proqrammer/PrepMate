@@ -6,7 +6,6 @@ export default {
   invalidTitle: 'Bu davet bağlantısı çalışmıyor',
   invalidText: 'Yanlış yazılmış, iptal edilmiş veya süresi dolmuş olabilir. Grup sahibinden yeni bir bağlantı isteyin.',
   goToGroups: 'Gruplarınıza gidin',
-  eyebrow: 'Davet',
   meta: 'Üyeler: {count} / {limit} · oluşturan: {name}',
   visibleTitle: 'Üyeler neleri görebilir',
   visibleText: 'Üyeler adınızı, paylaşmayı seçtiğiniz alıştırma sorularını, yarışma puanlarını ve yalnızca siz izin verirseniz haftalık alıştırma sayılarınızı görür. Materyalleriniz, notlarınız, vurgularınız ve e-posta adresiniz asla paylaşılmaz.',

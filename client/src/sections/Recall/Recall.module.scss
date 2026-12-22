@@ -1,0 +1,777 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+@use './tick' as *;
+
+// One exam sheet: a head in the colour of the subject, a white page with a red margin line and ruled lines.
+// Everything the student writes or knows is blue ($primary-600); red is only for a gap or a problem.
+
+$line: 40px;
+$margin: 76px;
+
+// The page around the sheet. From about 1060 px of room the score stands next to the sheet.
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  container-type: inline-size;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+  align-items: start;
+
+  @container (min-width: 1060px) {
+    grid-template-columns: minmax(0, 1fr) 304px;
+  }
+}
+
+.wide {
+  @container (min-width: 1060px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sheet {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-sm;
+  container-type: inline-size;
+}
+
+// ---- Head -----------------------------------------------------------------
+
+.band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3 $space-6;
+  padding: $space-4 $space-5;
+  background: $subject-cover;
+  color: rgb(255 255 255 / 0.92);
+  font-size: $text-sm;
+  text-align: center;
+
+  @include up(sm) {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-inline: $space-6;
+    text-align: left;
+  }
+}
+
+.bandText {
+  min-width: 0;
+}
+
+.bandName {
+  color: #fff;
+  font-size: $text-base;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+  overflow-wrap: anywhere;
+}
+
+// Side by side where there is room, never broken in the middle of a sentence.
+.bandLine {
+  display: inline-block;
+  margin-inline: 0 $space-3;
+
+  @include down(sm) {
+    display: block;
+    margin: 0;
+  }
+}
+
+.dayBoxes {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: $space-2;
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 2px solid rgb(255 255 255 / 0.5);
+    border-radius: $radius-sm;
+    color: #fff;
+    font-size: $text-base;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .dayNow {
+    border-color: #fff;
+    background: #fff;
+    color: #17203f;
+  }
+
+  .dayDone {
+    border-color: $accent-300;
+    background: $accent-300;
+    color: $on-accent;
+  }
+}
+
+.bandState {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-1 $space-3;
+  border-radius: $radius-sm;
+  background: $surface;
+  color: $text;
+  font-weight: $weight-semibold;
+}
+
+// ---- Page -----------------------------------------------------------------
+
+.paper {
+  --inset: #{$space-5};
+  position: relative;
+  padding: $space-6 $space-5;
+
+  @include up(sm) {
+    --inset: #{$space-6};
+    padding: $space-8 $space-6;
+  }
+}
+
+// With a number: it stands in the margin, left of the red line.
+.numbered {
+  @include up(sm) {
+    padding-left: calc(#{$margin} + #{$space-5});
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      left: $margin;
+      z-index: 1;
+      width: 2px;
+      background: color-mix(in srgb, #{$danger-500} 34%, transparent);
+      pointer-events: none;
+    }
+  }
+}
+
+.number {
+  display: none;
+
+  @include up(sm) {
+    position: absolute;
+    top: calc(#{$space-8} - 4px);
+    left: 0;
+    display: block;
+    width: $margin;
+    color: $subject-ink;
+    font-size: $text-3xl;
+    font-weight: $weight-bold;
+    line-height: 1.1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.question {
+  @include display-heading(clamp(1.5rem, 1.2rem + 1.2vw, #{$text-2xl}));
+  max-width: 30em;
+  overflow-wrap: anywhere;
+
+  &:focus {
+    outline: none; // gets the focus from code only, to be read aloud
+  }
+}
+
+.questionSmall {
+  font-size: $text-xl;
+}
+
+.parts {
+  display: grid;
+  gap: $space-2;
+  max-width: 68ch;
+  margin-top: $space-4;
+  padding-left: $space-5;
+
+  li::marker {
+    color: $subject-ink;
+  }
+}
+
+.soft {
+  color: $text-muted;
+}
+
+.problem {
+  color: $danger-700;
+  font-weight: $weight-semibold;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+
+  @include down(sm) {
+    > * {
+      width: 100%;
+    }
+  }
+}
+
+// ---- Answer ---------------------------------------------------------------
+
+.answer {
+  display: grid;
+  gap: $space-5;
+  margin-top: $space-8;
+}
+
+.answerLabel {
+  margin-bottom: -$space-3;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
+// The lines run from the margin line to the right edge of the sheet, and scroll with the text.
+.lines {
+  display: block;
+  width: calc(100% + var(--inset) * 2);
+  min-height: $line * 7 + 1px;
+  max-height: 70vh;
+  margin-inline: calc(var(--inset) * -1);
+  padding: 0 var(--inset);
+  border: 0;
+  border-top: 1px solid $primary-200;
+  border-radius: 0;
+  resize: vertical;
+  field-sizing: content;
+  background: linear-gradient(to top, $primary-200 1px, transparent 1px) 0 0 / 100% $line local;
+  color: $primary-600;
+  font-size: $text-md;
+  font-weight: $weight-medium;
+  line-height: $line;
+
+  &::placeholder {
+    color: $text-subtle;
+    font-weight: $weight-regular;
+    opacity: 1;
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-top-color: $primary-500;
+    background-color: color-mix(in srgb, #{$primary-50} 55%, transparent);
+    box-shadow: inset 0 0 0 2px $focus-ring-color;
+  }
+}
+
+.numbered .lines {
+  @include up(sm) {
+    width: calc(100% + #{$space-5} + var(--inset));
+    margin-left: -$space-5;
+    padding-left: $space-5;
+  }
+}
+
+// ---- Score of the course --------------------------------------------------
+
+.marks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5 $space-8;
+  padding: $space-6 $space-5;
+  text-align: center;
+  @include surface;
+
+  @include up(md) {
+    grid-template-columns: 190px minmax(0, 1fr);
+    padding: $space-6;
+    text-align: left;
+  }
+
+  @container (min-width: 1060px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.scoreNumber {
+  color: $primary-600;
+  font-size: $text-4xl;
+  font-weight: $weight-bold;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    color: $text-subtle;
+    font-size: $text-2xl;
+  }
+}
+
+.scoreText {
+  margin-top: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
+
+  a,
+  .cell {
+    position: relative;
+    display: block;
+    border-radius: $radius-sm;
+    text-decoration: none;
+
+    // Fingers need 44 px, the eye does not.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+    }
+  }
+
+  a:hover .box {
+    border-color: $text;
+  }
+}
+
+.box,
+.sample {
+  display: grid;
+  place-items: center;
+  border: 2px solid $border-strong;
+  border-radius: $radius-sm;
+  background: $surface;
+}
+
+.box {
+  width: 36px;
+  height: 36px;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.sample {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.full {
+  border-color: $primary-600;
+  background: $primary-600;
+  color: $on-solid;
+}
+
+.half {
+  border-color: $primary-600;
+  background: linear-gradient(to top, $primary-300 50%, $surface 50%);
+  color: $ink-900;
+}
+
+// Partly: less than a complete answer once.
+.part {
+  background: linear-gradient(to top, $primary-300 26%, $surface 26%);
+}
+
+.gap {
+  border-style: dashed;
+  border-color: $danger-500;
+  color: $danger-700;
+}
+
+.current {
+  outline: 3px solid $accent-500;
+  outline-offset: 2px;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-1 $space-5;
+  margin-top: $space-4;
+  color: $text-muted;
+  font-size: $text-xs;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  strong {
+    color: $ink-800;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.marksFoot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3 $space-5;
+  padding-top: $space-5;
+  border-top: 1px solid $border;
+
+  @include up(md) {
+    flex-direction: row;
+    grid-column: 1 / -1;
+  }
+
+  @container (min-width: 1060px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.noDate {
+  display: flex;
+  gap: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  svg {
+    display: none;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+
+    @include up(md) {
+      display: block;
+    }
+  }
+}
+
+// A long list: small boxes to look at; the questions are opened from the list.
+.dense {
+  gap: 6px;
+
+  .cell::after {
+    content: none;
+  }
+
+  .box {
+    width: 14px;
+    height: 14px;
+    border-width: 1.5px;
+    border-radius: 4px;
+  }
+
+  .current {
+    outline-width: 2px;
+    outline-offset: 1px;
+  }
+}
+
+// ---- Compare --------------------------------------------------------------
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-8;
+  margin-top: $space-6;
+
+  @container (min-width: 780px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+
+.blockTitle {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin-bottom: $space-3;
+  font-size: $text-lg;
+
+  svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: $subject-ink;
+  }
+}
+
+// The student's own words stay on ruled paper, in blue.
+.mine {
+  $row: 34px;
+  padding-inline: $space-1;
+  border-top: 1px solid $primary-200;
+  background: linear-gradient(to top, $primary-200 1px, transparent 1px) 0 0 / 100% $row;
+  color: $primary-600;
+  font-weight: $weight-medium;
+  line-height: $row;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.blank {
+  padding: $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+  color: $text-muted;
+}
+
+.hint {
+  margin-bottom: $space-3;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.unsure {
+  margin-bottom: $space-3;
+  padding: $space-2 $space-3;
+  border-radius: $radius-sm;
+  background: $warning-100;
+  color: $warning-700;
+  font-size: $text-sm;
+}
+
+.ideas {
+  li {
+    padding-inline: $space-3;
+    margin-inline: -$space-3;
+    border-bottom: 1px solid $border;
+    @include transition(background-color);
+
+    &:first-child {
+      border-top: 1px solid $border;
+    }
+
+    &:has(:checked) {
+      background: $primary-50;
+    }
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: $space-3;
+    align-items: start;
+    min-height: 44px;
+    padding: $space-3 0;
+    cursor: pointer;
+
+    &:has(input:disabled) {
+      cursor: default;
+    }
+  }
+
+  input {
+    @include tick-box(26px);
+  }
+}
+
+.source {
+  display: block;
+  padding: 0 0 $space-3 calc(26px + #{$space-3});
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+}
+
+button.source {
+  min-height: 44px;
+  margin: -$space-2 0 0 calc(26px + #{$space-3});
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $primary-600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+
+  &:hover {
+    color: $primary-700;
+  }
+}
+
+// ---- Verdict --------------------------------------------------------------
+
+.verdict {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-4 $space-5;
+  padding: $space-5;
+  border-top: 1px solid $border;
+  background: $surface-raised;
+  text-align: center;
+
+  // The mark stays in view while the ideas are ticked.
+  @include up(md) {
+    position: sticky;
+    bottom: var(--pm-bottom, 0);
+    flex-flow: row wrap;
+    padding: $space-4 $space-6;
+    text-align: left;
+  }
+}
+
+.mark {
+  color: $primary-600;
+  font-size: $text-4xl;
+  font-weight: $weight-bold;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+
+  span {
+    color: $text-subtle;
+    font-size: $text-2xl;
+  }
+}
+
+.verdictText {
+  flex: 1 1 220px;
+  min-width: 0;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.verdictTitle {
+  color: $ink-800;
+  font-size: $text-base;
+  font-weight: $weight-bold;
+}
+
+.ticks {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  max-width: 260px;
+  margin: $space-2 auto 0;
+
+  span {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: $border;
+    @include transition(background-color);
+  }
+
+  .tickOn {
+    background: $primary-600;
+  }
+
+  @include up(md) {
+    margin-inline: 0;
+  }
+}
+
+.verdictActions {
+  display: flex;
+  flex-flow: row-reverse wrap;
+  justify-content: center;
+  gap: $space-2;
+
+  .problem {
+    flex-basis: 100%;
+  }
+
+  @include up(md) {
+    flex-direction: row;
+    justify-content: flex-end;
+    max-width: 60%;
+  }
+
+  @include down(sm) {
+    width: 100%;
+
+    > * {
+      width: 100%;
+    }
+  }
+}
+
+// ---- Gap ------------------------------------------------------------------
+
+.gapNotice {
+  display: grid;
+  gap: $space-5;
+  max-width: 68ch;
+  margin-top: $space-6;
+}
+
+.gapHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: $space-4;
+  padding: $space-4;
+  border-radius: $radius-md;
+  background: $danger-100;
+
+  svg {
+    width: 28px;
+    height: 28px;
+    color: $danger-700;
+  }
+}
+
+.gapTitle {
+  color: $danger-700;
+  font-weight: $weight-bold;
+}
+
+.copied {
+  display: grid;
+  gap: $space-2;
+  padding: $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+}
+
+// ---- Around the sheet -----------------------------------------------------
+
+.switcher {
+  width: min(340px, 100%);
+
+  @include down(md) {
+    width: min(420px, calc(100vw - #{$space-8}));
+  }
+}
+
+.lost {
+  display: grid;
+  justify-items: center;
+  gap: $space-4;
+
+  > :first-child {
+    width: 100%;
+  }
+}

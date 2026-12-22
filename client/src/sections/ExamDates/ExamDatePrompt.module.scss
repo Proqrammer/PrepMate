@@ -1,54 +1,64 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// A quiet question, not a warning: a white card with a calendar page. The yellow button of the screen is another one.
 .prompt {
-  display: flex;
-  align-items: center;
-  gap: $space-3 $space-4;
-  margin-bottom: $space-6;
-  padding: $space-4 $space-5;
-  border: 1px solid $primary-200;
-  border-radius: $radius-lg;
-  background: $primary-50;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: $space-4;
+  padding: $space-5;
+  @include surface;
 
-  @include down(md) {
-    flex-direction: column;
-    text-align: center;
+  @include up(md) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: $space-5;
+    padding: $space-4 $space-6;
   }
+}
+
+// Above the study plan.
+.apart {
+  margin-bottom: $space-6;
 }
 
 .icon {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: $radius-md;
-  background: $ink-surface;
-  color: $accent-300;
+  background: $primary-100;
+  color: $primary-600;
 
   svg {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
   }
 }
 
 .text {
-  flex: 1;
   min-width: 0;
+  text-align: center;
+
+  @include up(md) {
+    text-align: left;
+  }
 }
 
 .title {
-  font-family: $font-display;
   font-size: $text-md;
-  font-weight: 600;
-  color: $ink-800;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
   overflow-wrap: anywhere;
 }
 
 .detail {
-  font-size: $text-sm;
+  margin-top: 2px;
   color: $text-muted;
+  font-size: $text-sm;
 }
 
 .actions {

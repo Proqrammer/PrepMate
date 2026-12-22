@@ -1,4 +1,5 @@
 export default {
+  dailyQuestions: 'Günün soruları',
   questions: 'Sorular',
   loggedOut: 'Çıkış yaptınız.',
   home: 'PrepMate ana sayfası',

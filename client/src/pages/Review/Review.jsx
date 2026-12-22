@@ -18,7 +18,9 @@ export default function Review() {
         <Link to="/dashboard" className={styles.brand} aria-label={t('header.home')}>
           <Logo />
         </Link>
-        <p className={styles.label}>{t('review.eyebrow')}</p>
+        <p className={styles.label} aria-hidden="true">
+          {t('review.eyebrow')}
+        </p>
         <Button to="/dashboard" variant="ghost" size="sm" icon={X}>
           {t('common.exit')}
         </Button>

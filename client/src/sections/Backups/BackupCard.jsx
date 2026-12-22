@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DatabaseBackup, RotateCcw } from 'lucide-react';
+import { DatabaseBackup, HardDrive, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
@@ -10,7 +10,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { formatBytes } from '@/utils/files';
 import { formatDateTime } from '@/utils/formatDate';
 import { useT } from '@/i18n';
-import card from '@/sections/AccountSettings/AccountSettings.module.scss';
+import { SettingBlock, SettingsCard } from '@/sections/AccountSettings/SettingsCard';
 import styles from './BackupCard.module.scss';
 
 /** Account → Your data, for the administrator of this computer: daily backups and going back to one. */
@@ -57,27 +57,34 @@ export function BackupCard() {
   };
 
   return (
-    <section className={card.card} aria-labelledby="backups-title">
-      <div className={card.cardHead}>
-        <h2 id="backups-title" className={card.cardTitle}>
-          {t('backups.title')}
-        </h2>
-        <p className={card.cardText}>{t('backups.intro')}</p>
-      </div>
-      {error && <Callout tone="danger">{error}</Callout>}
-      {!data && !error && <Spinner />}
+    <SettingsCard
+      titleId="backups-title"
+      icon={DatabaseBackup}
+      title={t('backups.title')}
+      text={t('backups.intro')}
+      action={
+        data && (
+          <Button icon={DatabaseBackup} onClick={save} loading={saving}>
+            {t('backups.now')}
+          </Button>
+        )
+      }
+    >
+      {(error || !data) && <SettingBlock>{error ? <Callout tone="danger">{error}</Callout> : <Spinner />}</SettingBlock>}
       {data && (
         <>
-          <p className={styles.folder}>
-            {t('backups.folder')} <code>{data.folder}</code>
-          </p>
+          <SettingBlock className={styles.folder}>
+            <HardDrive aria-hidden="true" />
+            <span>
+              {t('backups.folder')} <code>{data.folder}</code>
+            </span>
+          </SettingBlock>
           {data.backups.length ? (
             <ul className={styles.list} role="list">
               {data.backups.map((backup) => (
                 <li key={backup.name}>
-                  <span>
-                    <strong>{formatDateTime(backup.createdAt)}</strong> <span className={styles.size}>{formatBytes(backup.size)}</span>
-                  </span>
+                  <strong>{formatDateTime(backup.createdAt)}</strong>
+                  <span className={styles.size}>{formatBytes(backup.size)}</span>
                   <Button variant="ghost" size="sm" icon={RotateCcw} onClick={() => setChosen(backup)} aria-label={t('backups.restoreOf', { date: formatDateTime(backup.createdAt) })}>
                     {t('backups.restore')}
                   </Button>
@@ -85,13 +92,8 @@ export function BackupCard() {
               ))}
             </ul>
           ) : (
-            <p className={card.cardText}>{t('backups.empty')}</p>
+            <SettingBlock className={styles.none}>{t('backups.empty')}</SettingBlock>
           )}
-          <div className={card.actions}>
-            <Button icon={DatabaseBackup} onClick={save} loading={saving}>
-              {t('backups.now')}
-            </Button>
-          </div>
         </>
       )}
       <ConfirmDialog
@@ -103,6 +105,6 @@ export function BackupCard() {
         onConfirm={restore}
         onCancel={() => setChosen(null)}
       />
-    </section>
+    </SettingsCard>
   );
 }

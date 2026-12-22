@@ -1,68 +1,109 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// Phones: a sheet that comes from the bottom, in reach of the thumb. From sm up: a window in the middle.
+// The title stays on top and the buttons at the bottom while the content between them scrolls.
+$pad: $space-5;
+$pad-wide: $space-6;
+
 .dialog {
-  width: calc(100% - #{$space-4} * 2);
-  max-height: calc(100dvh - #{$space-8});
-  margin: auto;
+  width: 100%;
+  max-width: 100%;
+  max-height: calc(100dvh - #{$space-10});
+  margin: auto 0 0;
   padding: 0;
+  overflow: hidden;
   border: 1px solid $border;
-  border-radius: $radius-lg;
+  border-width: 1px 0 0;
+  border-radius: $radius-lg $radius-lg 0 0;
   background: $surface-raised;
   color: $text;
   box-shadow: $shadow-lg;
 
   &[open] {
-    animation: modal-in $duration-slow $ease-out;
+    display: flex;
+    animation: sheet-in $duration-slow $ease-out;
+  }
+
+  &::backdrop {
+    animation: backdrop-in $duration-base $ease-out;
+  }
+
+  @include up(sm) {
+    width: calc(100% - #{$space-4} * 2);
+    max-height: min(calc(100dvh - #{$space-12}), 860px);
+    margin: auto;
+    border-width: 1px;
+    border-radius: $radius-lg;
+
+    &[open] {
+      animation-name: modal-in;
+    }
   }
 }
 
-.sm {
-  max-width: 440px;
-}
+@include up(sm) {
+  .sm {
+    max-width: 460px;
+  }
 
-.md {
-  max-width: 560px;
-}
+  .md {
+    max-width: 580px;
+  }
 
-.lg {
-  max-width: 720px;
-}
+  .lg {
+    max-width: 760px;
+  }
 
-.xl {
-  max-width: 1120px;
+  .xl {
+    max-width: 1120px;
+    max-height: calc(100dvh - #{$space-8});
+  }
 }
 
 .inner {
+  // Not centred, also when it is opened from a centred part of a page.
+  text-align: left;
   display: flex;
   flex-direction: column;
-  padding: $space-5;
-
-  @include up(md) {
-    padding: $space-6 $space-8 $space-8;
-  }
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
 }
 
 .header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
+  flex-shrink: 0;
   gap: $space-4;
-  margin-bottom: $space-5;
+  padding: $space-4 $space-3 $space-4 $pad;
+  border-bottom: 1px solid $border;
+
+  @include up(sm) {
+    padding-left: $pad-wide;
+  }
 }
 
 .headings {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
+  gap: $space-1;
   min-width: 0;
+  padding-top: 6px;
 }
 
 .title {
-  @include display-heading($text-xl);
+  @include display-heading($text-lg);
+  overflow-wrap: anywhere;
+
+  @include up(sm) {
+    font-size: $text-xl;
+  }
 }
 
 .description {
+  max-width: 60ch;
   font-size: $text-sm;
   color: $text-muted;
 }
@@ -71,9 +112,8 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  margin: -$space-2 (-$space-2) 0 0;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: $radius-md;
   background: transparent;
@@ -89,36 +129,82 @@
     background: $surface-sunken;
     color: $ink-800;
   }
+
+  &:disabled {
+    opacity: 0.4;
+  }
 }
 
 .body {
   display: flex;
   flex-direction: column;
+  flex: 1;
   gap: $space-4;
+  min-height: 0;
+  padding: $space-5 $pad calc(#{$space-6} + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+
+  // The row of buttons brings its own space at the bottom.
+  &:has(.footer) {
+    padding-bottom: 0;
+  }
+
+  // Flex children keep their height, the body scrolls.
+  > * {
+    flex-shrink: 0;
+  }
+
+  @include up(sm) {
+    padding-inline: $pad-wide;
+  }
 }
 
 .footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
   display: flex;
-  flex-wrap: wrap-reverse;
-  justify-content: flex-end;
-  gap: $space-3;
-  margin-top: $space-4;
+  flex-direction: column-reverse;
+  gap: $space-2;
+  margin: $space-2 (-$pad) 0;
+  padding: $space-3 $pad calc(#{$space-3} + env(safe-area-inset-bottom));
+  border-top: 1px solid $border;
+  background: $surface-raised;
 
-  @include down(sm) {
-    > * {
-      flex: 1 1 100%;
-    }
+  @include up(sm) {
+    flex-flow: row wrap;
+    justify-content: flex-end;
+    gap: $space-3;
+    margin-inline: -$pad-wide;
+    padding: $space-4 $pad-wide;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
   }
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(10px) scale(0.985);
   }
+}
 
-  to {
-    opacity: 1;
-    transform: none;
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open],
+  .dialog::backdrop {
+    animation: none;
   }
 }

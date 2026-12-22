@@ -54,7 +54,10 @@ export function MasteryChart({ topics, summary, onOpenTopic }) {
                   onClick={() => onOpenTopic?.(topic.topicId)}
                   title={topic.lastPracticedAt ? t('mastery.lastPractised', { date: formatDateTime(topic.lastPracticedAt) }) : undefined}
                 >
-                  <span className={styles.topicTitle}>{topic.title}</span>
+                  <span className={styles.topicTitle}>
+                    {topic.title}
+                    <span className={styles.details}>{details}</span>
+                  </span>
                   <span className={cx(styles.level, styles[level.tone])}>
                     <level.icon aria-hidden="true" />
                     {level.label}
@@ -65,7 +68,6 @@ export function MasteryChart({ topics, summary, onOpenTopic }) {
                       style={{ width: `${Math.round(value * 100)}%` }}
                     />
                   </span>
-                  <span className={styles.details}>{details}</span>
                   <ChevronRight className={styles.chevron} aria-hidden="true" />
                   <span className="visually-hidden">{t('mastery.openNotes')}</span>
                 </button>

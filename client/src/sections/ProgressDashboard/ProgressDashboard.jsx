@@ -9,10 +9,8 @@ import styles from './ProgressDashboard.module.scss';
 export function ProgressDashboard({ progress, onAction, onOpenTopic }) {
   return (
     <div className={styles.layout}>
-      <div className={styles.top}>
-        <ReadinessCard progress={progress} />
-        <NextSteps recommendations={progress.recommendations} onAction={onAction} />
-      </div>
+      <ReadinessCard progress={progress} />
+      <NextSteps recommendations={progress.recommendations} onAction={onAction} />
       <div className={styles.charts}>
         <ScoreTrendChart points={progress.mocks.points} direction={progress.mocks.direction} />
         <ActivityHeatmap activity={progress.activity} />

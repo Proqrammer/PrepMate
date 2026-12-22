@@ -141,6 +141,10 @@ const nextWaiting = () => {
 let seq = 0;
 const acquire = ({ priority = 0, maxWaitMs = Infinity, signal } = {}) =>
   new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? Object.assign(new Error('aborted'), { name: 'AbortError' }));
+      return;
+    }
     if (slots.active < env.OLLAMA_CONCURRENCY && !slots.waiting.length) {
       slots.active += 1;
       resolve();
@@ -183,6 +187,7 @@ export async function withSlot(fn, { priority = 0, maxWaitMs = Infinity, signal 
 
 /** For tests and the status page: how busy the local AI is. */
 export const queueState = () => ({ active: slots.active, waiting: slots.waiting.length });
+export const hasHighPriorityWaiting = () => slots.waiting.some((w) => w.priority > 0);
 
 // ---------------------------------------------------------------------------
 // Chat (JSON output)

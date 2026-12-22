@@ -1,11 +1,8 @@
 import { Link } from 'react-router-dom';
-import { BookOpen, FileText, ListChecks } from 'lucide-react';
-import { Badge } from '@/components/Badge/Badge';
+import { FileText } from 'lucide-react';
 import { KIND_LABELS, notesLink } from './examQuestionUtils';
 import { useT } from '@/i18n';
 import styles from './ExamQuestions.module.scss';
-
-const KIND_TONES = { definition: 'primary', explanation: 'neutral', example: 'teal', list: 'accent' };
 
 /** Key terms, ordered answer points with their sources, and links to the matched notes. */
 export function AnswerOutline({ subjectId, question }) {
@@ -20,9 +17,9 @@ export function AnswerOutline({ subjectId, question }) {
     <div className={styles.outline}>
       {keyTerms.length > 0 && (
         <section aria-label={t('common.keyTerms')}>
-          <h4 className={styles.outlineTitle}>
-            <BookOpen aria-hidden="true" /> {t('common.keyTerms')}
-          </h4>
+          <h5 className={styles.outlineTitle}>
+            {t('common.keyTerms')}
+          </h5>
           <dl className={styles.terms}>
             {keyTerms.map(({ term, definition }) => (
               <div key={term} className={styles.term}>
@@ -35,29 +32,29 @@ export function AnswerOutline({ subjectId, question }) {
       )}
       {points.length > 0 && (
         <section aria-label={leadsOnly ? t('examQuestions.outline.closest') : t('examQuestions.outline.points')}>
-          <h4 className={styles.outlineTitle}>
-            <ListChecks aria-hidden="true" /> {leadsOnly ? t('examQuestions.outline.closestTitle') : t('examQuestions.outline.pointsTitle')}
-          </h4>
+          <h5 className={styles.outlineTitle}>
+            {leadsOnly ? t('examQuestions.outline.closestTitle') : t('examQuestions.outline.pointsTitle')}
+          </h5>
           <ol className={styles.points}>
             {points.map((point, index) => (
               <li key={`${index}-${point.text}`} className={styles.point}>
-                <Badge size="sm" tone={KIND_TONES[point.kind] ?? 'neutral'}>
-                  {KIND_LABELS[point.kind] ?? point.kind}
-                </Badge>
                 <p>{point.text}</p>
-                {point.source && (
-                  <p className={styles.pointSource}>
-                    <FileText aria-hidden="true" /> {point.source}
-                  </p>
-                )}
+                <p className={styles.pointSource}>
+                  <strong>{KIND_LABELS[point.kind] ?? point.kind}</strong>
+                  {point.source && (
+                    <span>
+                      <FileText aria-hidden="true" /> {point.source}
+                    </span>
+                  )}
+                </p>
               </li>
             ))}
           </ol>
         </section>
       )}
       {sources.length > 0 && (
-        <p className={styles.sources}>
-          <span className={styles.sourcesLabel}>{t('examQuestions.outline.readMore')}</span>{' '}
+        <p className={styles.readMore}>
+          <span className={styles.readMoreLabel}>{t('examQuestions.outline.readMore')}</span>{' '}
           {sources.map((source, index) => (
             <span key={`${source.material}-${source.topic}-${index}`}>
               {index > 0 && ' · '}

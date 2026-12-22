@@ -1,47 +1,51 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// The one big number of the page, and what it is made of.
 .card {
-  display: flex;
-  flex-direction: column;
-  gap: $space-6;
-  padding: $space-6;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6 $space-8;
+  align-items: center;
+  padding: $space-6 $space-5;
   @include surface;
+
+  @include up(md) {
+    padding: $space-6;
+  }
+
+  @container (min-width: 820px) {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
+  }
 }
 
 .head {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   gap: $space-5;
-}
+  text-align: center;
 
-.headText {
-  display: flex;
-  flex: 1 1 200px;
-  flex-direction: column;
-  gap: $space-1;
-}
-
-.title {
-  @include eyebrow;
-}
-
-.score {
-  font-family: $font-display;
-  font-size: $text-lg;
-  color: $text-muted;
-
-  strong {
-    font-size: $text-3xl;
-    font-weight: 600;
-    color: $ink-800;
+  @include up(sm) {
+    flex-direction: row;
+    text-align: left;
   }
 }
 
+.headText {
+  display: grid;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.title {
+  @include display-heading($text-xl);
+}
+
 .pace {
-  font-weight: $weight-semibold;
   color: $ink-800;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
 }
 
 .pace-ready,
@@ -58,30 +62,37 @@
 }
 
 .small {
-  font-size: $text-sm;
   color: $text-muted;
+  font-size: $text-sm;
 }
 
 .exam {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: $space-2;
-  margin-top: $space-1;
-  font-size: $text-sm;
   color: $text-muted;
+  font-size: $text-sm;
 
   svg {
-    width: 16px;
-    height: 16px;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+
+  @include up(sm) {
+    justify-content: flex-start;
   }
 }
 
 // ---- Ring ----
 .ring {
   position: relative;
-  flex-shrink: 0;
   display: grid;
+  flex-shrink: 0;
   place-items: center;
+  width: 172px;
+  height: 172px;
 
   svg {
     width: 100%;
@@ -89,40 +100,37 @@
   }
 }
 
-.ring-lg {
-  width: 128px;
-  height: 128px;
-}
-
-.ring-sm {
-  width: 64px;
-  height: 64px;
-
-  .value {
-    font-size: $text-lg;
-  }
-}
-
 .track {
   fill: none;
-  stroke: $surface-sunken;
-  stroke-width: 10;
+  stroke: color-mix(in srgb, #{$border} 70%, #{$surface});
+  stroke-width: 9;
 }
 
 .fill {
   fill: none;
   stroke: var(--ring-color);
-  stroke-width: 10;
+  stroke-width: 9;
   stroke-linecap: round;
 }
 
 .value {
   position: absolute;
-  font-family: $font-display;
-  font-size: $text-3xl;
-  font-weight: 600;
+  display: grid;
+  justify-items: center;
   color: $ink-800;
+  font-size: $text-5xl;
+  font-weight: $weight-bold;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+
+  span {
+    color: $text-muted;
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
 }
 
 .success {
@@ -137,60 +145,73 @@
   --ring-color: #{$danger-500};
 }
 
-// ---- Components ----
-.components {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
+// ---- Parts of the number ----
+.card .components {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: $space-5 $space-6;
   margin: 0;
-  padding: 0;
+  padding: $space-5 0 0;
+  border-top: 1px solid $border;
   list-style: none;
-}
 
-.component {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
+  @container (min-width: 820px) {
+    padding: 0 0 0 $space-8;
+    border-top: 0;
+    border-left: 1px solid $border;
+  }
 }
 
 .componentHead {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: $space-3;
-  font-size: $text-sm;
 }
 
 .componentLabel {
+  font-size: $text-sm;
   font-weight: $weight-semibold;
 }
 
 .componentValue {
-  font-variant-numeric: tabular-nums;
   color: $ink-800;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .bar {
   overflow: hidden;
   height: 8px;
-  border-radius: $radius-pill;
-  background: $surface-sunken;
+  margin-block: $space-2;
+  border-radius: 4px;
+  background: color-mix(in srgb, #{$border} 70%, #{$surface});
 
   span {
     display: block;
     height: 100%;
-    border-radius: $radius-pill;
-    background: $primary-500;
+    border-radius: 4px;
+    background: $primary-600;
   }
 }
 
 .componentDetail {
+  color: $text-muted;
   font-size: $text-xs;
-  color: $text-subtle;
 }
 
 .excluded {
   .componentValue,
   .componentLabel {
-    color: $text-subtle;
+    color: $text-muted;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+  }
+
+  .bar {
+    background: none;
+    box-shadow: inset 0 0 0 1px $border-strong;
   }
 }

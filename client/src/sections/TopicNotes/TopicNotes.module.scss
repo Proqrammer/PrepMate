@@ -1,47 +1,103 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// The page measures its own column, not the window: the side menu changes the width it gets.
 .layout {
-  display: grid;
-  gap: $space-6;
+  container: notes / inline-size;
+}
 
-  @include up(lg) {
-    grid-template-columns: 280px minmax(0, 1fr);
-    gap: $space-10;
+@mixin wide {
+  @container notes (min-width: 800px) {
+    @content;
+  }
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-4;
+
+  @include wide {
+    grid-template-columns: minmax(230px, 1fr) minmax(0, 760px);
+    gap: $space-6;
     align-items: start;
   }
 }
 
+// ---- Topic list ----------------------------------------------------------------------------------
+
 .sidebar {
-  @include up(lg) {
+  min-width: 0;
+
+  @include wide {
     position: sticky;
     top: calc(#{$header-height} + #{$space-6});
-    max-height: calc(100vh - #{$header-height} - #{$space-12});
-    overflow-y: auto;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.picker {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: $space-2;
+
+  > button {
+    min-height: 56px;
+  }
+
+  @include wide {
+    display: none;
   }
 }
 
 .toggle {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  min-height: 48px;
-  padding: $space-3 $space-4;
+  gap: $space-3;
+  min-width: 0;
+  padding: $space-2 $space-4;
   border: 1px solid $border-strong;
   border-radius: $radius-md;
   background: $surface;
-  font-weight: $weight-semibold;
   color: $ink-800;
+  text-align: center;
+  @include transition(border-color, background-color);
+  @include focus-visible;
 
-  @include up(lg) {
-    display: none;
+  &:hover {
+    border-color: $primary-300;
+    background: $primary-50;
   }
 }
 
+.toggleText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: $leading-snug;
+}
+
+.toggleCount {
+  font-size: $text-xs;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}
+
+.toggleTitle {
+  @include truncate;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
 .chevron {
+  flex-shrink: 0;
   width: 18px;
   height: 18px;
+  color: $text-muted;
   @include transition(transform);
 }
 
@@ -50,26 +106,47 @@
 }
 
 .listWrap {
+  @include surface;
   display: none;
   flex-direction: column;
   gap: $space-2;
   margin-top: $space-2;
-  padding: $space-2;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $surface;
+  padding: $space-3;
 
-  @include up(lg) {
+  @include wide {
     display: flex;
+    max-height: calc(100dvh - #{$header-height} - #{$space-12});
     margin-top: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: $border-strong transparent;
   }
 }
 
 .listOpen {
   display: flex;
+}
+
+.listHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-1 $space-2;
+  min-height: 36px;
+  padding-inline-start: $space-2;
+}
+
+.listTitle {
+  font-weight: $weight-bold;
+  color: $ink-800;
+}
+
+.reorderHint {
+  padding-inline: $space-2;
+  font-size: $text-xs;
+  color: $text-muted;
 }
 
 .list {
@@ -80,24 +157,89 @@
   list-style: none;
 }
 
-.sidebarTools {
+.topicButton {
   display: flex;
-  flex-wrap: wrap;
-  gap: $space-1;
-  padding-bottom: $space-2;
-  border-bottom: 1px solid $border;
+  align-items: flex-start;
+  gap: $space-3;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px $space-2;
+  border: 0;
+  border-radius: $radius-md;
+  background: transparent;
+  text-align: start;
+  font-size: $text-sm;
+  color: $text;
+  @include transition(background-color, color);
+  @include focus-visible(-2px);
+
+  &:hover {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+
+  @include up(lg) {
+    min-height: 38px;
+    padding-block: $space-2;
+  }
 }
 
-.reorderHint {
-  font-size: $text-xs;
+.topicActive,
+.topicActive:hover {
+  background: $mark;
+  color: $mark-text;
+  font-weight: $weight-semibold;
+}
+
+.topicNumber {
+  flex-shrink: 0;
+  width: 22px;
   color: $text-muted;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+
+  .topicActive & {
+    color: inherit;
+  }
+}
+
+.topicName {
+  flex: 1;
+  min-width: 0;
+  line-height: $leading-snug;
+}
+
+.editedDot,
+.missingMark {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: 2px;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .topicActive & {
+    color: inherit;
+  }
+}
+
+.editedDot {
+  color: $teal-700;
+}
+
+.missingMark {
+  color: $warning-700;
 }
 
 .reorderItem {
   display: flex;
   align-items: center;
   gap: $space-2;
-  padding: $space-1 $space-1 $space-1 $space-2;
+  padding: $space-1;
   border: 1px solid $border;
   border-radius: $radius-md;
   background: $surface;
@@ -113,6 +255,10 @@
     border-color: $primary-500;
     box-shadow: inset 0 2px 0 $primary-500;
   }
+
+  .topicNumber {
+    width: auto;
+  }
 }
 
 .grip {
@@ -127,90 +273,7 @@
   flex-shrink: 0;
 }
 
-.editedDot {
-  display: inline-flex;
-  flex-shrink: 0;
-  padding-top: 2px;
-  color: $teal-700;
-
-  svg {
-    width: 14px;
-    height: 14px;
-  }
-}
-
-.topicActive .editedDot {
-  color: $on-dark-success;
-}
-
-.eyebrowRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2;
-}
-
-.editButton {
-  margin-left: auto;
-
-  @media print {
-    display: none;
-  }
-}
-
-.topicButton {
-  display: flex;
-  align-items: flex-start;
-  gap: $space-3;
-  width: 100%;
-  padding: $space-2 $space-3;
-  border: 0;
-  border-radius: $radius-md;
-  background: transparent;
-  text-align: left;
-  font-size: $text-sm;
-  color: $text-muted;
-  @include transition(background-color, color);
-
-  &:hover {
-    background: $surface-sunken;
-    color: $ink-800;
-  }
-}
-
-.topicActive {
-  background: $ink-surface;
-  color: $text-on-dark;
-
-  &:hover {
-    background: $ink-surface-hover;
-    color: $text-on-dark;
-  }
-
-  .topicNumber {
-    background: $accent-500;
-    color: $on-accent;
-  }
-}
-
-.topicNumber {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: $surface-sunken;
-  font-size: $text-xs;
-  font-weight: $weight-bold;
-  font-variant-numeric: tabular-nums;
-}
-
-.topicName {
-  flex: 1;
-  padding-top: 1px;
-  line-height: $leading-snug;
-}
+// ---- The sheet with the notes --------------------------------------------------------------------
 
 .content {
   min-width: 0;
@@ -221,27 +284,142 @@
   display: flex;
   flex-direction: column;
   gap: $space-6;
-  max-width: 76ch;
+}
+
+.sheet {
+  @include surface;
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  padding: $space-6;
+
+  // Phones: the paper goes from edge to edge, the text gets the room.
+  @include down(sm) {
+    margin-inline: -$space-4;
+    padding: $space-6 $space-4;
+    border-inline: 0;
+    border-radius: 0;
+  }
+
+  @include wide {
+    padding: $space-8 $space-10 $space-10;
+  }
+
+  @media print {
+    border: 0;
+    box-shadow: none;
+  }
 }
 
 .articleHead {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
+  align-items: center;
+  gap: $space-3;
+  text-align: center;
+
+  @include up(md) {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: $space-4;
+    text-align: start;
+  }
 }
 
-.eyebrow {
-  @include eyebrow;
+.bigNumber {
+  display: none;
+
+  @include up(md) {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-width: 48px;
+    height: 48px;
+    padding-inline: $space-2;
+    border-radius: $radius-md;
+    background: $subject-cover;
+    color: #fff;
+    font-size: $text-xl;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.headText {
+  min-width: 0;
 }
 
 .articleTitle {
-  @include display-heading(clamp(1.5rem, 3.5vw, #{$text-2xl}));
+  @include display-heading(clamp(1.625rem, 1.3rem + 1.4vw, #{$text-2xl}));
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1 $space-3;
+
+  > * {
+    margin-top: $space-1;
+  }
+
+  // The picker above says it already.
+  > .position {
+    display: none;
+
+    @include wide {
+      display: inline;
+    }
+  }
+  font-size: $text-sm;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2 $space-4;
+  padding-block: $space-3;
+  border-block: 1px solid $border;
+
+  @include up(md) {
+    justify-content: space-between;
+  }
+
+  // The player is on: it becomes a part of the sheet itself, so it can stay in view to the end.
+  &:has(> section) {
+    display: contents;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.toolActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-1;
 }
 
 .summary {
   font-size: $text-md;
-  line-height: $leading-relaxed;
+  line-height: $leading-normal;
   color: $text-muted;
+
+  @include up(md) {
+    font-size: $text-lg;
+  }
 }
 
 .block {
@@ -256,39 +434,57 @@
   display: flex;
   align-items: center;
   gap: $space-2;
-  font-size: $text-md;
-  font-weight: $weight-semibold;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
 
   svg {
-    width: 18px;
-    height: 18px;
-    color: $accent-600;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: $subject-ink;
+  }
+}
+
+// What to remember: on the colour of the notebook.
+.keyBlock {
+  padding: $space-5;
+  border-top: 0;
+  border-radius: $radius-md;
+  background: $subject-tint;
+
+  @include down(sm) {
+    padding: $space-4;
   }
 }
 
 .keyPoints {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
   padding: 0;
   list-style: none;
 
   li {
     position: relative;
-    padding: $space-3 $space-4 $space-3 $space-8;
-    border-radius: $radius-md;
-    background: $surface;
-    border: 1px solid $border;
+    padding: $space-3 0 $space-3 $space-6;
+    line-height: $leading-normal;
+
+    & + li {
+      border-top: 1px solid color-mix(in srgb, #{$subject-ink} 16%, transparent);
+    }
+
+    &:last-child {
+      padding-bottom: 0;
+    }
 
     &::before {
       content: '';
       position: absolute;
-      left: $space-4;
-      top: 1.15em;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: $accent-500;
+      top: calc(#{$space-3} + 0.55em);
+      left: 4px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: $subject-ink;
     }
   }
 }
@@ -300,73 +496,92 @@
 }
 
 .example {
-  padding: $space-4;
-  border-left: 3px solid $primary-300;
-  border-radius: 0 $radius-md $radius-md 0;
-  background: $primary-50;
+  padding: $space-4 $space-5;
+  border-radius: $radius-md;
+  background: $surface-sunken;
 }
 
 .terms {
-  display: grid;
-  gap: $space-3;
-
-  @include up(md) {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  display: flex;
+  flex-direction: column;
 }
 
 .term {
-  padding: $space-4;
-  border: 1px solid $border;
-  border-radius: $radius-md;
-  background: $surface;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-1 $space-6;
+  padding-block: $space-3;
+
+  & + & {
+    border-top: 1px solid $border;
+  }
 
   dt {
+    overflow-wrap: anywhere;
     font-weight: $weight-semibold;
     color: $ink-800;
   }
 
   dd {
-    margin: $space-1 0 0;
-    font-size: $text-sm;
-    color: $text-muted;
+    margin: 0;
+    color: $text;
+  }
+
+  @include up(md) {
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
   }
 }
 
+// ---- To the next topic ---------------------------------------------------------------------------
+
 .pager {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-3;
-  max-width: 76ch;
-  margin-top: $space-10;
-  padding-top: $space-6;
-  border-top: 1px solid $border;
+  margin-top: $space-6;
+
+  @include up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media print {
+    display: none;
+  }
 }
 
 .pagerButton {
-  flex: 0 1 auto;
+  justify-content: flex-start;
+  gap: $space-4;
   min-width: 0;
-  max-width: min(100%, 24rem);
-  height: auto;
-  padding-block: $space-3;
+  min-height: 72px;
+  padding: $space-3 $space-5;
   white-space: normal;
-  text-align: left;
+  text-align: start;
 
   > span {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
     min-width: 0;
+  }
+}
+
+.pagerNext {
+  justify-content: flex-end;
+  text-align: end;
+
+  @include up(sm) {
+    grid-column: 2;
   }
 }
 
 .pagerLabel {
   font-size: $text-xs;
-  color: $text-subtle;
   font-weight: $weight-medium;
+  color: $text-muted;
 }
 
 .pagerTitle {
   @include line-clamp(2);
   overflow-wrap: anywhere;
+  line-height: $leading-snug;
 }

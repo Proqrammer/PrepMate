@@ -1,0 +1,250 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Screen of an exam or practice run, used by the mock exam, the timed exam and shared sets:
+// a line with the place and the clock, the question, and beside it the map of all questions.
+.frame {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  container-type: inline-size;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-4;
+
+  @container (min-width: 820px) {
+    grid-template-columns: minmax(0, 1fr) 292px;
+    align-items: start;
+    gap: $space-6;
+  }
+}
+
+// ---- Place, progress, clock ----------------------------------------------------
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3 $space-6;
+  min-height: 44px;
+}
+
+// The clock stays in sight while a long question is read.
+.statusSticky {
+  position: sticky;
+  z-index: 5;
+  top: $header-height;
+  margin-block: -$space-2;
+  padding-block: $space-2;
+  background: $paper;
+}
+
+.position {
+  @include display-heading($text-xl);
+}
+
+.positionNote {
+  color: $text-muted;
+  font-size: $text-sm;
+
+  // Beside the question the same count stands over the map.
+  @container (min-width: 820px) {
+    display: none;
+  }
+}
+
+// ---- The question ----------------------------------------------------------------
+.sheet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  @include surface;
+}
+
+.question {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-5;
+
+  @include up(md) {
+    padding: $space-8;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2 $space-4;
+  min-height: 26px;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
+.prompt {
+  color: $ink-800;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+
+  @include up(md) {
+    font-size: $text-xl;
+  }
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+// Back on the left, the one thing to do now on the right.
+.nav {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+  padding: $space-4 $space-5;
+  border-top: 1px solid $border;
+
+  @include up(md) {
+    padding-inline: $space-8;
+  }
+}
+
+.navMain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $space-2;
+  margin-left: auto;
+}
+
+@include down(sm) {
+  .nav {
+    padding: $space-4;
+  }
+
+  .navMain {
+    flex: 1 1 100%;
+    flex-direction: column-reverse;
+
+    > * {
+      width: 100%;
+    }
+  }
+
+  .back {
+    width: 100%;
+  }
+}
+
+// ---- Overview at the side (below the question on small screens) --------------------
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
+  padding: $space-5;
+  @include surface;
+
+  @container (min-width: 820px) {
+    position: sticky;
+    top: calc(#{$header-height} + #{$space-6});
+  }
+}
+
+.sideBelowClock {
+  @container (min-width: 820px) {
+    top: calc(#{$header-height} + 76px);
+  }
+}
+
+.sideTitle {
+  color: $ink-800;
+  font-size: $text-base;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: $space-2;
+  margin: 0;
+}
+
+.box {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  padding: 0;
+  border: 1px solid $border-strong;
+  border-radius: $radius-sm;
+  background: $surface;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  @include transition(background-color, border-color, color);
+
+  &:hover:not(:disabled) {
+    border-color: $primary-600;
+    color: $ink-800;
+  }
+}
+
+.box-saved {
+  border-color: transparent;
+  background: $primary-100;
+  color: $primary-700;
+}
+
+.box-success {
+  border-color: transparent;
+  background: $success-100;
+  color: $success-700;
+}
+
+.box-warning {
+  border-color: transparent;
+  background: $warning-100;
+  color: $warning-700;
+}
+
+.box-danger {
+  border-color: transparent;
+  background: $danger-100;
+  color: $danger-700;
+}
+
+.boxCurrent,
+.boxCurrent:hover:not(:disabled) {
+  border-color: $ink-800;
+  box-shadow: 0 0 0 1px $ink-800;
+  color: $ink-800;
+}
+
+.sideNote {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.sideEnd {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding-top: $space-4;
+  border-top: 1px solid $border;
+}

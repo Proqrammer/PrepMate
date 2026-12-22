@@ -1,60 +1,12 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
-  padding: $space-6 $space-5;
-  scroll-margin-top: calc(#{$header-height} + #{$space-4});
-  @include surface;
+.number {
+  width: 132px;
 
-  @include up(md) {
-    padding: $space-8;
-  }
-}
-
-.cardHead {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-}
-
-.cardTitle {
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
-}
-
-.cardText,
-.help {
-  font-size: $text-sm;
-  color: $text-muted;
-}
-
-.form {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-}
-
-// Two fields in a row on phones; a field left over stands in the middle.
-.row3,
-.row4 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
-  gap: $space-4;
-
-  > * {
-    flex: 0 1 calc((100% - #{$space-4}) / 2);
-  }
-}
-
-.row3 > * {
-  @include up(sm) {
-    flex-basis: calc((100% - 2 * #{$space-4}) / 3);
+  input {
+    font-weight: $weight-semibold;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -64,12 +16,8 @@
   color: $text-muted;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: $space-3;
+.time {
+  width: 132px;
 }
 
 .error {
@@ -78,68 +26,26 @@
   color: $danger-700;
 }
 
-.check {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
-  font-size: $text-sm;
-  font-weight: $weight-medium;
-  color: $text;
-  cursor: pointer;
-
-  input {
-    width: 18px;
-    height: 18px;
-    accent-color: $primary-600;
-  }
-}
-
-.checks {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: $space-2;
-  width: fit-content;
-  margin-inline: auto;
-  text-align: start;
-}
-
-.reminderRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: center;
-  gap: $space-4 $space-6;
-}
-
-.time {
-  width: 160px;
+// The name of the setting on the left is the visible legend.
+.ownLegend legend {
+  @include visually-hidden;
 }
 
 .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: $space-1;
   min-width: 0;
   padding: 0;
   border: 0;
 
   &:disabled {
     opacity: 0.55;
+
+    span {
+      cursor: not-allowed;
+    }
   }
-}
-
-.daysLegend {
-  margin-bottom: $space-2;
-  padding: 0;
-  font-size: $text-sm;
-  font-weight: $weight-semibold;
-  color: $ink-800;
-}
-
-.dayList {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: $space-2;
 }
 
 .day {
@@ -153,55 +59,120 @@
   }
 
   span {
-    display: inline-grid;
+    display: grid;
     place-items: center;
-    min-width: 46px;
-    min-height: 38px;
-    padding: 0 $space-2;
+    min-height: 44px;
     border: 1px solid $border-strong;
-    border-radius: $radius-sm;
+    border-radius: $radius-md;
     background: $surface;
     color: $text-muted;
     font-size: $text-sm;
     font-weight: $weight-semibold;
     cursor: pointer;
+    @include transition(background-color, border-color, color);
+  }
+
+  &:hover span {
+    border-color: $primary-300;
   }
 
   input:checked + span {
-    border-color: $primary-500;
-    background: $primary-50;
-    color: $primary-700;
+    border-color: $btn-primary-bg;
+    background: $btn-primary-bg;
+    color: $btn-primary-fg;
   }
 
   input:focus-visible + span {
-    @include focus-ring(1px);
+    @include focus-ring(2px);
   }
 }
 
-.permission {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
+.disclosure {
   font-size: $text-sm;
-  color: $text-muted;
 
-  svg {
-    flex-shrink: 0;
-    width: 16px;
-    height: 16px;
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    min-height: 32px;
+    border-radius: $radius-sm;
+    color: $primary-600;
+    font-weight: $weight-semibold;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: $primary-700;
+      text-decoration: underline;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      @include transition(rotate);
+    }
+  }
+
+  [open] summary svg {
+    rotate: 180deg;
   }
 }
 
 .list {
   display: flex;
   flex-direction: column;
-  gap: $space-1;
+  gap: $space-2;
+  max-width: 78ch;
+  margin-top: $space-2;
   padding-left: 1.2em;
-  font-size: $text-sm;
 }
 
-// R3-D: interface language (keeps its own width inside the card grid).
+.permission {
+  display: flex;
+  gap: $space-2;
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+  }
+}
+
+.install {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  > p {
+    max-width: 78ch;
+  }
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  font-size: $text-sm;
+
+  li {
+    display: flex;
+    gap: $space-3;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    color: $success-500;
+  }
+}
+
 .language {
-  align-self: center;
+  width: 220px;
 }

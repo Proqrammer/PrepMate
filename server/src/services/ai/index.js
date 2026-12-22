@@ -1,7 +1,7 @@
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { logger } from '../../utils/logger.js';
-import { parseJSONResponse, validateTaskOutput } from './json.js';
+import { parseJSONResponse, validateTaskOutput, AIOutputError } from './json.js';
 import * as anthropic from './providers/anthropic.js';
 import * as openai from './providers/openai.js';
 import * as gemini from './providers/gemini.js';
@@ -134,11 +134,12 @@ export async function generateJSON(
   const attemptTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : fallbackTimeoutMs;
   const retries = Number.isInteger(maxRetries) && maxRetries >= 0 ? maxRetries : MAX_RETRIES;
   let lastError;
+  let activePrompt = prompt;
 
   for (let attempt = 0; attempt <= retries; attempt += 1) {
     const started = Date.now();
     try {
-      const call = () => callWithTimeout(provider, { task, system, prompt, model, tier, maxTokens, schema }, attemptTimeoutMs, signal);
+      const call = () => callWithTimeout(provider, { task, system, prompt: activePrompt, model, tier, maxTokens, schema }, attemptTimeoutMs, signal);
       const raw = provider.withSlot ? await provider.withSlot(call, { priority, maxWaitMs, signal }) : await call();
       const parsed = parseJSONResponse(raw);
       const data = validate ? validate(parsed) : validateTaskOutput(task, parsed);
@@ -154,6 +155,10 @@ export async function generateJSON(
         retryable,
       });
       if (!retryable || attempt === retries || signal?.aborted) break;
+      if (err instanceof AIOutputError) {
+        activePrompt = `${prompt}\n\nCORRECTION REQUIRED: Your previous output was invalid (${String(err.message).slice(0, 220)}). Output ONLY one valid JSON object matching the required shape.`;
+        continue;
+      }
       await sleep(backoffDelay(attempt, err));
     }
   }
@@ -162,9 +167,11 @@ export async function generateJSON(
   const message =
     status === 401 || status === 403
       ? 'The AI service is not configured correctly. Please contact support.'
-      : status === 400 || status === 413 || status === 422
-        ? 'The AI service could not process this content. Try again or with smaller materials.'
-        : 'The AI service is temporarily unavailable. Please try again in a few minutes.';
+      : status === 404
+        ? 'The configured AI model is unavailable. Please contact support.'
+        : status === 400 || status === 413 || status === 422
+          ? 'The AI service could not process this content. Try again or with smaller materials.'
+          : 'The AI service is temporarily unavailable. Please try again in a few minutes.';
   logger.error(`AI ${provider.name}/${task} failed permanently`, { status, error: redact(lastError?.message) });
   const error = new ApiError(502, message, 'AI_PROVIDER_ERROR');
   error.cause = lastError; // R3-C: callers with a fallback (local AI) inspect the reason

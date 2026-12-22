@@ -4,215 +4,125 @@
 .wrap {
   display: flex;
   flex-direction: column;
-  gap: $space-8;
+  gap: $space-10;
+  max-width: 920px;
+  margin-inline: auto;
 }
 
-.hero {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-3;
-  padding: $space-10 $space-5;
-  border-radius: $radius-xl;
-  background: $ink-surface;
-  color: $text-on-dark;
-  text-align: center;
-  box-shadow: $shadow-lg;
-
-  --score-color: #{$accent-300};
-}
-
+// Colour of a mark, used by the ring, the bars and the numbers.
 .success {
-  --score-color: #{$on-dark-success};
+  --tone: #{$success-500};
+  --tone-ink: #{$success-700};
+  --tone-fill: #{$success-100};
 }
 
 .warning {
-  --score-color: #{$accent-300};
+  --tone: #{$warning-500};
+  --tone-ink: #{$warning-700};
+  --tone-fill: #{$warning-100};
 }
 
 .danger {
-  --score-color: #{$on-dark-danger};
+  --tone: #{$danger-500};
+  --tone-ink: #{$danger-700};
+  --tone-fill: #{$danger-100};
 }
 
-.heroIcon {
-  width: 32px;
-  height: 32px;
-  color: var(--score-color);
+// ---- The mark -------------------------------------------------------------------
+.hero {
+  overflow: hidden;
+  @include surface;
 }
 
-.title {
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
-  color: $text-on-dark;
+.heroMain {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-6;
+  padding: $space-6 $space-5;
+  text-align: center;
+
+  @include up(md) {
+    flex-direction: row;
+    gap: $space-10;
+    padding: $space-8 $space-10;
+    text-align: left;
+  }
+}
+
+.ring {
+  position: relative;
+  flex-shrink: 0;
+  width: 196px;
+
+  circle {
+    fill: none;
+    stroke-width: 11;
+  }
+}
+
+.ringTrack {
+  stroke: $surface-sunken;
+}
+
+.ringValue {
+  stroke: var(--tone);
+  stroke-linecap: round;
 }
 
 .total {
-  font-family: $font-display;
-  font-size: clamp(3.5rem, 12vw, 5.5rem);
-  font-weight: 600;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: $ink-800;
+  font-size: $text-5xl;
+  font-weight: $weight-bold;
   line-height: 1;
-  color: var(--score-color);
   font-variant-numeric: tabular-nums;
 
   small {
-    font-size: 0.35em;
-    color: $text-on-dark-muted;
+    color: $text-muted;
+    font-size: $text-md;
+    font-weight: $weight-semibold;
+  }
+}
+
+.heroText {
+  min-width: 0;
+}
+
+.title {
+  @include display-heading($text-2xl);
+
+  @include up(md) {
+    font-size: $text-3xl;
   }
 }
 
 .verdict {
-  max-width: 44ch;
-  color: $text-on-dark-muted;
+  max-width: 46ch;
+  margin-top: $space-2;
+  color: $text;
+  font-size: $text-md;
 }
 
-.summary {
+.autoNote {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: $space-3 $space-8;
+  align-items: flex-start;
+  gap: $space-2;
   margin-top: $space-3;
-
-  div {
-    display: flex;
-    flex-direction: column;
-  }
-
-  dt {
-    font-size: $text-xs;
-    color: $text-on-dark-muted;
-  }
-
-  dd {
-    margin: 0;
-    font-size: $text-xl;
-    font-weight: $weight-semibold;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-.date {
-  font-size: $text-xs;
-  color: $text-on-dark-muted;
-}
-
-.method {
-  max-width: 60ch;
-  font-size: $text-xs;
-  color: $text-on-dark-muted;
-  opacity: 0.85;
-}
-
-.breakdown {
-  display: flex;
-  flex-direction: column;
-  gap: $space-4;
-}
-
-.breakdownTitle {
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
-}
-
-.list {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $surface;
-}
-
-.item {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: $space-3 $space-4;
-  padding: $space-4;
-
-  & + & {
-    border-top: 1px solid $border;
-  }
-
-  @include up(sm) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-}
-
-.itemScore {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  width: 60px;
-  white-space: nowrap;
-  padding: $space-2 0;
-  border-radius: $radius-md;
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-
-  small {
-    font-size: $text-xs;
-  }
-
-  &.success {
-    background: $success-100;
-    color: $success-700;
-  }
-
-  &.warning {
-    background: $warning-100;
-    color: $warning-700;
-  }
-
-  &.danger {
-    background: $danger-100;
-    color: $danger-700;
-  }
-
-  &.neutral {
-    background: $surface-sunken;
-    color: $text-muted;
-  }
-}
-
-.itemBody {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  min-width: 0;
-}
-
-.itemPrompt {
-  @include line-clamp(3);
-  font-weight: $weight-medium;
-  color: $ink-800;
-}
-
-.itemNumber {
-  color: $text-subtle;
-}
-
-.itemMeta {
-  display: flex;
-  gap: $space-2;
-}
-
-.itemFeedback {
-  @include line-clamp(3);
+  color: $warning-700;
   font-size: $text-sm;
-  color: $text-muted;
-  white-space: pre-line;
-}
+  text-align: left;
 
-.review {
-  grid-column: 2;
-  justify-self: start;
-
-  @include up(sm) {
-    grid-column: auto;
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
   }
 }
 
@@ -220,84 +130,261 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: $space-3;
-}
-
-.autoNote {
-  display: inline-flex;
-  align-items: center;
   gap: $space-2;
-  padding: $space-1 $space-3;
-  border-radius: $radius-pill;
-  background: color-mix(in srgb, #{$text-on-dark} 12%, transparent);
-  font-size: $text-sm;
-  color: $text-on-dark;
+  margin-top: $space-5;
 
-  svg {
-    width: 16px;
-    height: 16px;
-    color: $accent-300;
+  @include up(md) {
+    justify-content: flex-start;
   }
 }
 
-.ofLimit {
-  font-size: $text-xs;
-  font-weight: $weight-regular;
-  color: $text-on-dark-muted;
-}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  border-block: 1px solid $border;
+  background: $border;
 
-.topicTable {
-  width: 100%;
-  border-collapse: collapse;
-  overflow: hidden;
-  border-radius: $radius-lg;
-  background: $surface;
-  box-shadow: 0 0 0 1px $border;
-  font-size: $text-sm;
-
-  th,
-  td {
-    padding: $space-3 $space-4;
-    text-align: left;
-    vertical-align: top;
+  @include up(md) {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-template-columns: none;
   }
 
-  thead th {
-    background: $surface-sunken;
-    font-size: $text-xs;
-    font-weight: $weight-semibold;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+  div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding: $space-4 $space-5;
+    background: $surface;
+    text-align: center;
+  }
+
+  // Three facts on two columns: the last one takes the whole row.
+  div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+
+    @include up(md) {
+      grid-column: auto;
+    }
+  }
+
+  dt {
     color: $text-muted;
+    font-size: $text-sm;
   }
 
-  tbody tr + tr {
-    border-top: 1px solid $border;
-  }
-
-  tbody th {
-    font-weight: $weight-medium;
-    overflow-wrap: anywhere;
-  }
-
-  td {
-    white-space: nowrap;
+  dd {
+    color: $ink-800;
+    font-size: $text-xl;
+    font-weight: $weight-bold;
     font-variant-numeric: tabular-nums;
   }
 }
 
+.ofLimit {
+  white-space: nowrap;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-regular;
+}
+
+.method {
+  padding: $space-3 $space-5;
+  color: $text-muted;
+  font-size: $text-xs;
+  text-align: center;
+}
+
+// ---- Lists ----------------------------------------------------------------------
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.partTitle {
+  @include display-heading($text-xl);
+
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+.partText {
+  margin-top: $space-1;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+.list {
+  overflow: hidden;
+  @include surface;
+
+  > li + li {
+    border-top: 1px solid $border;
+  }
+}
+
+.small {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.topic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: $space-2 $space-5;
+  padding: $space-4 $space-5;
+
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) 210px 142px;
+  }
+}
+
+.topicText {
+  grid-column: 1 / -1;
+  min-width: 0;
+
+  @include up(md) {
+    grid-column: auto;
+  }
+}
+
+.topicTitle {
+  font-size: $text-base;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+  overflow-wrap: anywhere;
+}
+
 .topicScore {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+
+  strong {
+    min-width: 4.4em;
+    color: var(--tone-ink);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+.bar {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--tone);
+  }
+}
+
+.topicAction {
+  justify-self: end;
+
+  @include down(md) {
+    min-height: 44px;
+  }
+}
+
+// The whole row opens the question; the text is the button.
+.item {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: $space-4;
+  padding: $space-4 $space-5;
+  @include transition(background-color);
+
+  &:hover {
+    background: $overlay-hover;
+  }
+
+  @include down(sm) {
+    gap: $space-3;
+    padding-inline: $space-4;
+  }
+}
+
+.itemScore {
+  width: 68px;
+  padding: $space-2 0;
+  border-radius: $radius-md;
+  background: var(--tone-fill);
+  color: var(--tone-ink);
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  line-height: $leading-tight;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+
+  small {
+    font-size: $text-xs;
+    font-weight: $weight-semibold;
+  }
+}
+
+.itemBody {
+  min-width: 0;
+}
+
+.itemPrompt {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $ink-800;
   font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  text-align: left;
+
+  > :first-child {
+    @include line-clamp(3);
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      @include focus-ring(-2px);
+      border-radius: $radius-md;
+    }
+  }
 }
 
-.text-success {
-  color: $success-700;
-}
-
-.text-warning {
+.missed {
   color: $warning-700;
 }
 
-.text-danger {
-  color: $danger-700;
+.itemFeedback {
+  @include line-clamp(2);
+  margin-top: 2px;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.itemArrow {
+  align-self: center;
+  width: 20px;
+  height: 20px;
+  color: $text-subtle;
 }

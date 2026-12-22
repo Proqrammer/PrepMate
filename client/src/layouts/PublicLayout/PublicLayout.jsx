@@ -15,7 +15,7 @@ export function PublicLayout() {
       <a href="#main" className={styles.skip}>
         {t('common.skipToContent')}
       </a>
-      <Header variant="public" />
+      <Header />
       <main id="main" className={styles.main} tabIndex={-1}>
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoader />}>

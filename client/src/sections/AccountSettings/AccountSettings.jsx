@@ -1,11 +1,10 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Save, Trash2 } from 'lucide-react';
+import { Check, Mail, Save, ShieldCheck, Trash2, TriangleAlert } from 'lucide-react';
 import { Input } from '@/components/Input/Input';
 import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
 import { Select } from '@/components/Select/Select';
 import { Button } from '@/components/Button/Button';
-import { Callout } from '@/components/Callout/Callout';
 import { Modal, ModalFooter } from '@/components/Modal/Modal';
 import { useAuth } from '@/hooks/useAuth';
 import { BackupCard } from '@/sections/Backups/BackupCard';
@@ -16,7 +15,10 @@ import { formatDate } from '@/utils/formatDate';
 import { getErrorCode, getErrorMessage, getErrorStatus, getFieldErrors } from '@/utils/errors';
 import { validateName } from '@/utils/validators';
 import { Trans, useT } from '@/i18n';
+import { SettingBlock, SettingRow, SettingsCard, SettingsFooter } from './SettingsCard';
 import styles from './AccountSettings.module.scss';
+
+const initials = (name = '') => name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0].toUpperCase()).join('');
 
 function ProfileForm({ user }) {
   const t = useT();
@@ -25,6 +27,7 @@ function ProfileForm({ user }) {
   const [form, setForm] = useState({ name: user.name, preferredLanguage: user.preferredLanguage || 'en' });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const id = useId();
 
   const dirty = form.name.trim() !== user.name || form.preferredLanguage !== user.preferredLanguage;
 
@@ -52,31 +55,35 @@ function ProfileForm({ user }) {
   };
 
   return (
-    <form className={styles.form} onSubmit={handleSubmit} noValidate>
-      <Input
-        label={t('common.name')}
-        name="name"
-        autoComplete="name"
-        value={form.name}
-        maxLength={80}
-        onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
-        error={errors.name}
-        required
-      />
-      <Select
-        label={t('common.languageForHeadings')}
-        name="preferredLanguage"
-        value={form.preferredLanguage}
-        onChange={(event) => setForm((current) => ({ ...current, preferredLanguage: event.target.value }))}
-        options={languageOptions()}
-        error={errors.preferredLanguage}
-        hint={t('account.languageHint')}
-      />
-      <div className={styles.actions}>
+    <form onSubmit={handleSubmit} noValidate>
+      <SettingRow label={t('common.name')} htmlFor={`${id}-name`}>
+        <Input
+          id={`${id}-name`}
+          name="name"
+          autoComplete="name"
+          value={form.name}
+          maxLength={80}
+          onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+          error={errors.name}
+          required
+        />
+      </SettingRow>
+      <SettingRow label={t('common.languageForHeadings')} hint={t('account.languageHint')} hintId={`${id}-language-hint`} htmlFor={`${id}-language`}>
+        <Select
+          id={`${id}-language`}
+          name="preferredLanguage"
+          value={form.preferredLanguage}
+          onChange={(event) => setForm((current) => ({ ...current, preferredLanguage: event.target.value }))}
+          options={languageOptions()}
+          error={errors.preferredLanguage}
+          aria-describedby={`${id}-language-hint${errors.preferredLanguage ? ` ${id}-language-error` : ''}`}
+        />
+      </SettingRow>
+      <SettingsFooter>
         <Button type="submit" icon={Save} loading={saving} disabled={!dirty}>
           {t('common.saveChanges')}
         </Button>
-      </div>
+      </SettingsFooter>
     </form>
   );
 }
@@ -155,26 +162,14 @@ export function ProfileSettings() {
 
   return (
     <>
-      <section className={styles.card} aria-labelledby="profile-title">
-        <div className={styles.cardHead}>
-          <h2 id="profile-title" className={styles.cardTitle}>
-            {t('account.profile')}
-          </h2>
-          {user.createdAt && <p className={styles.cardText}>{t('account.memberSince', { date: formatDate(user.createdAt) })}</p>}
-        </div>
+      <SettingsCard titleId="profile-title" title={t('account.profile')} text={user.createdAt && t('account.memberSince', { date: formatDate(user.createdAt) })} avatar={initials(user.name)}>
         <ProfileForm key={`${user.name}-${user.preferredLanguage}`} user={user} />
-      </section>
+      </SettingsCard>
 
       {/* R3-B: email address, confirmation status and change */}
-      <section id="email" className={styles.card} aria-labelledby="email-title">
-        <div className={styles.cardHead}>
-          <h2 id="email-title" className={styles.cardTitle}>
-            {t('account.emailAddress')}
-          </h2>
-          <p className={styles.cardText}>{t('account.emailHint')}</p>
-        </div>
+      <SettingsCard id="email" titleId="email-title" icon={Mail} title={t('account.emailAddress')} text={t('account.emailHint')}>
         <AccountEmail />
-      </section>
+      </SettingsCard>
     </>
   );
 }
@@ -187,39 +182,33 @@ export function DataSettings() {
 
   return (
     <>
-      <section className={styles.card} aria-labelledby="privacy-title">
-        <div className={styles.cardHead}>
-          <h2 id="privacy-title" className={styles.cardTitle}>
-            {t('footer.privacy')}
-          </h2>
-        </div>
-        <ul className={styles.privacyList}>
-          <li>{t('account.privacyFiles')}</li>
-          <li>{t('account.privacyVisible')}</li>
-          <li>{t('account.privacyDelete')}</li>
-        </ul>
-        {/* R3-B */}
-        <p className={styles.cardText}>
-          <Trans k="account.privacyDetails" components={{ privacy: <Link to="/privacy" />, terms: <Link to="/terms" /> }} />
-        </p>
-      </section>
+      <SettingsCard titleId="privacy-title" icon={ShieldCheck} title={t('footer.privacy')}>
+        <SettingBlock className={styles.privacy}>
+          <ul className={styles.privacyList} role="list">
+            {[t('account.privacyFiles'), t('account.privacyVisible'), t('account.privacyDelete')].map((text) => (
+              <li key={text}>
+                <Check aria-hidden="true" /> <span>{text}</span>
+              </li>
+            ))}
+          </ul>
+          {/* R3-B */}
+          <p className={styles.help}>
+            <Trans k="account.privacyDetails" components={{ privacy: <Link to="/privacy" />, terms: <Link to="/terms" /> }} />
+          </p>
+        </SettingBlock>
+      </SettingsCard>
 
       {user?.role === 'admin' && <BackupCard />}
 
-      <section className={`${styles.card} ${styles.danger}`} aria-labelledby="danger-title">
-        <div className={styles.cardHead}>
-          <h2 id="danger-title" className={styles.cardTitle}>
-            {t('account.dangerZone')}
-          </h2>
-          <p className={styles.cardText}>{t('account.dangerText')}</p>
-        </div>
-        <Callout tone="danger">{t('account.dangerFinal')}</Callout>
-        <div className={styles.actions}>
-          <Button variant="danger" icon={Trash2} onClick={() => setDeleteOpen(true)}>
-            {t('account.deleteAccount')}
-          </Button>
-        </div>
-      </section>
+      <SettingsCard titleId="danger-title" icon={TriangleAlert} title={t('account.dangerZone')} tone="danger">
+        <SettingRow label={t('account.dangerText')} hint={t('account.dangerFinal')}>
+          <div className={styles.end}>
+            <Button variant="danger" icon={Trash2} onClick={() => setDeleteOpen(true)}>
+              {t('account.deleteAccount')}
+            </Button>
+          </div>
+        </SettingRow>
+      </SettingsCard>
 
       <DeleteAccountDialog open={deleteOpen} onClose={() => setDeleteOpen(false)} />
     </>

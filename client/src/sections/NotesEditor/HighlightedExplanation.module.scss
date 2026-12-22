@@ -49,7 +49,7 @@ $hl-pink: rgb(244 114 182 / 0.36);
   align-items: center;
   gap: $space-1;
   padding: $space-1 $space-2;
-  border-radius: $radius-pill;
+  border-radius: $radius-md;
   background: $ink-surface;
   box-shadow: $shadow-lg;
   transform: translate(-50%, calc(-100% - 8px));
@@ -67,8 +67,8 @@ $hl-pink: rgb(244 114 182 / 0.36);
 }
 
 .swatch {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border: 2px solid transparent;
   border-radius: 50%;
   cursor: pointer;
@@ -98,10 +98,10 @@ $hl-pink: rgb(244 114 182 / 0.36);
 .close {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   border: 0;
-  border-radius: 50%;
+  border-radius: $radius-sm;
   background: transparent;
   color: $text-on-dark;
   cursor: pointer;
@@ -125,10 +125,16 @@ $hl-pink: rgb(244 114 182 / 0.36);
     display: inline-flex;
     align-items: center;
     gap: $space-2;
+    min-height: 32px;
+    border-radius: $radius-sm;
     cursor: pointer;
     font-weight: $weight-semibold;
     color: $text-muted;
     @include focus-visible;
+
+    &:hover {
+      color: $ink-800;
+    }
 
     svg {
       width: 16px;
@@ -157,6 +163,10 @@ $hl-pink: rgb(244 114 182 / 0.36);
   align-items: center;
   gap: $space-2;
   padding: $space-1 0;
+
+  & + & {
+    border-top: 1px solid $border;
+  }
 }
 
 .dot {

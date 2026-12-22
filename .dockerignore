@@ -1,0 +1,17 @@
+# Only the sources of client/ and server/ are needed to build the image. No secrets, no personal data.
+.git
+.github
+.claude
+.vscode
+docs
+*.md
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+**/.env
+**/.env.*
+**/*.env
+**/uploads
+**/PrepMate-backups
+server/tests

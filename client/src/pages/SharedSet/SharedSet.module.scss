@@ -5,65 +5,113 @@
   display: flex;
   flex-direction: column;
   gap: $space-6;
-  max-width: $container-narrow;
-  margin-inline: auto;
+  container-type: inline-size;
 }
 
-.back {
-  align-self: flex-start;
-  margin-bottom: -$space-3;
-}
+// What to do with the set stands beside the questions, above them where there is no room.
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: $space-6;
 
-.header {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-}
+  @container (min-width: 820px) {
+    grid-template-columns: minmax(0, 1fr) 280px;
 
-.eyebrow {
-  @include eyebrow;
-}
-
-.title {
-  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
-  overflow-wrap: anywhere;
-}
-
-.subtitle {
-  color: $text-muted;
-}
-
-.answer {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  font-size: $text-sm;
-
-  summary {
-    width: fit-content;
-    color: $primary-700;
-    font-weight: $weight-semibold;
-    cursor: pointer;
-    border-radius: $radius-sm;
-    @include focus-visible;
-  }
-
-  &[open] summary {
-    margin-bottom: $space-2;
+    .aside {
+      position: sticky;
+      top: calc(#{$header-height} + #{$space-6});
+      order: 1;
+    }
   }
 }
 
-.attempts {
+.aside {
   display: flex;
-  flex-wrap: wrap;
-  gap: $space-2 $space-4;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  flex-direction: column;
+  gap: $space-5;
+  min-width: 0;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: $space-2;
+
+  > button {
+    white-space: normal;
+  }
+}
+
+.runs {
+  overflow: clip;
+  @include surface;
 
   li {
     display: flex;
     align-items: center;
-    gap: $space-2;
+    justify-content: space-between;
+    gap: $space-3;
+    min-height: 46px;
+    padding: $space-2 $space-4;
+    border-top: 1px solid $border;
+    font-size: $text-sm;
+  }
+}
+
+.runsTitle {
+  padding: $space-3 $space-4;
+  font-size: $text-base;
+  font-weight: $weight-bold;
+}
+
+.items {
+  min-width: 0;
+}
+
+.answer {
+  font-size: $text-sm;
+
+  > * + * {
+    margin-top: $space-2;
+  }
+
+  &[open] {
+    padding: $space-1 $space-4 $space-4;
+    margin-top: $space-1;
+    border-radius: $radius-md;
+    background: $surface-sunken;
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+    width: fit-content;
+    min-height: 40px;
+    border-radius: $radius-sm;
+    color: $primary-600;
+    font-weight: $weight-semibold;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      color: $primary-700;
+      text-decoration: underline;
+    }
+
+    svg {
+      width: 18px;
+      height: 18px;
+      @include transition(rotate);
+    }
+  }
+
+  &[open] summary svg {
+    rotate: 90deg;
   }
 }

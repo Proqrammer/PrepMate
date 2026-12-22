@@ -4,287 +4,312 @@
 .tab {
   display: flex;
   flex-direction: column;
-  gap: $space-8;
+  gap: $space-6;
+  container-type: inline-size;
 }
 
 // ---- Overview ----------------------------------------------------------------
-
 .overview {
   display: grid;
-  gap: $space-4;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
 
-  @include up(lg) {
-    grid-template-columns: 300px minmax(0, 1fr);
-    align-items: stretch;
+  @container (min-width: 680px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  @container (min-width: 880px) {
+    grid-template-columns: 340px minmax(0, 1fr);
   }
 }
 
-.dueCard {
+// A pile of index cards: the top one tells how many are waiting today.
+.deck {
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  padding: $space-5 $space-6;
-  border-radius: $radius-lg;
-  background:
-    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, #{$accent-500} 22%, transparent), transparent 60%),
-    $ink-surface;
-  color: $text-on-dark;
-  box-shadow: $shadow-md;
+  padding-bottom: 16px;
+
+  &::before,
+  &::after {
+    position: absolute;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    background: $surface;
+    box-shadow: $shadow-xs;
+    content: '';
+  }
+
+  &::before {
+    inset: 40px 20px 0;
+  }
+
+  &::after {
+    inset: 40px 10px 8px;
+  }
 }
 
-.eyebrow {
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: $accent-300;
+.deckCard {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 $space-6 $space-5;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-sm;
+  text-align: center;
+}
+
+// The coloured line of an index card.
+.deckHead {
+  margin-inline: -$space-6;
+  padding: $space-3 $space-6;
+  border-bottom: 2px solid $subject-ink;
+  color: $ink-800;
+  font-weight: $weight-bold;
 }
 
 .dueTotal {
-  color: $text-on-dark;
-  font-family: $font-display;
-  font-size: $text-5xl;
-  font-weight: 600;
+  margin-block: auto;
+  padding-block: $space-5 $space-3;
+  font-size: 4.5rem;
+  font-weight: $weight-bold;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
 .dueBreakdown {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-1 $space-4;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: $space-5;
+  color: $text-muted;
   font-size: $text-sm;
-  color: $text-on-dark-muted;
+
+  li + li {
+    border-left: 1px solid $border;
+  }
 
   strong {
+    display: block;
+    color: $ink-800;
+    font-size: $text-lg;
+    line-height: $leading-tight;
     font-variant-numeric: tabular-nums;
   }
 }
 
-.dueNew strong {
-  color: $on-dark-primary;
-}
-
-.dueLearning strong {
-  color: $on-dark-danger;
-}
-
-.dueReview strong {
-  color: $on-dark-success;
-}
-
 .dueNote {
-  font-size: $text-xs;
-  color: $text-on-dark-muted;
+  margin-top: $space-3;
+  color: $text-muted;
+  font-size: $text-sm;
 }
 
 .statsPanel {
-  display: grid;
-  gap: $space-4;
-  padding: $space-4;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   @include surface;
-
-  @include up(md) {
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-    padding: $space-5;
-  }
 }
 
 .statGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $space-4 $space-3;
-  align-content: start;
+  gap: 1px;
+  background: $border;
 
   div {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
     min-width: 0;
+    padding: $space-4 $space-5;
+    background: $surface;
   }
 
   dt {
-    font-size: $text-xs;
-    color: $text-subtle;
+    color: $text-muted;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
   }
 
   dd {
-    margin: 0;
-    font-family: $font-display;
-    font-size: $text-2xl;
-    font-weight: 600;
-    line-height: 1.1;
     color: $ink-800;
+    font-size: $text-2xl;
+    font-weight: $weight-bold;
+    line-height: $leading-tight;
     font-variant-numeric: tabular-nums;
 
     span {
-      font-size: $text-base;
-      margin-left: 1px;
+      font-size: $text-md;
     }
   }
 
-  small {
+  .statNote {
+    margin-top: 2px;
+    color: $text-muted;
     font-size: $text-xs;
-    color: $text-subtle;
-    @include truncate;
+    font-weight: $weight-regular;
+    line-height: $leading-snug;
   }
 }
 
 .forecast {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  gap: $space-2;
-  margin: 0;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+  border-top: 1px solid $border;
 
   figcaption {
-    font-size: $text-xs;
-    color: $text-subtle;
+    color: $text-muted;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
   }
 }
 
 .forecastBars {
-  list-style: none;
-  padding: 0;
   display: grid;
+  flex: 1;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: $space-1;
-  height: 112px;
+  gap: $space-2;
+  min-height: 116px;
 
   li {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
     min-width: 0;
   }
 }
 
-.forecastCount {
-  min-height: 1.2em;
-  font-size: 0.6875rem;
-  font-variant-numeric: tabular-nums;
-  color: $text-muted;
-}
-
 .forecastTrack {
-  position: relative;
   display: flex;
   flex: 1;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   width: 100%;
-  max-width: 28px;
-  border-radius: 4px;
-  background: $surface-sunken;
-  overflow: hidden;
+  border-bottom: 1px solid $border-strong;
+}
+
+.forecastCount {
+  color: $ink-800;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
 }
 
 .forecastFill {
-  width: 100%;
-  min-height: 0;
-  background: $primary-500;
+  width: min(100%, 34px);
   border-radius: 4px 4px 0 0;
+  background: $primary-500;
 }
 
 .forecastDay {
-  font-size: 0.6875rem;
-  color: $text-subtle;
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2;
-
-  @include up(lg) {
-    grid-column: 1 / -1;
-  }
-}
-
-.toolbarSpacer {
-  flex: 1;
-}
-
-.exportLabel {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-1;
+  padding-top: $space-1;
+  color: $text-muted;
   font-size: $text-xs;
-  font-weight: $weight-semibold;
-  color: $text-subtle;
-
-  svg {
-    width: 14px;
-    height: 14px;
-  }
 }
 
 // ---- Card browser ------------------------------------------------------------
-
 .browser {
   display: flex;
   flex-direction: column;
   gap: $space-4;
+  margin-top: $space-4;
 }
 
 .browserHeader {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   justify-content: space-between;
-  gap: $space-2;
+  gap: $space-2 $space-6;
+  text-align: center;
+
+  @include up(md) {
+    flex-direction: row;
+    align-items: flex-end;
+    text-align: left;
+  }
 }
 
 .sectionTitle {
-  @include display-heading($text-xl);
+  @include display-heading($text-lg);
 }
 
 .count {
-  font-size: $text-sm;
   color: $text-muted;
+  font-size: $text-sm;
+}
+
+.export {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.exportLabel {
+  margin-right: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.listCard {
+  overflow: hidden;
+  @include surface;
+}
+
+// Empty state inside the card: no second surface.
+.listCard .noRows {
+  background: none;
 }
 
 .filters {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: $space-2;
+  align-items: center;
   padding: $space-3;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $surface;
+  border-bottom: 1px solid $border;
+  background: $surface-sunken;
 
-  @include up(md) {
-    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
+  // Search and topics take a row of their own on phones.
+  > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+
+  @container (min-width: 680px) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+
+    > :nth-child(-n + 2) {
+      grid-column: auto;
+    }
   }
 }
 
 .searchIcon {
   width: 18px;
   height: 18px;
-  color: $text-subtle;
+  color: $text-muted;
 }
 
-.rows {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $surface;
-}
-
+// Front and back side by side, like a word list.
 .row {
-  display: flex;
-  gap: $space-3;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-2 $space-6;
   padding: $space-4;
 
   & + & {
     border-top: 1px solid $border;
   }
 
-  @include up(md) {
+  @container (min-width: 680px) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 80px;
+    align-items: start;
     padding: $space-4 $space-5;
   }
 }
@@ -294,66 +319,61 @@
 
   .rowFront,
   .rowBack {
-    opacity: 0.7;
+    color: $text-subtle;
   }
 }
 
-.rowMain {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: $space-1;
+.rowFrontSide {
   min-width: 0;
 }
 
 .rowFront {
-  font-weight: $weight-semibold;
   color: $ink-800;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
 .rowBack {
+  color: $text;
   font-size: $text-sm;
-  color: $text-muted;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
-.clamp2 {
+.clamp {
   white-space: normal;
-  @include line-clamp(2);
+  @include line-clamp(3);
 }
 
 .rowMeta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: $space-1 $space-2;
-  margin-top: $space-1;
-  font-size: $text-xs;
-}
-
-.rowDue {
+  margin-top: 6px;
   color: $text-muted;
-  font-weight: $weight-medium;
-}
+  font-size: $text-xs;
+  line-height: 1.7;
 
-.rowTopic {
-  color: $text-subtle;
-  @include truncate;
-  max-width: 100%;
+  > * {
+    margin-right: $space-2;
+    vertical-align: middle;
+  }
 }
 
 .rowActions {
   display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  gap: 2px;
+  justify-content: flex-end;
+  margin: -$space-1 (-$space-2) (-$space-2);
 
-  @include up(sm) {
-    flex-direction: row;
-    align-items: flex-start;
+  @container (min-width: 680px) {
+    flex-wrap: wrap;
+    margin: -6px (-$space-2) 0 0;
+  }
+
+  button {
+    @include down(md) {
+      width: 44px;
+      min-height: 44px;
+    }
   }
 }
 
@@ -366,11 +386,13 @@
 }
 
 .more {
-  align-self: center;
+  display: flex;
+  justify-content: center;
+  padding: $space-4;
+  border-top: 1px solid $border;
 }
 
 // ---- Forms -------------------------------------------------------------------
-
 .form {
   display: flex;
   flex-direction: column;
@@ -384,7 +406,8 @@
 
 .settingsGrid {
   display: grid;
-  gap: $space-4;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5;
 
   @include up(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -393,6 +416,8 @@
 
 .settingsFooter {
   > :first-child {
-    margin-right: auto;
+    @include up(sm) {
+      margin-right: auto;
+    }
   }
 }

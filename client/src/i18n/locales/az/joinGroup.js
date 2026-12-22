@@ -6,7 +6,6 @@ export default {
   invalidTitle: 'Bu dəvət linki işləmir',
   invalidText: 'Ola bilsin, səhv yazılıb, ləğv edilib və ya vaxtı keçib. Qrup sahibindən yeni link istəyin.',
   goToGroups: 'Qruplarınıza keçin',
-  eyebrow: 'Dəvət',
   meta: 'Üzvlər: {count} / {limit} · yaradan: {name}',
   visibleTitle: 'Üzvlər nələri görə bilər',
   visibleText: 'Üzvlər adınızı, paylaşmaq istədiyiniz məşq suallarını, viktorina nəticələrini və — yalnız siz razılıq versəniz — həftəlik məşq saylarınızı görür. Materiallarınız, qeydləriniz, işarələmələriniz və e-poçt ünvanınız heç vaxt paylaşılmır.',

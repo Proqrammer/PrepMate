@@ -1,0 +1,232 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// A notebook that can be used at once: the question on the cover, a ruled sheet under it.
+$rule: 36px;
+$spine: 16px;
+$start: calc(#{$spine} + #{$space-4});
+$start-wide: calc(#{$spine} + #{$space-6});
+
+.try {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: $surface;
+  box-shadow: $shadow-lg;
+}
+
+.cover {
+  padding: $space-5 $space-4 $space-5 $start;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) $spine, transparent $spine) $subject-cover;
+  color: #fff;
+
+  @include up(sm) {
+    padding: $space-6 $space-6 $space-6 $start-wide;
+  }
+}
+
+.intro {
+  font-size: $text-sm;
+}
+
+.question {
+  margin-top: $space-1;
+  scroll-margin-top: calc(#{$header-height} + #{$space-8});
+  @include display-heading($text-xl);
+  color: #fff;
+
+  @include up(sm) {
+    font-size: 1.6875rem;
+  }
+
+  &:focus {
+    outline: none; // gets the focus from code only
+  }
+}
+
+.sheet {
+  display: block;
+  width: 100%;
+  min-height: $rule * 5;
+  padding: 0 $space-4 0 $start;
+  border: 0;
+  border-bottom: 1px solid $border;
+  background: repeating-linear-gradient(transparent 0 #{$rule - 1px}, $primary-100 #{$rule - 1px} $rule) local;
+  color: $primary-600;
+  font-size: $text-md;
+  line-height: $rule;
+  resize: vertical;
+
+  @include up(sm) {
+    padding-inline: $start-wide $space-6;
+  }
+
+  &::placeholder {
+    color: $text-subtle;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    @include focus-ring(-3px);
+  }
+}
+
+.empty {
+  padding: $space-3 $space-4 0 $start;
+  color: $danger-700;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+
+  @include up(sm) {
+    padding-left: $start-wide;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+  padding: $space-4 $space-4 $space-4 $start;
+
+  > * {
+    flex: 1 1 auto;
+  }
+
+  @include up(sm) {
+    padding: $space-5 $space-6 $space-5 $start-wide;
+
+    > * {
+      flex: none;
+    }
+  }
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  > section {
+    padding: $space-4 $space-4 $space-4 $start;
+    border-bottom: 1px solid $border;
+
+    > button {
+      margin-top: $space-3;
+    }
+
+    @include up(sm) {
+      padding: $space-5 $space-6 $space-5 $start-wide;
+    }
+  }
+}
+
+.blockTitle {
+  color: $ink-800;
+  font-weight: $weight-bold;
+}
+
+// The student's own words: always the blue pen.
+.mine {
+  max-height: 9rem;
+  margin-top: $space-1;
+  overflow-y: auto;
+  color: $primary-600;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.soft {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.ideas {
+  min-width: 0;
+  padding: $space-4 0 0;
+  border: 0;
+
+  @include up(sm) {
+    padding-top: $space-5;
+  }
+
+  legend {
+    float: left; // stands inside the padding, not on the edge
+    width: 100%;
+  }
+
+  legend,
+  > p {
+    padding: 0 $space-4 0 $start;
+
+    @include up(sm) {
+      padding-inline: $start-wide $space-6;
+    }
+  }
+
+  ul {
+    clear: both;
+    margin-top: $space-3;
+  }
+
+  label {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: $space-3;
+    min-height: 48px;
+    padding: $space-3 $space-4 $space-3 $start;
+    border-top: 1px solid $border;
+    font-size: $text-sm;
+    line-height: $leading-snug;
+    cursor: pointer;
+    @include transition(background-color);
+
+    &:hover:not(:has(:disabled)) {
+      background: $overlay-hover;
+    }
+
+    &:has(:checked) {
+      background: $primary-100;
+    }
+
+    &:has(:disabled) {
+      cursor: default;
+    }
+
+    @include up(sm) {
+      padding-inline: $start-wide $space-6;
+    }
+  }
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: $btn-primary-bg;
+  }
+}
+
+.verdict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3 $space-5;
+  padding: $space-4 $space-4 $space-4 $start;
+  background: $mark;
+
+  p {
+    flex: 1 1 14rem;
+    color: $mark-text;
+    font-weight: $weight-medium;
+    line-height: $leading-snug;
+  }
+
+  @include up(sm) {
+    padding: $space-5 $space-6 $space-5 $start-wide;
+  }
+
+  @include down(sm) {
+    > a {
+      flex: 1 1 100%;
+    }
+  }
+}

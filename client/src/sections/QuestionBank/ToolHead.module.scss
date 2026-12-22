@@ -1,0 +1,40 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-4;
+  text-align: center;
+
+  @include up(md) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-6;
+    text-align: left;
+  }
+}
+
+.text {
+  min-width: 0;
+  max-width: 66ch;
+  color: $text-muted;
+}
+
+.title {
+  @include display-heading($text-xl);
+
+  + p {
+    margin-top: $space-1;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+}

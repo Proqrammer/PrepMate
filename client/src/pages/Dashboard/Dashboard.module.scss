@@ -1,41 +1,10 @@
 @use '@/styles/variables' as *;
-@use '@/styles/mixins' as *;
 
-.page {
+.page,
+.content {
   display: flex;
   flex-direction: column;
-  gap: $space-8;
-}
-
-.header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-5;
-  text-align: center;
-}
-
-.headerActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
-}
-
-.eyebrow {
-  @include eyebrow;
-  margin-bottom: $space-2;
-}
-
-.title {
-  @include display-heading(clamp(1.875rem, 4vw, #{$text-3xl}));
-}
-
-.subtitle {
-  margin-top: $space-2;
-  color: $text-muted;
-  font-size: $text-sm;
+  gap: $space-6;
 }
 
 .today {

@@ -6,89 +6,170 @@
   flex-direction: column;
   gap: $space-4;
   width: 100%;
-  max-width: $container-narrow;
+  max-width: 720px;
   margin-inline: auto;
 }
 
-.topRow {
+// ---- What is left ------------------------------------------------------------
+.top {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: $space-2 $space-4;
+  gap: $space-3 $space-6;
+
+  @include up(sm) {
+    flex-flow: row wrap;
+  }
 }
 
 .counts {
   display: flex;
-  align-items: baseline;
-  gap: $space-3;
+  gap: $space-5;
+  color: $text-muted;
+  font-size: $text-sm;
   font-variant-numeric: tabular-nums;
-  font-weight: $weight-bold;
-  font-size: $text-md;
 
-  span {
-    min-width: 1.2ch;
+  strong {
+    font-size: $text-md;
+    font-weight: $weight-bold;
   }
 }
 
-.countNew {
+.countNew strong {
   color: $primary-600;
 }
 
-.countLearning {
+.countLearning strong {
   color: $danger-700;
 }
 
-.countReview {
+.countReview strong {
   color: $success-700;
-}
-
-.countLegend {
-  font-size: $text-xs;
-  font-weight: $weight-regular;
-  color: $text-subtle;
 }
 
 .topActions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: $space-1;
-}
 
-.card {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
-  min-height: 300px;
-  padding: $space-5;
-  @include surface($radius-xl);
-  box-shadow: $shadow-md;
-
-  @include up(md) {
-    padding: $space-8 $space-10;
+  button {
+    @include down(md) {
+      min-height: 44px;
+    }
   }
 }
 
+// ---- The card ----------------------------------------------------------------
+.pile {
+  position: relative;
+  margin-top: $space-1;
+  perspective: 1600px;
+
+  &::before,
+  &::after {
+    position: absolute;
+    display: none;
+    border: 1px solid $border;
+    border-radius: $radius-lg;
+    background: $surface;
+    box-shadow: $shadow-xs;
+    content: '';
+  }
+
+  &::before {
+    inset: 60px 24px -16px;
+  }
+
+  &::after {
+    inset: 60px 12px -8px;
+  }
+}
+
+.under1 {
+  margin-bottom: 8px;
+
+  &::after {
+    display: block;
+  }
+}
+
+.under2 {
+  margin-bottom: 16px;
+
+  &::before,
+  &::after {
+    display: block;
+  }
+}
+
+.card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: min(420px, 56dvh);
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-md;
+  backface-visibility: hidden;
+  animation: card-in $duration-slow $ease-out;
+}
+
+// The card is turned over: question small on top, the answer below.
+.turned {
+  animation: card-turn $duration-slow $ease-out;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes card-turn {
+  from {
+    transform: rotateX(-88deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .turned {
+    animation: none;
+  }
+}
+
+// Head of an index card with its coloured line.
 .cardMeta {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: $space-2 $space-3;
-  font-size: $text-xs;
+  justify-content: space-between;
+  gap: 2px $space-4;
+  padding: $space-3 $space-5;
+  border-bottom: 2px solid $subject-ink;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  @include up(md) {
+    padding-inline: $space-8;
+  }
 }
 
-.subjectName {
-  @include eyebrow;
+.cardTopic {
+  min-width: 0;
+  color: $ink-800;
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
 }
 
-.topicName {
-  color: $text-subtle;
-}
-
-.badges {
-  display: inline-flex;
-  gap: $space-1;
-  margin-left: auto;
+.cardKind {
+  @include up(sm) {
+    margin-left: auto;
+  }
 }
 
 .face {
@@ -96,146 +177,187 @@
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  gap: $space-4;
+  gap: $space-5;
+  padding: $space-6 $space-5;
 
   &:focus {
     outline: none;
   }
-}
 
-.options {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
+  @include up(md) {
+    padding: $space-8;
+  }
 
-  li {
-    display: flex;
-    align-items: baseline;
+  .turned & {
+    flex: none;
     gap: $space-3;
-    padding: $space-2 $space-3;
-    border: 1px solid $border;
-    border-radius: $radius-md;
-    background: $paper;
-    font-size: $text-base;
-    line-height: $leading-normal;
-    overflow-wrap: anywhere;
+    padding-block: $space-5;
   }
 }
 
-.optionLetter {
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 26px;
-  height: 26px;
-  border-radius: $radius-sm;
-  background: $surface-sunken;
-  font-size: $text-sm;
-  font-weight: $weight-bold;
-  color: $ink-700;
-}
-
 .front {
-  width: 100%;
-  font-family: $font-display;
-  font-size: $text-lg;
-  line-height: $leading-snug;
   color: $ink-800;
+  font-size: $text-lg;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
   white-space: pre-line;
   overflow-wrap: anywhere;
 
   @include up(md) {
     font-size: $text-xl;
   }
-}
 
-.frontTerm {
-  text-align: center;
-  font-size: $text-2xl;
-  font-weight: 600;
+  .turned & {
+    font-size: $text-base;
 
-  @include up(md) {
-    font-size: $text-3xl;
+    @include up(md) {
+      font-size: $text-md;
+    }
   }
 }
 
-.revealRow {
+.frontTerm {
+  font-size: $text-2xl;
+  font-weight: $weight-bold;
+  text-align: center;
+
+  @include up(md) {
+    font-size: 2.75rem;
+  }
+
+  .turned & {
+    font-size: $text-xl;
+    text-align: left;
+
+    @include up(md) {
+      font-size: $text-2xl;
+    }
+  }
+}
+
+.options {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: $space-2;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: $space-3;
+    line-height: $leading-snug;
+    overflow-wrap: anywhere;
+  }
+
+  .turned & {
+    color: $text-muted;
+    font-size: $text-sm;
+  }
 }
 
-.hint {
-  font-size: $text-xs;
-  color: $text-subtle;
-}
-
-
-.session kbd,
-.gradeKey {
-  display: inline-block;
-  min-width: 1.6em;
-  padding: 0 0.4em;
-  border: 1px solid $border-strong;
-  border-bottom-width: 2px;
-  border-radius: 4px;
-  background: $surface;
-  font-family: $font-mono;
-  font-size: 0.75rem;
-  line-height: 1.5;
-  text-align: center;
-  color: $ink-700;
+.optionLetter {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
 }
 
 .answer {
-  display: flex;
-  flex-direction: column;
-  gap: $space-2;
-  padding-top: $space-5;
-  border-top: 1px dashed $border-strong;
-  animation: answer-in $duration-slow $ease-out;
+  flex: 1;
+  padding: $space-5;
+  border-top: 1px solid $border;
 
-  // Focus is moved here programmatically for screen readers; no ring on a non-interactive region.
+  // Focus is moved here for screen readers; no ring on a region that does nothing.
   &:focus {
     outline: none;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@keyframes answer-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
+  @include up(md) {
+    padding: $space-6 $space-8 $space-8;
   }
 }
 
 .answerLabel {
-  @include eyebrow;
+  margin-bottom: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
 }
 
 .back {
-  font-size: $text-md;
-  line-height: $leading-relaxed;
   color: $text;
+  font-size: $text-md;
+  line-height: $leading-normal;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 
+.listen {
+  padding: 0 $space-5 $space-3;
+
+  @include up(md) {
+    padding-inline: $space-8;
+  }
+}
+
+// ---- Next step ----------------------------------------------------------------
+.dock {
+  margin-top: $space-2;
+
+  // Phones: always in reach of the thumb, above the bottom menu.
+  @include down(md) {
+    position: sticky;
+    z-index: 3;
+    bottom: var(--pm-bottom);
+    margin-inline: -$space-4;
+    padding: $space-3 $space-4 calc(#{$space-3} + env(safe-area-inset-bottom));
+    border-top: 1px solid $border;
+    background: $paper;
+  }
+}
+
+.dockLabel {
+  margin-bottom: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+  text-align: center;
+}
+
 .grades {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: $space-2;
+}
 
-  @include up(sm) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+.tone-again {
+  --tone: #{$danger-500};
+  --tone-ink: #{$danger-700};
+  --tone-fill: #{$danger-100};
+}
+
+.tone-hard {
+  --tone: #{$warning-500};
+  --tone-ink: #{$warning-700};
+  --tone-fill: #{$warning-100};
+}
+
+.tone-good {
+  --tone: #{$success-500};
+  --tone-ink: #{$success-700};
+  --tone-fill: #{$success-100};
+}
+
+.tone-easy {
+  --tone: #{$teal-700};
+  --tone-ink: #{$teal-700};
+  --tone-fill: #{$teal-100};
 }
 
 .grade {
@@ -243,18 +365,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
   min-height: 64px;
-  padding: $space-2 $space-3;
-  border: 1px solid;
+  padding: $space-2 $space-1;
+  border: 1px solid transparent;
   border-radius: $radius-md;
-  background: $surface;
-  font: inherit;
-  cursor: pointer;
-  @include transition(background-color, border-color, transform, box-shadow);
+  background: var(--tone-fill);
+  color: var(--tone-ink);
+  line-height: $leading-snug;
+  @include transition(border-color, transform);
 
   &:hover:not(:disabled) {
-    box-shadow: $shadow-sm;
+    border-color: var(--tone);
   }
 
   &:active:not(:disabled) {
@@ -262,7 +384,7 @@
   }
 
   &:focus-visible {
-    @include focus-ring(3px);
+    @include focus-ring;
   }
 
   &:disabled {
@@ -271,69 +393,54 @@
   }
 }
 
-.gradeInterval {
-  font-size: $text-xs;
-  font-variant-numeric: tabular-nums;
-  color: $text-muted;
-}
-
 .gradeLabel {
+  max-width: 100%;
+  font-size: $text-sm;
   font-weight: $weight-bold;
-  font-size: $text-base;
+  overflow-wrap: anywhere;
+
+  @include up(sm) {
+    font-size: $text-base;
+  }
 }
 
-.grade .gradeKey {
+.gradeInterval {
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+}
+
+.session kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0 0.4em;
+  border: 1px solid $border-strong;
+  border-radius: 4px;
+  background: $surface;
+  color: $ink-800;
+  font-family: $font-mono;
+  font-size: $text-xs;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.session .gradeKey {
   position: absolute;
-  top: $space-2;
-  right: $space-2;
+  top: 6px;
+  right: 6px;
   display: none;
+  border-color: transparent;
+  background: none;
+  color: inherit;
 
   @include up(md) {
     display: inline-block;
   }
 }
 
-.grade-again {
-  border-color: color-mix(in srgb, #{$danger-500} 45%, transparent);
-  color: $danger-700;
-
-  &:hover:not(:disabled) {
-    background: $danger-100;
-  }
-}
-
-.grade-hard {
-  border-color: color-mix(in srgb, #{$warning-500} 55%, transparent);
-  color: $warning-700;
-
-  &:hover:not(:disabled) {
-    background: $warning-100;
-  }
-}
-
-.grade-good {
-  border-color: $success-500;
-  background: $success-100;
-  color: $success-700;
-
-  &:hover:not(:disabled) {
-    background: color-mix(in srgb, #{$success-500} 22%, #{$surface});
-  }
-}
-
-.grade-easy {
-  border-color: color-mix(in srgb, #{$teal-700} 50%, transparent);
-  color: $teal-700;
-
-  &:hover:not(:disabled) {
-    background: $teal-100;
-  }
-}
-
 .shortcuts {
   display: none;
+  color: $text-muted;
   font-size: $text-xs;
-  color: $text-subtle;
   text-align: center;
 
   @include up(md) {
@@ -341,18 +448,18 @@
   }
 }
 
-// ---- Summary ---------------------------------------------------------------
-
+// ---- Summary -----------------------------------------------------------------
 .summary {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: $space-4;
-  max-width: 560px;
+  width: 100%;
+  max-width: 600px;
   margin-inline: auto;
   padding: $space-8 $space-5;
   text-align: center;
-  @include surface($radius-xl);
+  @include surface;
 
   @include up(md) {
     padding: $space-10 $space-8;
@@ -362,15 +469,16 @@
 .summaryIcon {
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
-  background: $accent-100;
-  color: $accent-700;
+  background: $success-100;
+  color: $success-700;
 
   svg {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
+    stroke-width: 2.75;
   }
 }
 
@@ -383,7 +491,7 @@
 }
 
 .summaryText {
-  max-width: 44ch;
+  max-width: 46ch;
   color: $text-muted;
 }
 
@@ -391,81 +499,72 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: 100%;
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $border;
-  gap: 1px;
+  padding-block: $space-4;
+  border-block: 1px solid $border;
 
   div {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: $space-3;
-    background: $surface;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    padding-inline: $space-2;
+
+    & + div {
+      border-left: 1px solid $border;
+    }
   }
 
   dt {
-    font-size: $text-xs;
-    color: $text-subtle;
+    color: $text-muted;
+    font-size: $text-sm;
   }
 
   dd {
-    margin: 0;
-    font-family: $font-display;
-    font-size: $text-xl;
-    font-weight: 600;
     color: $ink-800;
+    font-size: $text-2xl;
+    font-weight: $weight-bold;
+    line-height: $leading-tight;
     font-variant-numeric: tabular-nums;
 
     small {
-      font-size: $text-sm;
+      font-size: $text-md;
     }
   }
 }
 
 .tally {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: $space-2;
+  width: 100%;
+
+  ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: $space-2;
+    font-size: $text-sm;
+  }
 
   li {
-    padding: 2px $space-3;
-    border-radius: $radius-pill;
-    font-size: $text-sm;
+    color: var(--tone-ink);
   }
 }
 
-.tally-again {
-  background: $danger-100;
-  color: $danger-700;
-}
+.tallyBar {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: $radius-pill;
 
-.tally-hard {
-  background: $warning-100;
-  color: $warning-700;
-}
-
-.tally-good {
-  background: $success-100;
-  color: $success-700;
-}
-
-.tally-easy {
-  background: $teal-100;
-  color: $teal-700;
+  span {
+    background: var(--tone);
+  }
 }
 
 .notice {
   display: flex;
   align-items: flex-start;
   gap: $space-2;
-  max-width: 48ch;
-  font-size: $text-sm;
+  max-width: 50ch;
   color: $text-muted;
+  font-size: $text-sm;
   text-align: left;
 
   svg {
@@ -473,7 +572,7 @@
     width: 18px;
     height: 18px;
     margin-top: 2px;
-    color: $primary-500;
+    color: $primary-600;
   }
 }
 

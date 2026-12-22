@@ -7,7 +7,6 @@
   gap: $space-5;
   padding: $space-6;
   @include surface;
-  border-top: 4px solid $accent-500;
 }
 
 .head {
@@ -23,8 +22,8 @@
   width: 44px;
   height: 44px;
   border-radius: $radius-md;
-  background: $ink-surface;
-  color: $accent-300;
+  background: $subject-tint;
+  color: $subject-ink;
 
   svg {
     width: 22px;
@@ -33,9 +32,7 @@
 }
 
 .title {
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
+  @include display-heading($text-lg);
 }
 
 .subtitle {
@@ -58,15 +55,14 @@
   margin-top: $space-3;
 }
 
+// What to make: three rows, not a box in a box.
 .parts {
   display: flex;
   flex-direction: column;
-  gap: $space-2;
+  min-width: 0;
   margin: 0;
-  padding: $space-4;
-  border: 1px solid $border;
-  border-radius: $radius-md;
-  background: $paper;
+  padding: 0;
+  border: 0;
 
   &:disabled {
     opacity: 0.6;
@@ -74,30 +70,38 @@
 }
 
 .partsLegend {
-  padding: 0 $space-1;
-  font-size: $text-xs;
+  padding: 0 0 $space-1;
+  font-size: $text-sm;
   font-weight: $weight-semibold;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: $text-subtle;
+  color: $ink-800;
 }
 
 .part {
   display: flex;
   align-items: center;
   gap: $space-3;
-  min-height: 32px;
-  font-size: $text-sm;
+  min-height: 44px;
+  border-top: 1px solid $border;
   cursor: pointer;
 
+  &:last-of-type {
+    border-bottom: 1px solid $border;
+  }
+
+  &:hover span {
+    color: $primary-700;
+  }
+
   input {
-    width: 18px;
-    height: 18px;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
     accent-color: $primary-600;
   }
 }
 
 .partsError {
+  margin-top: $space-2;
   font-size: $text-sm;
   color: $danger-700;
 }
@@ -107,16 +111,14 @@
   align-items: center;
   gap: $space-3;
   padding: $space-3 $space-4;
-  border: 1px solid $accent-100;
-  border-radius: $radius-md;
-  background: $accent-50;
+  @include surface;
 }
 
 .bannerIcon {
   flex-shrink: 0;
   width: 20px;
   height: 20px;
-  color: $accent-700;
+  color: $subject-ink;
 }
 
 .bannerBody {

@@ -11,6 +11,7 @@ import { useT } from '@/i18n';
 import styles from './PomodoroTimer.module.scss';
 
 const PHASES = ['focus', 'short', 'long'];
+const RING = 2 * Math.PI * 54;
 
 /** Compact Pomodoro timer for the app header (W2-B #12b): a button with the time + a popover panel. */
 export function PomodoroTimer() {
@@ -66,6 +67,8 @@ export function PomodoroTimer() {
     if (match) setSubject(match.id, match.name);
   }, [open, subjects, currentSubjectId, state.status, state.subjectId, setSubject]);
 
+  const left = Math.min(1, Math.max(0, remaining / (state.durationMs || 1)));
+
   const announcement = lastCompleted ? t('timer.phaseFinished', { phase: PHASE_LABELS[lastCompleted.phase] }) : '';
 
   const cycleInSet = state.cycle % settings.longBreakEvery;
@@ -115,26 +118,32 @@ export function PomodoroTimer() {
             ))}
           </div>
 
-          <p className={cx(styles.bigClock, styles[state.phase])} aria-hidden="true">
-            {clock}
-          </p>
-          <p className={styles.status}>
-            {state.status === 'running' ? t('timer.running') : state.status === 'paused' ? t('timer.paused') : t('timer.ready')} · {PHASE_LABELS[state.phase]}
-          </p>
-
-          <div className={styles.cycles} aria-label={t('timer.sessionOf', { number: cycleInSet + (state.phase === 'focus' ? 1 : 0), total: settings.longBreakEvery })}>
-            {dots.map((done, i) => (
-              <span key={i} className={cx(styles.dot, done && styles.dotDone)} />
-            ))}
+          {/* The ring empties while the phase runs. */}
+          <div className={cx(styles.dial, styles[state.phase])}>
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <circle cx="60" cy="60" r="54" className={styles.ringTrack} />
+              <circle cx="60" cy="60" r="54" className={styles.ringLeft} strokeDasharray={RING} strokeDashoffset={RING * (1 - left)} />
+            </svg>
+            <div className={styles.dialText}>
+              <p className={styles.bigClock} aria-hidden="true">
+                {clock}
+              </p>
+              <p className={styles.status}>{state.status === 'running' ? t('timer.running') : state.status === 'paused' ? t('timer.paused') : t('timer.ready')}</p>
+              <div className={styles.cycles} role="img" aria-label={t('timer.sessionOf', { number: cycleInSet + (state.phase === 'focus' ? 1 : 0), total: settings.longBreakEvery })}>
+                {dots.map((done, i) => (
+                  <span key={i} className={cx(styles.dot, done && styles.dotDone)} />
+                ))}
+              </div>
+            </div>
           </div>
 
           <div className={styles.controls}>
             {state.status === 'running' ? (
-              <Button icon={Pause} onClick={pomodoro.pause}>
+              <Button icon={Pause} className={styles.main} onClick={pomodoro.pause}>
                 {t('timer.pause')}
               </Button>
             ) : (
-              <Button icon={Play} onClick={pomodoro.start}>
+              <Button icon={Play} className={styles.main} onClick={pomodoro.start}>
                 {state.status === 'paused' ? t('timer.resume') : t('timer.start')}
               </Button>
             )}

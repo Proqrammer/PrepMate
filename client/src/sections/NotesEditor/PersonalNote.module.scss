@@ -5,11 +5,10 @@
   display: flex;
   flex-direction: column;
   gap: $space-3;
-  padding: $space-5;
-  border: 1px solid $border;
-  border-left: 4px solid $teal-700;
-  border-radius: $radius-md;
-  background: $surface-raised;
+  padding: $space-5 $space-6;
+  border: 1px solid $accent-100;
+  border-radius: $radius-lg;
+  background: $accent-50; // the student's own paper
 
   @media print {
     break-inside: avoid;
@@ -18,9 +17,10 @@
 
 .head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: $space-3;
+  gap: $space-2 $space-3;
 
   @media print {
     button {
@@ -33,14 +33,15 @@
   display: flex;
   align-items: center;
   gap: $space-2;
-  font-size: $text-md;
-  font-weight: $weight-semibold;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
   color: $ink-800;
 
   svg {
-    width: 18px;
-    height: 18px;
-    color: $teal-700;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: $accent-700;
   }
 }
 
@@ -59,5 +60,5 @@
 .meta,
 .empty {
   font-size: $text-sm;
-  color: $text-subtle;
+  color: $text-muted;
 }

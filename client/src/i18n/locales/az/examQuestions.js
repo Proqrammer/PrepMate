@@ -26,7 +26,7 @@ export default {
     uploadAndRead: 'Yükləyin və sualları oxudun',
   },
   selfTestScore: 'Özünüyoxlama {score}/10',
-  summary: '{questions} · qeydlərinizdə yaxşı əhatə olunan: {strong} · cavablandırılan: {answered} · hazır: {ready}',
+  wellCovered: 'Qeydlərinizdə yaxşı əhatə olunan',
   outline: {
     slides: 'slayd {numbers}',
     slide: 'slayd {numbers}',

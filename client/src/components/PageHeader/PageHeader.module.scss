@@ -1,0 +1,93 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: $space-2;
+  min-height: 32px;
+  border-radius: $radius-sm;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-decoration: none;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    color: $ink-800;
+  }
+}
+
+// Phones: everything in the middle. From md up: text on the left, actions on the right.
+.row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-5;
+  text-align: center;
+
+  @include up(md) {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: $space-8;
+    text-align: left;
+  }
+}
+
+.text {
+  min-width: 0;
+}
+
+.title {
+  @include display-heading(clamp(1.75rem, 1.4rem + 1.2vw, #{$text-3xl}));
+  overflow-wrap: anywhere;
+}
+
+.description {
+  max-width: 64ch;
+  margin-top: $space-2;
+  color: $text-muted;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2 $space-4;
+  margin-top: $space-3;
+  font-size: $text-sm;
+  color: $text-muted;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
+}
+
+.actions {
+  display: flex;
+  // Phones: the main action (the last one) is on the first line.
+  flex-wrap: wrap-reverse;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+
+  @include up(md) {
+    flex-wrap: wrap;
+    max-width: 55%;
+    justify-content: flex-end;
+  }
+}

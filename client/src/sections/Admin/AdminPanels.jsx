@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { AlertTriangle, BookOpen, CalendarDays, ChevronLeft, ChevronRight, Database, FileX2, GraduationCap, Layers, Server, Sparkles, UserX, Users, UsersRound } from 'lucide-react';
+import { AlertTriangle, BookOpen, CalendarDays, ChevronLeft, ChevronRight, CircleCheck, Database, FileX2, GraduationCap, Layers, ScrollText, Server, Sparkles, UserX, Users, UsersRound } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { CountUp } from '@/components/CountUp/CountUp';
@@ -48,14 +48,39 @@ export function StatCards({ overview }) {
           <span className={styles.statIcon} aria-hidden="true">
             <Icon />
           </span>
-          <span className={styles.statLabel}>{card.label}</span>
           <span className={styles.statValue}>
             <CountUp value={card.value} />
           </span>
+          <span className={styles.statLabel}>{card.label}</span>
           <span className={card.alert ? styles.statNoteAlert : styles.statNote}>{card.note}</span>
         </li>
       ))}
     </ul>
+  );
+}
+
+function SectionHead({ id, icon: Icon, tone = 'primary', title, text }) {
+  return (
+    <div className={styles.sectionHead}>
+      <span className={cx(styles.sectionIcon, styles[`tone-${tone}`])} aria-hidden="true">
+        <Icon />
+      </span>
+      <div className={styles.sectionText}>
+        <h2 id={id} className={styles.sectionTitle}>
+          {title}
+        </h2>
+        {text && <p className={styles.muted}>{text}</p>}
+      </div>
+    </div>
+  );
+}
+
+/** Nothing went wrong: said with a green tick, not with an empty box. */
+function AllGood({ children }) {
+  return (
+    <p className={styles.allGood}>
+      <CircleCheck aria-hidden="true" /> {children}
+    </p>
   );
 }
 
@@ -70,11 +95,9 @@ export function FailuresPanel() {
   return (
     <div className={styles.twoCol}>
       <section className={styles.section} aria-labelledby="failed-jobs">
-        <h2 id="failed-jobs" className={styles.sectionTitle}>
-          <AlertTriangle aria-hidden="true" /> {t('admin.failures.generations')}
-        </h2>
+        <SectionHead id="failed-jobs" icon={AlertTriangle} tone="danger" title={t('admin.failures.generations')} />
         {!data.jobs.length ? (
-          <p className={styles.muted}>{t('admin.failures.noGenerations')}</p>
+          <AllGood>{t('admin.failures.noGenerations')}</AllGood>
         ) : (
           <ul className={styles.failList}>
             {data.jobs.map((job) => (
@@ -89,12 +112,9 @@ export function FailuresPanel() {
         )}
       </section>
       <section className={styles.section} aria-labelledby="failed-materials">
-        <h2 id="failed-materials" className={styles.sectionTitle}>
-          <FileX2 aria-hidden="true" /> {t('admin.failures.materials')}
-        </h2>
-        <p className={styles.muted}>{t('admin.failures.privateNote')}</p>
+        <SectionHead id="failed-materials" icon={FileX2} tone="danger" title={t('admin.failures.materials')} text={t('admin.failures.privateNote')} />
         {!data.materials.length ? (
-          <p className={styles.muted}>{t('admin.failures.noMaterials')}</p>
+          <AllGood>{t('admin.failures.noMaterials')}</AllGood>
         ) : (
           <ul className={styles.failList}>
             {data.materials.map((m) => (
@@ -102,7 +122,7 @@ export function FailuresPanel() {
                 <p className={styles.failError}>{serverText(m.error) || t('common.unknownError')}</p>
                 <p className={styles.muted}>
                   {formatDateTime(m.createdAt)} · {m.ownerEmail} · {m.kind.toUpperCase()}
-                  {m.pageCount ? `, ${t('units.pages', { count: m.pageCount })}` : ''} {m.ocr && <Badge size="sm" tone="primary">{t('admin.ocr')}</Badge>}
+                  {m.pageCount ? `, ${t('units.pages', { count: m.pageCount })}` : ''} {m.ocr && <Badge tone="primary">{t('admin.ocr')}</Badge>}
                 </p>
               </li>
             ))}
@@ -131,7 +151,7 @@ export function SystemPanel() {
     [t('admin.system.node'), data.node],
     [t('admin.system.environment'), data.environment],
     [t('admin.system.aiProvider'), data.aiProvider === 'local' ? t('admin.system.localEngine') : data.aiProvider],
-    [t('admin.system.ocr'), data.ocrEnabled ? t('admin.system.enabled') : t('admin.system.disabled')],
+    [t('admin.system.ocr'), data.ocrEnabled ? t('admin.system.enabled') : t('admin.system.disabled'), data.ocrEnabled ? 'success' : 'neutral'],
     // R3-C: optional local AI (Ollama)
     ...(data.localAi
       ? [
@@ -139,6 +159,7 @@ export function SystemPanel() {
           [
             t('admin.system.ollama'),
             `${{ ready: t('admin.system.ready'), not_reachable: t('admin.system.notRunning'), model_missing: t('admin.system.modelMissing', { models: data.localAi.missing?.join(', ') }) }[data.localAi.state] ?? data.localAi.state} — ${data.localAi.url}${data.localAi.version ? `, v${data.localAi.version}` : ''}`,
+            data.localAi.state === 'ready' ? 'success' : 'warning',
           ],
           [t('admin.system.models'), data.localAi.models?.length ? data.localAi.models.map((m) => m.name).join(', ') : '—'],
           [t('admin.system.queue'), t('admin.system.queueText', { running: data.localAi.queue?.active ?? 0, waiting: data.localAi.queue?.waiting ?? 0 })],
@@ -147,33 +168,37 @@ export function SystemPanel() {
     [t('admin.system.uptime'), uptime(data.uptimeSec)],
     [t('admin.system.memory'), t('units.mb', { count: data.memoryMb })],
     [t('admin.system.adminEmails'), data.adminEmailCount],
-    [t('admin.system.database'), data.database.state],
+    [t('admin.system.database'), data.database.state, data.database.state === 'connected' ? 'success' : 'warning'],
   ];
+  const counts = Object.entries(data.database.counts);
+  const most = Math.max(1, ...counts.map(([, count]) => count));
   return (
     <div className={styles.twoCol}>
       <section className={styles.section} aria-labelledby="system-title">
-        <h2 id="system-title" className={styles.sectionTitle}>
-          <Server aria-hidden="true" /> {t('admin.system.server')}
-        </h2>
+        <SectionHead id="system-title" icon={Server} title={t('admin.system.server')} />
         <dl className={styles.dl}>
-          {rows.map(([k, v]) => (
+          {rows.map(([k, v, state]) => (
             <div key={k}>
               <dt>{k}</dt>
-              <dd>{v}</dd>
+              <dd>
+                {state && <span className={cx(styles.dot, styles[`dot-${state}`])} aria-hidden="true" />}
+                {v}
+              </dd>
             </div>
           ))}
         </dl>
       </section>
       <section className={styles.section} aria-labelledby="db-title">
-        <h2 id="db-title" className={styles.sectionTitle}>
-          <Database aria-hidden="true" /> {t('admin.system.documents')}
-        </h2>
-        <dl className={styles.dl}>
-          {Object.entries(data.database.counts).map(([k, v]) => (
+        <SectionHead id="db-title" icon={Database} tone="teal" title={t('admin.system.documents')} />
+        <dl className={cx(styles.dl, styles.bars)}>
+          {counts.map(([k, v]) => (
             <div key={k}>
               <dt>{k}</dt>
               <dd>
                 <CountUp value={v} />
+              </dd>
+              <dd className={styles.barTrack} aria-hidden="true">
+                <span style={{ width: `${(v / most) * 100}%` }} />
               </dd>
             </div>
           ))}
@@ -194,11 +219,9 @@ export function AuditLogPanel() {
   if (error && !data) return <ErrorState title={t('admin.audit.failed')} error={error} onRetry={reload} />;
   return (
     <section className={styles.section} aria-labelledby="audit-title">
-      <h2 id="audit-title" className={styles.sectionTitle}>
-        {t('admin.tabs.audit')}
-      </h2>
+      <SectionHead id="audit-title" icon={ScrollText} title={t('admin.tabs.audit')} />
       {!data.entries.length ? (
-        <p className={styles.muted}>{t('admin.audit.empty')}</p>
+        <p className={cx(styles.muted, styles.pad)}>{t('admin.audit.empty')}</p>
       ) : (
         <div className={styles.tableWrap}>
           <table className={cx(styles.table, styles.stacked)}>
@@ -216,7 +239,7 @@ export function AuditLogPanel() {
                   <td data-label={t('admin.audit.when')}>{formatDateTime(e.createdAt)}</td>
                   <td data-label={t('header.admin')}>{e.actorEmail}</td>
                   <td data-label={t('admin.audit.action')}>
-                    <Badge size="sm" tone={e.action === 'user.disable' ? 'danger' : 'success'}>
+                    <Badge tone={e.action === 'user.disable' ? 'danger' : 'success'}>
                       {ACTIONS[e.action] ? t(ACTIONS[e.action]) : e.action}
                     </Badge>
                   </td>

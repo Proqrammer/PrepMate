@@ -1,17 +1,97 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+// Card beside the materials.
 .panel {
+  @include surface;
   display: flex;
   flex-direction: column;
   gap: $space-4;
-  padding: $space-5;
-  @include surface;
-  border-top: 4px solid $teal-700;
+  padding: $space-5 $space-6;
 }
 
-.compact {
-  padding: $space-5;
+// One line above the notes; opens for the details.
+.bar {
+  @include surface($radius-md);
+  flex: 1 1 340px;
+  min-width: 0;
+
+  // Opened: a row of its own, no empty space beside it.
+  &:has(> details[open]) {
+    flex-basis: 100%;
+  }
+}
+
+.barHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-1 $space-3;
+  min-height: 48px;
+  padding: $space-2 $space-4;
+  border-radius: $radius-md;
+  cursor: pointer;
+  list-style: none;
+  @include transition(background-color);
+  @include focus-visible;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background: $overlay-hover;
+  }
+
+  .title {
+    font-size: $text-sm;
+  }
+}
+
+.barIcon,
+.barChevron {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: $text-muted;
+}
+
+.barChevron {
+  @include transition(transform);
+
+  details[open] > summary > & {
+    transform: rotate(180deg);
+  }
+}
+
+.news {
+  font-size: $text-sm;
+  color: $text-muted;
+
+  // One line beside the name; the opened bar says it in full.
+  @include up(md) {
+    flex: 1 1 0;
+    min-width: 0;
+    @include truncate;
+  }
+
+  // Phones: under the name, not squeezed between the marks.
+  @include down(sm) {
+    flex-basis: 100%;
+    order: 1;
+  }
+}
+
+.barHead > :nth-last-child(2) {
+  margin-inline-start: auto;
+}
+
+.barBody {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  padding: $space-3 $space-4 $space-4;
+  border-top: 1px solid $border;
 }
 
 .head {
@@ -29,22 +109,21 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: $radius-md;
-  background: $teal-100;
-  color: $teal-700;
+  background: $surface-sunken;
+  color: $text-muted;
 
   svg {
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
   }
 }
 
 .title {
-  font-family: $font-display;
   font-size: $text-lg;
-  font-weight: 600;
+  font-weight: $weight-bold;
 }
 
 .free {
@@ -111,24 +190,54 @@
 
 .viewSwitch {
   display: flex;
+  flex: 1 1 320px;
   flex-direction: column;
   gap: $space-2;
+  min-width: 0;
+  max-width: 420px;
+
+  // "Original | Translated" says it already.
+  legend {
+    @include visually-hidden;
+  }
+
+  @include down(md) {
+    max-width: none;
+  }
+}
+
+.notesPage {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  @include up(lg) {
+    gap: $space-6;
+  }
+
+  // Narrow windows: the text comes before the settings of the AI.
+  @include down(lg) {
+    > .notesTop {
+      display: contents;
+    }
+
+    .bar {
+      flex: none;
+      order: 1;
+    }
+
+    .viewSwitch {
+      flex: none;
+      max-width: none;
+    }
+  }
 }
 
 .notesTop {
-  display: grid;
-  gap: $space-4;
-  margin-bottom: $space-5;
-
-  @include up(lg) {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-
-    > * {
-      flex: 0 1 calc((100% - #{$space-4}) / 2);
-    }
-  }
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $space-3 $space-6;
 }
 
 // --- Per topic -------------------------------------------------------------
@@ -142,11 +251,8 @@
 .translatedNote {
   display: flex;
   gap: $space-2;
-  padding: $space-2 $space-3;
-  border-radius: $radius-md;
-  background: $teal-100;
-  color: $teal-700;
   font-size: $text-sm;
+  color: $text-muted;
 
   svg {
     flex-shrink: 0;
@@ -161,9 +267,7 @@
 }
 
 .simple {
-  padding: $space-3 $space-4;
-  border: 1px solid $border;
-  border-left: 4px solid $accent-500;
+  padding: $space-4 $space-5;
   border-radius: $radius-md;
   background: $surface-sunken;
 
@@ -172,14 +276,37 @@
     flex-wrap: wrap;
     align-items: center;
     gap: $space-2;
-    font-weight: $weight-semibold;
+    border-radius: $radius-sm;
+    font-weight: $weight-bold;
+    color: $ink-800;
     cursor: pointer;
+    list-style: none;
+    @include focus-visible;
 
-    svg {
-      width: 18px;
-      height: 18px;
-      color: $accent-600;
+    &::-webkit-details-marker {
+      display: none;
     }
+
+    > svg {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      color: $subject-ink;
+    }
+
+    > .simpleChevron {
+      margin-inline-start: auto;
+      color: $text-muted;
+      @include transition(transform);
+    }
+  }
+
+  &[open] .simpleChevron {
+    transform: rotate(180deg);
+  }
+
+  @include down(sm) {
+    padding: $space-4;
   }
 }
 
@@ -190,7 +317,11 @@
   margin-top: $space-3;
   padding-left: $space-5;
   list-style: disc;
-  line-height: $leading-relaxed;
+  line-height: $leading-normal;
+
+  li::marker {
+    color: $subject-ink;
+  }
 }
 
 .notInMaterials {
@@ -206,6 +337,10 @@
   align-items: center;
   justify-content: center;
   gap: $space-3;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
 }
 
 .dl {
@@ -336,33 +471,7 @@
   display: flex;
   flex-direction: column;
   gap: $space-5;
-  padding: $space-6 $space-5;
-  scroll-margin-top: calc(#{$header-height} + #{$space-4});
-  @include surface;
-
-  @include up(md) {
-    padding: $space-8;
-  }
-}
-
-.cardHead {
-  display: flex;
-  flex-direction: column;
-  gap: $space-1;
-}
-
-.cardTitle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
-  font-family: $font-display;
-  font-size: $text-xl;
-  font-weight: 600;
-
-  svg {
-    color: $teal-700;
-  }
+  padding-block: $space-5;
 }
 
 .subTitle {

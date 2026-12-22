@@ -13,13 +13,14 @@
   display: flex;
   align-items: center;
   gap: $space-2;
-  font-size: $text-md;
-  font-weight: $weight-semibold;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
 
   svg {
-    width: 18px;
-    height: 18px;
-    color: $accent-600;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: $subject-ink;
   }
 }
 
@@ -68,30 +69,59 @@
   right: $space-1;
   bottom: $space-1;
   padding: 1px 7px;
-  border-radius: $radius-pill;
-  background: rgb(20 20 40 / 78%);
-  color: #fff;
+  border-radius: $radius-sm;
+  background: $ink-surface;
+  color: $text-on-dark;
   font-size: $text-xs;
+  font-variant-numeric: tabular-nums;
 }
 
 .more {
   align-self: center;
 }
 
-.files {
+// The files the topic was made from: there to check, not to read.
+.made {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  gap: $space-1 $space-3;
+  padding-top: $space-4;
+  border-top: 1px solid $border;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.madeTitle {
+  display: inline-flex;
+  align-items: center;
   gap: $space-2;
   font-size: $text-sm;
+  font-weight: $weight-semibold;
+  line-height: $leading-normal;
+  color: $text-muted;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.files {
+  display: flex;
+  flex: 1 1 240px;
+  flex-direction: column;
+  gap: $space-1;
+  min-width: 0;
 
   li {
     display: flex;
     flex-wrap: wrap;
-    gap: $space-1 $space-3;
+    gap: 0 $space-3;
     overflow-wrap: anywhere;
   }
 }
 
 .numbers {
-  color: $text-muted;
+  font-variant-numeric: tabular-nums;
 }

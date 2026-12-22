@@ -1,6 +1,6 @@
 export default {
   page: {
-    translation: 'This is a translation. If it differs from the English version, the English version applies. You can read the English version by switching the language at the bottom of the page.',
+    translation: 'This is a translation. If it differs from the English version, the English version applies. You can read the English version by changing the language in Account, or at the top of the page when you are logged out.',
     updated: 'Last updated: {date}',
     print: 'Print or save as PDF',
     contents: 'Contents',
@@ -12,12 +12,12 @@ export default {
     engineLocal: "Right now this installation uses PrepMate's own local engine. No AI company receives your data.",
     engineOllama: "Right now this installation uses PrepMate's own local engine and a local Ollama model on the operator’s own machine. No AI company receives your data.",
     cookies: {
-      local: 'Local storage: your theme and interface language, a note that you are logged in, a copy of your settings, the focus-timer and reminder state, and focus sessions waiting to be sent while you are offline.',
+      local: 'Local storage: your theme and interface language, a note that you are logged in, a copy of your settings, the focus-timer and reminder state, focus sessions waiting to be sent while you are offline, and answers you have not saved yet.',
       title: 'Cookies and storage in your browser',
       intro: "PrepMate uses one cookie and your browser's local storage. Both are needed for the app to work.",
       refresh: '<code>refreshToken</code>: keeps you logged in for up to 7 days. It is sent only to our sign-in endpoints and cannot be read by scripts.',
       offline: 'Offline cache: pages and study data you opened, so you can read them without internet. It is kept per account and removed when you log out.',
-      noBanner: 'We use no analytics, advertising or tracking cookies. Storage that is strictly necessary for a service you asked for does not need consent under EU rules, so PrepMate has no cookie banner.',
+      noBanner: 'We use no advertising or tracking cookies. Storage that is strictly necessary for a service you asked for does not need consent under EU rules, so PrepMate has no cookie banner.',
     },
     who: {
       title: 'Who runs PrepMate',
@@ -28,7 +28,7 @@ export default {
       title: 'The short version',
       collect: 'We collect what the app needs to work: your account, the text of the materials you upload, and what you do while studying.',
       files: 'Uploaded files are deleted as soon as their text and slide pictures are taken from them. Only those are kept, and only you can see them.',
-      noSelling: 'We do not sell your data, show ads, or use analytics or tracking tools.',
+      noSelling: 'We do not sell your data, show ads, or use outside tracking tools.',
       noAi: 'By default no AI company sees your materials. PrepMate analyses them with its own engine on our server.',
       delete: 'Deleting your account deletes your data straight away.',
     },
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Your study activity',
-        text: 'Your answers and scores in mock exams and practice, flashcard reviews, ticks in the study plan, focus-timer sessions, your own answers to exam questions, your edits, personal notes and highlights. PrepMate uses them to show your progress and weak topics.',
+        text: 'Your answers and scores in mock exams and practice, flashcard reviews, ticks in the study plan, focus-timer sessions, your own answers to exam questions, your edits, personal notes and highlights. PrepMate uses them to show what you can answer and to bring back what you missed. It also notes the day of five events in its own database: finished set-up, first answer, a finished day, a return on another day, and a shared list. These notes show whether the app helps; they contain none of your texts and go to nobody else.',
       },
       settings: {
         title: 'Settings',
@@ -82,7 +82,7 @@ export default {
     notDo: {
       title: 'What we do not do',
       selling: 'We do not sell or rent your data, and we do not share it for marketing.',
-      tracking: 'There are no ads, no analytics, no tracking pixels and no social media plugins. Fonts and scripts come from our own server.',
+      tracking: 'There are no ads, no outside analytics services, no tracking pixels and no social media plugins. Fonts and scripts come from our own server.',
       automated: 'We do not make decisions about you by automated means that have legal or similarly significant effects. Grades in mock exams are practice estimates only.',
       training: 'We do not use your materials to train AI models.',
     },
@@ -161,7 +161,7 @@ export default {
       title: 'Your materials and copyright',
       allowed: 'Lecture slides, books and notes usually belong to their authors. Only upload material you are allowed to use, for example your own notes or files your university gave you for your course, used for your own studying. If you are not sure, ask your lecturer.',
       rights: 'You keep all rights to what you upload. You give us permission to store and process it only to run PrepMate for you: to extract the text, build your study pack and show it to you. Your materials and the text taken from them stay private to your account. We do not publish them, share them with other users or use them for anything else.',
-      sharing: 'In a study group you can share question sets. A shared set contains copies of the generated questions, model answers and outlines you selected, never the materials themselves. Model answers can quote your materials, so share only what you are allowed to share.',
+      sharing: 'In a study group you can share question sets. A shared set contains copies of the generated questions, model answers and outlines you selected, never the materials themselves. Model answers can quote your materials, so share only what you are allowed to share. You can also share a course’s question list by link: anyone with the link sees the course name, the questions and slide numbers, but not your name, files or answers. You can stop the link at any time.',
       report: 'If you think something on PrepMate breaks your copyright, write to {mail} with the details (what it is, where it appears and why you hold the rights). We will look at it quickly and remove content that infringes.',
     },
     use: {

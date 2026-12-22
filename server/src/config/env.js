@@ -32,6 +32,10 @@ export const env = Object.freeze({
   isTest,
   PORT: toInt(process.env.PORT, 5000),
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/prepmate',
+  // Optional: another database on the same server than the one in MONGODB_URI. `npm run dev` sets it
+  // (server/dev.env), so developing never writes into the real study data. Ignored in tests: they drop
+  // their database, which must only ever be the one of MONGODB_URI_TEST.
+  MONGODB_DB_NAME: isTest ? '' : (process.env.MONGODB_DB_NAME || '').trim(),
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
   // Same-origin deployment: Express also serves the built client (no cross-site cookies needed).
   SERVE_CLIENT: toBool(process.env.SERVE_CLIENT, false),

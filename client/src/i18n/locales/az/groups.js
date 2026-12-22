@@ -19,7 +19,7 @@ export default {
   owner: 'Sahib',
   sharedSets: '{count} paylaşılan dəst',
   liveQuizzes: '{count} canlı viktorina',
-  eyebrow: 'Birlikdə oxuyun',
+  aboutLeaderboard: 'Bu həftə kimin daha çox məşq etdiyini göstərir. Siyahıda yalnız bunu özü açan üzvlər görünür.',
   intro: 'Məşq suallarını paylaşın, canlı viktorinalar keçirin və bir-birinizi həvəsləndirin.',
   newGroup: 'Yeni qrup',
   haveInvite: 'Dəvət kodunuz və ya linkiniz var?',

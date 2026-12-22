@@ -1,5 +1,6 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
+@use '@/styles/theme' as theme;
 
 .toggle {
   min-width: 0;
@@ -7,25 +8,9 @@
   border: 0;
 }
 
-.legend {
-  margin-bottom: $space-2;
-  padding: 0;
-  font-size: $text-sm;
-  font-weight: $weight-semibold;
-  color: $ink-800;
-}
-
-.group {
-  display: inline-flex;
-  padding: 3px;
-  gap: 3px;
-  border: 1px solid $border-strong;
-  border-radius: $radius-md;
-  background: $surface-sunken;
-}
-
 .item {
   position: relative;
+  min-width: 0;
 }
 
 .input {
@@ -37,41 +22,148 @@
 }
 
 .label {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-2;
-  min-height: 38px;
-  padding: 0 $space-4;
-  border-radius: $radius-sm;
+  color: $text-muted;
   font-size: $text-sm;
   font-weight: $weight-semibold;
-  color: $text-muted;
   cursor: pointer;
-  @include transition(background-color, color, box-shadow);
-
-  svg {
-    width: 16px;
-    height: 16px;
-  }
 
   &:hover {
     color: $ink-800;
   }
-}
 
-.input:checked + .label {
-  background: $surface;
-  color: $ink-800;
-  box-shadow: $shadow-sm;
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
 }
 
 .input:focus-visible + .label {
-  @include focus-ring(1px);
+  @include focus-ring(2px);
 }
 
-.compact .label {
-  min-height: 32px;
-  min-width: 36px;
-  justify-content: center;
-  padding: 0 $space-2;
+// ---- Footer: three small buttons in a row ----
+.compact {
+  .group {
+    display: inline-flex;
+    padding: 3px;
+    gap: 3px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-md;
+    background: $surface-sunken;
+  }
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    min-height: 32px;
+    padding: 0 $space-2;
+    border-radius: $radius-sm;
+    @include transition(background-color, color, box-shadow);
+  }
+
+  .input:checked + .label {
+    background: $surface;
+    color: $ink-800;
+    box-shadow: $shadow-sm;
+  }
+}
+
+// ---- Account: a picture of each theme ----
+.full {
+  .group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: $space-3;
+    max-width: 640px;
+  }
+
+  .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: $space-2;
+    padding: $space-2 $space-2 $space-3;
+    border: 2px solid $border;
+    border-radius: $radius-lg;
+    text-align: center;
+    @include transition(border-color, color);
+
+    &:hover {
+      border-color: $primary-300;
+    }
+  }
+
+  .input:checked + .label {
+    border-color: $primary-600;
+    color: $ink-800;
+  }
+}
+
+.preview {
+  display: flex;
+  flex-basis: 100%;
+  height: clamp(64px, 14vw, 104px);
+  margin-bottom: $space-1;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+}
+
+// The page with its side menu and one card, always in the colours of that theme.
+.light {
+  @include theme.emit-tokens(theme.$light-tokens);
+}
+
+.dark {
+  @include theme.emit-tokens(theme.$dark-tokens);
+}
+
+.screen {
+  display: flex;
+  flex: 1;
+  background: $paper;
+}
+
+.menu {
+  width: 26%;
+  border-right: 1px solid $border;
+  background: $surface;
+}
+
+.paper {
+  position: relative;
+  flex: 1;
+  align-self: stretch;
+  margin: 12% 12% 0;
+  border: 1px solid $border;
+  border-bottom: 0;
+  border-radius: $radius-sm $radius-sm 0 0;
+  background: $surface;
+
+  // Title and a button.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    left: 14%;
+    height: 8%;
+    min-height: 5px;
+    border-radius: 3px;
+  }
+
+  &::before {
+    top: 18%;
+    width: 62%;
+    background: $ink-800;
+  }
+
+  &::after {
+    top: 44%;
+    width: 38%;
+    background: $primary-600;
+  }
 }

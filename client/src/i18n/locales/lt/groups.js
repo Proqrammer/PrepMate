@@ -19,7 +19,7 @@ export default {
   owner: 'Savininkas',
   sharedSets: { one: '{count} bendrinamas rinkinys', few: '{count} bendrinami rinkiniai', many: '{count} bendrinamo rinkinio', other: '{count} bendrinamų rinkinių' },
   liveQuizzes: { one: '{count} tiesioginė viktorina', few: '{count} tiesioginės viktorinos', many: '{count} tiesioginės viktorinos', other: '{count} tiesioginių viktorinų' },
-  eyebrow: 'Mokykitės kartu',
+  aboutLeaderboard: 'Rodo, kas šią savaitę daugiausia mokėsi. Sąraše matomi tik tie nariai, kurie patys tai įjungė.',
   intro: 'Dalykitės praktikos klausimais, renkite tiesiogines viktorinas ir palaikykite vieni kitus.',
   newGroup: 'Nauja grupė',
   haveInvite: 'Turite kvietimo kodą ar nuorodą?',

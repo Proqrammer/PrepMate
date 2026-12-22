@@ -29,7 +29,6 @@ export default {
   emptyText: 'Örnek cevaplarıyla olası sınav sorularını almak için çalışma paketinizi oluşturun.',
   showing: 'Gösterilen: {shown} / {count} soru · en olası olanlar önce',
   noneMatch: 'Bu filtrelere uyan soru yok',
-  yourAnswerIncorrect: 'Cevabınız, yanlış',
   correct: 'Doğru!',
   notQuite: 'Tam değil. Doğru cevap: {letter}.',
   hideAnswer: 'Örnek cevabı gizle',

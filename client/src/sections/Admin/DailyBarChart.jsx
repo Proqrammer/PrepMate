@@ -47,9 +47,9 @@ export function DailyBarChart({ title, points, valueKey, valueLabel, partKey, pa
   return (
     <section className={styles.chartCard} aria-labelledby={titleId}>
       <div className={styles.chartHead}>
-        <h3 id={titleId} className={styles.chartTitle}>
+        <h2 id={titleId} className={styles.chartTitle}>
           {title}
-        </h3>
+        </h2>
         <span className={styles.chartTotal}>
           {t('admin.chart.total', { count: total })}{partKey ? ` · ${partLabel}: ${formatNumber(partTotal)}` : ''}
         </span>

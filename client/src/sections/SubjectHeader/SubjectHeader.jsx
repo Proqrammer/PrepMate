@@ -1,52 +1,59 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Pencil, Trash2, Trophy } from 'lucide-react';
-import { Badge } from '@/components/Badge/Badge';
+import { ArrowLeft, CalendarPlus, Pencil, Trash2 } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { useSubjectColour } from '@/hooks/useSubjects';
 import { countdownLabel, countdownTone, formatLongDate } from '@/utils/formatDate';
+import { cx } from '@/utils/cx';
 import { formatDecimal, useT } from '@/i18n';
 import styles from './SubjectHeader.module.scss';
 
-const TONE_TO_BADGE = { danger: 'danger', warning: 'warning', info: 'primary', neutral: 'neutral' };
-
-export function SubjectHeader({ subject, stats, onEdit, onDelete, extraActions = null }) {
+/** The cover of the notebook: name, what is inside, a label with the exam date. `compact`: smaller, above the study tools. */
+export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete, extraActions = null, compact = false }) {
   const t = useT();
-  const tone = countdownTone(subject.examDate);
+  const colour = useSubjectColour(subject.id);
   const best = stats?.bestScore;
+  const facts = [
+    topicCount > 0 && t('units.topics', { count: topicCount }),
+    stats?.questionCount > 0 && t('units.questions', { count: stats.questionCount }),
+    typeof best === 'number' && `${t('subject.bestMock')}: ${formatDecimal(best)}/10`,
+  ].filter(Boolean);
 
   return (
-    <header className={styles.header}>
-      <Link to="/dashboard" className={styles.back}>
-        <ArrowLeft aria-hidden="true" />
-        {t('subject.allSubjects')}
-      </Link>
+    <header className={cx(styles.cover, compact && styles.compact)} data-subject={colour}>
+      <div className={styles.titles}>
+        <Link to="/dashboard" className={styles.back}>
+          <ArrowLeft aria-hidden="true" />
+          {t('subject.allSubjects')}
+        </Link>
+        <h1 className={styles.title}>{subject.name}</h1>
+        {subject.description && <p className={styles.description}>{subject.description}</p>}
+        {facts.length > 0 && <p className={styles.facts}>{facts.join(' · ')}</p>}
+      </div>
 
-      <div className={styles.top}>
-        <div className={styles.titles}>
-          <h1 className={styles.title}>{subject.name}</h1>
-          {subject.description && <p className={styles.description}>{subject.description}</p>}
-          <div className={styles.meta}>
-            <Badge tone={TONE_TO_BADGE[tone]} icon={CalendarDays}>
-              {countdownLabel(subject.examDate)}
-            </Badge>
-            {subject.examDate && <span className={styles.metaItem}>{formatLongDate(subject.examDate)}</span>}
-            {typeof best === 'number' && (
-              <span className={styles.metaItem}>
-                <Trophy aria-hidden="true" />
-                {t('subject.bestMock')}: {formatDecimal(best)}/10
-              </span>
-            )}
-          </div>
-        </div>
-        <div className={styles.actions}>
-          {/* R3-A: e.g. the cheat sheet button */}
-          {extraActions}
-          <Button variant="secondary" size="sm" icon={Pencil} onClick={onEdit}>
+      <div className={cx(styles.label, !subject.examDate && styles.noDate)}>
+        {subject.examDate ? (
+          <>
+            <strong className={cx(countdownTone(subject.examDate) === 'danger' && styles.soon)}>{countdownLabel(subject.examDate)}</strong>
+            <span>{formatLongDate(subject.examDate)}</span>
+          </>
+        ) : (
+          <button type="button" className={styles.setDate} onClick={onEdit}>
+            <CalendarPlus aria-hidden="true" />
+            {t('examDates.enter')}
+          </button>
+        )}
+      </div>
+
+      <div className={styles.actions}>
+        {extraActions}
+        <span className={styles.manage}>
+          <Button variant="onDark" size="sm" icon={Pencil} onClick={onEdit}>
             {t('common.edit')}
           </Button>
-          <Button variant="dangerGhost" size="sm" icon={Trash2} onClick={onDelete}>
+          <Button variant="onDark" size="sm" icon={Trash2} onClick={onDelete}>
             {t('common.delete')}
           </Button>
-        </div>
+        </span>
       </div>
     </header>
   );

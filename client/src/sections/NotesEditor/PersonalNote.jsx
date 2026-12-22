@@ -49,7 +49,7 @@ export function PersonalNote({ topic, note, onSave }) {
           <NotebookPen aria-hidden="true" /> {t('notesEditor.note.title')}
         </h3>
         {!editing && (
-          <Button variant="ghost" size="sm" icon={body ? Pencil : Plus} onClick={start}>
+          <Button variant="secondary" size="sm" icon={body ? Pencil : Plus} onClick={start}>
             {body ? t('notesEditor.note.edit') : t('notesEditor.note.add')}
           </Button>
         )}

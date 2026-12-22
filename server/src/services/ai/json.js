@@ -102,9 +102,10 @@ export const parseJSONResponse = (text) => {
   // An unterminated fence (e.g. output cut off) still deserves a look.
   const openFence = cleaned.match(/```[a-zA-Z]*\s*\n?([\s\S]*)$/);
   if (openFence) sources.push(openFence[1].trim());
-  sources.push(cleaned);
+  // Try outermost cleaned text before fences if cleaned contains braces (avoids splitting at code fences inside JSON strings).
+  const searchOrder = cleaned.includes('{') || cleaned.includes('[') ? [cleaned, ...sources] : [...sources, cleaned];
 
-  for (const source of sources) {
+  for (const source of searchOrder) {
     const fenced = tryParse(source);
     if (fenced.ok) return fenced.value;
 
@@ -345,6 +346,10 @@ export const validateTaskOutput = (task, data) => {
   if (!result.success) {
     const first = result.error.issues[0];
     throw new AIOutputError(`AI output for ${task} is invalid: ${first?.path?.join('.') || ''} ${first?.message || ''}`.trim());
+  }
+  // If the model emitted items for extract_outline but every item was malformed and dropped, retry.
+  if (task === 'extract_outline' && Array.isArray(input?.topics) && input.topics.length > 0 && result.data.topics.length === 0) {
+    throw new AIOutputError('AI output for extract_outline contained no usable topics');
   }
   const check = MINIMUMS[task];
   if (check && !check(result.data)) {

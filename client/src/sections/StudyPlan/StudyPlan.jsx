@@ -1,5 +1,5 @@
-import { useCallback, useMemo } from 'react';
-import { BookOpen, CalendarDays, Clock, Coffee, Flag, GraduationCap, Lightbulb, RotateCcw } from 'lucide-react';
+import { Fragment, useCallback, useMemo } from 'react';
+import { BookOpen, CalendarDays, CircleCheck, Clock, Coffee, Flag, GraduationCap, Lightbulb, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Badge } from '@/components/Badge/Badge';
 import { Callout } from '@/components/Callout/Callout';
@@ -11,18 +11,18 @@ import { useFetch } from '@/hooks/useAsync';
 import { usePlanProgress } from '@/hooks/usePlanProgress';
 import { useToast } from '@/hooks/useToast';
 import { getStudyPlan } from '@/services/content.service';
-import { daysUntil, formatDate, formatLongDate, formatShortDay } from '@/utils/formatDate';
+import { daysUntil, formatDate, formatLongDate, formatShortDay, todayInputValue } from '@/utils/formatDate';
 import { refId } from '@/utils/ids';
 import { cx } from '@/utils/cx';
 import { CalendarExport } from '@/sections/CalendarExport/CalendarExport'; // R3-A
 import styles from './StudyPlan.module.scss';
-import { t, useT } from '@/i18n';
+import { formatWith, t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
 
 const KINDS = {
   learn: { get label() { return t('plan.kinds.learn'); }, icon: BookOpen, tone: 'primary' },
   review: { get label() { return t('plan.kinds.review'); }, icon: RotateCcw, tone: 'teal' },
-  mock: { get label() { return t('plan.kinds.mock'); }, icon: GraduationCap, tone: 'accent' },
+  mock: { get label() { return t('plan.kinds.mock'); }, icon: GraduationCap, tone: 'warning' },
   rest: { get label() { return t('plan.kinds.rest'); }, icon: Coffee, tone: 'neutral' },
 };
 
@@ -32,6 +32,104 @@ function formatMinutes(minutes) {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return rest ? t('common.hoursMinutes', { hours, minutes: rest }) : t('common.hours', { count: hours });
+}
+
+/** A page of a tear-off calendar: weekday, day, month. */
+function DateTile({ date }) {
+  const part = (options) => formatWith({ ...options, timeZone: 'UTC' }, new Date(date));
+  const month = part({ month: 'short' });
+  return (
+    <span className={styles.tile} aria-hidden="true">
+      <span>{part({ weekday: 'short' })}</span>
+      <strong>{part({ day: 'numeric' })}</strong>
+      {/* Some languages have only a number for the short month. */}
+      <span>{/\d/.test(month) ? part({ month: 'long' }) : month}</span>
+    </span>
+  );
+}
+
+/** Today when the plan has nothing for it, so that the present day is always on the line. */
+function FreeToday() {
+  const t = useT();
+  return (
+    <li id="plan-today" className={cx(styles.day, styles.today)} aria-current="date">
+      <DateTile date={`${todayInputValue()}T00:00:00Z`} />
+      <div className={styles.dayCard}>
+        <div className={styles.dayText}>
+          <p className={styles.dayMeta}>
+            <span className={styles.todayTag}>{t('common.today')}</span>
+          </p>
+          <p>{t('today.nothing')}</p>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function PlanDay({ day, dayIndex, topicTitles, done, toggle, disabled }) {
+  const t = useT();
+  const kind = KINDS[day.kind] ?? KINDS.learn;
+  const offset = daysUntil(day.date);
+  const isToday = offset === 0;
+  const isPast = offset !== null && offset < 0;
+  const tasks = day.tasks ?? [];
+  const allDone = tasks.length > 0 && tasks.every((_, i) => done.has(`${dayIndex}:${i}`));
+  const title = serverText(day.title);
+  // The title mostly names the topic already: only what it leaves out is listed.
+  const titles = (day.topics ?? []).map((topic) => topicTitles[refId(topic)]).filter((name) => name && !title.includes(name));
+  const minutes = day.kind !== 'rest' && formatMinutes(day.minutes);
+
+  return (
+    <li
+      id={isToday ? 'plan-today' : undefined}
+      className={cx(styles.day, isToday && styles.today, isPast && styles.past, allDone && styles.complete)}
+      aria-current={isToday ? 'date' : undefined}
+    >
+      <DateTile date={day.date} />
+      <div className={styles.dayCard}>
+        <div className={styles.dayText}>
+          <p className="visually-hidden">{formatShortDay(day.date)}</p>
+          <div className={styles.dayMeta}>
+            {isToday && <span className={styles.todayTag}>{t('common.today')}</span>}
+            <Badge tone={kind.tone} size="md" icon={kind.icon}>
+              {kind.label}
+            </Badge>
+            {minutes && (
+              <span className={styles.minutes}>
+                <Clock aria-hidden="true" /> {minutes}
+              </span>
+            )}
+            {allDone && <CircleCheck className={styles.doneMark} aria-hidden="true" />}
+          </div>
+          <h3 className={styles.dayTitle}>{title}</h3>
+          {titles.length > 0 && (
+            <ul className={styles.topics} role="list" aria-label={t('common.topics')}>
+              {titles.map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+        {tasks.length > 0 ? (
+          <ul className={styles.tasks} role="list">
+            {tasks.map((task, taskIndex) => {
+              const taskKey = `${dayIndex}:${taskIndex}`;
+              return (
+                <li key={taskKey}>
+                  <label className={cx(styles.task, done.has(taskKey) && styles.taskDone)}>
+                    <input type="checkbox" checked={done.has(taskKey)} onChange={() => toggle(taskKey)} disabled={disabled} />
+                    <span>{serverText(task)}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          day.kind === 'rest' && <p className={styles.rest}>{t('plan.restText')}</p>
+        )}
+      </div>
+    </li>
+  );
 }
 
 function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
@@ -47,7 +145,10 @@ function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
     () => plan.days.reduce((sum, day, dayIndex) => sum + (day.tasks ?? []).filter((_, i) => done.has(`${dayIndex}:${i}`)).length, 0),
     [plan.days, done],
   );
-  const todayIndex = plan.days.findIndex((day) => daysUntil(day.date) === 0);
+  const hasToday = plan.days.some((day) => daysUntil(day.date) === 0);
+  const firstAhead = plan.days.findIndex((day) => daysUntil(day.date) > 0);
+  const freeAt = hasToday || daysUntil(plan.examDate) === 0 ? -1 : firstAhead === -1 ? plan.days.length : firstAhead;
+  const examPassed = daysUntil(plan.examDate) < 0;
 
   const jumpToToday = () => {
     document.getElementById('plan-today')?.scrollIntoView({ block: 'center' });
@@ -55,9 +156,13 @@ function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.summary}>
+      <section className={styles.summary} aria-labelledby="plan-title">
+        <p className={styles.count} aria-hidden="true">
+          {completedTasks}
+          <span>/{totalTasks}</span>
+        </p>
         <div className={styles.summaryText}>
-          <h2 className={styles.summaryTitle}>
+          <h2 id="plan-title" className={styles.summaryTitle}>
             {plan.examDate ? t('plan.titleUntil', { count: plan.days.length, date: formatLongDate(plan.examDate) }) : t('plan.title', { count: plan.days.length })}
           </h2>
           <ProgressBar
@@ -69,15 +174,13 @@ function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
           />
         </div>
         <div className={styles.summaryActions}>
-          {todayIndex !== -1 && (
-            <Button variant="secondary" size="sm" icon={CalendarDays} onClick={jumpToToday}>
-              {t('plan.jumpToToday')}
-            </Button>
-          )}
+          <Button variant="secondary" size="sm" icon={CalendarDays} onClick={jumpToToday}>
+            {t('plan.jumpToToday')}
+          </Button>
           {/* R3-A: export the plan and exam date to Google / Outlook / Apple Calendar. */}
           <CalendarExport subjectId={subjectId} subjectName={subjectName} />
         </div>
-      </div>
+      </section>
 
       {stale && (
         <Callout tone="warning" title={t('plan.staleTitle')}>
@@ -95,88 +198,26 @@ function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
       )}
 
       <ol className={styles.timeline} role="list">
-        {plan.days.map((day, dayIndex) => {
-          const kind = KINDS[day.kind] ?? KINDS.learn;
-          const offset = daysUntil(day.date);
-          const isToday = offset === 0;
-          const isPast = offset !== null && offset < 0;
-          const tasks = day.tasks ?? [];
-          const allDone = tasks.length > 0 && tasks.every((_, i) => done.has(`${dayIndex}:${i}`));
-          const titles = (day.topics ?? []).map((topic) => topicTitles[refId(topic)]).filter(Boolean);
-          const KindIcon = kind.icon;
-
-          return (
-            <li
-              key={`${dayIndex}-${day.date}`}
-              id={isToday ? 'plan-today' : undefined}
-              className={cx(styles.day, styles[day.kind], isToday && styles.today, isPast && styles.past, allDone && styles.complete)}
-              aria-current={isToday ? 'date' : undefined}
-            >
-              <div className={styles.marker} aria-hidden="true">
-                <KindIcon />
-              </div>
-              <div className={styles.dayCard}>
-                <div className={styles.dayHead}>
-                  <p className={styles.date}>
-                    {formatShortDay(day.date)}
-                    {isToday && <span className={styles.todayTag}>{t('common.today')}</span>}
-                  </p>
-                  <div className={styles.dayBadges}>
-                    <Badge tone={kind.tone} size="sm">
-                      {kind.label}
-                    </Badge>
-                    {formatMinutes(day.minutes) && day.kind !== 'rest' && (
-                      <span className={styles.minutes}>
-                        <Clock aria-hidden="true" /> {formatMinutes(day.minutes)}
-                      </span>
-                    )}
-                  </div>
-                </div>
-                <h3 className={styles.dayTitle}>{serverText(day.title)}</h3>
-                {titles.length > 0 && (
-                  <ul className={styles.topics} role="list" aria-label={t('common.topics')}>
-                    {titles.map((title) => (
-                      <li key={title}>{title}</li>
-                    ))}
-                  </ul>
-                )}
-                {tasks.length > 0 ? (
-                  <ul className={styles.tasks} role="list">
-                    {tasks.map((task, taskIndex) => {
-                      const taskKey = `${dayIndex}:${taskIndex}`;
-                      return (
-                        <li key={taskKey}>
-                          <label className={cx(styles.task, done.has(taskKey) && styles.taskDone)}>
-                            <input
-                              type="checkbox"
-                              checked={done.has(taskKey)}
-                              onChange={() => toggle(taskKey)}
-                              disabled={ticksLoading}
-                            />
-                            <span>{serverText(task)}</span>
-                          </label>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                ) : (
-                  day.kind === 'rest' && <p className={styles.rest}>{t('plan.restText')}</p>
-                )}
-              </div>
-            </li>
-          );
-        })}
+        {plan.days.map((day, dayIndex) => (
+          <Fragment key={`${dayIndex}-${day.date}`}>
+            {dayIndex === freeAt && <FreeToday />}
+            <PlanDay day={day} dayIndex={dayIndex} topicTitles={topicTitles} done={done} toggle={toggle} disabled={ticksLoading} />
+          </Fragment>
+        ))}
+        {freeAt === plan.days.length && !examPassed && <FreeToday />}
         {plan.examDate && (
           <li className={cx(styles.day, styles.exam)}>
-            <div className={styles.marker} aria-hidden="true">
-              <Flag />
-            </div>
+            <DateTile date={plan.examDate} />
             <div className={styles.dayCard}>
-              <p className={styles.date}>{formatShortDay(plan.examDate)}</p>
-              <h3 className={styles.dayTitle}>{t('plan.examDay')}</h3>
+              <p className="visually-hidden">{formatShortDay(plan.examDate)}</p>
+              <h3 className={styles.dayTitle}>
+                <Flag aria-hidden="true" />
+                {t('plan.examDay')}
+              </h3>
             </div>
           </li>
         )}
+        {freeAt === plan.days.length && examPassed && <FreeToday />}
       </ol>
 
       {plan.tips?.length > 0 && (
@@ -191,11 +232,7 @@ function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
           </ul>
         </section>
       )}
-      <p className={styles.storageNote}>
-        {ticksError
-          ? t('plan.ticksLocal')
-          : t('plan.ticksSaved')}
-      </p>
+      <p className={styles.storageNote}>{ticksError ? t('plan.ticksLocal') : t('plan.ticksSaved')}</p>
     </div>
   );
 }
