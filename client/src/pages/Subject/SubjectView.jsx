@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BookOpen, PenLine, ScrollText } from 'lucide-react';
+import { BookOpen, CalendarClock, PenLine, ScrollText } from 'lucide-react';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -25,6 +25,7 @@ import { useToast } from '@/hooks/useToast';
 import { useSubjectColour } from '@/hooks/useSubjects';
 import { deleteSubject } from '@/services/subjects.service';
 import { listTopics } from '@/services/content.service';
+import { daysUntil } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
 import { MockExamsTab } from './MockExamsTab';
 import { FlashcardsTab } from './FlashcardsTab';
@@ -178,6 +179,14 @@ export function SubjectView({ data, reload, setData }) {
   const topicCount = topicsState.data?.length ?? stats?.topicCount ?? 0;
   const counts = { materials: materials.length, notes: topicCount, questions: stats?.questionCount, mocks: stats?.mockExamCount };
 
+  const daysLeft = subject.examDate ? daysUntil(subject.examDate) : null;
+  const examNear = topicCount > 0 && (daysLeft === 0 || daysLeft === 1);
+  const lastDayButton = topicCount > 0 && (
+    <Button to={`/subjects/${subject.id}/last-day`} variant={examNear ? 'accent' : 'onDark'} size="sm" icon={CalendarClock}>
+      {t('lastDay.title')}
+    </Button>
+  );
+
   const activeGroup = GROUPS.find((group) => group.tabs.includes(tab));
   const tabsOf = (group) => group.tabs.map((id) => ({ id, label: SECTIONS[id].label, icon: SECTIONS[id].icon, count: counts[id] }));
 
@@ -290,7 +299,8 @@ export function SubjectView({ data, reload, setData }) {
         onDelete={() => setConfirmDelete(true)}
         extraActions={
           <>
-            <Button to={`/subjects/${subject.id}/questions`} variant="accent" size="sm" icon={PenLine}>
+            {examNear && lastDayButton}
+            <Button to={`/subjects/${subject.id}/questions`} variant={examNear ? 'onDark' : 'accent'} size="sm" icon={PenLine}>
               {t('subject.answerQuestions')}
             </Button>
             {topicCount > 0 && (
@@ -298,6 +308,7 @@ export function SubjectView({ data, reload, setData }) {
                 {t('subject.cheatSheet')}
               </Button>
             )}
+            {!examNear && lastDayButton}
           </>
         }
       />

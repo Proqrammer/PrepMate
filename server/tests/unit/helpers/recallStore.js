@@ -64,7 +64,7 @@ export function useMemoryStore() {
     const { collection } = model;
     const name = collection.collectionName;
     const found = (filter) => docsOf(name).filter((doc) => matches(doc, filter));
-    const sorted = (filter, { sort, limit } = {}) => {
+    const sorted = (filter, { sort, limit, skip = 0 } = {}) => {
       const keys = sort instanceof Map ? [...sort] : Object.entries(sort ?? {});
       const rows = found(filter).sort((a, b) => {
         for (const [path, direction] of keys) {
@@ -73,7 +73,7 @@ export function useMemoryStore() {
         }
         return 0;
       });
-      return (limit ? rows.slice(0, limit) : rows).map(clone);
+      return rows.slice(skip, limit ? skip + limit : undefined).map(clone);
     };
     const update = async (filter, change, options = {}, many = false) => {
       const rows = found(filter);

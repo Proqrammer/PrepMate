@@ -265,8 +265,9 @@ Review history survives regeneration: cards are matched by their term or questio
   clear message); only finished focus sessions are queued, because the server de-duplicates them. Cached data is
   stored per account and removed on logout or account deletion. A new deploy shows "A new version is available —
   Reload".
-- **What reminders can and cannot do**: there is no push server (no third-party services), so reminders and timer
-  notifications appear only while PrepMate is open in a tab (also in the background) or running as an installed app.
+- **What reminders can and cannot do**: timer notifications and normal reminders appear only while PrepMate is open in a tab (also in
+  the background) or running as an installed app. Reminders for a closed app are switched on per device (Account → Daily
+  reminder); they go encrypted through the push service of the browser and need HTTPS (or `localhost`).
   A reminder missed while the app was closed is shown in the app the next time it is opened that day.
 - The service worker is built by `client/pwa/vite-plugin-sw.js` from `client/pwa/sw.js` (hand-written, no extra
   dependency) and only registered in production builds. Serve the app over HTTPS (or `localhost`).

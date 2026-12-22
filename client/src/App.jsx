@@ -19,6 +19,7 @@ const Today = lazy(() => import('@/pages/Today/Today'));
 const Course = lazy(() => import('@/pages/Course/Course'));
 const Setup = lazy(() => import('@/pages/Setup/Setup'));
 const RecallQuestion = lazy(() => import('@/pages/RecallQuestion/RecallQuestion'));
+const LastDay = lazy(() => import('@/pages/LastDay/LastDay'));
 const SharedList = lazy(() => import('@/pages/SharedList/SharedList'));
 const Subject = lazy(() => import('@/pages/Subject/Subject'));
 const MockExam = lazy(() => import('@/pages/MockExam/MockExam'));
@@ -83,6 +84,7 @@ export default function App() {
             <Route path="subjects/:subjectId" element={<Subject />} />
             <Route path="subjects/:subjectId/questions" element={<Course />} />
             <Route path="subjects/:subjectId/questions/:questionId" element={<RecallQuestion />} />
+            <Route path="subjects/:subjectId/last-day" element={<LastDay />} />
             <Route path="account" element={<Account />} />
             <Route path="search" element={<Search />} />
             <Route path="groups" element={<Groups />} />

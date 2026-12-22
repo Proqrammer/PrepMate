@@ -157,6 +157,21 @@ export function recallCases(setup) {
     await ctx.models.Subject.deleteOne({ _id: later.id });
   });
 
+  it('collects what is still open for the last day', async () => {
+    const page = await get(`/subjects/${subject.id}/recall/last-day?tz=UTC`);
+    const list = (await get(`/subjects/${subject.id}/recall?tz=UTC`)).questions;
+    const ids = (rows) => rows.map((row) => row.id).sort();
+    assert.equal(page.course.id, subject.id);
+    assert.deepEqual(ids(page.gaps), ids(list.filter((row) => row.state === 'gap')));
+    assert.deepEqual(ids(page.open), ids(list.filter((row) => !['gap', 'known'].includes(row.state))));
+    assert.ok(page.open.length && page.open.every((row) => row.ideas.length));
+    const order = page.open.map((row) => ['none', 'part', 'once'].indexOf(row.state));
+    assert.deepEqual(order, [...order].sort());
+    assert.deepEqual(page.weakTopics, []); // nothing was practised
+    assert.equal(page.topicCount, 1);
+    await send('get', `/subjects/${subject.id}/recall/last-day`, undefined, ctx.bob).expect(404);
+  });
+
   it('plans tomorrow', async () => {
     const plan = { when: 'afterLectures', forDate: addDays(utcToday(), 1) };
     assert.deepEqual((await send('put', '/recall/plan', { when: 'afterLectures', tz: 'UTC' }).expect(200)).body, { plan });

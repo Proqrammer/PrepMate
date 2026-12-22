@@ -18,8 +18,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const CHECK_EVERY_MS = 30 * 60 * 1000;
 const KEEP = 14;
 const FORMAT = 1;
-/** Emails hold one-time links; the audit log has to stay as it is when older data comes back. */
-const LEFT_OUT = new Set(['mailoutboxes', 'adminauditlogs']);
+/** Emails hold one-time links, browsers for notifications come and go; the audit log has to stay as it is when older data comes back. */
+const LEFT_OUT = new Set(['mailoutboxes', 'adminauditlogs', 'pushsubscriptions']);
 const ACTIVE_JOBS = ['queued', 'running'];
 
 let working = null; // one backup or restore at a time

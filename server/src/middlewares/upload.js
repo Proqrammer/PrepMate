@@ -7,6 +7,8 @@ import { SUPPORTED_TYPES, kindForFile } from '../services/parsers/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 
+export const ANSWER_FILE_MB = 25;
+
 let uploadDirReady = null;
 
 /** Creates the temporary upload directory (idempotent, cached). */
@@ -58,7 +60,7 @@ const storage = multer.diskStorage({
     ensureUploadDir().then(() => cb(null, env.UPLOAD_DIR), cb);
   },
   filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
+    const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, '').slice(0, 8);
     cb(null, `${crypto.randomBytes(16).toString('hex')}${ext}`);
   },
 });
@@ -95,3 +97,11 @@ const limitDocumentSize = async (req, _res, next) => {
 
 /** Accepts 1..MAX_FILES_PER_UPLOAD files in the multipart field `files`. */
 export const uploadMaterials = [multerInstance.array('files', env.MAX_FILES_PER_UPLOAD), limitDocumentSize];
+
+/** One spoken or photographed answer in the field `file`. The controller deletes it. */
+const answerFile = multer({
+  storage,
+  limits: { fileSize: ANSWER_FILE_MB * 1024 * 1024, files: 1, fields: 2, fieldSize: 1024, parts: 4 },
+}).single('file');
+export const uploadAnswerFile = (req, res, next) =>
+  answerFile(req, res, (err) => next(err?.code === 'LIMIT_FILE_SIZE' ? new ApiError(413, `File is too large (max ${ANSWER_FILE_MB} MB per file)`, 'FILE_TOO_LARGE') : err));

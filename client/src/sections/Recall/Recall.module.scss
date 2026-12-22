@@ -289,6 +289,67 @@ $margin: 76px;
   }
 }
 
+// ---- Speaking and handwriting ---------------------------------------------
+
+.tools {
+  display: grid;
+  gap: $space-2;
+  margin-top: -$space-2;
+}
+
+.toolButtons,
+.recording {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+  min-height: 40px;
+}
+
+.recordingState {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-3;
+  color: $primary-600;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+}
+
+.recordingDot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: $danger-500;
+  animation: recording 1.4s ease-in-out infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.toolSpinner {
+  width: 20px;
+  height: 20px;
+  animation: reading 0.9s linear infinite;
+}
+
+.toolNote {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+@keyframes recording {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes reading {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
 // ---- Score of the course --------------------------------------------------
 
 .marks {

@@ -6,6 +6,7 @@ import { cleanupStaleUploads } from './middlewares/upload.js';
 import { recoverInterruptedOcr } from './services/ocr.service.js';
 import { cleanupIncomingPages } from './services/pageImages.service.js';
 import { startBackups, stopBackups } from './services/backup.service.js';
+import { startReminders, stopReminders } from './services/push/reminders.js';
 import { cleanupMp3 } from './services/speech/mp3.service.js';
 import { syncAdminRoles } from './services/access.service.js';
 import { migrateEmailVerification } from './services/authEmail.service.js';
@@ -32,6 +33,7 @@ const start = async () => {
   await recoverInterruptedEnhancements(); // R3-C: local-AI runs cut off by a restart → resumable
   logLocalAiMode(); // R3-C
   startBackups();
+  startReminders();
 
   const server = app.listen(env.PORT, () => {
     logger.info(`PrepMate API listening on port ${env.PORT} (${env.NODE_ENV}, AI provider: ${env.AI_PROVIDER})`);
@@ -58,6 +60,7 @@ const start = async () => {
       await stopEnhancementQueue(); // R3-C
       await flushMail(); // R3-B: queued emails
       await stopBackups();
+      await stopReminders();
       await disconnectDB();
       logger.info('Shutdown complete');
       process.exit(0);

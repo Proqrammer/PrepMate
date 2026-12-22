@@ -204,6 +204,7 @@ export const stripThinking = (text) =>
 let schemaUnsupported = false;
 export const __resetForTests = () => {
   schemaUnsupported = false;
+  vision.clear();
   slots.active = 0;
   slots.waiting.length = 0;
 };
@@ -243,6 +244,34 @@ export async function complete({ system, prompt, model, maxTokens = 4096, signal
     }
   }
   return stripThinking(data?.message?.content ?? data?.response ?? '');
+}
+
+const vision = new Map(); // model → can it look at pictures
+
+/** Can this model read pictures? Older servers do not say; then the answer is no. */
+export async function seesImages(model) {
+  if (!vision.has(model)) {
+    const info = await requestJSON('POST', '/api/show', { body: { model }, timeoutMs: 5000 });
+    vision.set(model, Array.isArray(info?.capabilities) && info.capabilities.includes('vision'));
+  }
+  return vision.get(model);
+}
+
+/** Answer of the model about one picture (Buffer): JSON that follows `schema`. */
+export async function readImage({ image, prompt, model, schema, maxTokens = 2000, signal, timeoutMs = env.OLLAMA_TIMEOUT_MS }) {
+  const data = await requestJSON('POST', '/api/chat', {
+    signal,
+    timeoutMs,
+    body: {
+      model,
+      messages: [{ role: 'user', content: prompt, images: [image.toString('base64')] }],
+      stream: false,
+      format: schema,
+      keep_alive: env.OLLAMA_KEEP_ALIVE,
+      options: { temperature: 0, num_ctx: env.OLLAMA_NUM_CTX, num_predict: maxTokens },
+    },
+  });
+  return stripThinking(data?.message?.content);
 }
 
 // ---------------------------------------------------------------------------

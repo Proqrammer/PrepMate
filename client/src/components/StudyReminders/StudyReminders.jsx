@@ -4,6 +4,7 @@ import { usePreferences } from '@/hooks/usePreferences';
 import { useToast } from '@/hooks/useToast';
 import { getToday } from '@/services/studyTools.service';
 import { showLocalNotification } from '@/pwa/notify';
+import { currentPush, syncPush } from '@/pwa/push';
 import { localDateKey, nextReminderAt, reminderToday, remainingGoalText } from '@/pwa/reminders';
 import { readJSON, writeJSON } from '@/utils/storage';
 import { useT } from '@/i18n';
@@ -14,7 +15,7 @@ const MAX_DELAY = 6 * 60 * 60 * 1000; // re-plan at least every 6 h (sleeping la
  * Daily study reminder (W2-B #11). While PrepMate is open (tab or installed app) it fires at the chosen
  * time: a local notification (if allowed) plus an in-app message, only when today's goal is not met yet.
  * If the time passed while PrepMate was closed, the in-app message is shown the next time it is opened
- * that day. Nothing is sent by a server: no push service, so a fully closed app cannot remind.
+ * that day. A browser with push (pwa/push.js) gets the notification from the server, so only the message is shown.
  */
 export function StudyReminders() {
   const t = useT();
@@ -24,6 +25,10 @@ export function StudyReminders() {
   const userId = status === 'authenticated' ? user?.id : null;
   const reminder = preferences.reminder;
   const reminderKey = `${reminder.enabled}|${reminder.time}|${(reminder.days ?? []).join(',')}`;
+
+  useEffect(() => {
+    if (userId) syncPush(userId);
+  }, [userId]);
 
   useEffect(() => {
     if (!userId || !loaded || !reminder.enabled) return undefined;
@@ -44,7 +49,7 @@ export function StudyReminders() {
         // offline: keep the generic text
       }
       if (cancelled) return;
-      if (!catchUp) await showLocalNotification(t('reminders.notificationTitle'), { body: text, tag: 'prepmate-reminder', url: '/dashboard' });
+      if (!catchUp && !(await currentPush())) await showLocalNotification(t('reminders.notificationTitle'), { body: text, tag: 'prepmate-reminder', url: '/dashboard' });
       toast.info(t('reminders.toast', { text }), { duration: 12000 });
     };
 

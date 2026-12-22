@@ -19,6 +19,7 @@ import speechRoutes from './speech.routes.js';
 import chatRoutes from './chat.routes.js';
 import recallRoutes from './recall.routes.js';
 import shareRoutes from './share.routes.js';
+import pushRoutes from './push.routes.js';
 
 const router = Router();
 
@@ -44,6 +45,7 @@ router.use(speechRoutes); // /speech, /speech/voices: natural voices for read-al
 router.use(chatRoutes); // /subjects/:id/chat: questions answered from the materials
 router.use(recallRoutes); // /recall/…, /subjects/:id/recall…: answering exam questions from memory
 router.use(shareRoutes); // /subjects/:id/share, public /shared-lists/<token>
+router.use(pushRoutes); // /push/…: notifications while the app is closed
 router.use('/admin', adminRoutes);
 
 export default router;

@@ -2,29 +2,13 @@ import { useCallback, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { PenLine, Presentation } from 'lucide-react';
 import { PageViewerProvider } from '@/components/PageViewer/PageViewer';
-import { usePageViewer } from '@/components/PageViewer/pageViewerContext';
 import { useFetch } from '@/hooks/useAsync';
 import { listMaterials } from '@/services/materials.service';
 import { Trans, useT } from '@/i18n';
-import { splitSource } from './recallLogic';
+import { IdeaSource } from './IdeaSource';
 import styles from './Recall.module.scss';
 
 const NO_MATERIALS = [];
-
-/** "week 3.pptx, slide 12"; a button that opens the slide when there is a picture of it. */
-function Source({ idea }) {
-  const t = useT();
-  const viewer = usePageViewer();
-  if (!idea.source) return null;
-  const parts = splitSource(idea.source); // the server writes "slide" in English
-  const label = parts ? t('recall.source', parts) : idea.source;
-  if (!idea.material || !idea.page || !viewer.hasImage(idea.material, idea.page)) return <span className={styles.source}>{label}</span>;
-  return (
-    <button type="button" className={styles.source} onClick={() => viewer.open(idea.material, idea.page)}>
-      {label}
-    </button>
-  );
-}
 
 function Ideas({ ideas, answered, ticked, unsure, onTick }) {
   const t = useT();
@@ -46,7 +30,7 @@ function Ideas({ ideas, answered, ticked, unsure, onTick }) {
                 <input type="checkbox" checked={ticked.includes(index)} disabled={!answered} onChange={() => onTick(index)} />
                 <span>{idea.text}</span>
               </label>
-              <Source idea={idea} />
+              <IdeaSource idea={idea} />
             </li>
           ))}
         </ul>

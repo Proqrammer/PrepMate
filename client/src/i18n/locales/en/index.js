@@ -33,6 +33,7 @@ import highlights from './highlights.js';
 import invite from './invite.js';
 import joinGroup from './joinGroup.js';
 import landing from './landing.js';
+import lastDay from './lastDay.js';
 import languages from './languages.js';
 import leaderboard from './leaderboard.js';
 import localAi from './localAi.js';
@@ -79,4 +80,4 @@ import share from './share.js';
 import tryQuestion from './tryQuestion.js';
 import dailyQuestions from './dailyQuestions.js';
 
-export default { recall, courses, setup, share, tryQuestion, dailyQuestions, backups, chat, sources, examDates, account, accountEmail, activity, admin, app, appStatus, auth, calendar, cheatSheet, common, conceptMap, copySet, crash, dashboard, dates, dropzone, dueCards, editor, errorState, errors, exam, examQuestions, files, flashcards, footer, generate, gettingStarted, glossary, group, groups, header, highlights, invite, joinGroup, landing, languages, leaderboard, localAi, mastery, materials, members, mock, notFound, notesEditor, notices, ocr, outbox, plan, prefs, print, progress, questions, quiz, readAloud, reminders, review, search, server, setPractice, shareSet, sharedSet, startRoom, subject, subjectForm, theme, timer, today, topicNotes, units, validation };
+export default { recall, courses, setup, share, tryQuestion, dailyQuestions, backups, chat, sources, examDates, account, accountEmail, activity, admin, app, appStatus, auth, calendar, cheatSheet, common, conceptMap, copySet, crash, dashboard, dates, dropzone, dueCards, editor, errorState, errors, exam, examQuestions, files, flashcards, footer, generate, gettingStarted, glossary, group, groups, header, highlights, invite, joinGroup, landing, languages, lastDay, leaderboard, localAi, mastery, materials, members, mock, notFound, notesEditor, notices, ocr, outbox, plan, prefs, print, progress, questions, quiz, readAloud, reminders, review, search, server, setPractice, shareSet, sharedSet, startRoom, subject, subjectForm, theme, timer, today, topicNotes, units, validation };

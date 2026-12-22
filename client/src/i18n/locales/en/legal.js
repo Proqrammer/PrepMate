@@ -52,11 +52,11 @@ export default {
       },
       activity: {
         title: 'Your study activity',
-        text: 'Your answers and scores in mock exams and practice, flashcard reviews, ticks in the study plan, focus-timer sessions, your own answers to exam questions, your edits, personal notes and highlights. PrepMate uses them to show what you can answer and to bring back what you missed. It also notes the day of five events in its own database: finished set-up, first answer, a finished day, a return on another day, and a shared list. These notes show whether the app helps; they contain none of your texts and go to nobody else.',
+        text: 'Your answers and scores in mock exams and practice, flashcard reviews, ticks in the study plan, focus-timer sessions, your own answers to exam questions, your edits, personal notes and highlights. PrepMate uses them to show what you can answer and to bring back what you missed. It also notes the day of five events in its own database: finished set-up, first answer, a finished day, a return on another day, and a shared list. These notes show whether the app helps; they contain none of your texts and go to nobody else. If you speak an answer or photograph your handwriting, the recording or photo is turned into text on the computer that runs PrepMate and deleted right after; only the text you save is kept.',
       },
       settings: {
         title: 'Settings',
-        text: 'Theme, daily goal, reminder time, focus-timer lengths, and read-aloud speed and voices.',
+        text: 'Theme, daily goal, reminder time, focus-timer lengths, and read-aloud speed and voices. If you switch on reminders for a closed app on a device, we also store the address and keys its browser gave us and its time zone. The message then goes, encrypted, through the push service of that browser (Google, Mozilla, Apple or Microsoft): it sees that a message is sent, not what it says. We delete this when you switch it off, log out there or delete your account.',
       },
       groups: {
         title: 'Study groups',

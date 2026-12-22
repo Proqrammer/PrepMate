@@ -8,7 +8,7 @@ import { UserActivityDay } from '../models/index.js';
 import { MailOutbox } from '../models/index.js'; // R3-B
 import { CalendarFeed } from '../models/index.js'; // R3-A
 import { AiEnhancement, TopicTranslation } from '../models/index.js'; // R3-C
-import { RecallAttempt, SharedList, UsageEvent } from '../models/index.js';
+import { PushSubscription, RecallAttempt, SharedList, UsageEvent } from '../models/index.js';
 import { flushMail } from './mail/index.js';
 import { revokeAccessTokens } from './access.service.js';
 import { cancelOcr } from './ocr.service.js';
@@ -45,6 +45,7 @@ export async function deleteAccount(userId) {
     RecallAttempt.deleteMany({ owner: userId }),
     SharedList.deleteMany({ owner: userId }),
     UsageEvent.deleteMany({ owner: userId }),
+    PushSubscription.deleteMany({ owner: userId }),
     StudySession.deleteMany({ owner: userId }),
     TopicNote.deleteMany({ owner: userId }),
     CalendarFeed.deleteMany({ owner: userId }), // R3-A: calendar subscription links

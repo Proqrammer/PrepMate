@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthContext } from './AuthContext';
 import { hasSessionHint, refreshSession, setCacheScope, setSessionListeners } from '@/services/api';
 import * as authService from '@/services/auth.service';
+import { disablePush } from '@/pwa/push';
 import { clearOfflineData, forgetUserData, readOfflineProfile, rememberOfflineProfile } from '@/pwa/offlineData';
 
 const isNetworkError = (error) => Boolean(error?.isAxiosError && !error.response);
@@ -90,6 +91,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
+      await disablePush(); // needs the session
       await authService.logout();
     } finally {
       await forgetUserData(userIdRef.current); // W2-B: offline caches + per-user browser state
@@ -117,6 +119,7 @@ export function AuthProvider({ children }) {
 
   const deleteAccount = useCallback(async (password) => {
     await authService.deleteAccount(password);
+    await disablePush({ tellServer: false }); // the server has deleted everything
     await forgetUserData(userIdRef.current); // W2-B
     setSignedOut(true);
     setUser(null);

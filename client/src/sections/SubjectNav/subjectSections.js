@@ -1,6 +1,7 @@
 import {
   BookA,
   BookOpen,
+  CalendarClock,
   CalendarDays,
   ChartNoAxesColumn,
   ClipboardList,
@@ -33,6 +34,7 @@ export const SECTIONS = {
 
 const ANSWER = { path: 'questions', icon: PenLine, get label() { return t('subject.answerQuestions'); } };
 const CHEAT_SHEET = { path: 'cheatsheet', icon: ScrollText, needsNotes: true, get label() { return t('subject.cheatSheet'); } };
+const LAST_DAY = { path: 'last-day', icon: CalendarClock, needsNotes: true, get label() { return t('lastDay.title'); } };
 
 export const GROUPS = [
   { id: 'materials', icon: FileText, tabs: ['materials'], get title() { return t('subject.tabs.materials'); } },
@@ -44,7 +46,7 @@ export const GROUPS = [
     extra: ANSWER,
     get title() { return t('subject.groups.practise'); },
   },
-  { id: 'track', icon: ChartNoAxesColumn, tabs: ['plan', 'progress'], get title() { return t('subject.groups.track'); } },
+  { id: 'track', icon: ChartNoAxesColumn, tabs: ['plan', 'progress'], extra: LAST_DAY, get title() { return t('subject.groups.track'); } },
 ];
 
 export const TAB_IDS = GROUPS.flatMap((group) => group.tabs);

@@ -52,11 +52,11 @@ export default {
       },
       activity: {
         title: 'Təhsil fəaliyyətiniz',
-        text: 'Sınaq imtahanlarında və məşqdə cavablarınız və ballarınız, fləşkart təkrarları, hazırlıq planındakı işarələr, fokus taymeri sessiyaları, imtahan suallarına öz cavablarınız, düzəlişləriniz, şəxsi qeydləriniz və işarələmələriniz. PrepMate bunlardan nəyə cavab verə bildiyinizi göstərmək və buraxdığınız sualları geri gətirmək üçün istifadə edir. Bundan başqa, öz bazasında beş hadisənin gününü qeyd edir: hazırlığın tamamlanması, ilk cavab, bitirilmiş gün, başqa gün qayıtmağınız və paylaşılan siyahı. Bu qeydlər proqramın kömək edib-etmədiyini göstərir, mətnlərinizi saxlamır və heç kimə ötürülmür.',
+        text: 'Sınaq imtahanlarında və məşqdə cavablarınız və ballarınız, fləşkart təkrarları, hazırlıq planındakı işarələr, fokus taymeri sessiyaları, imtahan suallarına öz cavablarınız, düzəlişləriniz, şəxsi qeydləriniz və işarələmələriniz. PrepMate bunlardan nəyə cavab verə bildiyinizi göstərmək və buraxdığınız sualları geri gətirmək üçün istifadə edir. Bundan başqa, öz bazasında beş hadisənin gününü qeyd edir: hazırlığın tamamlanması, ilk cavab, bitirilmiş gün, başqa gün qayıtmağınız və paylaşılan siyahı. Bu qeydlər proqramın kömək edib-etmədiyini göstərir, mətnlərinizi saxlamır və heç kimə ötürülmür. Cavabı səslə deyəndə və ya əlyazmanızın şəklini çəkəndə səs yazısı və ya şəkil PrepMate-in işlədiyi kompüterdə mətnə çevrilir və dərhal silinir; yalnız yadda saxladığınız mətn qalır.',
       },
       settings: {
         title: 'Parametrlər',
-        text: 'Görünüş, gündəlik hədəf, xatırlatma vaxtı, fokus taymerinin müddətləri, səsli oxunun sürəti və səsləri.',
+        text: 'Görünüş, gündəlik hədəf, xatırlatma vaxtı, fokus taymerinin müddətləri, səsli oxunun sürəti və səsləri. Bir cihazda tətbiq bağlı olanda gələn xatırlatmaları yandırsanız, həmin brauzerin verdiyi ünvanı, açarları və saat qurşağını da saxlayırıq. Mesaj həmin brauzerin push xidmətindən (Google, Mozilla, Apple və ya Microsoft) şifrələnmiş şəkildə keçir: xidmət mesajın göndərildiyini görür, məzmununu görmür. Bunu söndürəndə, orada hesabdan çıxanda və ya hesabınızı siləndə bu məlumatı silirik.',
       },
       groups: {
         title: 'Təhsil qrupları',

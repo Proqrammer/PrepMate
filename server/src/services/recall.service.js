@@ -9,6 +9,8 @@ import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 import { listExamQuestions, MAX_EXAM_QUESTIONS_PER_SUBJECT, refreshMatches } from './examQuestion.service.js';
 import { dedupeKey } from './local/text.js';
+import { getSubjectMastery } from './mastery.service.js';
+import { sortWeakestFirst } from './progress/mastery.js';
 import { daysUntil, localDayKey, resolveTimeZone, utcDayKey } from './progress/time.js';
 import { coverage, ideasOf } from './recall/ideas.js';
 import { addDays, applyResult, DAILY_TARGET, pickToday, progressOn, resultOf } from './recall/schedule.js';
@@ -306,6 +308,41 @@ export async function saveAttempt(userId, questionId, { answer, ticked = [], tz 
   await recordAnswer(userId, progress.lastDay, { subject: String(subject._id), dayFinished });
   const presented = presentQuestion(saved, { today: time.today, examDay, materials });
   return { question: presented, result, returnsIn: presented.returnsIn, dayFinished };
+}
+
+// ---------------------------------------------------------------------------
+// The day before the exam
+// ---------------------------------------------------------------------------
+
+const LAST_DAY_TOPICS = 5;
+const OPEN_ORDER = { none: 0, part: 1, once: 2 };
+
+/**
+ * One page for the last day: every question that is not known yet, with its ideas (never answered or wrong
+ * first), the questions the slides do not cover, and the topics that went worst in practice.
+ */
+export async function getLastDay(userId, subjectId, { tz } = {}) {
+  const time = clock(tz);
+  const { questions, summary, examDay } = await loadCourse(userId, subjectId, time);
+  const [materials, mastery, topics] = await Promise.all([
+    loadSources(userId, subjectId),
+    getSubjectMastery(userId, subjectId, { checkOwner: false }),
+    Topic.find({ owner: userId, subject: subjectId }).select({ title: 1, summary: 1, 'keyTerms.term': 1 }).lean(),
+  ]);
+  const byId = new Map(topics.map((topic) => [String(topic._id), topic]));
+  const rows = questions.map((question) => presentQuestion(question, { today: time.today, examDay, materials }));
+  return {
+    course: summary,
+    open: rows.filter((row) => row.state in OPEN_ORDER).sort((a, b) => OPEN_ORDER[a.state] - OPEN_ORDER[b.state] || a.order - b.order),
+    gaps: rows.filter((row) => row.state === 'gap'),
+    weakTopics: sortWeakestFirst(mastery.topics.filter((topic) => topic.level === 'weak' || topic.level === 'developing'))
+      .slice(0, LAST_DAY_TOPICS)
+      .map(({ topicId, mastery: value }) => {
+        const topic = byId.get(String(topicId));
+        return { id: String(topicId), title: topic?.title ?? '', summary: topic?.summary ?? '', keyTerms: (topic?.keyTerms ?? []).slice(0, 5).map(({ term }) => term), mastery: value };
+      }),
+    topicCount: topics.length,
+  };
 }
 
 // ---------------------------------------------------------------------------

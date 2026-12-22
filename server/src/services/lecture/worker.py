@@ -1,6 +1,6 @@
 """Writes down a lecture recording with Whisper large-v3-turbo (OpenAI, MIT licence) on the graphics card.
 
-Started by transcribe.js: python worker.py <model dir> <audio file>. One JSON object per line:
+Started by transcribe.js: python worker.py <model dir> <audio file> [languages, "en,az"]. One JSON object per line:
 {"total": seconds}, {"done": seconds} …, then {"text", "language"} or {"error"}. Ends when stdin closes.
 """
 import ctypes
@@ -115,13 +115,24 @@ def main():
             return [text for one in inputs.split(1) for text in write(one, language, **options)]
         return [text.strip() for text in processor.batch_decode(ids, skip_special_tokens=True)]
 
+    def languages_of(inputs):
+        """Language of each piece; with a list of languages, the most likely one of these."""
+        if len(sys.argv) < 4:
+            return [processor.tokenizer.decode([int(i)]).strip("<|>") for i in model.detect_language(inputs).reshape(-1)]
+        known = model.generation_config.lang_to_id
+        allowed = [name for name in sys.argv[3].split(",") if f"<|{name}|>" in known]
+        start = torch.full((len(inputs), 1), model.generation_config.decoder_start_token_id, device=inputs.device)
+        with torch.no_grad():
+            scores = model(input_features=inputs, decoder_input_ids=start).logits[:, -1]
+        return [allowed[int(i)] for i in scores[:, [known[f"<|{name}|>"] for name in allowed]].argmax(-1)]
+
     spoken = [piece for piece in pieces if piece[2]]
     if not spoken:
         send({"text": "", "language": None})
         return
     # One language for the whole lecture: the most frequent one in pieces spread over it.
     sample = spoken[:: max(1, len(spoken) // BATCH)][:BATCH]
-    found = [processor.tokenizer.decode([int(i)]).strip("<|>") for i in model.detect_language(features(sample)).reshape(-1)]
+    found = languages_of(features(sample))
     language = max(set(found), key=found.count)
 
     texts = []

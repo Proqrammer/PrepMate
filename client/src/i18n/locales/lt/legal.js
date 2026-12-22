@@ -52,11 +52,11 @@ export default {
       },
       activity: {
         title: 'Jūsų mokymosi veikla',
-        text: 'Jūsų atsakymai ir balai bandomuosiuose egzaminuose bei praktikoje, kortelių pakartojimai, mokymosi plano žymos, susikaupimo laikmačio etapai, jūsų atsakymai į egzamino klausimus, pakeitimai, asmeninės pastabos ir paryškinimai. „PrepMate“ juos naudoja tam, kad parodytų, į ką jau galite atsakyti, ir grąžintų tai, ko neprisiminėte. Be to, savo duomenų bazėje pažymi penkių įvykių dieną: baigtas parengimas, pirmas atsakymas, užbaigta diena, grįžimas kitą dieną ir pasidalytas sąrašas. Šie įrašai rodo, ar programa padeda; juose nėra jūsų tekstų ir jie niekam neperduodami.',
+        text: 'Jūsų atsakymai ir balai bandomuosiuose egzaminuose bei praktikoje, kortelių pakartojimai, mokymosi plano žymos, susikaupimo laikmačio etapai, jūsų atsakymai į egzamino klausimus, pakeitimai, asmeninės pastabos ir paryškinimai. „PrepMate“ juos naudoja tam, kad parodytų, į ką jau galite atsakyti, ir grąžintų tai, ko neprisiminėte. Be to, savo duomenų bazėje pažymi penkių įvykių dieną: baigtas parengimas, pirmas atsakymas, užbaigta diena, grįžimas kitą dieną ir pasidalytas sąrašas. Šie įrašai rodo, ar programa padeda; juose nėra jūsų tekstų ir jie niekam neperduodami. Jei atsakote balsu arba nufotografuojate rankraštį, įrašas ar nuotrauka paverčiami tekstu kompiuteryje, kuriame veikia „PrepMate“, ir iškart ištrinami; lieka tik jūsų išsaugotas tekstas.',
       },
       settings: {
         title: 'Nustatymai',
-        text: 'Apipavidalinimas, dienos tikslas, priminimo laikas, susikaupimo laikmačio trukmės, skaitymo balsu greitis ir balsai.',
+        text: 'Apipavidalinimas, dienos tikslas, priminimo laikas, susikaupimo laikmačio trukmės, skaitymo balsu greitis ir balsai. Jei įrenginyje įjungiate priminimus, ateinančius, kai programa uždaryta, saugome ir naršyklės suteiktą adresą, raktus bei laiko juostą. Žinutė užšifruota keliauja per tos naršyklės „push“ paslaugą („Google“, „Mozilla“, „Apple“ arba „Microsoft“): ji mato, kad žinutė siunčiama, bet ne jos turinį. Šiuos duomenis ištriname, kai tai išjungiate, ten atsijungiate arba ištrinate paskyrą.',
       },
       groups: {
         title: 'Mokymosi grupės',

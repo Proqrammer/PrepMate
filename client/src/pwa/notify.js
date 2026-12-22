@@ -1,7 +1,7 @@
 /**
  * Local notifications (W2-B). Uses the service worker registration when there is one (works for the
  * installed app and when the tab is in the background), otherwise the page Notification API.
- * No push service is involved: notifications are only shown while PrepMate is running.
+ * These are only shown while PrepMate is running; push.js is for a closed app.
  */
 export const notificationsSupported = () => typeof window !== 'undefined' && 'Notification' in window;
 

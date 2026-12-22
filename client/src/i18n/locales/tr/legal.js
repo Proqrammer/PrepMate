@@ -52,11 +52,11 @@ export default {
       },
       activity: {
         title: 'Çalışma etkinliğiniz',
-        text: 'Deneme sınavları ve alıştırmalardaki cevaplarınız ve puanlarınız, bilgi kartı tekrarları, çalışma planındaki işaretler, odak zamanlayıcısı oturumları, sınav sorularına kendi cevaplarınız, düzenlemeleriniz, kişisel notlarınız ve vurgularınız. PrepMate bunları neleri cevaplayabildiğinizi göstermek ve kaçırdığınız soruları geri getirmek için kullanır. Ayrıca kendi veritabanında beş olayın gününü not eder: kurulumun bitmesi, ilk cevap, tamamlanan gün, başka bir gün geri dönmeniz ve paylaşılan liste. Bu notlar uygulamanın işe yarayıp yaramadığını gösterir; metinlerinizi içermez ve kimseye gönderilmez.',
+        text: 'Deneme sınavları ve alıştırmalardaki cevaplarınız ve puanlarınız, bilgi kartı tekrarları, çalışma planındaki işaretler, odak zamanlayıcısı oturumları, sınav sorularına kendi cevaplarınız, düzenlemeleriniz, kişisel notlarınız ve vurgularınız. PrepMate bunları neleri cevaplayabildiğinizi göstermek ve kaçırdığınız soruları geri getirmek için kullanır. Ayrıca kendi veritabanında beş olayın gününü not eder: kurulumun bitmesi, ilk cevap, tamamlanan gün, başka bir gün geri dönmeniz ve paylaşılan liste. Bu notlar uygulamanın işe yarayıp yaramadığını gösterir; metinlerinizi içermez ve kimseye gönderilmez. Bir cevabı sesli söylerseniz ya da el yazınızın fotoğrafını çekerseniz, kayıt veya fotoğraf PrepMate’in çalıştığı bilgisayarda metne çevrilir ve hemen silinir; yalnızca kaydettiğiniz metin kalır.',
       },
       settings: {
         title: 'Ayarlar',
-        text: 'Tema, günlük hedef, hatırlatma saati, odak zamanlayıcısı süreleri, sesli okuma hızı ve sesleri.',
+        text: 'Tema, günlük hedef, hatırlatma saati, odak zamanlayıcısı süreleri, sesli okuma hızı ve sesleri. Bir cihazda, uygulama kapalıyken gelen hatırlatıcıları açarsanız o tarayıcının verdiği adresi, anahtarları ve saat dilimini de saklarız. Mesaj o tarayıcının push hizmetinden (Google, Mozilla, Apple ya da Microsoft) şifreli olarak geçer: hizmet bir mesaj gönderildiğini görür, içeriğini görmez. Kapattığınızda, orada çıkış yaptığınızda ya da hesabınızı sildiğinizde bunları sileriz.',
       },
       groups: {
         title: 'Çalışma grupları',

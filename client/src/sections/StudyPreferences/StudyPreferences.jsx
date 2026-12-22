@@ -11,6 +11,9 @@ import { getErrorMessage } from '@/utils/errors';
 import { notificationPermission, requestNotificationPermission, showLocalNotification } from '@/pwa/notify';
 import { isStandalone, onInstallAvailable, promptInstall } from '@/pwa/install';
 import { SettingBlock, SettingRow, SettingsCard, SettingsFooter, Switch } from '@/sections/AccountSettings/SettingsCard';
+import { currentPush } from '@/pwa/push';
+import { sendTestPush } from '@/services/push.service';
+import { DevicePush } from './DevicePush';
 import { formatWith, t, Trans, useT } from '@/i18n';
 import styles from './StudyPreferences.module.scss';
 
@@ -136,6 +139,7 @@ function ReminderForm() {
   const toast = useToast();
   const [reminder, setReminder] = useState(preferences.reminder);
   const [saving, setSaving] = useState(false);
+  const [testing, setTesting] = useState(false);
   const [permission, askPermission] = usePermission();
   const timeId = useId();
   const PermissionIcon = permission === 'denied' || permission === 'unsupported' ? BellOff : Bell;
@@ -165,6 +169,13 @@ function ReminderForm() {
     const result = permission === 'granted' ? 'granted' : await askPermission();
     if (result !== 'granted') {
       toast.info(t('prefs.reminder.inAppOnly'));
+      return;
+    }
+    const push = await currentPush();
+    if (push) {
+      setTesting(true);
+      await sendTestPush(push.endpoint).catch((error) => toast.error(getErrorMessage(error)));
+      setTesting(false);
       return;
     }
     const shown = await showLocalNotification(t('prefs.reminder.testTitle'), { body: t('prefs.reminder.testBody'), tag: 'prepmate-test' });
@@ -223,7 +234,7 @@ function ReminderForm() {
           </p>
         }
       >
-        <Button variant="secondary" icon={BellRing} onClick={test} disabled={permission === 'denied' || permission === 'unsupported'}>
+        <Button variant="secondary" icon={BellRing} onClick={test} loading={testing} disabled={permission === 'denied' || permission === 'unsupported'}>
           {t('prefs.reminder.test')}
         </Button>
         <Button type="submit" icon={Save} loading={saving} disabled={invalid || !dirty}>
@@ -347,7 +358,12 @@ export function StudyPreferences({ only }) {
       ),
     },
     { id: 'daily-goal', icon: Target, title: t('prefs.sections.goal'), text: t('prefs.sections.goalText'), body: <GoalForm key={keyOf(preferences.dailyGoal)} /> },
-    { id: 'reminders', icon: Bell, title: t('prefs.sections.reminder'), text: t('prefs.sections.reminderText'), body: <ReminderForm key={keyOf(preferences.reminder)} /> },
+    { id: 'reminders', icon: Bell, title: t('prefs.sections.reminder'), text: t('prefs.sections.reminderText'), body: (
+        <>
+          <ReminderForm key={keyOf(preferences.reminder)} />
+          <DevicePush />
+        </>
+      ) },
     { id: 'focus-timer', icon: Timer, title: t('timer.title'), text: t('prefs.sections.timerText'), body: <TimerForm key={keyOf(preferences.pomodoro)} /> },
     { id: 'install', icon: MonitorDown, title: t('prefs.sections.install'), text: t('prefs.sections.installText'), body: <InstallApp /> },
   ];

@@ -28,3 +28,4 @@ export { AiEnhancement, ENHANCEMENT_STATUSES, ACTIVE_ENHANCEMENT_STATUSES } from
 export { UsageEvent, USAGE_EVENTS } from './UsageEvent.js';
 export { RecallAttempt } from './RecallAttempt.js';
 export { SharedList } from './SharedList.js';
+export { PushSubscription } from './PushSubscription.js';

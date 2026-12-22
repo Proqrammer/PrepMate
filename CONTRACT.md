@@ -782,3 +782,17 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
   `SubjectsProvider` holds the list of subjects; `useSubjects()`, `useSubjectColour(id)`. The services send `SUBJECTS_CHANGED` after a change.
 - **Look**: every subject is a notebook: `data-subject="1…8"` on a parent gives `$subject-cover`, `$subject-ink`, `$subject-tint`. Yellow `$mark` = where the
   student is. Every page starts with `components/PageHeader`; the parts of a subject are listed once, in `sections/SubjectNav/subjectSections.js`.
+
+## Round 6 (23 Dec 2026): voice and handwriting answers, last day, notifications
+- **Answer without typing** (`services/recall/answerInput.js`, client `sections/Recall/{AnswerTools,useRecorder,answerFiles}`): `GET /recall/tools` → `{ voice, photo }`
+  (buttons are hidden when the model is missing); `POST /recall/speech` and `/recall/photo`, multipart field `file`, up to 25 MB → `{ text }`. The text is added
+  to the answer sheet, the student corrects it. The file is deleted at the end of the request, also when the student cancels.
+  Speech: Whisper, own queue, only the languages of `ai/languages.js`. Photo: the Ollama model, if it has the capability `vision`; JPEG only (the client converts).
+  A small model invents text for an empty page, so `recall/ink.js` counts the pen strokes first, and the model says what it sees before it copies. Codes:
+  `NO_SPEECH`, `NO_WRITING`, `NOT_A_RECORDING`, `NOT_A_PICTURE`, `VOICE_UNAVAILABLE`, `PHOTO_UNAVAILABLE`.
+- **Last day** (`/subjects/:id/last-day`, `GET /subjects/:id/recall/last-day`): open questions with their ideas, gaps, weak topics, the top of the cheat sheet.
+  `?from=last-day` on a question brings the student back there. The button is yellow on the subject page when the exam is today or tomorrow.
+- **Notifications while PrepMate is closed** (`services/push*`, model `PushSubscription`, `/push/{key,subscription,test}`; client `pwa/push.js`, `public/push-sw.js` with
+  scope `/push/`, apart from the offline worker): switched on per browser in Account. `push/reminders.js` looks every minute, uses `preferences.reminder` and the
+  time zone of the browser, sends once a day (up to 90 minutes late) and only when something is left. Keys: `PUSH_KEYS_FILE` (made on first use). Only the push
+  services of the browsers are accepted as addresses. Needs https, except on the computer itself. Not in backups.

@@ -48,6 +48,8 @@ export const env = Object.freeze({
   BCRYPT_ROUNDS: toInt(process.env.BCRYPT_ROUNDS, isTest ? 4 : 12),
 
   UPLOAD_DIR: path.resolve(process.env.UPLOAD_DIR || 'uploads/tmp'),
+  // Key pair of the notifications (services/push), made on first use. New keys end every browser's subscription.
+  PUSH_KEYS_FILE: path.resolve(serverDir, process.env.PUSH_KEYS_FILE || (isTest ? path.join(os.tmpdir(), 'prepmate-test-push-keys.json') : 'uploads/push-keys.json')),
   // Models of the natural read-aloud voices (`npm run voices`). Inside uploads/, which updates keep.
   VOICES_DIR: path.resolve(serverDir, process.env.VOICES_DIR || 'uploads/voices'),
   // Pictures of slides and pages shown next to the notes. Inside uploads/, which updates keep.

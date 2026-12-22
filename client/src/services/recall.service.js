@@ -32,6 +32,26 @@ export async function saveAttempt(questionId, { answer, ticked }) {
   return data;
 }
 
+/** What is still open the day before the exam: `{ course, open, gaps, weakTopics, topicCount }`. */
+export async function getLastDay(subjectId, { signal } = {}) {
+  const { data } = await api.get(`/subjects/${subjectId}/recall/last-day`, { params: { tz: timeZone() }, signal, timeout: 150_000 });
+  return data;
+}
+
+/** Ways to answer without typing that this server offers: `{ voice, photo }`. */
+export async function getAnswerTools({ signal } = {}) {
+  const { data } = await api.get('/recall/tools', { signal });
+  return data;
+}
+
+/** `kind`: 'speech' (a recording) | 'photo' (handwriting). Resolves to the text. */
+export async function readAnswer(kind, blob, { signal } = {}) {
+  const form = new FormData();
+  form.append('file', blob, kind === 'photo' ? 'answer.jpg' : 'answer.webm');
+  const { data } = await api.post(`/recall/${kind}`, form, { signal, timeout: 5 * 60_000 });
+  return data.text;
+}
+
 /** `when`: 'morning' | 'afterLectures' | 'evening' | null */
 export async function saveRecallPlan(when) {
   const { data } = await api.put('/recall/plan', { when, tz: timeZone() });

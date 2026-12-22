@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { Check, ListChecks, PenLine } from 'lucide-react';
+import { CalendarClock, Check, ListChecks, PenLine } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { useFetch } from '@/hooks/useAsync';
 import { getRecallToday } from '@/services/recall.service';
@@ -14,7 +14,8 @@ export function DailyQuestions() {
   const { data } = useFetch(fetcher);
   if (!data) return null;
 
-  const { course, doneToday, target } = data;
+  const { course, courses, doneToday, target } = data;
+  const near = courses.find((item) => item.total > 0 && (item.daysLeft === 0 || item.daysLeft === 1));
   const ready = Boolean(course?.total);
   const done = Math.min(doneToday.length, target);
   const finished = ready && !data.next;
@@ -45,7 +46,12 @@ export function DailyQuestions() {
             {ready ? t('dailyQuestions.start') : t('dailyQuestions.setup')}
           </Button>
         )}
-        {ready && (
+        {near && (
+          <Button to={`/subjects/${near.id}/last-day`} variant="onDark" icon={CalendarClock}>
+            {t('lastDay.title')}
+          </Button>
+        )}
+        {ready && !near && (
           <Button to={`/subjects/${course.id}/questions`} variant="onDark" icon={ListChecks}>
             {t('dailyQuestions.more')}
           </Button>

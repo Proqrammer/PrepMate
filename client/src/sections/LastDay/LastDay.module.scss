@@ -1,0 +1,282 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+  container-type: inline-size;
+}
+
+// ---- Cover: the same notebook as on the other pages of the subject --------
+
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-5;
+  padding: $space-5 $space-5 $space-6 calc(#{$space-5} + 14px);
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 14px, transparent 14px) $subject-cover;
+  box-shadow: $shadow-md;
+  color: #fff;
+  text-align: center;
+
+  > div {
+    min-width: 0;
+  }
+
+  @include up(md) {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: $space-8;
+    padding: $space-5 $space-8 $space-6 calc(#{$space-8} + 14px);
+    text-align: left;
+
+    > :last-child:not(:first-child) {
+      flex-shrink: 0;
+    }
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 32px;
+  margin-bottom: $space-1;
+  border-radius: $radius-sm;
+  color: rgb(255 255 255 / 0.88);
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline-color: #fff;
+  }
+}
+
+.title {
+  @include display-heading(clamp(1.5rem, 1.2rem + 1vw, #{$text-2xl}));
+  color: #fff;
+}
+
+.exam {
+  margin-top: $space-2;
+  color: rgb(255 255 255 / 0.92);
+}
+
+// ---- Two columns where there is room --------------------------------------
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+  align-items: start;
+
+  @container (min-width: 900px) {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+}
+
+.column {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+}
+
+.heading {
+  @include display-heading($text-xl);
+
+  @include down(md) {
+    text-align: center;
+
+    + .soft {
+      text-align: center;
+    }
+  }
+}
+
+.soft {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.heading + .soft {
+  margin-top: $space-1;
+}
+
+.card {
+  padding: $space-5;
+  @include surface;
+
+  @include up(md) {
+    padding: $space-6;
+  }
+
+  > :last-child:not(:first-child) {
+    margin-top: $space-4;
+  }
+}
+
+// ---- Questions ------------------------------------------------------------
+
+.questions {
+  margin-top: $space-4;
+  overflow: hidden;
+  @include surface;
+
+  > li + li {
+    border-top: 1px solid $border;
+  }
+
+  summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 20px;
+    gap: $space-1 $space-4;
+    align-items: center;
+    min-height: 60px;
+    padding: $space-3 $space-5;
+    list-style: none;
+    cursor: pointer;
+    @include transition(background-color);
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      background: $primary-50;
+    }
+
+    &:focus-visible {
+      outline-offset: -3px;
+    }
+  }
+
+  details[open] .arrow {
+    transform: rotate(180deg);
+  }
+}
+
+.question {
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+}
+
+.state {
+  display: inline-flex;
+  grid-row: 2;
+  align-items: center;
+  gap: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.arrow {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  width: 20px;
+  height: 20px;
+  color: $text-subtle;
+  @include transition(transform);
+}
+
+.ideas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: $space-3;
+  padding: $space-2 $space-5 $space-5;
+  overflow-wrap: anywhere;
+
+  ul {
+    display: grid;
+    gap: $space-2;
+    margin: 0;
+    padding-left: $space-5;
+    list-style: disc;
+  }
+
+  // The mark of the slide starts where the text starts.
+  li > *:not(p) {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  li::marker {
+    color: $subject-ink;
+  }
+}
+
+.ideas .parts {
+  color: $text-muted;
+}
+
+.gaps {
+  display: grid;
+  gap: $space-2;
+  margin: $space-4 0 0;
+  padding-left: $space-5;
+  overflow-wrap: anywhere;
+}
+
+// ---- Topics and summary ---------------------------------------------------
+
+.topics,
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: $space-3;
+  overflow-wrap: anywhere;
+
+  > li {
+    padding-block: $space-3;
+
+    & + li {
+      border-top: 1px solid $border;
+    }
+  }
+}
+
+.topics {
+  h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-3;
+    font-size: $text-base;
+    font-weight: $weight-bold;
+  }
+
+  p {
+    margin-top: $space-1;
+    font-size: $text-sm;
+  }
+}
+
+.percent {
+  flex-shrink: 0;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  font-size: $text-sm;
+
+  > li {
+    padding-block: $space-2;
+  }
+}

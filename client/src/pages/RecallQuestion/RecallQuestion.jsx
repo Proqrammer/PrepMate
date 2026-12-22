@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
@@ -21,6 +21,9 @@ export default function RecallQuestion() {
   const t = useT();
   const navigate = useNavigate();
   const { subjectId, questionId } = useParams();
+  const [params] = useSearchParams();
+  const fromLastDay = params.get('from') === 'last-day'; // go back to where the question was chosen
+  const listPath = `/subjects/${subjectId}/${fromLastDay ? 'last-day' : 'questions'}`;
   const fetcher = useCallback((signal) => getRecallQuestion(questionId, { signal }), [questionId]);
   const { data, error, initialLoading, reload, setData } = useFetch(fetcher);
   const { questions } = useCourseQuestions(data ? data.course.id : null);
@@ -31,7 +34,7 @@ export default function RecallQuestion() {
     return (
       <div className={styles.lost}>
         <ErrorState title={t('recall.question.failed')} error={error} onRetry={reload} />
-        <Button to={`/subjects/${subjectId}/questions`} variant="ghost" icon={ArrowLeft}>
+        <Button to={listPath} variant="ghost" icon={ArrowLeft}>
           {t('recall.seeList')}
         </Button>
       </div>
@@ -47,7 +50,7 @@ export default function RecallQuestion() {
 
   return (
     <div className={styles.page}>
-      <PageHeader title={course.name} back={{ to: `/subjects/${course.id}/questions`, label: t('recall.seeList') }} />
+      <PageHeader title={course.name} back={{ to: listPath, label: fromLastDay ? t('lastDay.title') : t('recall.seeList') }} />
       <RecallFlow
         key={question.id}
         question={question}
@@ -57,7 +60,7 @@ export default function RecallQuestion() {
         saveLabel={t('recall.question.save')}
         focusAtOnce
         onRefresh={(fresh) => setData((current) => ({ ...current, question: fresh }))}
-        onSaved={() => navigate(`/subjects/${course.id}/questions`)}
+        onSaved={() => navigate(listPath)}
       >
         <CourseMarks course={course} questions={questions} currentId={question.id} />
       </RecallFlow>

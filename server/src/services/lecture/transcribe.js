@@ -12,6 +12,7 @@ import pLimit from 'p-limit';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { logger } from '../../utils/logger.js';
+import { LANGUAGES } from '../ai/languages.js';
 import { omniPaths } from '../speech/omnivoice/process.js';
 
 const SCRIPT = fileURLToPath(new URL('./worker.py', import.meta.url));
@@ -62,25 +63,39 @@ export const runHelper = (start, { signal, onProgress, silenceMs = SILENCE_MS } 
     });
   });
 
+/** Writes down one sound file. `languages`: only these are possible (a short recording is easily taken for another one). */
+const writeDown = async (filePath, { signal, onProgress, languages = [], silenceMs }) => {
+  signal?.throwIfAborted();
+  if (!canTranscribe()) throw new ApiError(422, 'Lecture recordings cannot be read yet: the speech model is not installed.', 'PARSE_FAILED');
+  const { python, model } = paths();
+  // Not the app's own environment: it holds secrets the helper does not need.
+  const { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA } = process.env;
+  const start = () =>
+    spawn(python, ['-W', 'ignore', SCRIPT, model, filePath, ...(languages.length ? [languages.join(',')] : [])], {
+      env: { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, PYTHONUTF8: '1' },
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
+  return runHelper(start, { signal, onProgress, silenceMs }).catch((err) => {
+    if (signal?.aborted) throw err;
+    logger.warn('A recording could not be read', { error: String(err?.message).slice(0, 400) });
+    throw new ApiError(422, 'Could not read this recording', 'PARSE_FAILED');
+  });
+};
+
 /** Same result shape as the text recognition of a scan, so both use one queue (ocr.service.js). */
 export const transcribeRecording = (filePath, { signal, onProgress } = {}) =>
   limit(async () => {
-    signal?.throwIfAborted();
-    if (!canTranscribe()) throw new ApiError(422, 'Lecture recordings cannot be read yet: the speech model is not installed.', 'PARSE_FAILED');
-    const { python, model } = paths();
-    // Not the app's own environment: it holds secrets the helper does not need.
-    const { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA } = process.env;
-    const start = () =>
-      spawn(python, ['-W', 'ignore', SCRIPT, model, filePath], {
-        env: { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, PYTHONUTF8: '1' },
-        stdio: ['pipe', 'pipe', 'pipe'],
-        windowsHide: true,
-      });
-    const { text, language } = await runHelper(start, { signal, onProgress }).catch((err) => {
-      if (signal?.aborted) throw err;
-      logger.warn('A lecture recording could not be read', { error: String(err?.message).slice(0, 400) });
-      throw new ApiError(422, 'Could not read this recording', 'PARSE_FAILED');
-    });
+    const { text, language } = await writeDown(filePath, { signal, onProgress });
     if (text.length < 40) throw new ApiError(422, 'No speech was found in this recording.', 'EMPTY_TEXT');
     return { text, pageCount: null, ocrPages: 0, skippedPages: 0, confidence: null, languages: language ? [language] : [] };
+  });
+
+/** A spoken answer. It does not wait for a lecture that is being read. */
+const answers = pLimit(1);
+export const transcribeAnswer = (filePath, { signal } = {}) =>
+  answers(async () => {
+    const { text } = await writeDown(filePath, { signal, languages: Object.keys(LANGUAGES), silenceMs: 2 * 60_000 });
+    if (text.length < 2) throw new ApiError(422, 'No speech was found in this recording.', 'NO_SPEECH');
+    return text;
   });
