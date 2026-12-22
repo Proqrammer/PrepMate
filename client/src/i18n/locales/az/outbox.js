@@ -1,0 +1,23 @@
+export default {
+  kinds: {
+    verify: 'E-poçtun təsdiqi',
+    reset: 'Parolun yenilənməsi',
+    changed: 'Parol dəyişdirildi',
+    changeNotice: 'E-poçtun dəyişdirilməsi barədə bildiriş',
+  },
+  loading: 'Göndərilənlər yüklənir…',
+  failed: 'Göndərilənləri yükləyə bilmədik',
+  linkCopied: 'Link kopyalandı.',
+  copyFailed: 'Kopyalamaq alınmadı. Linki seçib əl ilə kopyalayın.',
+  emptied: 'Göndərilənlər boşdur.',
+  title: 'Göndərilən e-poçtlar',
+  empty: 'Göndərilənləri boşaldın',
+  notSentTitle: 'E-poçtlar göndərilmir',
+  notSentText: 'SMTP serveri qurulmayıb (server/.env faylında SMTP_HOST), ona görə parol yeniləmə və təsdiq e-poçtları burada saxlanılır və server konsoluna yazılır. Yazılar {count} gündən sonra silinir. İşə başlamazdan əvvəl SMTP-ni qurun (README → Email bölməsinə baxın); bu səhifəni aça bilən hər kəs bu linklərdən istifadə edə bilər.',
+  smtpReady: 'SMTP qurulub: yeni e-poçtlar adi qaydada göndərilir. Aşağıdakı köhnə yazılar vaxtı bitənə qədər qalır.',
+  none: 'Göndərilən e-poçt yoxdur.',
+  to: 'Kimə: <address>{email}</address>',
+  showText: 'E-poçtun mətnini göstərin',
+  confirmTitle: 'Göndərilənlər boşaldılsın?',
+  confirmText: 'Saxlanılan bütün e-poçtlar silinir. Onlardakı linklər vaxtı bitənə qədər işləməyə davam edir.',
+};

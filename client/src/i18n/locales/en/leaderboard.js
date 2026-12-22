@@ -1,0 +1,17 @@
+export default {
+  you: '(you)',
+  optedIn: 'You now appear on the group leaderboard.',
+  optedOut: 'You no longer appear on the leaderboard.',
+  title: 'Leaderboard · last 7 days',
+  optIn: "Show me on this group's leaderboard. Members then see how many practice questions you answered this week, your average score and how many flashcards you reviewed — never what you studied.",
+  loading: 'Loading the leaderboard…',
+  failed: 'We could not load the leaderboard',
+  empty: 'Nobody has joined the leaderboard yet. It is off by default — tick the box above to be the first.',
+  caption: 'Weekly practice of the members who opted in',
+  rank: 'Rank',
+  member: 'Member',
+  practised: 'Questions practised',
+  average: 'Average score',
+  cards: 'Cards reviewed',
+  summary: '{count} of {total} members take part. Counts include self-checks, mock exams and shared-set practice.',
+};

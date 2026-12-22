@@ -1,0 +1,342 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Shared styles of the study-group sections (W3 #13).
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+}
+
+.spread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.muted {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.sectionTitle {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  @include surface($radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-4 $space-5;
+  min-width: 0;
+}
+
+.cardTitle {
+  font-weight: $weight-semibold;
+  color: $ink-800;
+  font-size: $text-md;
+  overflow-wrap: anywhere;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1 $space-4;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+  }
+
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+// Invite card
+.invite {
+  @include surface($radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-5;
+  background: $primary-50;
+  border-color: $primary-100;
+}
+
+.code {
+  font-family: $font-mono;
+  font-size: $text-lg;
+  font-weight: $weight-bold;
+  letter-spacing: 0.08em;
+  color: $ink-800;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  font-family: $font-mono;
+  font-size: $text-sm;
+  color: $text-muted;
+  overflow-wrap: anywhere;
+}
+
+// Members
+.memberList {
+  @include surface($radius-lg);
+  margin: 0;
+  padding: $space-1 $space-5;
+  list-style: none;
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-3 0;
+  border-bottom: 1px solid $border;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: $ink-surface;
+  color: $accent-300;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+}
+
+.memberName {
+  flex: 1;
+  min-width: 0;
+  font-weight: $weight-medium;
+  color: $text;
+  @include truncate;
+}
+
+// Selection lists in the share dialog
+.pickList {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  list-style: none;
+}
+
+.pick {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-3;
+  border-bottom: 1px solid $border;
+  cursor: pointer;
+  font-size: $text-sm;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  &:hover {
+    background: $surface-sunken;
+  }
+
+  input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: $primary-600;
+  }
+}
+
+.pickText {
+  flex: 1;
+  min-width: 0;
+  color: $text;
+  overflow-wrap: anywhere;
+}
+
+.pickTopic {
+  display: block;
+  color: $text-subtle;
+  font-size: $text-xs;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  font-size: $text-sm;
+  color: $text;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: $primary-600;
+  }
+}
+
+// Leaderboard
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $text-sm;
+
+  th,
+  td {
+    padding: $space-2 $space-3;
+    border-bottom: 1px solid $border;
+    text-align: left;
+  }
+
+  th {
+    color: $text-muted;
+    font-size: $text-xs;
+    font-weight: $weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  td.num,
+  th.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.you {
+  background: $primary-50;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.rank {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: $surface-sunken;
+  color: $ink-800;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.rankTop {
+  background: $accent-100;
+  color: $accent-700;
+}
+
+// Shared set items
+.item {
+  @include surface($radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-4;
+}
+
+.prompt {
+  color: $ink-800;
+  font-weight: $weight-medium;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: $text-sm;
+  color: $text;
+}
+
+.correct {
+  color: $success-700;
+  font-weight: $weight-semibold;
+}
+
+.answerText {
+  color: $text;
+  font-size: $text-sm;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.points {
+  margin: 0;
+  padding-left: $space-5;
+  font-size: $text-sm;
+  color: $text;
+}

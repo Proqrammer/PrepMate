@@ -1,0 +1,17 @@
+export default {
+  topics: '{count} konu',
+  questions: '{count} soru',
+  practiceQuestions: '{count} alıştırma sorusu',
+  examQuestions: '{count} sınav sorusu',
+  flashcards: '{count} bilgi kartı',
+  subjects: '{count} ders',
+  days: '{count} gün',
+  terms: '{count} terim',
+  keyTerms: '{count} temel terim',
+  cards: '{count} kart',
+  pages: '{count} sayfa',
+  dayStreak: '{count} günlük seri',
+  kb: '{count} KB',
+  mb: '{count} MB',
+  gb: '{count} GB',
+};

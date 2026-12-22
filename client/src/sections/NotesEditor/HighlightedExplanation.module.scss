@@ -1,0 +1,181 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Highlight colours: translucent so they work on light and dark paper (and print light).
+$hl-yellow: rgb(250 204 21 / 0.42);
+$hl-green: rgb(74 222 128 / 0.38);
+$hl-blue: rgb(96 165 250 / 0.38);
+$hl-pink: rgb(244 114 182 / 0.36);
+
+.wrap {
+  position: relative;
+}
+
+.content {
+  mark[data-highlight-id] {
+    padding: 0 1px;
+    border-radius: 3px;
+    color: inherit;
+    cursor: pointer;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    background: $hl-yellow;
+  }
+
+  mark[data-color='green'] {
+    background: $hl-green;
+  }
+
+  mark[data-color='blue'] {
+    background: $hl-blue;
+  }
+
+  mark[data-color='pink'] {
+    background: $hl-pink;
+  }
+
+  @media print {
+    mark[data-highlight-id] {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+}
+
+.toolbar {
+  position: absolute;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-1 $space-2;
+  border-radius: $radius-pill;
+  background: $ink-surface;
+  box-shadow: $shadow-lg;
+  transform: translate(-50%, calc(-100% - 8px));
+
+  @media print {
+    display: none;
+  }
+}
+
+.toolbarIcon {
+  width: 16px;
+  height: 16px;
+  margin-right: $space-1;
+  color: $text-on-dark-muted;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  @include focus-visible;
+
+  &.swatchCurrent {
+    border-color: $text-on-dark;
+  }
+}
+
+.swatch-yellow {
+  background: #facc15;
+}
+
+.swatch-green {
+  background: #4ade80;
+}
+
+.swatch-blue {
+  background: #60a5fa;
+}
+
+.swatch-pink {
+  background: #f472b6;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: $text-on-dark;
+  cursor: pointer;
+  @include focus-visible;
+
+  &:hover {
+    background: $ink-surface-hover;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.list {
+  margin-top: $space-4;
+  font-size: $text-sm;
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    cursor: pointer;
+    font-weight: $weight-semibold;
+    color: $text-muted;
+    @include focus-visible;
+
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  ul {
+    margin-top: $space-2;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.missingCount {
+  font-weight: $weight-regular;
+  color: $warning-700;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-1 0;
+}
+
+.dot {
+  flex-shrink: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.quote {
+  flex: 1;
+  min-width: 0;
+  color: $text;
+}
+
+.quoteMissing {
+  color: $text-subtle;
+
+  em {
+    color: $warning-700;
+  }
+}

@@ -1,0 +1,64 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3 $space-4;
+  padding: $space-4 $space-5;
+  border: 1px solid $primary-200;
+  border-radius: $radius-lg;
+  background: $primary-50;
+
+  > :last-child {
+    @include down(sm) {
+      width: 100%;
+    }
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-md;
+  background: $ink-surface;
+  color: $accent-300;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.text {
+  flex: 1;
+  min-width: 200px;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: $text-md;
+  font-weight: 600;
+  color: $ink-800;
+}
+
+.detail {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+// Phones: centred headings and actions.
+@include down(md) {
+  .banner {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .text {
+    min-width: 0;
+  }
+}

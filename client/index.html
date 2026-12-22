@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f4ee" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="PrepMate" />
+    <meta
+      name="description"
+      content="PrepMate turns your lecture slides and course readings into study notes, likely exam questions, a day-by-day study plan and graded mock exams."
+    />
+    <meta property="og:title" content="PrepMate — Turn your lecture slides into an exam plan" />
+    <meta
+      property="og:description"
+      content="Upload your course materials and get study notes, predicted exam questions, a study plan and mock exams scored out of 10."
+    />
+    <meta property="og:type" content="website" />
+    <script>
+      /* Theme before first paint (PrepMate W2-B). Its sha256 is allowed in the server CSP
+         (server/src/config/inlineScripts.js) — change both together; a server test checks it. */
+      (function () {
+        var pref = 'system';
+        try {
+          pref = JSON.parse(localStorage.getItem('prepmate:theme')) || 'system';
+        } catch (e) {}
+        var dark = pref === 'dark' || (pref !== 'light' && !!window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.setAttribute('data-theme-pref', pref);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#11101f' : '#f7f4ee');
+      })();
+    </script>
+    <title>PrepMate — Exam preparation from your own course materials</title>
+  </head>
+  <body>
+    <noscript>PrepMate needs JavaScript to run. Please enable it in your browser.</noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

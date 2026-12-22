@@ -1,0 +1,206 @@
+export default {
+  page: {
+    translation: 'This is a translation. If it differs from the English version, the English version applies. You can read the English version by switching the language at the bottom of the page.',
+    updated: 'Last updated: {date}',
+    print: 'Print or save as PDF',
+    contents: 'Contents',
+    questions: 'Questions about this page? Write to {name} at <mail>{email}</mail>.',
+  },
+  privacy: {
+    engineExternal: 'Right now this installation uses <strong>{company}</strong> to write notes and grade open answers. The text described below goes to that company.',
+    engineExternalIn: 'Right now this installation uses <strong>{company}</strong> to write notes and grade open answers. The text described below goes to that company (servers in the {location}).',
+    engineLocal: "Right now this installation uses PrepMate's own local engine. No AI company receives your data.",
+    engineOllama: "Right now this installation uses PrepMate's own local engine and a local Ollama model on the operator’s own machine. No AI company receives your data.",
+    cookies: {
+      local: 'Local storage: your theme and interface language, a note that you are logged in, a copy of your settings, the focus-timer and reminder state, and focus sessions waiting to be sent while you are offline.',
+      title: 'Cookies and storage in your browser',
+      intro: "PrepMate uses one cookie and your browser's local storage. Both are needed for the app to work.",
+      refresh: '<code>refreshToken</code>: keeps you logged in for up to 7 days. It is sent only to our sign-in endpoints and cannot be read by scripts.',
+      offline: 'Offline cache: pages and study data you opened, so you can read them without internet. It is kept per account and removed when you log out.',
+      noBanner: 'We use no analytics, advertising or tracking cookies. Storage that is strictly necessary for a service you asked for does not need consent under EU rules, so PrepMate has no cookie banner.',
+    },
+    who: {
+      title: 'Who runs PrepMate',
+      controller: 'PrepMate is a study app run by {name} ("we", "us"). We decide how your data is used, so under the EU General Data Protection Regulation (GDPR) we are the data controller. You can reach us at {mail}.',
+      independent: 'PrepMate is an independent project. It is not run by, or connected to, any university.',
+    },
+    short: {
+      title: 'The short version',
+      collect: 'We collect what the app needs to work: your account, the text of the materials you upload, and what you do while studying.',
+      files: 'Uploaded files are deleted as soon as their text and slide pictures are taken from them. Only those are kept, and only you can see them.',
+      noSelling: 'We do not sell your data, show ads, or use analytics or tracking tools.',
+      noAi: 'By default no AI company sees your materials. PrepMate analyses them with its own engine on our server.',
+      delete: 'Deleting your account deletes your data straight away.',
+    },
+    collect: {
+      title: 'What we collect and why',
+      account: {
+        title: 'Your account',
+        text: 'Your name, email address and password. The password is stored only as a bcrypt hash, so nobody can read it, us included. We also store your preferred language, whether you confirmed your email address, when you accepted these terms, and your role (normal user or administrator). We need this to give you an account (GDPR Art. 6(1)(b), performance of a contract).',
+      },
+      signIn: {
+        title: 'Sign-ins and security',
+        text: 'When you log in we store a hashed session token with its expiry date and your browser\'s user-agent string (for example "Chrome on Windows"), so you stay logged in and sessions can be ended. We record when you were last active (at most once an hour) and on which days you used PrepMate. This protects accounts and shows the administrator how many people use the app (Art. 6(1)(f), our legitimate interest in running a safe service).',
+      },
+      materials: {
+        title: 'Your materials',
+        text: 'When you upload a PDF, Word, PowerPoint or text file, we read the text out of it and then delete the file. Scanned PDFs are read with text recognition (OCR) on our server, and the page images are deleted too. We keep the extracted text, the file name, type, size and page count. Lists of exam questions you paste or upload are kept the same way.',
+      },
+      generated: {
+        title: 'What PrepMate makes for you',
+        text: 'Study notes, key terms, practice questions with model answers, answer outlines for exam questions, study plans, flashcards and mock exams. They are built from your materials and belong to your account.',
+      },
+      activity: {
+        title: 'Your study activity',
+        text: 'Your answers and scores in mock exams and practice, flashcard reviews, ticks in the study plan, focus-timer sessions, your own answers to exam questions, your edits, personal notes and highlights. PrepMate uses them to show your progress and weak topics.',
+      },
+      settings: {
+        title: 'Settings',
+        text: 'Theme, daily goal, reminder time, focus-timer lengths, and read-aloud speed and voices.',
+      },
+      groups: {
+        title: 'Study groups',
+        text: 'If you use groups, we store the groups you create or join, the question sets you share, your practice runs and your quiz answers and points. Other members see your name and what you share. They never see your email address, your materials, your notes or your own answers.',
+      },
+      calendar: {
+        title: 'Calendar links',
+        text: 'If you create a private calendar link for your study plan, we store only a scrambled (hashed) form of it, plus when it was last used and how often.',
+      },
+      emails: {
+        title: 'Emails',
+        text: 'We email you only for your account: to confirm your address, to reset your password, and to warn you when your password or email address changes. No newsletters. If this installation has no email server set up, these emails are not sent; they are kept for 7 days in an outbox that only the administrator can see, and then deleted.',
+      },
+      admin: {
+        title: 'Records the administrator can see',
+        text: 'The administrator sees a list of accounts (name, email, sign-up date, last activity, number of subjects), usage numbers, error messages from failed uploads and generations, and a log of admin actions such as disabling an account. The admin panel never shows your materials, notes or answers.',
+      },
+      logs: {
+        title: 'Server logs and limits',
+        text: 'The server writes technical logs (errors and warnings, sometimes with an account ID) to find and fix problems. We also count how many generations and graded answers you use per day, to apply the daily limits.',
+      },
+    },
+    notDo: {
+      title: 'What we do not do',
+      selling: 'We do not sell or rent your data, and we do not share it for marketing.',
+      tracking: 'There are no ads, no analytics, no tracking pixels and no social media plugins. Fonts and scripts come from our own server.',
+      automated: 'We do not make decisions about you by automated means that have legal or similarly significant effects. Grades in mock exams are practice estimates only.',
+      training: 'We do not use your materials to train AI models.',
+    },
+    ai: {
+      title: 'How your materials are processed (and AI)',
+      own: 'By default PrepMate builds notes, questions and grades with its own text-analysis engine, which runs on our server. Nothing is sent to an outside service for this.',
+      paid: "The operator can switch on a paid AI service instead: Anthropic (Claude), OpenAI or Google (Gemini). In that case the text of your materials (in parts), the outlines and notes made from it, and, when an open answer is graded, the question, the model answer and your answer are sent to that company to produce the result. Your name and email address are not sent. The company processes the data under its own API terms, and its servers may be outside the EU. The operator can also connect a local AI model (Ollama). That model runs on the operator's own computer or server, so the text does not leave it.",
+    },
+    readAloud: {
+      title: 'Read-aloud',
+      text: 'The read-aloud button uses the speech voices built into your browser and device. PrepMate does not send the text anywhere. Some browsers offer online voices, though (for example the "Google" voices in Chrome or the "Online (Natural)" voices in Edge). With those, your browser sends the text being read to its maker\'s speech service. Voices marked "on this device" in the voice list stay on your device.',
+    },
+    storage: {
+      title: 'Where your data is stored and who helps us',
+      where: 'Your data is stored in a database at {location}. These companies help us run PrepMate and only process data on our instructions:',
+      database: 'the database provider (MongoDB Atlas);',
+      hosting: 'the hosting provider that runs the PrepMate server;',
+      email: 'the email provider that delivers account emails (your email address and the email itself);',
+      ai: 'an AI provider, only if one is switched on as described above.',
+      transfers: "If one of them processes data outside the EU, the transfer relies on the safeguards the GDPR allows, such as the European Commission's Standard Contractual Clauses or the EU-US Data Privacy Framework. You can ask us which providers we use.",
+    },
+    retention: {
+      title: 'How long we keep your data',
+      account: 'Your account data stays until you delete your account.',
+      subject: 'Deleting a subject deletes its materials, notes, questions, plans, flashcards, exams and other study data straight away.',
+      everything: 'Deleting your account deletes everything listed above at once, including outbox emails. Groups you own pass to the longest standing member (or are deleted if nobody is left), and the question sets you shared are removed. In the admin action log your email address is replaced with "(deleted user)".',
+      links: 'Uploaded files: deleted as soon as the text and slide pictures are taken from them. Password reset links expire after 30 minutes, email confirmation links after 24 hours, sessions after 7 days.',
+      backups: 'Database backups made by our provider may keep deleted data for a short time until they expire.',
+    },
+    rights: {
+      title: 'Your rights',
+      intro: 'Under the GDPR you can:',
+      access: 'get a copy of your data and information about how we use it (access);',
+      correct: 'have wrong data corrected;',
+      delete: 'have your data deleted;',
+      object: 'ask us to restrict processing, or object to processing based on our legitimate interests;',
+      portability: 'get the data you gave us in a machine-readable format (portability);',
+      complain: 'complain to a data protection authority.',
+      how: "Many of these you can do yourself. Change your name and email address on the <link>Account</link> page, delete subjects or your whole account there, export notes as Markdown or PDF and flashcards as CSV or Anki files. For anything else, write to {mail}. We answer within one month. We may ask you to write from your account's email address so we know the request is yours.",
+      authority: 'In Lithuania the authority is the State Data Protection Inspectorate (Valstybinė duomenų apsaugos inspekcija, vdai.lrv.lt). You can also contact the authority in the EU country where you live.',
+    },
+    age: {
+      title: 'Age',
+      text: 'PrepMate is made for university students. You must be at least {age} years old to create an account, or have permission from a parent or guardian. If you believe a child uses PrepMate without that permission, write to {mail} and we will delete the account.',
+    },
+    security: {
+      title: 'Security',
+      text: 'Passwords are hashed with bcrypt. Sessions use short-lived tokens and a cookie that scripts cannot read. Every request is checked so you can only reach your own data. Uploads are read in an isolated process with size and time limits. No system is perfectly safe, though. If a breach puts your data at risk, we will tell you and the authority as the GDPR requires.',
+    },
+    changes: {
+      title: 'Changes to this policy',
+      text: 'When we change this policy we update the date at the top. If a change matters for how your data is used, PrepMate shows you a notice the next time you open it.',
+    },
+    readTerms: 'Read the Terms of use',
+    intro: 'This page explains what PrepMate stores about you, why, and what you can do about it.',
+  },
+  terms: {
+    about: {
+      title: 'About these terms',
+      agreement: 'These terms are the agreement between you and {name}, who runs PrepMate ("we", "us"). By creating an account you accept them. How we handle your data is explained in the <link>Privacy Policy</link>.',
+      independent: 'PrepMate is an independent study tool. It is not run by, approved by or connected to Klaipėda University or any other university, and its notes and questions are not official course material.',
+    },
+    account: {
+      title: 'Your account',
+      age: 'You must be at least {age} years old, or have permission from a parent or guardian.',
+      email: 'Use an email address you can read. We use it to confirm your account and to help you if you forget your password.',
+      password: 'Keep your password to yourself. One account is for one person.',
+      responsible: 'You are responsible for what happens in your account. Tell us at once if you think someone else has used it.',
+    },
+    service: {
+      title: 'The service',
+      free: 'PrepMate is free. It turns the materials you upload into notes, questions, flashcards, study plans and mock exams. To keep the server fair for everyone there are daily limits, for example on how many times you can generate a study pack.',
+      availability: 'We try to keep PrepMate running, but we cannot promise it will always be available or free of errors. We may change, add or remove features. If we plan to shut PrepMate down, we will tell you in good time so you can export your notes and flashcards.',
+    },
+    materials: {
+      title: 'Your materials and copyright',
+      allowed: 'Lecture slides, books and notes usually belong to their authors. Only upload material you are allowed to use, for example your own notes or files your university gave you for your course, used for your own studying. If you are not sure, ask your lecturer.',
+      rights: 'You keep all rights to what you upload. You give us permission to store and process it only to run PrepMate for you: to extract the text, build your study pack and show it to you. Your materials and the text taken from them stay private to your account. We do not publish them, share them with other users or use them for anything else.',
+      sharing: 'In a study group you can share question sets. A shared set contains copies of the generated questions, model answers and outlines you selected, never the materials themselves. Model answers can quote your materials, so share only what you are allowed to share.',
+      report: 'If you think something on PrepMate breaks your copyright, write to {mail} with the details (what it is, where it appears and why you hold the rights). We will look at it quickly and remove content that infringes.',
+    },
+    use: {
+      title: 'Acceptable use',
+      intro: 'Please do not:',
+      illegal: "upload anything illegal, or other people's personal data without their permission;",
+      malware: 'upload malware, or try to break, overload or get around the security and limits of PrepMate;',
+      access: "access other people's accounts or data, or collect data from the app with scripts;",
+      harass: 'harass, insult or spam other people in study groups and quizzes;',
+      cheat: 'use PrepMate to cheat, for example during an exam where such tools are not allowed;',
+      resell: 'resell PrepMate or offer it to others as your own service.',
+      consequences: 'If an account breaks these rules, we may remove the content or disable the account. Unless the case is serious or urgent, we will tell you first and give you a chance to explain.',
+    },
+    content: {
+      title: 'Generated content can be wrong',
+      automatic: "Notes, key terms, questions, answers, study plans and grades are made automatically, by PrepMate's own engine or, if the operator switches one on, by an AI service. They can miss important points, misread a slide or be plainly wrong. The grade a mock exam gives you is a practice estimate, not a prediction of your real result.",
+      check: 'Always check against your lectures and course materials. What your lecturer says in class and in the official course materials comes first.',
+    },
+    ending: {
+      title: 'Ending your account',
+      text: 'You can delete your account at any time on the <link>Account</link> page. This deletes your data as described in the Privacy Policy. We may disable an account that seriously or repeatedly breaks these terms.',
+    },
+    liability: {
+      title: 'Liability',
+      asIs: 'PrepMate is a free tool provided as it is. As far as the law allows, we are not responsible for exam results, for decisions you make based on generated content, for lost data, or for indirect losses. Keep your own copies of anything important.',
+      law: 'Nothing in these terms limits liability that cannot be limited by law, such as liability for damage caused on purpose or through gross negligence, and nothing takes away your rights as a consumer.',
+    },
+    changes: {
+      title: 'Changes to these terms',
+      text: 'We may update these terms, for example when PrepMate gets new features. The date at the top shows the latest version. If a change matters, PrepMate shows you a notice the next time you open it. If you do not agree with the new terms, you can delete your account.',
+    },
+    law: {
+      title: 'Law and disputes',
+      text: 'These terms are governed by the law of the Republic of Lithuania. If you live in another EU country, you keep the protection of the consumer laws of that country. Please write to us first if something goes wrong; most problems can be solved by email. Disputes go to the courts of Lithuania, unless consumer law gives you the right to go to the courts where you live.',
+    },
+    contact: {
+      title: 'Contact',
+    },
+    readPrivacy: 'Read the Privacy Policy',
+    intro: 'The rules for using PrepMate, written as plainly as we could.',
+  },
+};

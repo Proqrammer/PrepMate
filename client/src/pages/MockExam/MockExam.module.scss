@@ -1,0 +1,58 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background:
+    radial-gradient(60% 40% at 50% 0%, color-mix(in srgb, #{$primary-500} 7%, transparent), transparent 70%),
+    $paper;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  height: $header-height;
+  padding-inline: $space-4;
+  border-bottom: 1px solid $border;
+  background: color-mix(in srgb, #{$paper} 92%, transparent);
+  backdrop-filter: blur(8px);
+
+  @include up(md) {
+    padding-inline: $space-8;
+  }
+}
+
+.brand {
+  display: inline-flex;
+  border-radius: $radius-sm;
+  text-decoration: none;
+}
+
+.label {
+  display: none;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+
+  @include up(sm) {
+    display: block;
+  }
+}
+
+.main {
+  @include container($container-narrow);
+  flex: 1;
+  padding-block: $space-8 $space-16;
+
+  &:focus {
+    outline: none;
+  }
+}

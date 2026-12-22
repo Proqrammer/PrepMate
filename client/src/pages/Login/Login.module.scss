@@ -1,0 +1,14 @@
+@use '@/styles/variables' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+// R3-B: "Forgot password?" under the password field.
+.forgot {
+  margin-top: calc(-1 * #{$space-3});
+  font-size: $text-sm;
+  text-align: right;
+}

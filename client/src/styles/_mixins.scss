@@ -1,0 +1,101 @@
+@use 'sass:map';
+@use './variables' as *;
+
+// Mobile-first: styles inside apply from the breakpoint upwards.
+@mixin up($bp) {
+  @media (min-width: map.get($breakpoints, $bp)) {
+    @content;
+  }
+}
+
+@mixin down($bp) {
+  @media (max-width: (map.get($breakpoints, $bp) - 0.02px)) {
+    @content;
+  }
+}
+
+@mixin focus-ring($offset: 2px) {
+  outline: 2px solid $focus-ring-color;
+  outline-offset: $offset;
+}
+
+@mixin focus-visible($offset: 2px) {
+  &:focus-visible {
+    @include focus-ring($offset);
+  }
+}
+
+@mixin transition($props...) {
+  transition-property: $props;
+  transition-duration: $duration-base;
+  transition-timing-function: $ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition-duration: 0.01ms;
+  }
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin surface($radius: $radius-lg) {
+  background: $surface;
+  border: 1px solid $border;
+  border-radius: $radius;
+  box-shadow: $shadow-xs;
+}
+
+@mixin container($max: $container-max) {
+  width: 100%;
+  max-width: $max;
+  margin-inline: auto;
+  padding-inline: $space-4;
+
+  @include up(md) {
+    padding-inline: $space-6;
+  }
+
+  @include up(lg) {
+    padding-inline: $space-8;
+  }
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin line-clamp($lines) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin display-heading($size: $text-3xl) {
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: 600;
+  line-height: $leading-tight;
+  letter-spacing: -0.015em;
+  font-variation-settings: 'opsz' 72;
+  color: $ink-800;
+}
+
+@mixin eyebrow {
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $accent-700;
+}

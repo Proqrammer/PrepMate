@@ -1,0 +1,141 @@
+// PrepMate design tokens. "Focused study": deep ink indigo, warm paper surfaces,
+// a saffron accent used sparingly for emphasis and progress.
+
+// ---- Palette ---------------------------------------------------------------
+// Theme-aware (W2-B, dark mode): each colour is a CSS custom property whose light and dark values
+// live in _theme.scss. Do not use these in Sass colour functions (rgba($x, …), mix()); use
+// color-mix(in srgb, #{$x} 20%, transparent) for translucent variants instead.
+// $ink-* = strong text/headings (light in dark mode); $ink-surface = the dark "ink" panels/bands
+// (stay dark in both themes, use $text-on-dark on them).
+$ink-900: var(--pm-ink-900);
+$ink-800: var(--pm-ink-800);
+$ink-700: var(--pm-ink-700);
+$primary-700: var(--pm-primary-700);
+$primary-600: var(--pm-primary-600);
+$primary-500: var(--pm-primary-500);
+$primary-300: var(--pm-primary-300);
+$primary-200: var(--pm-primary-200);
+$primary-100: var(--pm-primary-100);
+$primary-50: var(--pm-primary-50);
+$accent-700: var(--pm-accent-700);
+$accent-600: var(--pm-accent-600);
+$accent-500: var(--pm-accent-500);
+$accent-300: var(--pm-accent-300);
+$accent-100: var(--pm-accent-100);
+$accent-50: var(--pm-accent-50);
+$paper: var(--pm-paper);
+$surface: var(--pm-surface);
+$surface-raised: var(--pm-surface-raised);
+$surface-sunken: var(--pm-surface-sunken);
+$border: var(--pm-border);
+$border-strong: var(--pm-border-strong);
+$text: var(--pm-text);
+$text-muted: var(--pm-text-muted);
+$text-subtle: var(--pm-text-subtle);
+$text-on-dark: var(--pm-text-on-dark);
+$text-on-dark-muted: var(--pm-text-on-dark-muted);
+$success-700: var(--pm-success-700);
+$success-500: var(--pm-success-500);
+$success-100: var(--pm-success-100);
+$warning-700: var(--pm-warning-700);
+$warning-500: var(--pm-warning-500);
+$warning-100: var(--pm-warning-100);
+$warning-200: var(--pm-warning-200);
+$danger-700: var(--pm-danger-700);
+$danger-500: var(--pm-danger-500);
+$danger-100: var(--pm-danger-100);
+$teal-700: var(--pm-teal-700);
+$teal-100: var(--pm-teal-100);
+
+$ink-surface: var(--pm-ink-surface);
+$ink-surface-hover: var(--pm-ink-surface-hover);
+$footer-bg: var(--pm-footer-bg);
+$brand-mark: var(--pm-brand-mark);
+$on-accent: var(--pm-on-accent);
+$on-solid: var(--pm-on-solid);
+$on-dark-primary: var(--pm-on-dark-primary);
+$on-dark-success: var(--pm-on-dark-success);
+$on-dark-danger: var(--pm-on-dark-danger);
+$btn-primary-bg: var(--pm-btn-primary-bg);
+$btn-primary-fg: var(--pm-btn-primary-fg);
+$btn-primary-hover: var(--pm-btn-primary-hover);
+$header-bg: var(--pm-header-bg);
+$overlay-hover: var(--pm-overlay-hover);
+$backdrop: var(--pm-backdrop);
+$code-bg: var(--pm-code-bg);
+
+// ---- Typography -----------------------------------------------------------
+$font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+$font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+$text-xs: 0.75rem; // 12
+$text-sm: 0.875rem; // 14
+$text-base: 1rem; // 16
+$text-md: 1.125rem; // 18
+$text-lg: 1.25rem; // 20
+$text-xl: 1.5rem; // 24
+$text-2xl: 1.875rem; // 30
+$text-3xl: 2.375rem; // 38
+$text-4xl: 3rem; // 48
+$text-5xl: 3.75rem; // 60
+
+$weight-regular: 400;
+$weight-medium: 500;
+$weight-semibold: 600;
+$weight-bold: 700;
+
+$leading-tight: 1.2;
+$leading-snug: 1.35;
+$leading-normal: 1.55;
+$leading-relaxed: 1.7;
+
+// ---- Spacing (4px base) ---------------------------------------------------
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-5: 1.25rem;
+$space-6: 1.5rem;
+$space-8: 2rem;
+$space-10: 2.5rem;
+$space-12: 3rem;
+$space-16: 4rem;
+$space-20: 5rem;
+$space-24: 6rem;
+
+// ---- Shape & depth --------------------------------------------------------
+$radius-sm: 6px;
+$radius-md: 10px;
+$radius-lg: 16px;
+$radius-xl: 24px;
+$radius-pill: 999px;
+
+// Shadow colour/strength are theme tokens (darker, stronger shadows in dark mode).
+$shadow-xs: 0 1px 2px rgb(var(--pm-shadow-color) / calc(0.06 * var(--pm-shadow-strength)));
+$shadow-sm: 0 1px 3px rgb(var(--pm-shadow-color) / calc(0.08 * var(--pm-shadow-strength))),
+  0 1px 2px rgb(var(--pm-shadow-color) / calc(0.04 * var(--pm-shadow-strength)));
+$shadow-md: 0 6px 16px -4px rgb(var(--pm-shadow-color) / calc(0.12 * var(--pm-shadow-strength))),
+  0 2px 4px rgb(var(--pm-shadow-color) / calc(0.05 * var(--pm-shadow-strength)));
+$shadow-lg: 0 18px 40px -12px rgb(var(--pm-shadow-color) / calc(0.22 * var(--pm-shadow-strength))),
+  0 4px 10px rgb(var(--pm-shadow-color) / calc(0.06 * var(--pm-shadow-strength)));
+
+// ---- Motion ---------------------------------------------------------------
+$ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+$duration-fast: 120ms;
+$duration-base: 200ms;
+$duration-slow: 320ms;
+
+// ---- Layout ---------------------------------------------------------------
+$container-max: 1180px;
+$container-narrow: 760px;
+$header-height: 64px;
+$focus-ring-color: $primary-500;
+
+// ---- Breakpoints ----------------------------------------------------------
+$breakpoints: (
+  sm: 480px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+);

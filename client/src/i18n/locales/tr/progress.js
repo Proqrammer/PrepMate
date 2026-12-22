@@ -1,0 +1,38 @@
+export default {
+  readiness: {
+    weight: 'ağırlık {percent}',
+    label: 'Hazırlık düzeyi',
+    ring: '{label}: {score} / 100',
+    title: 'Sınava hazırlık düzeyi',
+    pace: 'Sınava kadar 80’e ulaşmak için günde yaklaşık {count} puan kazanın.',
+    components: 'Hazırlık düzeyi nelerden oluşur',
+    notCounted: 'sayılmıyor',
+  },
+  components: {
+    mastery: 'Konu hâkimiyeti',
+    mocks: 'Deneme sınavı puanları',
+    plan: 'Çalışma planı',
+    flashcards: 'Bilgi kartı hatırlama',
+  },
+  trend: {
+    weakTopics: 'zayıf konular',
+    improving: 'Yükseliyor',
+    declining: 'Düşüyor',
+    steady: 'Sabit',
+    empty: 'Puan eğiliminizi başlatmak için bir deneme sınavı bitirin.',
+    chartLabel: '{count} deneme sınavının puan eğilimi, sonuncusu {score} / 10. Ayrıntılar aşağıdaki tabloda.',
+    timedMode: 'Süreli sınav modu',
+    showTable: 'Puanları tablo olarak göster',
+    caption: 'Deneme sınavı puanları, en eskiler önce',
+    finished: 'Bitiş',
+  },
+  loading: 'İlerlemeniz yükleniyor…',
+  failed: 'İlerlemenizi yükleyemedik',
+  actions: {
+    setExamDate: 'Sınav tarihini belirle',
+    weakMock: 'Zayıf konular denemesini başlat',
+    timedMock: 'Süreli denemeyi başlat',
+    openPlan: 'Çalışma planını aç',
+  },
+  whatNext: 'Sırada ne var',
+};

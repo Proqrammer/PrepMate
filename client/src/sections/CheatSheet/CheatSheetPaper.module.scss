@@ -1,0 +1,170 @@
+// The printed sheet uses fixed light colours (never theme tokens): it looks the same on screen in
+// dark mode and on paper. A4 portrait, 8 mm margins, 3 columns per page, body text ≥ 8.5 pt.
+$ink: #1b1a2e;
+$muted: #545169;
+$rule: #d8d2c6;
+$accent: #3d38a3;
+$weak: #b42318;
+$font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+
+.paper {
+  // Geometry (mm): page 210 × 297, margin 8 → content 194 × 281; header 7; 2 mm slack at the bottom
+  // so a slightly different line break in the print engine never clips text.
+  --cs-col-area-w: 194mm;
+  --cs-gap: 4mm;
+  --cs-col-area-h: 274mm;
+  --cs-flow-h: 272mm;
+  display: flex;
+  flex-direction: column;
+  gap: 8mm;
+  color: $ink;
+  font-family: $font;
+  font-size: var(--cs-font, 8.5pt);
+  line-height: 1.28;
+  font-variant-numeric: lining-nums;
+
+  @media print {
+    gap: 0;
+  }
+}
+
+.page {
+  box-sizing: border-box;
+  width: 210mm;
+  height: 297mm;
+  padding: 8mm;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 6px 24px -6px rgb(0 0 0 / 0.25);
+
+  @media print {
+    box-shadow: none;
+    break-after: page;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+}
+
+.pageHeader {
+  box-sizing: border-box;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4mm;
+  height: 7mm;
+  padding-bottom: 1.2mm;
+  border-bottom: 0.6mm solid $ink;
+  white-space: nowrap;
+}
+
+.subject {
+  overflow: hidden;
+  font-size: 11pt;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.meta {
+  font-size: 8.5pt;
+  color: $muted;
+}
+
+.viewport {
+  box-sizing: border-box;
+  width: var(--cs-col-area-w);
+  height: var(--cs-col-area-h);
+  padding-top: 1.5mm;
+  overflow: hidden;
+}
+
+.flow {
+  box-sizing: border-box;
+  width: calc(var(--cs-pages) * var(--cs-col-area-w) + (var(--cs-pages) - 1) * var(--cs-gap));
+  height: var(--cs-flow-h);
+  overflow: hidden;
+  column-count: calc(3 * var(--cs-pages));
+  column-gap: var(--cs-gap);
+  column-fill: auto;
+  column-rule: 0.2mm solid $rule;
+}
+
+.topic {
+  margin: 0 0 1.6mm;
+}
+
+.topicTitle {
+  margin: 0 0 0.6mm;
+  padding: 0.5mm 1.2mm;
+  border-left: 1mm solid $accent;
+  background: #eeedf8;
+  color: $ink; // the paper is white in both themes
+  font-size: 1.06em;
+  font-weight: 700;
+  line-height: 1.2;
+  break-after: avoid;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.level {
+  margin-left: 1.2mm;
+  padding: 0 1mm;
+  border: 0.2mm solid $weak;
+  border-radius: 0.8mm;
+  font-size: 8.5pt;
+  font-weight: 600;
+  color: $weak;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.term,
+.framework,
+.list {
+  margin: 0 0 0.6mm;
+  break-inside: avoid;
+}
+
+.term b,
+.list b {
+  color: $ink;
+}
+
+.framework {
+  padding: 0.3mm 1mm;
+  border-radius: 0.6mm;
+  background: #fbf3dd;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+
+  b {
+    color: #7a4b00;
+  }
+}
+
+.topicHead {
+  break-inside: avoid;
+}
+
+// Key points: a bullet drawn as a pseudo-element (one paragraph per point keeps break-inside working).
+.point {
+  position: relative;
+  margin: 0 0 0.5mm;
+  padding-left: 2.6mm;
+  break-inside: avoid;
+
+  &::before {
+    content: '•';
+    position: absolute;
+    left: 0.3mm;
+    color: $muted;
+  }
+}
+
+.mark {
+  margin-right: 0.6mm;
+  color: $accent;
+  font-size: 0.95em;
+}

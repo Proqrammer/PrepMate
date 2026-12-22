@@ -1,0 +1,39 @@
+@use '@/styles/variables' as *;
+
+.folder {
+  font-size: $text-sm;
+  color: $text-muted;
+  overflow-wrap: anywhere;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow-y: auto;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $space-1 $space-3;
+    padding: $space-2 $space-4;
+
+    + li {
+      border-top: 1px solid $border;
+    }
+  }
+
+  strong {
+    font-weight: $weight-semibold;
+  }
+}
+
+.size {
+  margin-inline-start: $space-2;
+  font-size: $text-sm;
+  color: $text-muted;
+}

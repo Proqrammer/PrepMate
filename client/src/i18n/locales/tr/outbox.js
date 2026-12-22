@@ -1,0 +1,23 @@
+export default {
+  kinds: {
+    verify: 'E-posta onayı',
+    reset: 'Parola sıfırlama',
+    changed: 'Parola değiştirildi',
+    changeNotice: 'E-posta değişikliği bildirimi',
+  },
+  loading: 'Giden kutusu yükleniyor…',
+  failed: 'Giden kutusunu yükleyemedik',
+  linkCopied: 'Bağlantı kopyalandı.',
+  copyFailed: 'Kopyalanamadı. Bağlantıyı seçip elle kopyalayın.',
+  emptied: 'Giden kutusu boş.',
+  title: 'Giden e-postalar',
+  empty: 'Giden kutusunu boşalt',
+  notSentTitle: 'E-postalar gönderilmiyor',
+  notSentText: 'SMTP sunucusu ayarlanmamış (server/.env içinde SMTP_HOST), bu yüzden parola sıfırlama ve onay e-postaları burada saklanıyor ve sunucu konsoluna yazılıyor. Kayıtlar {count} gün sonra silinir. Yayına almadan önce SMTP’yi ayarlayın (README → Email); bu sayfayı açabilen herkes bu bağlantıları kullanabilir.',
+  smtpReady: 'SMTP ayarlı: yeni e-postalar normal gönderiliyor. Aşağıdaki eski kayıtlar süreleri dolana kadar kalır.',
+  none: 'Giden kutusunda e-posta yok.',
+  to: 'Kime: <address>{email}</address>',
+  showText: 'E-posta metnini göster',
+  confirmTitle: 'Giden kutusu boşaltılsın mı?',
+  confirmText: 'Saklanan tüm e-postalar silinir. İçlerindeki bağlantılar süreleri dolana kadar çalışmaya devam eder.',
+};

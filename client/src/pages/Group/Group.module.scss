@@ -1,0 +1,55 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+}
+
+.back {
+  align-self: flex-start;
+  margin-bottom: -$space-3;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.headText {
+  min-width: 0;
+}
+
+.eyebrow {
+  @include eyebrow;
+  margin-bottom: $space-2;
+}
+
+.title {
+  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  margin-top: $space-2;
+  max-width: 70ch;
+  color: $text-muted;
+}
+
+.membersLayout {
+  display: grid;
+  gap: $space-6;
+  align-items: start;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+.refresh {
+  align-self: flex-start;
+}

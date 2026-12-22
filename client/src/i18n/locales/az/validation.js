@@ -1,0 +1,16 @@
+export default {
+  thisField: 'Bu sahə',
+  nameRequired: 'Adınızı daxil edin.',
+  nameShort: 'Ad ən azı 2 simvoldan ibarət olmalıdır.',
+  nameLong: 'Ad ən çoxu 80 simvol ola bilər.',
+  emailRequired: 'E-poçt ünvanınızı daxil edin.',
+  emailInvalid: 'Düzgün e-poçt ünvanı daxil edin.',
+  passwordRequired: 'Parol daxil edin.',
+  passwordShort: 'Parol ən azı 8 simvoldan ibarət olmalıdır.',
+  passwordWeak: 'Parolda ən azı bir hərf və bir rəqəm olmalıdır.',
+  fieldRequired: 'Doldurulmalıdır: {field}.',
+  subjectNameRequired: 'Fənnin adını daxil edin.',
+  subjectNameShort: 'Fənnin adı ən azı 2 simvoldan ibarət olmalıdır.',
+  subjectNameLong: 'Fənnin adı ən çoxu 120 simvol ola bilər.',
+  descriptionLong: 'Təsvir ən çoxu 1000 simvol ola bilər.',
+};

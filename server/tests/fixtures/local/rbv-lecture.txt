@@ -1,0 +1,82 @@
+Strategic Management – Lecture 5: The Resource-Based View of the Firm
+
+1. Introduction
+
+For a long time, strategy research explained differences in firm performance mainly through the structure of the industry in which a firm competes. Porter's industry analysis, for example, argues that profitable firms are those that position themselves well against suppliers, buyers, rivals, new entrants and substitutes. This outside-in view is useful, but it cannot explain why firms in the same industry earn very different returns over long periods.
+
+The Resource-Based View (RBV) offers an inside-out answer to this puzzle. It explains differences in performance by looking at the resources and capabilities that each firm controls. Its central claim is that firms are heterogeneous: they own different bundles of resources, and some of these resources cannot easily be moved from one firm to another. Jay Barney's 1991 article is usually seen as the starting point of the modern RBV, although the idea goes back to Edith Penrose's work on the growth of the firm in 1959.
+
+This lecture covers the basic concepts of the RBV, the VRIO framework, the link between resources and sustained competitive advantage, dynamic capabilities, and the main criticisms of the approach. Remember that the VRIO framework is a typical exam question, so make sure you can apply it to a real company.
+
+2. Resources and Capabilities
+
+Resources are the tangible and intangible assets that a firm controls and can use to choose and implement its strategy. Tangible resources include physical assets such as buildings, machines, raw materials and financial capital. Intangible resources include brand reputation, patents, organisational culture, relationships with customers and the knowledge of employees. Intangible resources are often more important for competitive advantage because they are harder for competitors to see, buy or copy.
+
+Capabilities are the firm's ability to deploy and combine its resources to perform a task or activity. A capability is therefore not a single asset but a pattern of coordinated activities. For example, Apple's product design capability combines skilled designers, close links with suppliers, a strong brand and a culture that values simplicity. Capabilities are built up slowly through learning and repeated practice, which makes them difficult to buy on the market.
+
+Core competences are a related idea introduced by Prahalad and Hamel in 1990. A core competence is a collective learning of the organisation that gives access to a wide variety of markets, makes a significant contribution to the benefits customers perceive, and is difficult for competitors to imitate. Honda's competence in engine design, for example, supports its cars, motorcycles, lawn mowers and generators. The difference between the two ideas is mainly one of emphasis: the RBV analyses single resources, while core competences describe broad capabilities that connect many businesses.
+
+Barney distinguishes four types of resources:
+• Physical capital resources: plant, equipment, geographic location and access to raw materials.
+• Financial capital resources: equity, debt and retained earnings.
+• Human capital resources: the training, experience, judgement and relationships of individual managers and workers.
+• Organisational capital resources: the formal reporting structure, planning and control systems, and informal relations within the firm.
+
+Two assumptions are central to the RBV. Resource heterogeneity means that firms possess different bundles of resources and capabilities, even when they compete in the same industry. Resource immobility means that some of these resources are costly or impossible to transfer between firms, so differences between firms can last for a long time.
+
+3. The VRIO Framework
+
+The VRIO framework is a tool for analysing whether a resource or capability can be a source of competitive advantage. VRIO stands for Value, Rarity, Imitability and Organisation. The framework is applied as a sequence of four questions, and a resource only leads to sustained competitive advantage if the answer to all four questions is positive.
+
+• Value: Does the resource allow the firm to exploit an opportunity or neutralise a threat in its environment?
+• Rarity: Is the resource controlled by only a small number of competing firms?
+• Imitability: Do firms without the resource face a cost disadvantage in obtaining or developing it?
+• Organisation: Is the firm organised, with the right processes and systems, to capture the value of the resource?
+
+A valuable resource that is not rare leads only to competitive parity, because many competitors can use the same resource. A valuable and rare resource that is easy to imitate gives a temporary competitive advantage, which disappears once rivals copy it. A resource that is valuable, rare and costly to imitate, and that the firm is organised to exploit, is a source of sustained competitive advantage.
+
+The earlier version of the framework was called VRIN, where the N stood for non-substitutability. A resource is non-substitutable when competitors cannot achieve the same result with a different resource. In the later VRIO version, Barney replaced non-substitutability with organisation, because even a unique resource creates no value if the firm cannot use it.
+
+Resources are costly to imitate for three main reasons. Unique historical conditions mean that a resource was acquired at a particular time and place that cannot be repeated. Causal ambiguity means that competitors cannot understand exactly which resources create the advantage, or how they work together. Social complexity means that the resource is based on relationships, trust and culture, which cannot be copied by buying assets. For example, the culture of Southwest Airlines has been studied by many rivals, but none has managed to reproduce it.
+
+4. Sustained Competitive Advantage
+
+Competitive advantage exists when a firm creates more economic value than its rivals. The difference between the value customers perceive in a product and the cost of producing it is the source of this advantage. A sustained competitive advantage is an advantage that continues to exist after competitors have stopped trying to copy it. It does not mean that the advantage lasts forever, because changes in technology or customer preferences can make a valuable resource worthless.
+
+It is important to separate competitive advantage from simply being large or profitable. A firm may be profitable because the whole industry is profitable, while having no advantage over its direct rivals. The RBV therefore asks a more specific question: which resources allow this firm to do something better or more cheaply than its competitors?
+
+Note that a resource can lose its value very quickly. Kodak had valuable resources in chemical film technology and a famous brand, but these resources lost much of their value when digital photography replaced film. This example shows that the RBV must be combined with an analysis of the external environment.
+
+5. Dynamic Capabilities
+
+Dynamic capabilities are the firm's ability to integrate, build and reconfigure internal and external competences to address rapidly changing environments. The concept was introduced by Teece, Pisano and Shuen in 1997 to answer a weakness of the original RBV, which describes resources at one point in time but says little about how they change.
+
+Teece later divided dynamic capabilities into three groups of activities. Sensing is the ability to identify and assess opportunities and threats outside the firm. Seizing is the ability to mobilise resources to address an opportunity and capture value from it. Transforming is the ability to renew the firm by reconfiguring its resources and organisational structure as the environment changes.
+
+Ordinary capabilities allow a firm to do things right in its current business, whereas dynamic capabilities allow it to do the right things when the environment changes. Netflix is often used as an example: the company moved from mailing DVDs to online streaming and later to producing its own content, each time reconfiguring its resources. Dynamic capabilities are especially important in fast-moving industries such as software, telecommunications and consumer electronics.
+
+Building dynamic capabilities is not easy. Organisations tend to rely on routines that worked well in the past, and managers often protect existing resources instead of replacing them. This problem is sometimes called a core rigidity: the same capabilities that created success in the past can become a barrier to change. Firms can reduce this risk by investing in research, encouraging experiments and learning from partners and customers.
+
+6. Criticisms of the Resource-Based View
+
+The RBV has been very influential, but it has also been criticised. The most common criticism is that the theory is tautological: a resource is called valuable because it creates advantage, and advantage is explained by the value of the resource. Critics argue that this circular logic makes the theory hard to test.
+
+A second criticism is that the RBV is static. It explains why some firms are successful at a given moment, but it does not explain how firms should develop new resources over time. The concept of dynamic capabilities was developed partly to address this limitation.
+
+A third criticism concerns practical usefulness. The RBV tells managers that rare and inimitable resources are valuable, but it gives little guidance on how to find or build them. In addition, resources such as culture or tacit knowledge are difficult to measure, which makes empirical research difficult.
+
+Finally, some authors argue that the RBV gives too little attention to the external environment and to customers. A resource only has value in relation to a market. For this reason, many textbooks recommend combining the RBV with industry analysis tools such as Porter's Five Forces and PESTEL.
+
+7. Applying the VRIO Framework: The Case of IKEA
+
+IKEA is a useful case for practising the VRIO analysis. The company sells low-cost, self-assembly furniture in more than fifty countries. Its main resources include a strong global brand, a large network of suppliers, a distinctive store format and a design process that starts from a target price rather than from a product idea.
+
+Consider IKEA's design-to-price capability. It is valuable, because it allows the company to offer stylish furniture at prices that most competitors cannot match. It is rare, because few furniture retailers control the whole chain from design to store. It is costly to imitate, because it depends on decades of learning, close relationships with suppliers and a culture of cost consciousness that is socially complex. Finally, IKEA is organised to exploit it, with flat-pack logistics, a global purchasing system and stores designed around the customer's route. According to the VRIO framework, this capability is therefore a source of sustained competitive advantage.
+
+By contrast, IKEA's large out-of-town stores are valuable but not rare, because other retailers can also build large stores. On their own, they only provide competitive parity. When you answer an exam question on VRIO, always explain your reasoning for each of the four questions instead of simply writing yes or no.
+
+The case also shows the limits of the framework. Online furniture retailers and changing shopping habits may reduce the value of large stores in the future. A complete analysis should therefore combine VRIO with an assessment of trends in the external environment, which links back to the criticism that the RBV pays too little attention to markets.
+
+8. Summary
+
+The Resource-Based View explains competitive advantage through the internal resources and capabilities of the firm. The VRIO framework helps managers decide which resources can create sustained competitive advantage. Dynamic capabilities extend the RBV by explaining how firms renew their resources in changing environments. For the exam, you must be able to define the key terms, apply VRIO to a company case and discuss at least two criticisms of the RBV.

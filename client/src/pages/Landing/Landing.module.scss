@@ -1,0 +1,71 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Scroll animations (hooks/useScrollReveal.js). data-reveal = up | left | right | pop | line.
+// `translate` and `scale` are used instead of `transform`, which some of these elements already have.
+.page {
+  overflow-x: clip;
+
+  [data-reveal] {
+    --reveal-x: 0;
+    --reveal-y: 28px;
+    --reveal-scale: 1;
+  }
+
+  [data-reveal='pop'] {
+    --reveal-y: 0;
+    --reveal-scale: 0.8;
+  }
+
+  // From the sides only where the columns are next to each other.
+  @include up(md) {
+    [data-reveal='left'] {
+      --reveal-x: -32px;
+      --reveal-y: 0;
+    }
+
+    [data-reveal='right'] {
+      --reveal-x: 32px;
+      --reveal-y: 0;
+    }
+  }
+
+  @media screen {
+    [data-reveal-state='wait']:not([data-reveal='line']) {
+      opacity: 0;
+      translate: var(--reveal-x) var(--reveal-y);
+      scale: var(--reveal-scale);
+    }
+
+    [data-reveal-state='in']:not([data-reveal='line']) {
+      animation: reveal 700ms $ease-out var(--reveal-delay, 0ms) backwards;
+    }
+
+    // The line between the numbered steps is drawn downwards.
+    [data-reveal='line']::before {
+      transform-origin: top;
+    }
+
+    [data-reveal='line'][data-reveal-state='wait']::before {
+      scale: 1 0;
+    }
+
+    [data-reveal='line'][data-reveal-state='in']::before {
+      animation: draw 900ms $ease-out 150ms backwards;
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: var(--reveal-x) var(--reveal-y);
+    scale: var(--reveal-scale);
+  }
+}
+
+@keyframes draw {
+  from {
+    scale: 1 0;
+  }
+}

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+uploads/
+coverage/
+*.log
+.DS_Store
+.env.*
+!.env.example
+
+# Personal notes about this computer
+CLAUDE.md
+.claude/
+PrepMate-backups/

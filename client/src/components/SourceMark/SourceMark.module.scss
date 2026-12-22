@@ -1,0 +1,47 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// The number is drawn by CSS: it is not part of the text that is highlighted, copied or read aloud.
+.mark {
+  position: relative;
+  display: inline-block;
+  margin-inline-start: $space-2;
+  padding: 1px 7px;
+  border: 1px solid $primary-200;
+  border-radius: $radius-pill;
+  background: $primary-50;
+  color: $primary-700;
+  font-family: $font-body;
+  font-size: $text-xs;
+  font-style: normal;
+  font-weight: $weight-semibold;
+  line-height: 1.5;
+  vertical-align: 1px;
+  white-space: nowrap;
+  user-select: none;
+
+  &::before {
+    content: attr(data-number);
+  }
+}
+
+button.mark {
+  cursor: pointer;
+  @include transition(background-color, border-color);
+
+  // A finger needs more room than the small number.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -10px -8px;
+  }
+
+  &:hover {
+    border-color: $primary-500;
+    background: $primary-100;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}

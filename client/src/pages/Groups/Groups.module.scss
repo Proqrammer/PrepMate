@@ -1,0 +1,74 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-5;
+  text-align: center;
+}
+
+.eyebrow {
+  @include eyebrow;
+  margin-bottom: $space-2;
+}
+
+.title {
+  @include display-heading(clamp(1.875rem, 4vw, #{$text-3xl}));
+}
+
+.subtitle {
+  margin-top: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.join {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: $space-3;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.joinInput {
+  flex: 1 1 260px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: $space-4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.description {
+  color: $text-muted;
+  font-size: $text-sm;
+  @include line-clamp(2);
+}
+
+.live {
+  color: $success-700;
+  font-weight: $weight-semibold;
+}
+
+// Phones: centred headings and actions.
+@include down(md) {
+  .join {
+    max-width: none;
+    text-align: center;
+  }
+}

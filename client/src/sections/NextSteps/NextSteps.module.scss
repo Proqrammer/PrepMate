@@ -1,0 +1,84 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  padding: $space-6;
+  border-radius: $radius-lg;
+  background: $ink-surface;
+  color: $text-on-dark;
+  box-shadow: $shadow-md;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+  color: $text-on-dark;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    color: $accent-300;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    'number body'
+    '. action';
+  gap: $space-2 $space-3;
+  padding: $space-3;
+  border-radius: $radius-md;
+  background: color-mix(in srgb, #{$text-on-dark} 6%, transparent);
+
+}
+
+.number {
+  grid-area: number;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: color-mix(in srgb, #{$accent-300} 18%, transparent);
+  color: $accent-300;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+}
+
+.body {
+  grid-area: body;
+  min-width: 0;
+}
+
+.itemTitle {
+  font-weight: $weight-semibold;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  font-size: $text-sm;
+  color: $text-on-dark-muted;
+}
+
+.action {
+  grid-area: action;
+  justify-self: start;
+}

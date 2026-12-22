@@ -1,0 +1,23 @@
+export default {
+  kinds: {
+    verify: 'El. pašto patvirtinimas',
+    reset: 'Slaptažodžio atkūrimas',
+    changed: 'Slaptažodis pakeistas',
+    changeNotice: 'Pranešimas apie el. pašto keitimą',
+  },
+  loading: 'Įkeliami siunčiami laiškai…',
+  failed: 'Siunčiamų laiškų įkelti nepavyko',
+  linkCopied: 'Nuoroda nukopijuota.',
+  copyFailed: 'Nukopijuoti nepavyko. Pažymėkite nuorodą ir nukopijuokite patys.',
+  emptied: 'Siunčiamų laiškų aplankas tuščias.',
+  title: 'Siunčiami el. laiškai',
+  empty: 'Išvalyti siunčiamus laiškus',
+  notSentTitle: 'El. laiškai nesiunčiami',
+  notSentText: { one: 'SMTP serveris nenustatytas (SMTP_HOST faile server/.env), todėl slaptažodžio atkūrimo ir patvirtinimo laiškai saugomi čia ir rodomi serverio konsolėje. Įrašai ištrinami po {count} dienos. Prieš paleisdami sistemą nustatykite SMTP (žr. README → Email); šiomis nuorodomis gali pasinaudoti visi, kas gali atidaryti šį puslapį.', few: 'SMTP serveris nenustatytas (SMTP_HOST faile server/.env), todėl slaptažodžio atkūrimo ir patvirtinimo laiškai saugomi čia ir rodomi serverio konsolėje. Įrašai ištrinami po {count} dienų. Prieš paleisdami sistemą nustatykite SMTP (žr. README → Email); šiomis nuorodomis gali pasinaudoti visi, kas gali atidaryti šį puslapį.', many: 'SMTP serveris nenustatytas (SMTP_HOST faile server/.env), todėl slaptažodžio atkūrimo ir patvirtinimo laiškai saugomi čia ir rodomi serverio konsolėje. Įrašai ištrinami po {count} dienos. Prieš paleisdami sistemą nustatykite SMTP (žr. README → Email); šiomis nuorodomis gali pasinaudoti visi, kas gali atidaryti šį puslapį.', other: 'SMTP serveris nenustatytas (SMTP_HOST faile server/.env), todėl slaptažodžio atkūrimo ir patvirtinimo laiškai saugomi čia ir rodomi serverio konsolėje. Įrašai ištrinami po {count} dienų. Prieš paleisdami sistemą nustatykite SMTP (žr. README → Email); šiomis nuorodomis gali pasinaudoti visi, kas gali atidaryti šį puslapį.' },
+  smtpReady: 'SMTP nustatytas: nauji laiškai siunčiami įprastai. Senesni įrašai žemiau liks, kol baigsis jų galiojimas.',
+  none: 'Siunčiamų laiškų nėra.',
+  to: 'Kam: <address>{email}</address>',
+  showText: 'Rodyti laiško tekstą',
+  confirmTitle: 'Išvalyti siunčiamus laiškus?',
+  confirmText: 'Visi saugomi laiškai bus ištrinti. Juose esančios nuorodos veiks, kol baigsis jų galiojimas.',
+};

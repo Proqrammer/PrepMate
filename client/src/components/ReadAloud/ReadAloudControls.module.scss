@@ -1,0 +1,155 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// R3-B read-aloud player.
+.idle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+}
+
+.unavailable,
+.error {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: $space-2;
+  max-width: 60ch;
+  font-size: $text-sm;
+  line-height: $leading-normal;
+  color: $text-muted;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+  }
+}
+
+.error {
+  color: $danger-700;
+}
+
+.player {
+  position: sticky;
+  top: calc(#{$header-height} + #{$space-2});
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border: 1px solid $primary-200;
+  border-radius: $radius-lg;
+  background: $surface-raised;
+  box-shadow: $shadow-md;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.where {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $primary-700;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.count {
+  font-weight: $weight-regular;
+  color: $text-muted;
+}
+
+.caption {
+  max-height: 7.5em;
+  overflow-y: auto;
+  padding: $space-2 $space-3;
+  border-left: 3px solid $accent-500;
+  border-radius: $radius-sm;
+  background: $accent-50;
+  font-size: $text-md;
+  line-height: $leading-normal;
+  color: $text;
+}
+
+.word {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: $accent-300;
+  color: $on-accent;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-1 $space-2;
+}
+
+.main {
+  min-width: 7rem;
+}
+
+.voice {
+  margin-left: auto;
+  overflow: hidden;
+  max-width: 16rem;
+  font-size: $text-xs;
+  color: $text-subtle;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  @include down(sm) {
+    display: none;
+  }
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $space-3 $space-4;
+  padding-top: $space-3;
+  border-top: 1px solid $border;
+}
+
+.note {
+  flex-basis: 100%;
+  font-size: $text-xs;
+  color: $text-muted;
+}
+
+.compact {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+}
+
+@media print {
+  .idle,
+  .player,
+  .compact {
+    display: none;
+  }
+}
+
+.mp3 {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-sm;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}

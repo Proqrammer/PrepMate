@@ -1,0 +1,39 @@
+@use '@/styles/variables' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding-top: $space-3;
+  border-top: 1px dashed $border;
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.saved {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  color: $success-700;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.error {
+  font-size: $text-sm;
+  color: $danger-700;
+}

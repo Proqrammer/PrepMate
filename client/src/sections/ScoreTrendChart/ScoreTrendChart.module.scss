@@ -1,0 +1,184 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-width: 0;
+  padding: $space-6;
+  @include surface;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+  color: $ink-800;
+}
+
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.up {
+  color: $success-700;
+}
+
+.down {
+  color: $danger-700;
+}
+
+.flat {
+  color: $text-muted;
+}
+
+.empty {
+  padding: $space-6 0;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.plot {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  stroke: $border;
+  stroke-width: 1;
+}
+
+.axis {
+  font-size: 12px;
+  fill: $text-subtle;
+  font-variant-numeric: tabular-nums;
+}
+
+.line {
+  fill: none;
+  stroke: $primary-500;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.point {
+  pointer-events: none;
+  fill: $primary-500;
+  stroke: $surface;
+  stroke-width: 2;
+}
+
+.pointActive {
+  fill: $ink-800;
+}
+
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+  padding: $space-2 $space-3;
+  border-radius: $radius-sm;
+  background: $ink-surface;
+  color: $text-on-dark;
+  font-size: $text-xs;
+  box-shadow: $shadow-md;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 12px));
+
+  strong {
+    font-size: $text-sm;
+  }
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-xs;
+  color: $text-muted;
+}
+
+.legendDot,
+.legendSquare {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: $primary-500;
+}
+
+.legendDot {
+  border-radius: 50%;
+}
+
+.legendSquare {
+  margin-left: $space-3;
+  border-radius: 2px;
+}
+
+.details {
+  font-size: $text-sm;
+
+  summary {
+    cursor: pointer;
+    color: $primary-600;
+    font-weight: $weight-semibold;
+    border-radius: $radius-sm;
+    @include focus-visible;
+  }
+}
+
+.table {
+  width: 100%;
+  margin-top: $space-2;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: $space-2;
+    border-bottom: 1px solid $border;
+    text-align: left;
+  }
+
+  th {
+    font-size: $text-xs;
+    color: $text-muted;
+  }
+
+  td {
+    font-variant-numeric: tabular-nums;
+  }
+}

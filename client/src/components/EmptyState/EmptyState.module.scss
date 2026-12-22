@@ -1,0 +1,51 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-12 $space-6;
+  text-align: center;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-lg;
+  background: $surface-raised;
+}
+
+.compact {
+  padding: $space-8 $space-5;
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: $space-1;
+  border-radius: $radius-lg;
+  background: $primary-50;
+  color: $primary-600;
+}
+
+.icon {
+  width: 26px;
+  height: 26px;
+}
+
+.title {
+  @include display-heading($text-xl);
+}
+
+.description {
+  max-width: 52ch;
+  color: $text-muted;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-3;
+  margin-top: $space-2;
+}

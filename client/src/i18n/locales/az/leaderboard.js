@@ -1,0 +1,17 @@
+export default {
+  you: '(siz)',
+  optedIn: 'Artıq qrupun reytinq cədvəlində görünürsünüz.',
+  optedOut: 'Artıq reytinq cədvəlində görünmürsünüz.',
+  title: 'Reytinq cədvəli · son 7 gün',
+  optIn: 'Məni bu qrupun reytinq cədvəlində göstərin. Onda üzvlər bu həftə neçə məşq sualına cavab verdiyinizi, orta balınızı və neçə fləşkart təkrar etdiyinizi görür — nə oxuduğunuzu isə heç vaxt.',
+  loading: 'Reytinq cədvəli yüklənir…',
+  failed: 'Reytinq cədvəlini yükləyə bilmədik',
+  empty: 'Hələ heç kim reytinq cədvəlinə qoşulmayıb. Standart olaraq söndürülüb — birinci olmaq üçün yuxarıdakı qutunu işarələyin.',
+  caption: 'Razılıq vermiş üzvlərin həftəlik məşqi',
+  rank: 'Yer',
+  member: 'Üzv',
+  practised: 'Məşq edilən suallar',
+  average: 'Orta bal',
+  cards: 'Təkrar edilən kartlar',
+  summary: 'İştirak edən üzvlər: {count} / {total}. Saya özünüyoxlama, sınaq imtahanları və paylaşılan dəstlər üzrə məşqlər daxildir.',
+};

@@ -1,0 +1,220 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 40px;
+  min-width: 40px;
+  justify-content: center;
+  padding: $space-2 $space-2;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  background: transparent;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  @include transition(background-color, color, border-color);
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+}
+
+.active {
+  padding-inline: $space-3;
+  border-color: $border-strong;
+  background: $surface;
+  color: $ink-800;
+
+  &.focus svg {
+    color: $accent-600;
+  }
+
+  &.short svg,
+  &.long svg {
+    color: $success-500;
+  }
+}
+
+.paused .clock {
+  opacity: 0.7;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.panel {
+  position: fixed;
+  z-index: 60;
+  top: calc(#{$header-height} - 4px);
+  left: $space-3;
+  right: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4 $space-5 $space-5;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-lg;
+
+  @include up(sm) {
+    position: absolute;
+    top: calc(100% + #{$space-2});
+    left: auto;
+    right: 0;
+    width: 320px;
+  }
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panelTitle {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $text-muted;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  &:hover {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+}
+
+.phases {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+}
+
+.phase {
+  flex: 1;
+  min-height: 34px;
+  padding: 0 $space-2;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $text-muted;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+
+  &:hover:not(:disabled) {
+    color: $ink-800;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.phaseActive {
+  background: $surface;
+  color: $ink-800;
+  box-shadow: $shadow-sm;
+}
+
+.bigClock {
+  font-family: $font-display;
+  font-size: $text-5xl;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: $ink-800;
+
+  &.short,
+  &.long {
+    color: $success-700;
+  }
+}
+
+.status {
+  text-align: center;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.cycles {
+  display: flex;
+  justify-content: center;
+  gap: $space-2;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border: 2px solid $border-strong;
+  border-radius: 50%;
+}
+
+.dotDone {
+  border-color: $accent-500;
+  background: $accent-500;
+}
+
+.controls {
+  display: flex;
+  justify-content: center;
+  gap: $space-2;
+}
+
+.note {
+  font-size: $text-xs;
+  color: $text-muted;
+}
+
+.settingsLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media print {
+  .wrap {
+    display: none;
+  }
+}

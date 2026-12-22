@@ -1,0 +1,106 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-8;
+}
+
+// The four parts of a subject, always visible.
+.groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3;
+
+  @include up(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-1;
+  min-width: 0;
+  padding: $space-4 $space-3;
+  color: $text-muted;
+  text-align: center;
+  @include surface;
+  @include transition(background-color, border-color, color);
+
+  svg {
+    width: 22px;
+    height: 22px;
+    margin-bottom: $space-1;
+    color: $accent-600;
+  }
+
+  &:hover {
+    border-color: $primary-300;
+  }
+}
+
+.groupTitle {
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  color: $ink-800;
+}
+
+.groupHint {
+  font-size: $text-xs;
+  line-height: $leading-snug;
+
+  @include down(md) {
+    display: none;
+  }
+}
+
+.groupActive,
+.groupActive:hover {
+  border-color: $ink-surface;
+  background: $ink-surface;
+  color: $text-on-dark-muted;
+
+  .groupTitle {
+    color: $text-on-dark;
+  }
+
+  svg {
+    color: $accent-300;
+  }
+}
+
+.subTabs {
+  margin-top: $space-5;
+}
+
+.materialsLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-8;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+}
+
+.generateAside {
+  @include up(lg) {
+    position: sticky;
+    top: calc(#{$header-height} + #{$space-6});
+  }
+}
+
+.mocksLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-8;
+
+  @include up(lg) {
+    grid-template-columns: 380px minmax(0, 1fr);
+    align-items: start;
+  }
+}

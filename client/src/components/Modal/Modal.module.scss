@@ -1,0 +1,124 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.dialog {
+  width: calc(100% - #{$space-4} * 2);
+  max-height: calc(100dvh - #{$space-8});
+  margin: auto;
+  padding: 0;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface-raised;
+  color: $text;
+  box-shadow: $shadow-lg;
+
+  &[open] {
+    animation: modal-in $duration-slow $ease-out;
+  }
+}
+
+.sm {
+  max-width: 440px;
+}
+
+.md {
+  max-width: 560px;
+}
+
+.lg {
+  max-width: 720px;
+}
+
+.xl {
+  max-width: 1120px;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  padding: $space-5;
+
+  @include up(md) {
+    padding: $space-6 $space-8 $space-8;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-4;
+  margin-bottom: $space-5;
+}
+
+.headings {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.title {
+  @include display-heading($text-xl);
+}
+
+.description {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  margin: -$space-2 (-$space-2) 0 0;
+  border: 0;
+  border-radius: $radius-md;
+  background: transparent;
+  color: $text-muted;
+  @include transition(background-color, color);
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  &:hover:not(:disabled) {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: $space-3;
+  margin-top: $space-4;
+
+  @include down(sm) {
+    > * {
+      flex: 1 1 100%;
+    }
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

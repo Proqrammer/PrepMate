@@ -1,0 +1,58 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-6 $space-5;
+  @include surface;
+
+  @include up(md) {
+    padding: $space-8;
+  }
+}
+
+.danger {
+  border-color: color-mix(in srgb, #{$danger-500} 35%, transparent);
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.cardTitle {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+}
+
+.cardText {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.privacyList {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding-left: 1.2em;
+  color: $text;
+
+  li::marker {
+    color: $success-500;
+  }
+}

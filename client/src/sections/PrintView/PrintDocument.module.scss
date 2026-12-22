@@ -1,0 +1,248 @@
+@use '@/styles/variables' as *;
+
+// The printed document uses fixed light colours (not theme tokens), so it reads the same on screen
+// in dark mode and on paper.
+$ink: #1b1a2e;
+$muted: #545169;
+$rule: #d8d2c6;
+$accent: #3d38a3;
+
+.document {
+  color: $ink;
+  font-family: $font-body;
+  font-size: 11pt;
+  line-height: 1.55;
+
+  mark[data-highlight-id] {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: rgb(250 204 21 / 0.45);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  mark[data-color='green'] {
+    background: rgb(74 222 128 / 0.4);
+  }
+
+  mark[data-color='blue'] {
+    background: rgb(96 165 250 / 0.4);
+  }
+
+  mark[data-color='pink'] {
+    background: rgb(244 114 182 / 0.38);
+  }
+}
+
+.cover {
+  padding-bottom: 8mm;
+  border-bottom: 2px solid $ink;
+}
+
+.kicker {
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+.title {
+  margin-top: 2mm;
+  font-family: $font-display;
+  font-size: 26pt;
+  line-height: 1.15;
+}
+
+.meta {
+  margin-top: 2mm;
+  color: $muted;
+  font-size: 10pt;
+}
+
+.contents {
+  margin-top: 6mm;
+
+  ol {
+    columns: 2;
+    column-gap: 10mm;
+    padding-left: 6mm;
+    font-size: 10pt;
+  }
+
+  li {
+    break-inside: avoid;
+    margin-bottom: 1mm;
+  }
+}
+
+.contentsTitle {
+  margin-bottom: 2mm;
+  font-size: 11pt;
+}
+
+.topic,
+.appendix {
+  padding-top: 8mm;
+
+  @media print {
+    break-before: page;
+    padding-top: 0;
+  }
+}
+
+.topic + .topic,
+.appendix {
+  @media screen {
+    margin-top: 10mm;
+    border-top: 1px dashed $rule;
+  }
+}
+
+.topicNumber {
+  font-size: 9pt;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $accent;
+}
+
+.topicTitle {
+  font-family: $font-display;
+  font-size: 19pt;
+  line-height: 1.2;
+  break-after: avoid;
+}
+
+.summary {
+  margin-top: 3mm;
+  font-size: 11.5pt;
+  font-weight: 600;
+}
+
+.warning {
+  margin-top: 3mm;
+  padding: 2mm 3mm;
+  border-left: 3px solid #c98a12;
+  background: #fdf6e3;
+  font-size: 10pt;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.explanation {
+  margin-top: 4mm;
+  max-width: none;
+  font-size: 11pt;
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  pre,
+  table,
+  blockquote {
+    break-inside: avoid;
+  }
+}
+
+.block {
+  margin-top: 5mm;
+  break-inside: auto;
+}
+
+.blockTitle {
+  margin-bottom: 2mm;
+  font-size: 12pt;
+  font-weight: 700;
+  break-after: avoid;
+}
+
+.points {
+  padding-left: 6mm;
+
+  li {
+    margin-bottom: 1mm;
+    break-inside: avoid;
+  }
+}
+
+.example {
+  margin-bottom: 2mm;
+  padding-left: 3mm;
+  border-left: 2px solid $rule;
+  break-inside: avoid;
+}
+
+.terms,
+.glossary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  gap: 2mm;
+
+  > div {
+    break-inside: avoid;
+  }
+
+  dt {
+    font-weight: 700;
+  }
+
+  dd {
+    margin-left: 0;
+    color: #2c2b40;
+  }
+}
+
+.glossary {
+  margin-top: 4mm;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8mm;
+}
+
+.myNotes {
+  margin-top: 5mm;
+  padding: 3mm 4mm;
+  border: 1px solid $rule;
+  border-left: 3px solid #23606b;
+  break-inside: avoid;
+}
+
+.questions,
+.examList {
+  padding-left: 6mm;
+}
+
+.question,
+.examQuestion {
+  margin-bottom: 3mm;
+  break-inside: avoid;
+}
+
+.examList {
+  margin-top: 4mm;
+}
+
+.prompt {
+  font-weight: 600;
+}
+
+.options {
+  padding-left: 6mm;
+}
+
+.answer {
+  margin-top: 1mm;
+  font-size: 10pt;
+  color: #22603f;
+}
+
+.source,
+.muted {
+  color: $muted;
+  font-size: 9.5pt;
+}

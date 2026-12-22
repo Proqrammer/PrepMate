@@ -1,0 +1,7 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  @include container($container-narrow);
+  padding-block: $space-12;
+}

@@ -1,0 +1,23 @@
+export default {
+  kinds: {
+    verify: 'Confirm email',
+    reset: 'Password reset',
+    changed: 'Password changed',
+    changeNotice: 'Email change notice',
+  },
+  loading: 'Loading the outbox…',
+  failed: 'We could not load the outbox',
+  linkCopied: 'Link copied.',
+  copyFailed: 'Could not copy. Select the link and copy it by hand.',
+  emptied: 'The outbox is empty.',
+  title: 'Email outbox',
+  empty: 'Empty outbox',
+  notSentTitle: 'Emails are not being sent',
+  notSentText: { one: 'No SMTP server is configured (SMTP_HOST in server/.env), so password reset and confirmation emails are stored here instead and printed in the server console. Entries are deleted after {count} day. Before going live, set up SMTP (see README → Email); anyone who can open this page can use these links.', other: 'No SMTP server is configured (SMTP_HOST in server/.env), so password reset and confirmation emails are stored here instead and printed in the server console. Entries are deleted after {count} days. Before going live, set up SMTP (see README → Email); anyone who can open this page can use these links.' },
+  smtpReady: 'SMTP is configured: new emails are sent normally. Older entries below stay until they expire.',
+  none: 'No emails in the outbox.',
+  to: 'To <address>{email}</address>',
+  showText: 'Show the email text',
+  confirmTitle: 'Empty the outbox?',
+  confirmText: 'All stored emails are deleted. Links in them keep working until they expire.',
+};

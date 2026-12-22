@@ -1,0 +1,17 @@
+export default {
+  you: '(siz)',
+  optedIn: 'Artık grubun sıralama tablosunda görünüyorsunuz.',
+  optedOut: 'Artık sıralama tablosunda görünmüyorsunuz.',
+  title: 'Sıralama tablosu · son 7 gün',
+  optIn: 'Beni bu grubun sıralama tablosunda göster. Üyeler bu hafta kaç alıştırma sorusu cevapladığınızı, ortalama puanınızı ve kaç bilgi kartı tekrar ettiğinizi görür; ne çalıştığınızı asla görmez.',
+  loading: 'Sıralama tablosu yükleniyor…',
+  failed: 'Sıralama tablosunu yükleyemedik',
+  empty: 'Sıralama tablosuna henüz kimse katılmadı. Varsayılan olarak kapalıdır; ilk siz olmak için yukarıdaki kutuyu işaretleyin.',
+  caption: 'Katılmayı seçen üyelerin haftalık çalışması',
+  rank: 'Sıra',
+  member: 'Üye',
+  practised: 'Çalışılan sorular',
+  average: 'Ortalama puan',
+  cards: 'Tekrar edilen kartlar',
+  summary: 'Katılan üyeler: {count} / {total}. Sayılara öz değerlendirmeler, deneme sınavları ve paylaşılan set alıştırmaları dâhildir.',
+};

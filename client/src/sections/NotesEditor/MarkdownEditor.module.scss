@@ -1,0 +1,127 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.tabs {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+
+  @include up(lg) {
+    display: none;
+  }
+}
+
+.tab {
+  min-height: 32px;
+  padding: 0 $space-3;
+  border: 0;
+  border-radius: $radius-pill;
+  background: transparent;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+  @include focus-visible;
+
+  &.tabActive {
+    background: $surface;
+    color: $ink-800;
+    box-shadow: $shadow-xs;
+  }
+}
+
+.panes {
+  display: grid;
+  gap: $space-3;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.textarea {
+  width: 100%;
+  min-height: 12rem;
+  padding: $space-3;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface;
+  color: $text;
+  font-family: $font-mono;
+  font-size: $text-sm;
+  line-height: $leading-normal;
+  resize: vertical;
+  @include focus-visible(0);
+}
+
+.preview {
+  display: none;
+  min-height: 12rem;
+  max-height: 32rem;
+  overflow-y: auto;
+  padding: $space-3 $space-4;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-md;
+  background: $surface-raised;
+
+  @include up(lg) {
+    display: block;
+  }
+}
+
+.showPreview {
+  .textarea {
+    display: none;
+
+    @include up(lg) {
+      display: block;
+    }
+  }
+
+  .preview {
+    display: block;
+  }
+}
+
+.empty {
+  color: $text-subtle;
+  font-size: $text-sm;
+}
+
+.hint {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-3;
+  font-size: $text-xs;
+  color: $text-subtle;
+}
+
+.count {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.countNear {
+  color: $warning-700;
+  font-weight: $weight-semibold;
+}

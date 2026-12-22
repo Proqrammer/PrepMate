@@ -1,0 +1,16 @@
+export default {
+  readToast: '“{name}” was read with text recognition (OCR). Check it for errors.',
+  failedToast: '“{name}” could not be read: {error}',
+  reading: 'Reading scanned pages with OCR… {done} of {total}',
+  preparing: 'Scanned PDF: preparing text recognition (OCR)…',
+  hint: 'This runs on the server and can take a few minutes. You can keep working.',
+  pages: { one: '{count} page recognised', other: '{count} pages recognised' },
+  confidence: 'confidence {percent}',
+  skipped: { one: '{count} more page was not read (page limit)', other: '{count} more pages were not read (page limit)' },
+  badgeTitle: 'This text was recognised from scanned images and may contain errors',
+  badge: 'OCR text — check for errors',
+  listening: 'Writing down the recording… minute {done} of {total}',
+  preparingAudio: 'Recording: preparing to listen…',
+  audioBadge: 'Text from a recording — check names and terms',
+  audioToast: '“{name}” was written down. Check names and terms.',
+};

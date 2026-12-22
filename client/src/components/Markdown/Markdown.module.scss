@@ -1,0 +1,146 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.prose {
+  color: $text;
+  line-height: $leading-relaxed;
+  overflow-wrap: break-word;
+
+  > * + * {
+    margin-top: 0.9em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin-top: 1.6em;
+    font-family: $font-display;
+    font-weight: 600;
+    color: $ink-800;
+    line-height: $leading-snug;
+  }
+
+  h1 {
+    font-size: 1.5em;
+  }
+
+  h2 {
+    font-size: 1.3em;
+  }
+
+  h3 {
+    font-size: 1.12em;
+  }
+
+  h4 {
+    font-size: 1em;
+  }
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  ul,
+  ol {
+    padding-left: 1.4em;
+  }
+
+  li + li {
+    margin-top: 0.35em;
+  }
+
+  li::marker {
+    color: $accent-600;
+  }
+
+  strong {
+    font-weight: $weight-semibold;
+    color: $ink-900;
+  }
+
+  blockquote {
+    padding: $space-3 $space-4;
+    border-left: 3px solid $accent-500;
+    background: $accent-50;
+    border-radius: 0 $radius-sm $radius-sm 0;
+    color: $text;
+  }
+
+  code {
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    background: $surface-sunken;
+    font-family: $font-mono;
+    font-size: 0.9em;
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: $space-4;
+    border-radius: $radius-md;
+    background: $code-bg;
+    color: $text-on-dark;
+
+    code {
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+  }
+
+  hr {
+    border: 0;
+    border-top: 1px solid $border;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.94em;
+  }
+
+  th,
+  td {
+    padding: $space-2 $space-3;
+    border: 1px solid $border;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    background: $surface-sunken;
+    font-weight: $weight-semibold;
+  }
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.sm {
+  font-size: $text-sm;
+}
+
+.md {
+  font-size: $text-base;
+}
+
+.lg {
+  font-size: $text-md;
+}
+
+// Paragraphs the AI marks as "not in your materials".
+.outsideNote {
+  padding: $space-3 $space-4;
+  border: 1px dashed $warning-200;
+  border-left: 3px solid $warning-500;
+  border-radius: 0 $radius-sm $radius-sm 0;
+  background: $warning-100;
+
+  > strong:first-child {
+    display: block;
+    margin-bottom: $space-1;
+    color: $warning-700;
+  }
+}

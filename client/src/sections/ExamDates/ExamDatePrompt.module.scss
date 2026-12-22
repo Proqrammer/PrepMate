@@ -1,0 +1,65 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: $space-3 $space-4;
+  margin-bottom: $space-6;
+  padding: $space-4 $space-5;
+  border: 1px solid $primary-200;
+  border-radius: $radius-lg;
+  background: $primary-50;
+
+  @include down(md) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-md;
+  background: $ink-surface;
+  color: $accent-300;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: $text-md;
+  font-weight: 600;
+  color: $ink-800;
+  overflow-wrap: anywhere;
+}
+
+.detail {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}

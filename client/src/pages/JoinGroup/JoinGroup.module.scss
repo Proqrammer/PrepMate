@@ -1,0 +1,50 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  @include surface($radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  max-width: 620px;
+  margin-inline: auto;
+  margin: $space-6 auto;
+  padding: $space-8 $space-6;
+
+  @include up(md) {
+    padding: $space-10;
+  }
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.title {
+  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: $text-muted;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+}

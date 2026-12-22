@@ -1,0 +1,16 @@
+export default {
+  thisField: 'Bu alan',
+  nameRequired: 'Lütfen adınızı girin.',
+  nameShort: 'Ad en az 2 karakter olmalıdır.',
+  nameLong: 'Ad en fazla 80 karakter olabilir.',
+  emailRequired: 'Lütfen e-posta adresinizi girin.',
+  emailInvalid: 'Lütfen geçerli bir e-posta adresi girin.',
+  passwordRequired: 'Lütfen bir parola girin.',
+  passwordShort: 'Parola en az 8 karakter olmalıdır.',
+  passwordWeak: 'Parola en az bir harf ve bir rakam içermelidir.',
+  fieldRequired: 'Zorunlu alan: {field}.',
+  subjectNameRequired: 'Lütfen bir ders adı girin.',
+  subjectNameShort: 'Ders adı en az 2 karakter olmalıdır.',
+  subjectNameLong: 'Ders adı en fazla 120 karakter olabilir.',
+  descriptionLong: 'Açıklama en fazla 1000 karakter olabilir.',
+};

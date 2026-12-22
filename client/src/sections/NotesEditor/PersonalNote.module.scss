@@ -1,0 +1,63 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-5;
+  border: 1px solid $border;
+  border-left: 4px solid $teal-700;
+  border-radius: $radius-md;
+  background: $surface-raised;
+
+  @media print {
+    break-inside: avoid;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+
+  @media print {
+    button {
+      display: none;
+    }
+  }
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-md;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $teal-700;
+  }
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: $space-3;
+}
+
+.meta,
+.empty {
+  font-size: $text-sm;
+  color: $text-subtle;
+}

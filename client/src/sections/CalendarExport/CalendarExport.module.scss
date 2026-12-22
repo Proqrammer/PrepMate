@@ -1,0 +1,86 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  font-size: $text-sm;
+  color: $text;
+}
+
+.lead {
+  line-height: $leading-normal;
+}
+
+.muted {
+  color: $text-muted;
+}
+
+.created {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.urlLabel {
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.urlRow {
+  display: flex;
+  gap: $space-2;
+  align-items: center;
+}
+
+.url {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 $space-3;
+  border: 1px solid $border-strong;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $text;
+  font-family: $font-mono;
+  font-size: $text-xs;
+  @include focus-visible;
+}
+
+.once {
+  font-size: $text-xs;
+  color: $warning-700;
+}
+
+.howto {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin-top: $space-2;
+  padding-left: $space-5;
+  list-style: disc;
+  color: $text-muted;
+}
+
+.inlineLink {
+  color: $primary-600;
+  text-decoration: underline;
+}
+
+.status {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+}

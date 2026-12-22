@@ -1,0 +1,261 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.filters {
+  display: grid;
+  gap: $space-2;
+  padding: $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+
+  @include up(md) {
+    grid-template-columns: auto minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+.filterIcon {
+  display: none;
+  width: 20px;
+  height: 20px;
+  margin-inline: $space-2;
+  color: $text-subtle;
+
+  @include up(md) {
+    display: block;
+  }
+}
+
+.count {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-5;
+  @include surface;
+
+  @include up(md) {
+    padding: $space-6;
+  }
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+
+  :global(span) {
+    text-transform: capitalize;
+  }
+}
+
+.number {
+  font-family: $font-display;
+  font-weight: 600;
+  color: $accent-700;
+  margin-right: $space-1;
+}
+
+.prompt {
+  font-family: $font-display;
+  font-size: $text-lg;
+  line-height: $leading-snug;
+  color: $ink-800;
+  white-space: pre-line;
+}
+
+.topic {
+  font-size: $text-xs;
+  color: $text-subtle;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: $space-1 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 48px;
+  padding: $space-2 $space-4 $space-2 $space-2;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface;
+  cursor: pointer;
+  @include transition(border-color, background-color, box-shadow);
+
+  &:hover {
+    border-color: $primary-300;
+    background: $primary-50;
+  }
+
+  &:focus-within {
+    @include focus-ring(2px);
+  }
+
+  fieldset:disabled & {
+    cursor: default;
+
+    &:hover {
+      border-color: $border-strong;
+      background: $surface;
+    }
+  }
+}
+
+.radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  color: $ink-700;
+  @include transition(background-color, color);
+}
+
+.optionText {
+  flex: 1;
+  min-width: 0;
+}
+
+.optionIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.optionSelected {
+  border-color: $primary-500;
+  background: $primary-50;
+
+  .letter {
+    background: $ink-surface;
+    color: $text-on-dark;
+  }
+}
+
+.optionCorrect,
+fieldset:disabled .optionCorrect:hover {
+  border-color: $success-500;
+  background: $success-100;
+
+  .letter {
+    background: $success-500;
+    color: $on-solid;
+  }
+
+  .optionIcon {
+    color: $success-700;
+  }
+}
+
+.optionWrong,
+fieldset:disabled .optionWrong:hover {
+  border-color: $danger-500;
+  background: $danger-100;
+
+  .letter {
+    background: $danger-500;
+    color: $on-solid;
+  }
+
+  .optionIcon {
+    color: $danger-700;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.reveal svg {
+  @include transition(transform);
+}
+
+.revealOpen svg {
+  transform: rotate(180deg);
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-3;
+}
+
+.correct,
+.incorrect {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.correct {
+  color: $success-700;
+}
+
+.incorrect {
+  color: $danger-700;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  width: 100%;
+  padding: $space-4;
+  border-radius: $radius-md;
+  background: $paper;
+  border: 1px solid $border;
+}
+
+.answerLabel {
+  margin-bottom: $space-1;
+  @include eyebrow;
+}

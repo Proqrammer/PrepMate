@@ -1,0 +1,159 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  min-height: 44px;
+  padding: $space-2 $space-5;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  @include transition(background-color, border-color, color, box-shadow, transform);
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    @include focus-ring(3px);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.label {
+  min-width: 0;
+}
+
+.icon,
+.spinner {
+  flex-shrink: 0;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+.loading {
+  cursor: progress;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.sm {
+  min-height: 36px;
+  padding: $space-1 $space-3;
+  font-size: $text-sm;
+  border-radius: $radius-sm;
+}
+
+.md {
+  font-size: $text-sm;
+}
+
+.lg {
+  min-height: 52px;
+  padding: $space-3 $space-6;
+  font-size: $text-base;
+  border-radius: $radius-md;
+}
+
+.iconOnly {
+  padding: 0;
+  width: 44px;
+
+  &.sm {
+    width: 36px;
+  }
+
+  &.lg {
+    width: 52px;
+  }
+}
+
+.primary {
+  background: $btn-primary-bg;
+  color: $btn-primary-fg;
+  box-shadow: $shadow-sm;
+
+  &:hover:not(:disabled) {
+    background: $btn-primary-hover;
+    color: $btn-primary-fg;
+  }
+}
+
+.accent {
+  background: $accent-500;
+  color: $on-accent;
+  box-shadow: $shadow-sm;
+
+  &:hover:not(:disabled) {
+    background: $accent-300;
+    color: $on-accent;
+  }
+}
+
+.secondary {
+  background: $surface;
+  color: $ink-800;
+  border-color: $border-strong;
+
+  &:hover:not(:disabled) {
+    background: $primary-50;
+    border-color: $primary-300;
+    color: $ink-800;
+  }
+}
+
+.ghost {
+  background: transparent;
+  color: $ink-700;
+
+  &:hover:not(:disabled) {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+}
+
+.danger {
+  background: $danger-500;
+  color: $on-solid;
+
+  &:hover:not(:disabled) {
+    background: $danger-700;
+    color: $on-solid;
+  }
+}
+
+.dangerGhost {
+  background: transparent;
+  color: $danger-700;
+
+  &:hover:not(:disabled) {
+    background: $danger-100;
+    color: $danger-700;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

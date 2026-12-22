@@ -1,0 +1,28 @@
+@use '@/styles/variables' as *;
+
+.stage {
+  display: grid;
+  place-items: center;
+  min-height: 200px;
+  overflow: auto;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: #fff; // slides are drawn on white, also in the dark theme
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 72dvh;
+    object-fit: contain;
+  }
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  font-size: $text-sm;
+  color: $text-muted;
+  font-variant-numeric: tabular-nums;
+}

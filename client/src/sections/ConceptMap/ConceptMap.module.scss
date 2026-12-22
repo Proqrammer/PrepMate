@@ -1,0 +1,593 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Topic colours: theme tokens (light/dark values), one per topic, cycling through 8.
+$topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500, $warning-700, $primary-300, $accent-700);
+
+@for $i from 0 through 7 {
+  .c#{$i} {
+    --topic: #{nth($topic-colors, $i + 1)};
+  }
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: $space-3;
+}
+
+.searchBox {
+  position: relative;
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+
+.searchIcon {
+  position: absolute;
+  top: 50%;
+  left: $space-3;
+  width: 16px;
+  height: 16px;
+  color: $text-subtle;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.searchInput {
+  width: 100%;
+  height: 36px;
+  padding: 0 $space-3 0 calc(#{$space-3} + 22px);
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface-raised;
+  color: $text;
+  font-size: $text-sm;
+  @include focus-visible;
+}
+
+.topicSelect {
+  flex: 0 1 260px;
+  min-width: 160px;
+}
+
+.viewToggle {
+  flex: none;
+}
+
+.matches {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.body {
+  display: grid;
+  gap: $space-4;
+
+  &.withPanel {
+    @include up(lg) {
+      grid-template-columns: minmax(0, 1fr) 320px;
+      align-items: start;
+    }
+  }
+}
+
+.canvas {
+  position: relative;
+  height: min(72vh, 720px);
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, #{$border-strong} 55%, transparent) 1px, transparent 0) 0 0 / 22px 22px,
+    $surface;
+
+  @include down(md) {
+    height: 62vh;
+    min-height: 360px;
+  }
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  @include focus-visible(-3px);
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.arranging {
+  display: grid;
+  height: 100%;
+  place-items: center;
+}
+
+// ---- Graph -------------------------------------------------------------------------------------
+
+.edge {
+  stroke: $border-strong;
+  stroke-width: 1;
+  stroke-opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity $duration-fast;
+}
+
+.edge_contains {
+  stroke: $text-subtle;
+  stroke-opacity: 0.45;
+}
+
+.edge_mentions {
+  stroke: $text-subtle;
+  stroke-dasharray: 2 4;
+  stroke-opacity: 0.5;
+}
+
+.edge_definition {
+  stroke: $primary-500;
+  stroke-width: 1.4;
+}
+
+.edge_narrower {
+  stroke: $primary-300;
+  stroke-width: 1.2;
+}
+
+.edge_cooccurs {
+  stroke: $teal-700;
+  stroke-dasharray: 4 3;
+  stroke-opacity: 0.6;
+}
+
+.edge_exam {
+  stroke: $accent-600;
+  stroke-width: 2;
+  stroke-dasharray: 7 4;
+}
+
+.edge_shared {
+  stroke: $text-subtle;
+  stroke-opacity: 0.3;
+}
+
+.edgeActive {
+  stroke-opacity: 1;
+  stroke-width: 2.2;
+}
+
+.node {
+  cursor: pointer;
+  transition: opacity $duration-fast;
+
+  &:focus-visible {
+    outline: none;
+
+    .dot {
+      stroke: $focus-ring-color;
+      stroke-width: 4;
+    }
+  }
+}
+
+.dot {
+  vector-effect: non-scaling-stroke;
+}
+
+.topicNode .dot {
+  fill: var(--topic);
+  stroke: $surface;
+  stroke-width: 2.5;
+}
+
+.termNode .dot {
+  fill: color-mix(in srgb, var(--topic) 28%, #{$surface});
+  stroke: var(--topic);
+  stroke-width: 1.6;
+}
+
+.ring {
+  fill: none;
+  stroke: $ink-800;
+  stroke-width: 2;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.highlighted .dot {
+  stroke: $accent-600;
+  stroke-width: 3;
+}
+
+.faded {
+  opacity: 0.14;
+}
+
+.label {
+  fill: $ink-800;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: $surface;
+  stroke-width: calc(3.5px / var(--k, 1));
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.topicLabel {
+  font-size: calc(13px / var(--k, 1));
+  font-weight: $weight-bold;
+}
+
+.termLabel {
+  font-size: calc(11px / var(--k, 1));
+  font-weight: $weight-medium;
+  fill: $text;
+}
+
+.labelHidden {
+  display: none;
+}
+
+.viewport[data-zoom='near'] .labelHidden {
+  display: inline;
+}
+
+.viewport[data-zoom='far'] .importantLabel {
+  display: none;
+}
+
+// ---- Overlays ----------------------------------------------------------------------------------
+
+.zoomControls {
+  position: absolute;
+  top: $space-3;
+  right: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.legend {
+  margin: 0;
+  list-style: none;
+  position: absolute;
+  bottom: $space-3;
+  left: $space-3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1 $space-3;
+  max-width: calc(100% - #{$space-6});
+  padding: $space-2 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: color-mix(in srgb, #{$surface-raised} 90%, transparent);
+  font-size: $text-xs;
+  color: $text-muted;
+  pointer-events: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-1;
+  }
+
+  @include down(md) {
+    display: none;
+  }
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid $primary-500;
+  border-radius: 50%;
+  background: color-mix(in srgb, #{$primary-500} 28%, #{$surface});
+}
+
+.legendTopic {
+  width: 14px;
+  height: 14px;
+  background: $primary-500;
+}
+
+.legendLine {
+  width: 18px;
+  height: 0;
+  border-top: 2px solid $border-strong;
+}
+
+.legendDefinition {
+  border-top-color: $primary-500;
+}
+
+.legendCooccurs {
+  border-top: 2px dashed $teal-700;
+}
+
+.legendExam {
+  border-top: 2px dashed $accent-600;
+}
+
+// ---- Panel -------------------------------------------------------------------------------------
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4 $space-5;
+  @include surface;
+
+  @include up(lg) {
+    position: sticky;
+    top: calc(#{$header-height} + #{$space-4});
+    max-height: calc(100vh - #{$header-height} - #{$space-8});
+    overflow-y: auto;
+  }
+}
+
+.panelHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.panelKind {
+  @include eyebrow;
+}
+
+.panelTitle {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: $weight-semibold;
+  line-height: $leading-tight;
+  color: $ink-800;
+}
+
+.panelClose {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $text-muted;
+  cursor: pointer;
+  @include focus-visible;
+
+  &:hover {
+    background: $overlay-hover;
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.definition {
+  font-size: $text-sm;
+  line-height: $leading-normal;
+  color: $text;
+}
+
+.panelMeta {
+  font-size: $text-xs;
+  color: $text-muted;
+}
+
+.topicChips,
+.relationList,
+.listTerms {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topicChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  max-width: 100%;
+  padding: 2px $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+  color: $text;
+  font-size: $text-xs;
+  cursor: pointer;
+  @include focus-visible;
+}
+
+.chipDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--topic, #{$primary-500});
+}
+
+.panelLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-4;
+}
+
+.panelLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $primary-600;
+  @include focus-visible;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.relations {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding-top: $space-3;
+  border-top: 1px solid $border;
+}
+
+.relationTitle {
+  margin-bottom: $space-1;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $text-muted;
+}
+
+.relationList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1 $space-3;
+}
+
+.relationButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $primary-600;
+  font: inherit;
+  font-size: $text-sm;
+  text-align: left;
+  cursor: pointer;
+  @include focus-visible;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+// ---- List view ---------------------------------------------------------------------------------
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.listTopic {
+  padding: $space-4 $space-5;
+  @include surface;
+}
+
+.listTopicTitle {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin-bottom: $space-2;
+}
+
+.listTopicButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $ink-800;
+  font-family: $font-display;
+  font-size: $text-md;
+  font-weight: $weight-semibold;
+  text-align: left;
+  cursor: pointer;
+  @include focus-visible;
+
+  &[aria-pressed='true'] {
+    text-decoration: underline;
+  }
+}
+
+.listCount {
+  margin-left: auto;
+  font-size: $text-xs;
+  color: $text-muted;
+}
+
+.listTerms {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  font-size: $text-sm;
+  line-height: $leading-normal;
+}
+
+.listTerm {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $ink-800;
+  font: inherit;
+  font-weight: $weight-semibold;
+  cursor: pointer;
+  @include focus-visible;
+
+  &[aria-pressed='true'] {
+    color: $primary-600;
+    text-decoration: underline;
+  }
+}
+
+.listDefinition {
+  color: $text-muted;
+}
+
+.listLinks {
+  color: $text-subtle;
+  font-size: $text-xs;
+
+  .relationButton {
+    font-size: $text-xs;
+  }
+}
+
+.listMatch {
+  margin: 0 (-$space-2);
+  padding: 0 $space-2;
+  border-radius: $radius-sm;
+  background: $accent-100;
+}
+
+.footnote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-xs;
+  color: $text-muted;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}

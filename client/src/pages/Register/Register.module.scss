@@ -1,0 +1,51 @@
+@use '@/styles/variables' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.note {
+  font-size: $text-xs;
+  color: $text-subtle;
+  text-align: center;
+}
+
+// R3-B: "I agree to the Terms of use and the Privacy Policy" checkbox.
+.terms {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  font-size: $text-sm;
+  line-height: $leading-normal;
+  color: $text;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: $primary-600;
+  }
+}
+
+.termsHint {
+  padding-left: calc(18px + #{$space-3});
+  font-size: $text-xs;
+  color: $text-subtle;
+}
+
+.termsError {
+  padding-left: calc(18px + #{$space-3});
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  color: $danger-700;
+}

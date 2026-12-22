@@ -1,0 +1,195 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// R3-B: Privacy Policy and Terms of use (theme tokens; printed light on A4 by global.scss).
+.page {
+  @include container($container-narrow);
+  padding: $space-10 $space-4 $space-16;
+
+  @include up(md) {
+    padding-top: $space-12;
+  }
+}
+
+.doc {
+  display: flex;
+  flex-direction: column;
+  gap: $space-8;
+  color: $text;
+  line-height: $leading-relaxed;
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.eyebrow {
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $accent-700;
+}
+
+.title {
+  @include display-heading($text-3xl);
+
+  @include up(md) {
+    font-size: $text-4xl;
+  }
+}
+
+.updated {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.intro {
+  font-size: $text-md;
+  color: $text-muted;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3 $space-5;
+  margin-top: $space-2;
+}
+
+.otherLink {
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+}
+
+.toc {
+  padding: $space-5 $space-6;
+  @include surface($radius-lg);
+
+  ol {
+    display: grid;
+    gap: $space-1 $space-6;
+    padding-left: $space-5;
+    list-style: decimal;
+    font-size: $text-sm;
+
+    @include up(md) {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+
+.tocTitle {
+  margin-bottom: $space-3;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $text-muted;
+}
+
+.section {
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+}
+
+.sectionTitle {
+  @include display-heading($text-xl);
+  margin-bottom: $space-3;
+}
+
+.number {
+  color: $text-subtle;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+
+  h3 {
+    margin-top: $space-2;
+    font-size: $text-base;
+    font-weight: $weight-semibold;
+    color: $ink-800;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    padding-left: $space-5;
+    list-style: disc;
+  }
+
+  code {
+    padding: 0 $space-1;
+    border-radius: $radius-sm;
+    background: $surface-sunken;
+    font-family: $font-mono;
+    font-size: 0.9em;
+  }
+}
+
+.status {
+  padding: $space-3 $space-4;
+  border-left: 3px solid $teal-700;
+  border-radius: $radius-sm;
+  background: $teal-100;
+  color: $teal-700;
+}
+
+.end {
+  padding-top: $space-6;
+  border-top: 1px solid $border;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.doc a {
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  // Only the document: no app header/footer, buttons or contents box; links stay readable.
+  :global(body):has(.page) :is(header, footer):not(.head, .end),
+  :global(body):has(.page) :global(a[href='#main']),
+  .tools,
+  .toc {
+    display: none !important;
+  }
+
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .doc {
+    gap: 14pt;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .title {
+    font-size: 22pt;
+  }
+
+  .sectionTitle {
+    font-size: 13pt;
+    break-after: avoid;
+  }
+
+  .section {
+    break-inside: auto;
+  }
+
+  .status {
+    border: 1px solid $teal-700;
+  }
+
+  @page {
+    size: A4;
+    margin: 18mm 16mm;
+  }
+}

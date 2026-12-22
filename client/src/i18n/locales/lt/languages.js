@@ -1,0 +1,15 @@
+export default {
+  en: 'Anglų',
+  az: 'Azerbaidžaniečių',
+  lt: 'Lietuvių',
+  tr: 'Turkų',
+  ru: 'Rusų',
+  de: 'Vokiečių',
+  fr: 'Prancūzų',
+  es: 'Ispanų',
+  uk: 'Ukrainiečių',
+  pl: 'Lenkų',
+  ar: 'Arabų',
+  hi: 'Hindi',
+  zh: 'Kinų',
+};

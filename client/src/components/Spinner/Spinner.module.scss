@@ -1,0 +1,66 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrapper {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+}
+
+.spinner {
+  display: inline-block;
+  border-radius: 50%;
+  border: 3px solid $primary-100;
+  border-top-color: $primary-600;
+  border-right-color: $accent-500;
+  animation: spin 0.9s linear infinite;
+}
+
+.sm {
+  width: 18px;
+  height: 18px;
+  border-width: 2px;
+}
+
+.md {
+  width: 28px;
+  height: 28px;
+}
+
+.lg {
+  width: 44px;
+  height: 44px;
+  border-width: 4px;
+}
+
+.label {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.page {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-height: 320px;
+  padding: $space-12 $space-4;
+}
+
+.fullScreen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

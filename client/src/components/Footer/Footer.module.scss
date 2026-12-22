@@ -1,0 +1,154 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.footer {
+  margin-top: auto;
+  background: $footer-bg;
+  color: $text-on-dark-muted;
+  font-size: $text-sm;
+
+  a {
+    color: $text-on-dark-muted;
+    text-decoration: none;
+    @include transition(color);
+
+    &:hover {
+      color: $text-on-dark;
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline-color: $accent-300;
+    }
+  }
+}
+
+.inner {
+  @include container;
+  padding-block: $space-12 $space-6;
+}
+
+.top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-8 $space-5;
+
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: $space-10;
+  }
+}
+
+.about {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  max-width: 40ch;
+  line-height: $leading-relaxed;
+
+  @include down(lg) {
+    grid-column: 1 / -1;
+    align-items: center;
+    justify-self: center;
+    text-align: center;
+  }
+}
+
+.brand {
+  display: inline-flex;
+  align-self: flex-start;
+  border-radius: $radius-sm;
+
+  @include down(lg) {
+    align-self: center;
+  }
+}
+
+.privacy {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-2;
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 3px;
+    color: $on-dark-success;
+  }
+
+  @include down(lg) {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.column {
+  li + li {
+    margin-top: $space-1;
+  }
+
+  li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+  }
+
+  @include down(md) {
+    text-align: center;
+
+    // Three columns in a two-column grid: the last one takes the whole row.
+    &:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.heading {
+  margin-bottom: $space-3;
+  @include eyebrow;
+  color: $accent-300;
+}
+
+.bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-5;
+  margin-top: $space-10;
+  padding-top: $space-6;
+  border-top: 1px solid color-mix(in srgb, #{$text-on-dark} 14%, transparent);
+
+  @include up(md) {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}
+
+.copy {
+  max-width: 62ch;
+  font-size: $text-xs;
+
+  p + p {
+    margin-top: $space-1;
+  }
+
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+// W2-B: theme switch (System / Light / Dark).
+.theme {
+  flex-shrink: 0;
+}
+
+@media print {
+  .footer {
+    display: none;
+  }
+}

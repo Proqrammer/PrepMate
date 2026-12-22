@@ -1,0 +1,167 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.icon {
+  position: absolute;
+  left: $space-3;
+  width: 18px;
+  height: 18px;
+  color: $text-subtle;
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: $space-2 $space-8 $space-2 calc(#{$space-3} + 26px);
+  border: 1px solid $border-strong;
+  border-radius: $radius-pill;
+  background: $surface;
+  color: $text;
+  font: inherit;
+  font-size: $text-sm;
+  @include transition(border-color, box-shadow);
+
+  &::placeholder {
+    color: $text-subtle;
+  }
+
+  &::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $primary-500;
+    box-shadow: 0 0 0 3px $primary-100;
+  }
+}
+
+.clear {
+  position: absolute;
+  right: $space-2;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: $text-subtle;
+  cursor: pointer;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    background: $surface-sunken;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + #{$space-2});
+  left: 0;
+  right: 0;
+  z-index: 60;
+  min-width: min(420px, calc(100vw - 2 * #{$space-4}));
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  box-shadow: $shadow-lg;
+}
+
+.status {
+  padding: $space-4;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.list {
+  max-height: min(60vh, 460px);
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: $space-2;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: $space-1;
+  padding: $space-3;
+  border-radius: $radius-md;
+  color: $text;
+  text-decoration: none;
+}
+
+.optionActive {
+  background: $primary-50;
+}
+
+.optionMeta {
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  color: $text-subtle;
+  @include truncate;
+}
+
+.optionTitle {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+  @include line-clamp(2);
+}
+
+.optionSnippet {
+  font-size: $text-xs;
+  color: $text-muted;
+  @include line-clamp(2);
+}
+
+.all {
+  display: block;
+  width: 100%;
+  padding: $space-3 $space-4;
+  border: 0;
+  border-top: 1px solid $border;
+  background: $paper;
+  color: $primary-700;
+  font: inherit;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-align: center;
+  cursor: pointer;
+
+  &:hover {
+    background: $primary-50;
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+}

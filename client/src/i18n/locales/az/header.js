@@ -1,0 +1,17 @@
+export default {
+  questions: 'Suallar',
+  loggedOut: 'Hesabdan çıxdınız.',
+  home: 'PrepMate ana səhifəsi',
+  homePage: 'Ana səhifə',
+  main: 'Əsas menyu',
+  search: 'Axtarış',
+  subjects: 'Fənlər',
+  groups: 'Qruplar',
+  adminPanel: 'Admin paneli',
+  admin: 'Admin',
+  accountSettings: 'Hesab parametrləri',
+  logOut: 'Çıxış',
+  openDashboard: 'Panelə keçin',
+  logIn: 'Daxil olun',
+  getStarted: 'Başlayın',
+};

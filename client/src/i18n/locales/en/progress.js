@@ -1,0 +1,38 @@
+export default {
+  readiness: {
+    weight: 'weight {percent}',
+    label: 'Readiness',
+    ring: '{label}: {score} out of 100',
+    title: 'Exam readiness',
+    pace: { one: 'Gain about {count} point a day to reach 80 by the exam.', other: 'Gain about {count} points a day to reach 80 by the exam.' },
+    components: 'What readiness is made of',
+    notCounted: 'not counted',
+  },
+  components: {
+    mastery: 'Topic mastery',
+    mocks: 'Mock exam scores',
+    plan: 'Study plan',
+    flashcards: 'Flashcard recall',
+  },
+  trend: {
+    weakTopics: 'weak topics',
+    improving: 'Improving',
+    declining: 'Declining',
+    steady: 'Steady',
+    empty: 'Finish a mock exam to start your score trend.',
+    chartLabel: { one: 'Score trend of {count} mock exam, latest {score} out of 10. Details in the table below.', other: 'Score trend of {count} mock exams, latest {score} out of 10. Details in the table below.' },
+    timedMode: 'Timed exam mode',
+    showTable: 'Show scores as a table',
+    caption: 'Mock exam scores, oldest first',
+    finished: 'Finished',
+  },
+  loading: 'Loading your progress…',
+  failed: 'We could not load your progress',
+  actions: {
+    setExamDate: 'Set exam date',
+    weakMock: 'Start weak-topics mock',
+    timedMock: 'Start timed mock',
+    openPlan: 'Open study plan',
+  },
+  whatNext: 'What to do next',
+};

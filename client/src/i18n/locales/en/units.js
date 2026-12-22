@@ -1,0 +1,17 @@
+export default {
+  topics: { one: '{count} topic', other: '{count} topics' },
+  questions: { one: '{count} question', other: '{count} questions' },
+  practiceQuestions: { one: '{count} practice question', other: '{count} practice questions' },
+  examQuestions: { one: '{count} exam question', other: '{count} exam questions' },
+  flashcards: { one: '{count} flashcard', other: '{count} flashcards' },
+  subjects: { one: '{count} subject', other: '{count} subjects' },
+  days: { one: '{count} day', other: '{count} days' },
+  terms: { one: '{count} term', other: '{count} terms' },
+  keyTerms: { one: '{count} key term', other: '{count} key terms' },
+  cards: { one: '{count} card', other: '{count} cards' },
+  pages: { one: '{count} page', other: '{count} pages' },
+  dayStreak: '{count}-day streak',
+  kb: '{count} KB',
+  mb: '{count} MB',
+  gb: '{count} GB',
+};

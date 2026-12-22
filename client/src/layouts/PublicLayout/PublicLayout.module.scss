@@ -1,0 +1,30 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.skip {
+  position: absolute;
+  z-index: 100;
+  top: $space-2;
+  left: $space-2;
+  padding: $space-2 $space-4;
+  border-radius: $radius-md;
+  background: $ink-surface;
+  color: $text-on-dark;
+  font-weight: $weight-semibold;
+  transform: translateY(-200%);
+
+  &:focus {
+    transform: none;
+    color: $text-on-dark;
+  }
+}

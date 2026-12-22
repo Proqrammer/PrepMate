@@ -1,0 +1,135 @@
+Employee Motivation Theories
+Organisational Behaviour – Lecture 4
+
+1 Introduction
+Motivation is the set of processes that arouse, direct and maintain human behaviour
+towards attaining a goal. Managers care about motivation because employee performance
+depends not only on ability but also on the willingness to make an effort. A simple
+way to express this idea is the formula performance = ability × motivation ×
+opportunity. If motivation is low, even very capable employees will perform poorly.
+Motivation theories are usually divided into two groups. Content theories explain what
+motivates people, by identifying the needs or factors that energise behaviour. Process
+theories explain how motivation works, by describing the thinking process through
+which people choose how much effort to make. Maslow and Herzberg are the best-known
+content theories, while Vroom's expectancy theory is the best-known process theory.
+Self-determination theory is a more recent approach that focuses on the quality of
+motivation rather than its amount.
+
+2 Content Theories
+
+2.1 Maslow's Hierarchy of Needs
+Abraham Maslow (1943) proposed that human needs are arranged in a hierarchy of five
+levels: physiological needs, safety needs, social needs, esteem needs and
+self-actualisation. Physiological needs include food, water and rest. Safety needs
+refer to security, stability and protection from harm. Social needs, sometimes called
+belongingness needs, include friendship, acceptance and love. Esteem needs include
+self-respect, status and recognition from others. Self-actualisation is the desire to
+become everything one is capable of becoming.
+According to Maslow, a need that is satisfied no longer motivates behaviour. People
+are motivated by the lowest unsatisfied need in the hierarchy, and they move up to the
+next level only when the lower needs are largely satisfied. In the workplace, a fair
+salary satisfies physiological needs, job security satisfies safety needs, teamwork
+satisfies social needs, promotion and praise satisfy esteem needs, and challenging
+work allows self-actualisation.
+Maslow's theory is intuitive and still very popular with managers, but research gives
+it limited support. Studies have not confirmed that needs are arranged in exactly five
+levels or that people move through them in a fixed order. The hierarchy also reflects
+individualistic Western values; in collectivist cultures, social needs may be more
+
+Organisational Behaviour – Lecture 4
+1
+
+important than self-actualisation.
+
+2.2 Herzberg's Two-Factor Theory
+Frederick Herzberg (1959) interviewed engineers and accountants about times when they
+felt very good or very bad about their jobs. He found that the factors that caused satisf-
+action were different from the factors that caused dissatisfaction. This led to
+the two-factor theory, also called the motivation-hygiene theory.
+Hygiene factors are aspects of the work environment, such as salary, company policy,
+supervision, working conditions and relationships with colleagues, that prevent
+dissatisfaction but do not create motivation. When hygiene factors are poor, employees
+are dissatisfied; when they are good, employees are simply not dissatisfied.
+Motivators are factors related to the content of the job, such as achievement,
+recognition, responsibility, the work itself and opportunities for growth, that create
+satisfaction and motivation.
+An important implication is that satisfaction and dissatisfaction are not opposite
+ends of one scale. The opposite of satisfaction is no satisfaction, and the opposite
+of dissatisfaction is no dissatisfaction. Managers who only improve pay and working
+conditions will remove dissatisfaction, but they will not create a motivated
+workforce. To motivate employees, Herzberg recommended job enrichment, which means
+redesigning jobs to include more responsibility, autonomy and opportunities for
+achievement.
+Herzberg's research has been criticised for its method. People tend to attribute good
+events to themselves and bad events to their environment, so the critical incident
+method may have produced the two factors artificially. In addition, for many employees
+pay is a strong motivator, not only a hygiene factor.
+
+3 Process Theories
+
+3.1 Vroom's Expectancy Theory
+Victor Vroom (1964) argued that people choose how much effort to make by evaluating
+the likely outcomes of their behaviour. Expectancy theory states that motivation
+depends on three beliefs, and that the force of motivation can be expressed as
+Motivation = Expectancy × Instrumentality × Valence.
+Expectancy is the belief that effort will lead to successful performance.
+Instrumentality is the belief that successful performance will be followed by a
+particular outcome or reward. Valence is the value that an individual places on that
+outcome. Because the three elements are multiplied, motivation will be low if any one
+of them is close to zero. For example, a salesperson who wants a bonus and believes
+
+Organisational Behaviour – Lecture 4
+2
+
+that good results will be rewarded will still not try hard if she thinks that her
+sales targets are impossible to reach.
+The theory gives managers clear practical advice. They should make sure that employees
+have the training and resources to perform well, which raises expectancy. They should
+link rewards clearly and fairly to performance, which raises instrumentality. They
+should also offer rewards that employees actually value, which raises valence. Unlike
+content theories, expectancy theory accepts that different people value different
+rewards.
+A limitation of expectancy theory is that it assumes people make rational calculations
+before they act. In reality, many decisions at work are made out of habit or emotion.
+The theory is also difficult to test, because expectancy, instrumentality and valence
+are personal perceptions that are hard to measure.
+
+4 Self-Determination Theory
+Self-determination theory (SDT), developed by Edward Deci and Richard Ryan,
+distinguishes between intrinsic and extrinsic motivation. Intrinsic motivation is
+doing an activity because it is interesting or enjoyable in itself. Extrinsic motiv-
+ation is doing an activity in order to obtain a separate outcome, such as money,
+praise or the avoidance of punishment.
+According to SDT, people have three basic psychological needs: autonomy, competence
+and relatedness. Autonomy is the need to feel that one's behaviour is self-chosen.
+Competence is the need to feel effective and capable. Relatedness is the need to feel
+connected to other people. When work satisfies these three needs, employees are more
+likely to be intrinsically motivated, to perform well and to experience well-being.
+A surprising finding of SDT research is the crowding-out effect: external rewards can
+reduce intrinsic motivation when people experience them as controlling. For instance,
+paying children to read may reduce their interest in reading once the payments stop.
+This does not mean that managers should not pay bonuses, but that rewards should be pres-
+ented as recognition of competence rather than as a means of control.
+
+5 Comparing the Theories
+Content theories and process theories answer different questions, so they should be
+seen as complementary rather than competing. Maslow and Herzberg both focus on needs,
+but Maslow's hierarchy applies to life in general, whereas Herzberg's theory applies
+specifically to work. Herzberg's motivators correspond roughly to Maslow's higher
+needs, and his hygiene factors correspond to the lower needs.
+Expectancy theory differs from both content theories because it does not say which
+rewards people want; it explains how people decide whether an effort is worth making.
+
+Organisational Behaviour – Lecture 4
+3
+
+Self-determination theory adds the idea that the type of motivation matters as much as
+its strength.
+In practice, managers often combine the theories. A company might use Herzberg's ideas
+to redesign jobs, expectancy theory to design a fair bonus system and SDT to give empl-
+oyees more autonomy. Google's policy of allowing engineers to spend part of their
+time on their own projects is often cited as an example of supporting autonomy and
+intrinsic motivation.
+Exam tip: you should be able to define each theory, explain its key concepts with an
+example, and compare content and process theories. Questions often ask you to apply
+two theories to a short workplace case.

@@ -1,0 +1,196 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  padding: $space-6;
+  @include surface;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-5;
+}
+
+.headText {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.title {
+  @include eyebrow;
+}
+
+.score {
+  font-family: $font-display;
+  font-size: $text-lg;
+  color: $text-muted;
+
+  strong {
+    font-size: $text-3xl;
+    font-weight: 600;
+    color: $ink-800;
+  }
+}
+
+.pace {
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.pace-ready,
+.pace-on_track {
+  color: $success-700;
+}
+
+.pace-behind {
+  color: $warning-700;
+}
+
+.pace-at_risk {
+  color: $danger-700;
+}
+
+.small {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.exam {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  margin-top: $space-1;
+  font-size: $text-sm;
+  color: $text-muted;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+// ---- Ring ----
+.ring {
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.ring-lg {
+  width: 128px;
+  height: 128px;
+}
+
+.ring-sm {
+  width: 64px;
+  height: 64px;
+
+  .value {
+    font-size: $text-lg;
+  }
+}
+
+.track {
+  fill: none;
+  stroke: $surface-sunken;
+  stroke-width: 10;
+}
+
+.fill {
+  fill: none;
+  stroke: var(--ring-color);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+
+.value {
+  position: absolute;
+  font-family: $font-display;
+  font-size: $text-3xl;
+  font-weight: 600;
+  color: $ink-800;
+  font-variant-numeric: tabular-nums;
+}
+
+.success {
+  --ring-color: #{$success-500};
+}
+
+.warning {
+  --ring-color: #{$warning-500};
+}
+
+.danger {
+  --ring-color: #{$danger-500};
+}
+
+// ---- Components ----
+.components {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.component {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.componentHead {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-3;
+  font-size: $text-sm;
+}
+
+.componentLabel {
+  font-weight: $weight-semibold;
+}
+
+.componentValue {
+  font-variant-numeric: tabular-nums;
+  color: $ink-800;
+}
+
+.bar {
+  overflow: hidden;
+  height: 8px;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: $radius-pill;
+    background: $primary-500;
+  }
+}
+
+.componentDetail {
+  font-size: $text-xs;
+  color: $text-subtle;
+}
+
+.excluded {
+  .componentValue,
+  .componentLabel {
+    color: $text-subtle;
+  }
+}

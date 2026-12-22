@@ -1,0 +1,56 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  position: relative;
+  @include surface;
+  min-width: 0;
+}
+
+.pad-none {
+  padding: 0;
+}
+
+.pad-sm {
+  padding: $space-4;
+}
+
+.pad-md {
+  padding: $space-5;
+
+  @include up(md) {
+    padding: $space-6;
+  }
+}
+
+.pad-lg {
+  padding: $space-6;
+
+  @include up(md) {
+    padding: $space-8;
+  }
+}
+
+.interactive {
+  @include transition(box-shadow, border-color, transform);
+
+  &:hover {
+    border-color: $primary-200;
+    box-shadow: $shadow-md;
+  }
+
+  &:focus-within {
+    border-color: $primary-300;
+  }
+}
+
+.sunken {
+  background: $surface-sunken;
+  box-shadow: none;
+}
+
+.ink {
+  background: $ink-surface;
+  border-color: $ink-surface;
+  color: $text-on-dark;
+}

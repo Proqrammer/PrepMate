@@ -1,0 +1,17 @@
+export default {
+  title: 'Join a study group',
+  joined: 'You joined “{name}”.',
+  checking: 'Checking the invite…',
+  tooManyTitle: 'Too many attempts',
+  invalidTitle: 'This invite link does not work',
+  invalidText: 'It may have been typed wrongly, revoked or have expired. Ask the group owner for a new link.',
+  goToGroups: 'Go to your groups',
+  eyebrow: 'Invitation',
+  meta: '{count} of {limit} members · created by {name}',
+  visibleTitle: 'What members can see',
+  visibleText: 'Members see your name, the practice questions you choose to share, quiz scores, and — only if you opt in — your weekly practice counts. Your materials, notes, highlights and email address are never shared.',
+  alreadyMember: 'You are a member — open the group',
+  full: 'This group is full',
+  join: 'Join group',
+  notNow: 'Not now',
+};

@@ -1,0 +1,206 @@
+export default {
+  page: {
+    translation: 'Tai vertimas. Jei jis skiriasi nuo versijos anglų kalba, galioja versija anglų kalba. Ją galite perskaityti pakeitę kalbą puslapio apačioje.',
+    updated: 'Paskutinį kartą atnaujinta: {date}',
+    print: 'Spausdinti arba išsaugoti kaip PDF',
+    contents: 'Turinys',
+    questions: 'Turite klausimų apie šį puslapį? Rašykite: {name}, <mail>{email}</mail>.',
+  },
+  privacy: {
+    engineExternal: 'Šiuo metu ši sistema konspektams rašyti ir atviriems atsakymams vertinti naudoja <strong>{company}</strong>. Toliau aprašytas tekstas siunčiamas šiai įmonei.',
+    engineExternalIn: 'Šiuo metu ši sistema konspektams rašyti ir atviriems atsakymams vertinti naudoja <strong>{company}</strong>. Toliau aprašytas tekstas siunčiamas šiai įmonei (serverių vieta: {location}).',
+    engineLocal: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
+    engineOllama: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį ir vietinį „Ollama“ modelį operatoriaus kompiuteryje. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
+    cookies: {
+      local: 'Vietinė saugykla: apipavidalinimas ir sąsajos kalba, žyma, kad esate prisijungę, nustatymų kopija, susikaupimo laikmačio ir priminimo būsena bei susikaupimo etapai, laukiantys išsiuntimo, kol nesate prisijungę prie interneto.',
+      title: 'Slapukai ir saugykla jūsų naršyklėje',
+      intro: '„PrepMate“ naudoja vieną slapuką ir jūsų naršyklės vietinę saugyklą. Abu būtini programai veikti.',
+      refresh: '<code>refreshToken</code>: leidžia likti prisijungus iki 7 dienų. Jis siunčiamas tik mūsų prisijungimo adresams ir jo negali perskaityti scenarijai.',
+      offline: 'Atmintinė darbui be interneto: jūsų atverti puslapiai ir mokymosi duomenys, kad galėtumėte skaityti be ryšio. Ji saugoma kiekvienai paskyrai atskirai ir pašalinama atsijungus.',
+      noBanner: 'Nenaudojame analitikos, reklamos ar sekimo slapukų. Pagal ES taisykles saugyklai, būtinai jūsų prašomai paslaugai teikti, sutikimo nereikia, todėl „PrepMate“ nerodo slapukų juostos.',
+    },
+    who: {
+      title: 'Kas valdo „PrepMate“',
+      controller: '„PrepMate“ yra mokymosi programa, kurią valdo {name} („mes“). Mes sprendžiame, kaip naudojami jūsų duomenys, todėl pagal ES Bendrąjį duomenų apsaugos reglamentą (BDAR) esame duomenų valdytojas. Su mumis galite susisiekti: {mail}.',
+      independent: '„PrepMate“ yra nepriklausomas projektas. Jo nevaldo joks universitetas ir jis nėra susijęs su jokiu universitetu.',
+    },
+    short: {
+      title: 'Trumpai',
+      collect: 'Renkame tai, ko reikia programai veikti: jūsų paskyrą, įkeltos medžiagos tekstą ir tai, ką darote mokydamiesi.',
+      files: 'Įkelti failai ištrinami, kai tik išgaunamas jų tekstas ir skaidrių paveikslėliai. Saugomi tik jie, ir juos matote tik jūs.',
+      noSelling: 'Neparduodame jūsų duomenų, nerodome reklamos ir nenaudojame analitikos ar sekimo priemonių.',
+      noAi: 'Pagal numatymą jokia dirbtinio intelekto įmonė jūsų medžiagos nemato. „PrepMate“ ją analizuoja savo varikliu mūsų serveryje.',
+      delete: 'Ištrynus paskyrą, jūsų duomenys ištrinami iš karto.',
+    },
+    collect: {
+      title: 'Ką renkame ir kodėl',
+      account: {
+        title: 'Jūsų paskyra',
+        text: 'Jūsų vardas, el. pašto adresas ir slaptažodis. Slaptažodis saugomas tik kaip „bcrypt“ maiša, todėl jo negali perskaityti niekas, įskaitant mus. Taip pat saugome jūsų pageidaujamą kalbą, ar patvirtinote el. pašto adresą, kada sutikote su šiomis sąlygomis ir jūsų vaidmenį (paprastas naudotojas arba administratorius). To reikia, kad galėtume suteikti jums paskyrą (BDAR 6 str. 1 d. b p., sutarties vykdymas).',
+      },
+      signIn: {
+        title: 'Prisijungimai ir saugumas',
+        text: 'Prisijungus saugome maišos pavidalo seanso raktą su galiojimo data ir jūsų naršyklės „user-agent“ eilutę (pavyzdžiui, „Chrome, Windows“), kad liktumėte prisijungę ir seansus būtų galima užbaigti. Registruojame, kada paskutinį kartą buvote aktyvūs (ne dažniau kaip kartą per valandą) ir kuriomis dienomis naudojotės „PrepMate“. Tai apsaugo paskyras ir parodo administratoriui, kiek žmonių naudojasi programa (6 str. 1 d. f p., mūsų teisėtas interesas teikti saugią paslaugą).',
+      },
+      materials: {
+        title: 'Jūsų medžiaga',
+        text: 'Kai įkeliate PDF, „Word“, „PowerPoint“ ar tekstinį failą, nuskaitome jo tekstą ir failą ištriname. Nuskenuoti PDF skaitomi teksto atpažinimo (OCR) būdu mūsų serveryje, o puslapių vaizdai taip pat ištrinami. Saugome išgautą tekstą, failo pavadinimą, tipą, dydį ir puslapių skaičių. Įklijuoti ar įkelti egzamino klausimų sąrašai saugomi taip pat.',
+      },
+      generated: {
+        title: 'Ką „PrepMate“ sukuria jums',
+        text: 'Konspektai, pagrindinės sąvokos, praktikos klausimai su pavyzdiniais atsakymais, egzamino klausimų atsakymų planai, mokymosi planai, kortelės ir bandomieji egzaminai. Jie sudaromi iš jūsų medžiagos ir priklauso jūsų paskyrai.',
+      },
+      activity: {
+        title: 'Jūsų mokymosi veikla',
+        text: 'Jūsų atsakymai ir balai bandomuosiuose egzaminuose bei praktikoje, kortelių pakartojimai, mokymosi plano žymos, susikaupimo laikmačio etapai, jūsų atsakymai į egzamino klausimus, pakeitimai, asmeninės pastabos ir paryškinimai. „PrepMate“ juos naudoja pažangai ir silpnoms temoms rodyti.',
+      },
+      settings: {
+        title: 'Nustatymai',
+        text: 'Apipavidalinimas, dienos tikslas, priminimo laikas, susikaupimo laikmačio trukmės, skaitymo balsu greitis ir balsai.',
+      },
+      groups: {
+        title: 'Mokymosi grupės',
+        text: 'Jei naudojatės grupėmis, saugome jūsų sukurtas ar pasirinktas grupes, bendrinamus klausimų rinkinius, pratybas, viktorinų atsakymus ir taškus. Kiti nariai mato jūsų vardą ir tai, kuo dalijatės. Jie niekada nemato jūsų el. pašto adreso, medžiagos, konspektų ar jūsų atsakymų.',
+      },
+      calendar: {
+        title: 'Kalendoriaus nuorodos',
+        text: 'Jei mokymosi planui sukuriate privačią kalendoriaus nuorodą, saugome tik jos užmaskuotą (maišos) pavidalą, taip pat kada ir kiek kartų ji buvo panaudota.',
+      },
+      emails: {
+        title: 'El. laiškai',
+        text: 'Rašome jums tik dėl paskyros: kad patvirtintumėte adresą, iš naujo nustatytumėte slaptažodį ir kad įspėtume, kai pasikeičia slaptažodis ar el. pašto adresas. Naujienlaiškių nesiunčiame. Jei šioje sistemoje nenustatytas el. pašto serveris, šie laiškai nesiunčiami; jie 7 dienas saugomi siunčiamų laiškų aplanke, kurį mato tik administratorius, ir po to ištrinami.',
+      },
+      admin: {
+        title: 'Įrašai, kuriuos mato administratorius',
+        text: 'Administratorius mato paskyrų sąrašą (vardas, el. paštas, registracijos data, paskutinis aktyvumas, dalykų skaičius), naudojimo skaičius, nepavykusių įkėlimų ir generavimų klaidų pranešimus bei administratoriaus veiksmų, pavyzdžiui, paskyros išjungimo, žurnalą. Administravimo skydas niekada nerodo jūsų medžiagos, konspektų ar atsakymų.',
+      },
+      logs: {
+        title: 'Serverio žurnalai ir ribos',
+        text: 'Serveris rašo techninius žurnalus (klaidas ir įspėjimus, kartais su paskyros ID), kad galėtume rasti ir išspręsti problemas. Taip pat skaičiuojame, kiek generavimų ir įvertintų atsakymų panaudojate per dieną, kad galėtume taikyti dienos ribas.',
+      },
+    },
+    notDo: {
+      title: 'Ko nedarome',
+      selling: 'Neparduodame ir nenuomojame jūsų duomenų, nesidalijame jais rinkodaros tikslais.',
+      tracking: 'Nėra reklamos, analitikos, sekimo pikselių ir socialinių tinklų įskiepių. Šriftai ir scenarijai įkeliami iš mūsų pačių serverio.',
+      automated: 'Automatizuotomis priemonėmis nepriimame dėl jūsų sprendimų, turinčių teisinių ar panašiai reikšmingų pasekmių. Bandomųjų egzaminų balai yra tik apytikriai, skirti mokytis.',
+      training: 'Nenaudojame jūsų medžiagos dirbtinio intelekto modeliams mokyti.',
+    },
+    ai: {
+      title: 'Kaip apdorojama jūsų medžiaga (ir dirbtinis intelektas)',
+      own: 'Pagal numatymą „PrepMate“ konspektus, klausimus ir įvertinimus kuria savo teksto analizės varikliu, veikiančiu mūsų serveryje. Tam niekas nesiunčiama jokiai išorinei paslaugai.',
+      paid: 'Vietoj to operatorius gali įjungti mokamą dirbtinio intelekto paslaugą: „Anthropic“ („Claude“), „OpenAI“ arba „Google“ („Gemini“). Tokiu atveju, kad būtų gautas rezultatas, tai įmonei siunčiamas jūsų medžiagos tekstas (dalimis), iš jo sudaryti planai ir konspektai, o vertinant atvirą atsakymą — klausimas, pavyzdinis atsakymas ir jūsų atsakymas. Jūsų vardas ir el. pašto adresas nesiunčiami. Įmonė tvarko duomenis pagal savo API sąlygas, o jos serveriai gali būti už ES ribų. Operatorius taip pat gali prijungti vietinį dirbtinio intelekto modelį („Ollama“). Jis veikia operatoriaus kompiuteryje ar serveryje, todėl tekstas jo nepalieka.',
+    },
+    readAloud: {
+      title: 'Skaitymas balsu',
+      text: 'Skaitymo balsu mygtukas naudoja naršyklėje ir įrenginyje esančius balsus. „PrepMate“ teksto niekur nesiunčia. Tačiau kai kurios naršyklės siūlo internetinius balsus (pavyzdžiui, „Google“ balsus naršyklėje „Chrome“ arba „Online (Natural)“ balsus naršyklėje „Edge“). Naudojant juos, naršyklė siunčia skaitomą tekstą savo kūrėjo kalbos paslaugai. Balsai, sąraše pažymėti „šiame įrenginyje“, lieka jūsų įrenginyje.',
+    },
+    storage: {
+      title: 'Kur saugomi jūsų duomenys ir kas mums padeda',
+      where: 'Jūsų duomenys saugomi duomenų bazėje (vieta: {location}). Šios įmonės padeda mums valdyti „PrepMate“ ir tvarko duomenis tik pagal mūsų nurodymus:',
+      database: 'duomenų bazės teikėjas („MongoDB Atlas“);',
+      hosting: 'prieglobos teikėjas, kuriame veikia „PrepMate“ serveris;',
+      email: 'el. pašto teikėjas, pristatantis paskyros laiškus (jūsų el. pašto adresas ir pats laiškas);',
+      ai: 'dirbtinio intelekto teikėjas, tik jei jis įjungtas, kaip aprašyta aukščiau.',
+      transfers: 'Jei kuris nors iš jų tvarko duomenis už ES ribų, perdavimas grindžiamas BDAR leidžiamomis apsaugos priemonėmis, pavyzdžiui, Europos Komisijos standartinėmis sutarčių sąlygomis arba ES ir JAV duomenų privatumo sistema. Galite mūsų paklausti, kokiais teikėjais naudojamės.',
+    },
+    retention: {
+      title: 'Kiek laiko saugome jūsų duomenis',
+      account: 'Paskyros duomenys saugomi, kol ištrinate paskyrą.',
+      subject: 'Ištrynus dalyką, iškart ištrinama jo medžiaga, konspektai, klausimai, planai, kortelės, egzaminai ir kiti mokymosi duomenys.',
+      everything: 'Ištrynus paskyrą, iškart ištrinama viskas, kas išvardyta aukščiau, įskaitant siunčiamus laiškus. Jūsų valdomos grupės perduodamos seniausiam nariui (arba ištrinamos, jei nieko nelieka), o jūsų bendrinti klausimų rinkiniai pašalinami. Administratoriaus veiksmų žurnale jūsų el. pašto adresas pakeičiamas į „(deleted user)“.',
+      links: 'Įkelti failai ištrinami, kai tik išgaunamas jų tekstas ir skaidrių paveikslėliai. Slaptažodžio atkūrimo nuorodos galioja 30 minučių, el. pašto patvirtinimo nuorodos — 24 valandas, seansai — 7 dienas.',
+      backups: 'Mūsų teikėjo daromose atsarginėse duomenų bazės kopijose ištrinti duomenys gali trumpai išlikti, kol kopijų galiojimas baigsis.',
+    },
+    rights: {
+      title: 'Jūsų teisės',
+      intro: 'Pagal BDAR galite:',
+      access: 'gauti savo duomenų kopiją ir informaciją, kaip juos naudojame (prieiga);',
+      correct: 'reikalauti ištaisyti neteisingus duomenis;',
+      delete: 'reikalauti ištrinti savo duomenis;',
+      object: 'prašyti apriboti tvarkymą arba nesutikti su tvarkymu, grindžiamu mūsų teisėtais interesais;',
+      portability: 'gauti mums pateiktus duomenis kompiuterio skaitomu formatu (perkeliamumas);',
+      complain: 'pateikti skundą duomenų apsaugos institucijai.',
+      how: 'Daug ką galite padaryti patys. Puslapyje <link>Paskyra</link> pakeiskite vardą ir el. pašto adresą, ištrinkite dalykus ar visą paskyrą, eksportuokite konspektus kaip „Markdown“ ar PDF, o korteles — kaip CSV ar „Anki“ failus. Dėl viso kito rašykite {mail}. Atsakome per vieną mėnesį. Galime paprašyti rašyti iš paskyros el. pašto adreso, kad žinotume, jog prašymas jūsų.',
+      authority: 'Lietuvoje ši institucija yra Valstybinė duomenų apsaugos inspekcija (vdai.lrv.lt). Taip pat galite kreiptis į ES šalies, kurioje gyvenate, instituciją.',
+    },
+    age: {
+      title: 'Amžius',
+      text: '„PrepMate“ skirta universitetų studentams. Kad sukurtumėte paskyrą, turite būti ne jaunesni nei {age} metų arba turėti tėvų ar globėjų sutikimą. Jei manote, kad vaikas naudojasi „PrepMate“ be tokio sutikimo, rašykite {mail} ir paskyrą ištrinsime.',
+    },
+    security: {
+      title: 'Saugumas',
+      text: 'Slaptažodžiai saugomi kaip „bcrypt“ maišos. Seansams naudojami trumpai galiojantys raktai ir slapukas, kurio scenarijai negali perskaityti. Kiekviena užklausa tikrinama, kad pasiektumėte tik savo duomenis. Įkelti failai skaitomi izoliuotame procese su dydžio ir laiko ribomis. Vis dėlto nė viena sistema nėra visiškai saugi. Jei dėl pažeidimo jūsų duomenims kiltų pavojus, pranešime jums ir institucijai, kaip reikalauja BDAR.',
+    },
+    changes: {
+      title: 'Šios politikos pakeitimai',
+      text: 'Pakeitę šią politiką, atnaujiname datą viršuje. Jei pakeitimas svarbus tam, kaip naudojami jūsų duomenys, kitą kartą atidarius „PrepMate“ parodys pranešimą.',
+    },
+    readTerms: 'Skaityti Naudojimo sąlygas',
+    intro: 'Šiame puslapyje paaiškinama, ką „PrepMate“ apie jus saugo, kodėl ir ką galite dėl to padaryti.',
+  },
+  terms: {
+    about: {
+      title: 'Apie šias sąlygas',
+      agreement: 'Šios sąlygos yra susitarimas tarp jūsų ir „PrepMate“ valdytojo ({name}, „mes“). Sukurdami paskyrą su jomis sutinkate. Kaip tvarkome jūsų duomenis, paaiškinta <link>Privatumo politikoje</link>.',
+      independent: '„PrepMate“ yra nepriklausoma mokymosi priemonė. Jos nevaldo, netvirtina ir su ja nėra susijęs nei Klaipėdos universitetas, nei joks kitas universitetas, o jos konspektai ir klausimai nėra oficiali kurso medžiaga.',
+    },
+    account: {
+      title: 'Jūsų paskyra',
+      age: 'Turite būti ne jaunesni nei {age} metų arba turėti tėvų ar globėjų sutikimą.',
+      email: 'Naudokite el. pašto adresą, kurį galite skaityti. Jo reikia paskyrai patvirtinti ir padėti, jei pamirštumėte slaptažodį.',
+      password: 'Slaptažodžio niekam neatskleiskite. Viena paskyra skirta vienam žmogui.',
+      responsible: 'Jūs atsakote už tai, kas vyksta jūsų paskyroje. Nedelsdami praneškite mums, jei manote, kad ja naudojosi kas nors kitas.',
+    },
+    service: {
+      title: 'Paslauga',
+      free: '„PrepMate“ nemokama. Ji jūsų įkeltą medžiagą paverčia konspektais, klausimais, kortelėmis, mokymosi planais ir bandomaisiais egzaminais. Kad serveriu visi galėtų naudotis sąžiningai, taikomos dienos ribos, pavyzdžiui, kiek kartų galite generuoti mokymosi rinkinį.',
+      availability: 'Stengiamės, kad „PrepMate“ veiktų, bet negalime pažadėti, kad ji visada bus pasiekiama ar be klaidų. Galime keisti, pridėti ar šalinti funkcijas. Jei planuosime „PrepMate“ uždaryti, pranešime iš anksto, kad galėtumėte eksportuoti konspektus ir korteles.',
+    },
+    materials: {
+      title: 'Jūsų medžiaga ir autorių teisės',
+      allowed: 'Paskaitų skaidrės, knygos ir užrašai paprastai priklauso jų autoriams. Įkelkite tik tą medžiagą, kurią turite teisę naudoti, pavyzdžiui, savo užrašus arba failus, kuriuos universitetas davė jūsų kursui, ir naudokite juos tik savo mokymuisi. Jei nesate tikri, paklauskite dėstytojo.',
+      rights: 'Visos teisės į tai, ką įkeliate, lieka jums. Jūs leidžiate mums tai saugoti ir apdoroti tik tam, kad „PrepMate“ veiktų jums: išgauti tekstą, sudaryti mokymosi rinkinį ir jums jį parodyti. Jūsų medžiaga ir iš jos paimtas tekstas lieka privatūs jūsų paskyroje. Jų neskelbiame, nebendriname su kitais naudotojais ir nenaudojame niekam kitam.',
+      sharing: 'Mokymosi grupėje galite bendrinti klausimų rinkinius. Bendrinamame rinkinyje yra jūsų pasirinktų sugeneruotų klausimų, pavyzdinių atsakymų ir atsakymų planų kopijos, bet niekada pati medžiaga. Pavyzdiniuose atsakymuose gali būti jūsų medžiagos citatų, todėl dalykitės tik tuo, kuo turite teisę dalytis.',
+      report: 'Jei manote, kad kas nors „PrepMate“ pažeidžia jūsų autorių teises, rašykite {mail} ir nurodykite, kas tai, kur tai rodoma ir kodėl teisės priklauso jums. Greitai peržiūrėsime ir pašalinsime teises pažeidžiantį turinį.',
+    },
+    use: {
+      title: 'Leistinas naudojimas',
+      intro: 'Prašome:',
+      illegal: 'neįkelti nieko neteisėto ar kitų žmonių asmens duomenų be jų sutikimo;',
+      malware: 'neįkelti kenkėjiškų programų ir nebandyti sulaužyti, perkrauti ar apeiti „PrepMate“ apsaugos ir ribų;',
+      access: 'nesijungti prie kitų žmonių paskyrų ar duomenų ir nerinkti programos duomenų scenarijais;',
+      harass: 'nepriekabiauti, neįžeidinėti ir nesiųsti šlamšto kitiems mokymosi grupėse ir viktorinose;',
+      cheat: 'nenaudoti „PrepMate“ sukčiauti, pavyzdžiui, per egzaminą, kur tokios priemonės draudžiamos;',
+      resell: 'neperparduoti „PrepMate“ ir nesiūlyti jos kitiems kaip savo paslaugos.',
+      consequences: 'Jei paskyra pažeidžia šias taisykles, galime pašalinti turinį arba išjungti paskyrą. Jei atvejis nėra rimtas ar skubus, pirmiausia jus įspėsime ir leisime pasiaiškinti.',
+    },
+    content: {
+      title: 'Sugeneruotas turinys gali būti klaidingas',
+      automatic: 'Konspektai, pagrindinės sąvokos, klausimai, atsakymai, mokymosi planai ir įvertinimai kuriami automatiškai — paties „PrepMate“ varikliu arba, jei operatorius įjungia, dirbtinio intelekto paslauga. Juose gali trūkti svarbių dalykų, skaidrė gali būti suprasta klaidingai arba jie gali būti tiesiog neteisingi. Bandomojo egzamino balas yra apytikris įvertinimas mokymuisi, o ne tikrojo rezultato prognozė.',
+      check: 'Visada pasitikrinkite pagal paskaitas ir kurso medžiagą. Svarbiausia — ką dėstytojas sako per paskaitas ir kas parašyta oficialioje kurso medžiagoje.',
+    },
+    ending: {
+      title: 'Paskyros panaikinimas',
+      text: 'Paskyrą bet kada galite ištrinti puslapyje <link>Paskyra</link>. Taip ištrinami jūsų duomenys, kaip aprašyta Privatumo politikoje. Galime išjungti paskyrą, kuri rimtai ar pakartotinai pažeidžia šias sąlygas.',
+    },
+    liability: {
+      title: 'Atsakomybė',
+      asIs: '„PrepMate“ yra nemokama priemonė, teikiama tokia, kokia yra. Kiek leidžia įstatymai, neatsakome už egzaminų rezultatus, sprendimus, priimtus remiantis sugeneruotu turiniu, prarastus duomenis ar netiesioginius nuostolius. Pasidarykite visko, kas svarbu, savo kopijas.',
+      law: 'Niekas šiose sąlygose neapriboja atsakomybės, kurios įstatymai neleidžia riboti, pavyzdžiui, už žalą, padarytą tyčia ar dėl didelio neatsargumo, ir neatima jūsų, kaip vartotojo, teisių.',
+    },
+    changes: {
+      title: 'Šių sąlygų pakeitimai',
+      text: 'Šias sąlygas galime atnaujinti, pavyzdžiui, kai „PrepMate“ gauna naujų funkcijų. Data viršuje rodo naujausią versiją. Jei pakeitimas svarbus, kitą kartą atidarius „PrepMate“ parodys pranešimą. Jei su naujomis sąlygomis nesutinkate, galite ištrinti paskyrą.',
+    },
+    law: {
+      title: 'Teisė ir ginčai',
+      text: 'Šioms sąlygoms taikoma Lietuvos Respublikos teisė. Jei gyvenate kitoje ES šalyje, jums lieka tos šalies vartotojų teisės aktų apsauga. Jei kas nors negerai, pirmiausia parašykite mums; daugumą problemų galima išspręsti el. paštu. Ginčai sprendžiami Lietuvos teismuose, nebent vartotojų teisė suteikia jums teisę kreiptis į gyvenamosios vietos teismus.',
+    },
+    contact: {
+      title: 'Kontaktai',
+    },
+    readPrivacy: 'Skaityti Privatumo politiką',
+    intro: '„PrepMate“ naudojimo taisyklės, surašytos kuo paprasčiau.',
+  },
+};

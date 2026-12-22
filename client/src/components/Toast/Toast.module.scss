@@ -1,0 +1,105 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.region {
+  position: fixed;
+  z-index: 1000;
+  inset: auto $space-3 $space-3 $space-3;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: $space-2;
+  pointer-events: none;
+
+  @include up(md) {
+    inset: auto $space-6 $space-6 auto;
+    width: 380px;
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-3 $space-3 $space-3 $space-4;
+  border: 1px solid $border;
+  border-left-width: 4px;
+  border-radius: $radius-md;
+  background: $surface;
+  box-shadow: $shadow-lg;
+  pointer-events: auto;
+  animation: toast-in $duration-slow $ease-out;
+}
+
+.success {
+  border-left-color: $success-500;
+
+  .icon {
+    color: $success-500;
+  }
+}
+
+.error {
+  border-left-color: $danger-500;
+
+  .icon {
+    color: $danger-500;
+  }
+}
+
+.info {
+  border-left-color: $primary-500;
+
+  .icon {
+    color: $primary-500;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+}
+
+.message {
+  flex: 1;
+  font-size: $text-sm;
+  color: $text;
+  padding-top: 1px;
+}
+
+.dismiss {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  margin: -$space-1 0;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $text-muted;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

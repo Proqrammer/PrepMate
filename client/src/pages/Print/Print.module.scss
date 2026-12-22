@@ -1,0 +1,144 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+@use '@/styles/theme' as theme;
+
+.page {
+  min-height: 100vh;
+  background: $surface-sunken;
+
+  @media print {
+    min-height: 0;
+    background: #fff;
+  }
+}
+
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border-bottom: 1px solid $border;
+  background: $surface;
+  box-shadow: $shadow-sm;
+
+  @media print {
+    display: none;
+  }
+}
+
+.toolbarRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.toolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $space-3 $space-6;
+}
+
+.fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-4;
+  padding: 0;
+  border: 0;
+
+  legend {
+    float: left;
+    margin-right: $space-3;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    color: $ink-800;
+  }
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 32px;
+  font-size: $text-sm;
+  color: $text;
+
+  input {
+    width: 16px;
+    height: 16px;
+    accent-color: $primary-600;
+  }
+}
+
+.topicPicker {
+  font-size: $text-sm;
+
+  summary {
+    min-height: 32px;
+    padding-top: 6px;
+    cursor: pointer;
+    font-weight: $weight-semibold;
+    color: $ink-800;
+    @include focus-visible;
+  }
+}
+
+.topicChecks {
+  display: flex;
+  flex-direction: column;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface-raised;
+}
+
+.tip {
+  font-size: $text-xs;
+  color: $text-subtle;
+}
+
+// The "paper": always light, whatever the app theme.
+.sheet {
+  max-width: 210mm;
+  margin: $space-6 auto $space-12;
+  padding: 18mm 16mm;
+  background: #fff;
+  color: #1b1a2e;
+  color-scheme: light;
+  box-shadow: $shadow-md;
+  // Light colour tokens inside the paper even when the app is in dark mode (W2-B themes).
+  @include theme.emit-tokens(theme.$light-tokens);
+
+  @include down(md) {
+    margin: 0;
+    padding: $space-5 $space-4;
+  }
+
+  @media print {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+  }
+}
+
+.empty {
+  color: #545169;
+}
+
+.errorPage {
+  padding: $space-12 $space-4;
+}

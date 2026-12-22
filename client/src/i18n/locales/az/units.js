@@ -1,0 +1,17 @@
+export default {
+  topics: '{count} mövzu',
+  questions: '{count} sual',
+  practiceQuestions: '{count} məşq sualı',
+  examQuestions: '{count} imtahan sualı',
+  flashcards: '{count} fləşkart',
+  subjects: '{count} fənn',
+  days: '{count} gün',
+  terms: '{count} termin',
+  keyTerms: '{count} əsas termin',
+  cards: '{count} kart',
+  pages: '{count} səhifə',
+  dayStreak: '{count} gün ardıcıl',
+  kb: '{count} KB',
+  mb: '{count} MB',
+  gb: '{count} GB',
+};

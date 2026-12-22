@@ -1,0 +1,16 @@
+export default {
+  readToast: '“{name}” metin tanıma (OCR) ile okundu. Hata olup olmadığını kontrol edin.',
+  failedToast: '“{name}” okunamadı: {error}',
+  reading: 'Taranmış sayfalar OCR ile okunuyor… {done} / {total}',
+  preparing: 'Taranmış PDF: metin tanıma (OCR) hazırlanıyor…',
+  hint: 'Bu işlem sunucuda yapılır ve birkaç dakika sürebilir. Çalışmaya devam edebilirsiniz.',
+  pages: '{count} sayfa tanındı',
+  confidence: 'güven: {percent}',
+  skipped: '{count} sayfa daha okunmadı (sayfa sınırı)',
+  badgeTitle: 'Bu metin taranmış görüntülerden tanındı ve hatalar içerebilir',
+  badge: 'OCR metni: hataları kontrol edin',
+  listening: 'Kayıt yazıya dökülüyor… {done}/{total} dakika',
+  preparingAudio: 'Ses kaydı: dinlemeye hazırlanıyor…',
+  audioBadge: 'Ses kaydından metin — ad ve terimleri kontrol edin',
+  audioToast: '“{name}” yazıya döküldü. Ad ve terimleri kontrol edin.',
+};

@@ -1,0 +1,650 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Admin panel (W3 #14). Theme tokens only (light + dark).
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+}
+
+.pageHead {
+  text-align: center;
+}
+
+.mutedCenter {
+  color: $text-muted;
+  font-size: $text-sm;
+  text-align: center;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+}
+
+.eyebrow {
+  @include eyebrow;
+  margin-bottom: $space-2;
+}
+
+.inlineIcon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.title {
+  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
+  margin-bottom: $space-2;
+}
+
+.muted {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.section {
+  @include surface($radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
+  padding: $space-5;
+}
+
+.sectionTitle {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+  text-align: center;
+
+  svg {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    margin-right: $space-1;
+    vertical-align: -3px;
+    color: $accent-600;
+  }
+
+  ~ .muted {
+    text-align: center;
+  }
+}
+
+.twoCol {
+  display: grid;
+  gap: $space-5;
+  align-items: start;
+
+  @include up(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Stat cards
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include up(md) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.statCard {
+  @include surface($radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-5 $space-4;
+  border-top: 4px solid var(--tone);
+  text-align: center;
+  @include transition(box-shadow, transform);
+
+  &:hover {
+    box-shadow: $shadow-md;
+    transform: translateY(-2px);
+  }
+}
+
+.statIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: $space-2;
+  border-radius: $radius-md;
+  background: var(--tone-bg);
+  color: var(--tone);
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.tone-primary {
+  --tone: #{$primary-500};
+  --tone-bg: #{$primary-100};
+}
+
+.tone-accent {
+  --tone: #{$accent-600};
+  --tone-bg: #{$accent-100};
+}
+
+.tone-teal {
+  --tone: #{$teal-700};
+  --tone-bg: #{$teal-100};
+}
+
+.tone-success {
+  --tone: #{$success-500};
+  --tone-bg: #{$success-100};
+}
+
+.tone-danger {
+  --tone: #{$danger-500};
+  --tone-bg: #{$danger-100};
+}
+
+.statLabel {
+  color: $text-muted;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.statValue {
+  font-family: $font-display;
+  font-size: $text-3xl;
+  font-weight: $weight-semibold;
+  line-height: 1.1;
+  color: $ink-800;
+  font-variant-numeric: tabular-nums;
+}
+
+.statNote {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.statNoteAlert {
+  color: $danger-700;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+}
+
+// Charts
+.charts {
+  display: grid;
+  gap: $space-4;
+
+  @include up(lg) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+.chartCard {
+  @include surface($radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-width: 0;
+  padding: $space-5;
+}
+
+.chartHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-1;
+  text-align: center;
+}
+
+.chartTitle {
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.chartTotal {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: $text-muted;
+  font-size: $text-xs;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+  }
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.swatchMain {
+  background: $primary-500;
+}
+
+.swatchPart {
+  background: $danger-500;
+}
+
+.plot {
+  position: relative;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.grid {
+  stroke: $border;
+  stroke-width: 1;
+}
+
+.axis {
+  fill: $text-subtle;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hit {
+  fill: transparent;
+}
+
+.track {
+  fill: $surface-sunken;
+  opacity: 0.6;
+}
+
+// Bars grow from the zero line (global.scss switches this off for reduced motion).
+.bar {
+  fill: $primary-500;
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: grow 900ms $ease-out backwards;
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.barActive {
+  fill: $primary-700;
+}
+
+.barPart {
+  fill: $danger-500;
+}
+
+.barGap {
+  fill: $surface;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: $space-2 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface-raised;
+  box-shadow: $shadow-md;
+  color: $text;
+  font-size: $text-xs;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.tableView {
+  font-size: $text-sm;
+
+  summary {
+    width: fit-content;
+    margin-inline: auto;
+    color: $primary-700;
+    font-weight: $weight-semibold;
+    cursor: pointer;
+    border-radius: $radius-sm;
+    @include focus-visible;
+  }
+
+  .tableWrap {
+    max-height: 260px;
+    margin-top: $space-2;
+  }
+}
+
+// Tables
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+}
+
+.search {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.tableWrap {
+  overflow: auto;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $text-sm;
+
+  th,
+  td {
+    padding: $space-3 $space-4;
+    text-align: center;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  // Also behind the cells: no light seams between them.
+  thead {
+    background: $ink-surface;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: $ink-surface;
+    color: $text-on-dark;
+    font-size: $text-xs;
+    font-weight: $weight-semibold;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  td {
+    color: $text;
+    font-variant-numeric: tabular-nums;
+    @include transition(background-color);
+  }
+
+  tbody tr + tr td {
+    border-top: 1px solid $border;
+  }
+
+  tbody tr:nth-child(even) td {
+    background: $surface-raised;
+  }
+
+  tbody tr:hover td {
+    background: $primary-50;
+  }
+}
+
+.compact {
+  th,
+  td {
+    padding-block: $space-2;
+  }
+}
+
+// Phones: every row becomes a card, the column names stand next to the values.
+.stacked {
+  @include down(md) {
+    &,
+    tbody,
+    tr,
+    td {
+      display: block;
+    }
+
+    thead {
+      @include visually-hidden;
+    }
+
+    tbody tr {
+      padding: $space-4;
+
+      + tr {
+        border-top: 1px solid $border;
+      }
+
+      + tr td {
+        border-top: 0;
+      }
+    }
+
+    td {
+      padding: $space-2 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+
+      &:empty {
+        display: none;
+      }
+    }
+
+    td[data-label] {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: $space-4;
+      text-align: right;
+
+      &::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        color: $text-muted;
+        font-size: $text-xs;
+        font-weight: $weight-semibold;
+      }
+    }
+
+    tbody tr:nth-child(even) td,
+    tbody tr:hover td {
+      background: transparent;
+    }
+  }
+}
+
+.personHead,
+.personCell {
+  @include up(md) {
+    text-align: left !important;
+  }
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+
+  @include down(md) {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: $ink-surface;
+  color: $accent-300;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+}
+
+.personText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.personEmail {
+  color: $text-muted;
+  font-size: $text-xs;
+}
+
+.countPill {
+  display: inline-block;
+  min-width: 32px;
+  padding: 2px $space-2;
+  border-radius: $radius-pill;
+  background: $primary-100;
+  color: $primary-700;
+  font-weight: $weight-bold;
+  text-align: center;
+}
+
+.actionCell {
+  text-align: center;
+}
+
+.strong {
+  font-weight: $weight-semibold;
+}
+
+.email {
+  max-width: 260px;
+  @include truncate;
+}
+
+.badges {
+  display: inline-flex;
+  gap: $space-1;
+}
+
+.disabledRow td {
+  color: $text-subtle;
+}
+
+.emptyCell {
+  padding: $space-6 !important;
+  color: $text-muted !important;
+  text-align: center !important;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2 $space-3;
+}
+
+// Failures
+.failList {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.failItem {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  padding: $space-3 $space-4;
+  border-left: 3px solid $danger-500;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+}
+
+.failError {
+  color: $text;
+  font-weight: $weight-medium;
+  overflow-wrap: anywhere;
+}
+
+// System
+.dl {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-4;
+    padding: $space-3 $space-4;
+
+    + div {
+      border-top: 1px solid $border;
+    }
+
+    &:nth-child(even) {
+      background: $surface-raised;
+    }
+
+    &:hover {
+      background: $primary-50;
+    }
+  }
+
+  dt {
+    color: $text-muted;
+    font-size: $text-sm;
+  }
+
+  dd {
+    margin: 0;
+    color: $text;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,0 +1,207 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-6 $space-5;
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+  @include surface;
+
+  @include up(md) {
+    padding: $space-8;
+  }
+}
+
+.cardHead {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.cardTitle {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+}
+
+.cardText,
+.help {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+// Two fields in a row on phones; a field left over stands in the middle.
+.row3,
+.row4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: $space-4;
+
+  > * {
+    flex: 0 1 calc((100% - #{$space-4}) / 2);
+  }
+}
+
+.row3 > * {
+  @include up(sm) {
+    flex-basis: calc((100% - 2 * #{$space-4}) / 3);
+  }
+}
+
+.suffix {
+  padding-right: $space-3;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+}
+
+.error {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $danger-700;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  color: $text;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $primary-600;
+  }
+}
+
+.checks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-2;
+  width: fit-content;
+  margin-inline: auto;
+  text-align: start;
+}
+
+.reminderRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: $space-4 $space-6;
+}
+
+.time {
+  width: 160px;
+}
+
+.days {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+
+  &:disabled {
+    opacity: 0.55;
+  }
+}
+
+.daysLegend {
+  margin-bottom: $space-2;
+  padding: 0;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.dayList {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+}
+
+.day {
+  position: relative;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    margin: 0;
+  }
+
+  span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 46px;
+    min-height: 38px;
+    padding: 0 $space-2;
+    border: 1px solid $border-strong;
+    border-radius: $radius-sm;
+    background: $surface;
+    color: $text-muted;
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+    cursor: pointer;
+  }
+
+  input:checked + span {
+    border-color: $primary-500;
+    background: $primary-50;
+    color: $primary-700;
+  }
+
+  input:focus-visible + span {
+    @include focus-ring(1px);
+  }
+}
+
+.permission {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  color: $text-muted;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  padding-left: 1.2em;
+  font-size: $text-sm;
+}
+
+// R3-D: interface language (keeps its own width inside the card grid).
+.language {
+  align-self: center;
+}

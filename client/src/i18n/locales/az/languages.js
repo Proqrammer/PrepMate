@@ -1,0 +1,15 @@
+export default {
+  en: 'İngilis dili',
+  az: 'Azərbaycan dili',
+  lt: 'Litva dili',
+  tr: 'Türk dili',
+  ru: 'Rus dili',
+  de: 'Alman dili',
+  fr: 'Fransız dili',
+  es: 'İspan dili',
+  uk: 'Ukrayna dili',
+  pl: 'Polyak dili',
+  ar: 'Ərəb dili',
+  hi: 'Hind dili',
+  zh: 'Çin dili',
+};

@@ -1,0 +1,97 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import multer from 'multer';
+import { env } from '../config/env.js';
+import { SUPPORTED_TYPES, kindForFile } from '../services/parsers/index.js';
+import { ApiError } from '../utils/ApiError.js';
+import { logger } from '../utils/logger.js';
+
+let uploadDirReady = null;
+
+/** Creates the temporary upload directory (idempotent, cached). */
+export const ensureUploadDir = () => {
+  uploadDirReady ??= fs.mkdir(env.UPLOAD_DIR, { recursive: true }).catch((err) => {
+    uploadDirReady = null;
+    throw err;
+  });
+  return uploadDirReady;
+};
+
+/**
+ * Removes temp files left behind by a crashed process. Uploaded files are only meant to live
+ * for the duration of one request, so anything older than maxAgeMs is stale.
+ */
+export const cleanupStaleUploads = async (maxAgeMs = 60 * 60 * 1000) => {
+  await ensureUploadDir();
+  const entries = await fs.readdir(env.UPLOAD_DIR, { withFileTypes: true });
+  const cutoff = Date.now() - maxAgeMs;
+  let removed = 0;
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const filePath = path.join(env.UPLOAD_DIR, entry.name);
+    try {
+      const stats = await fs.stat(filePath);
+      if (stats.mtimeMs < cutoff) {
+        await fs.rm(filePath, { force: true });
+        removed += 1;
+      }
+    } catch (err) {
+      logger.warn(`Could not clean up stale upload ${entry.name}`, err);
+    }
+  }
+  if (removed) logger.info(`Removed ${removed} stale upload(s)`);
+  return removed;
+};
+
+/** Deletes temp files of a request; never throws. */
+export const removeUploadedFiles = async (files = []) => {
+  await Promise.all(
+    files.map((file) =>
+      fs.rm(file.path, { force: true }).catch((err) => logger.warn(`Could not delete temp file ${file.filename}`, err)),
+    ),
+  );
+};
+
+const storage = multer.diskStorage({
+  destination: (_req, _file, cb) => {
+    ensureUploadDir().then(() => cb(null, env.UPLOAD_DIR), cb);
+  },
+  filename: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `${crypto.randomBytes(16).toString('hex')}${ext}`);
+  },
+});
+
+const fileFilter = (_req, file, cb) => {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  if (!SUPPORTED_TYPES[ext]) {
+    const allowed = Object.keys(SUPPORTED_TYPES).join(', ');
+    return cb(new ApiError(415, `"${file.originalname}" is not supported. Allowed types: ${allowed}`, 'UNSUPPORTED_FILE_TYPE'));
+  }
+  return cb(null, true);
+};
+
+const multerInstance = multer({
+  storage,
+  fileFilter,
+  defParamCharset: 'utf8',
+  limits: {
+    fileSize: Math.max(env.MAX_FILE_SIZE_MB, env.MAX_AUDIO_SIZE_MB) * 1024 * 1024,
+    files: env.MAX_FILES_PER_UPLOAD,
+    fields: 10,
+    fieldSize: 64 * 1024,
+    parts: env.MAX_FILES_PER_UPLOAD + 10,
+  },
+});
+
+/** Only recordings may be larger than MAX_FILE_SIZE_MB. */
+const limitDocumentSize = async (req, _res, next) => {
+  const files = req.files ?? [];
+  if (!files.some((file) => kindForFile(file.originalname) !== 'audio' && file.size > env.MAX_FILE_SIZE_MB * 1024 * 1024)) return next();
+  await removeUploadedFiles(files);
+  return next(new ApiError(413, `File is too large (max ${env.MAX_FILE_SIZE_MB} MB per file)`, 'FILE_TOO_LARGE'));
+};
+
+/** Accepts 1..MAX_FILES_PER_UPLOAD files in the multipart field `files`. */
+export const uploadMaterials = [multerInstance.array('files', env.MAX_FILES_PER_UPLOAD), limitDocumentSize];

@@ -1,0 +1,372 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.layout {
+  display: grid;
+  gap: $space-6;
+
+  @include up(lg) {
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: $space-10;
+    align-items: start;
+  }
+}
+
+.sidebar {
+  @include up(lg) {
+    position: sticky;
+    top: calc(#{$header-height} + #{$space-6});
+    max-height: calc(100vh - #{$header-height} - #{$space-12});
+    overflow-y: auto;
+  }
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  padding: $space-3 $space-4;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+
+  @include up(lg) {
+    display: none;
+  }
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  @include transition(transform);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.listWrap {
+  display: none;
+  flex-direction: column;
+  gap: $space-2;
+  margin-top: $space-2;
+  padding: $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+
+  @include up(lg) {
+    display: flex;
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+.listOpen {
+  display: flex;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.sidebarTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1;
+  padding-bottom: $space-2;
+  border-bottom: 1px solid $border;
+}
+
+.reorderHint {
+  font-size: $text-xs;
+  color: $text-muted;
+}
+
+.reorderItem {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-1 $space-1 $space-1 $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
+  font-size: $text-sm;
+  color: $text;
+  cursor: grab;
+
+  &.dragging {
+    opacity: 0.5;
+  }
+
+  &.dropTarget {
+    border-color: $primary-500;
+    box-shadow: inset 0 2px 0 $primary-500;
+  }
+}
+
+.grip {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  color: $text-subtle;
+}
+
+.moveButtons {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.editedDot {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-top: 2px;
+  color: $teal-700;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.topicActive .editedDot {
+  color: $on-dark-success;
+}
+
+.eyebrowRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.editButton {
+  margin-left: auto;
+
+  @media print {
+    display: none;
+  }
+}
+
+.topicButton {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  width: 100%;
+  padding: $space-2 $space-3;
+  border: 0;
+  border-radius: $radius-md;
+  background: transparent;
+  text-align: left;
+  font-size: $text-sm;
+  color: $text-muted;
+  @include transition(background-color, color);
+
+  &:hover {
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+}
+
+.topicActive {
+  background: $ink-surface;
+  color: $text-on-dark;
+
+  &:hover {
+    background: $ink-surface-hover;
+    color: $text-on-dark;
+  }
+
+  .topicNumber {
+    background: $accent-500;
+    color: $on-accent;
+  }
+}
+
+.topicNumber {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: $surface-sunken;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.topicName {
+  flex: 1;
+  padding-top: 1px;
+  line-height: $leading-snug;
+}
+
+.content {
+  min-width: 0;
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+}
+
+.article {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  max-width: 76ch;
+}
+
+.articleHead {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.articleTitle {
+  @include display-heading(clamp(1.5rem, 3.5vw, #{$text-2xl}));
+}
+
+.summary {
+  font-size: $text-md;
+  line-height: $leading-relaxed;
+  color: $text-muted;
+}
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding-top: $space-6;
+  border-top: 1px solid $border;
+}
+
+.blockTitle {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-md;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $accent-600;
+  }
+}
+
+.keyPoints {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: relative;
+    padding: $space-3 $space-4 $space-3 $space-8;
+    border-radius: $radius-md;
+    background: $surface;
+    border: 1px solid $border;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: $space-4;
+      top: 1.15em;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: $accent-500;
+    }
+  }
+}
+
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.example {
+  padding: $space-4;
+  border-left: 3px solid $primary-300;
+  border-radius: 0 $radius-md $radius-md 0;
+  background: $primary-50;
+}
+
+.terms {
+  display: grid;
+  gap: $space-3;
+
+  @include up(md) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.term {
+  padding: $space-4;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
+
+  dt {
+    font-weight: $weight-semibold;
+    color: $ink-800;
+  }
+
+  dd {
+    margin: $space-1 0 0;
+    font-size: $text-sm;
+    color: $text-muted;
+  }
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-3;
+  max-width: 76ch;
+  margin-top: $space-10;
+  padding-top: $space-6;
+  border-top: 1px solid $border;
+}
+
+.pagerButton {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: min(100%, 24rem);
+  height: auto;
+  padding-block: $space-3;
+  white-space: normal;
+  text-align: left;
+
+  > span {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+  }
+}
+
+.pagerLabel {
+  font-size: $text-xs;
+  color: $text-subtle;
+  font-weight: $weight-medium;
+}
+
+.pagerTitle {
+  @include line-clamp(2);
+  overflow-wrap: anywhere;
+}

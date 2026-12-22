@@ -1,0 +1,46 @@
+@use '@/styles/variables' as *;
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.mark {
+  width: 32px;
+  height: 32px;
+}
+
+.markBg {
+  fill: $brand-mark;
+}
+
+.markLetter {
+  fill: $text-on-dark;
+}
+
+.markDot {
+  fill: $accent-500;
+}
+
+.word {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: $ink-800;
+}
+
+.inverted {
+  .markBg {
+    fill: $text-on-dark;
+  }
+
+  .markLetter {
+    fill: $ink-surface;
+  }
+
+  .word {
+    color: $text-on-dark;
+  }
+}

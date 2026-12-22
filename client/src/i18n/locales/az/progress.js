@@ -1,0 +1,38 @@
+export default {
+  readiness: {
+    weight: 'çəkisi {percent}',
+    label: 'Hazırlıq səviyyəsi',
+    ring: '{label}: {score} / 100',
+    title: 'İmtahana hazırlıq səviyyəsi',
+    pace: 'İmtahana qədər 80 bala çatmaq üçün gündə təxminən {count} bal toplayın.',
+    components: 'Hazırlıq səviyyəsi nədən ibarətdir',
+    notCounted: 'hesablanmır',
+  },
+  components: {
+    mastery: 'Mövzuların mənimsənilməsi',
+    mocks: 'Sınaq imtahanı balları',
+    plan: 'Hazırlıq planı',
+    flashcards: 'Fləşkartların yadda qalması',
+  },
+  trend: {
+    weakTopics: 'zəif mövzular',
+    improving: 'Yüksəlir',
+    declining: 'Azalır',
+    steady: 'Sabitdir',
+    empty: 'Bal dinamikanızı görmək üçün sınaq imtahanını bitirin.',
+    chartLabel: '{count} sınaq imtahanı üzrə bal dinamikası, sonuncu bal: {score} / 10. Ətraflı aşağıdakı cədvəldə.',
+    timedMode: 'Vaxtlı imtahan rejimi',
+    showTable: 'Balları cədvəl kimi göstərin',
+    caption: 'Sınaq imtahanı balları, əvvəlcə ən köhnələr',
+    finished: 'Bitmə vaxtı',
+  },
+  loading: 'İrəliləyişiniz yüklənir…',
+  failed: 'İrəliləyişinizi yükləyə bilmədik',
+  actions: {
+    setExamDate: 'İmtahan tarixini təyin edin',
+    weakMock: 'Zəif mövzular üzrə sınağa başlayın',
+    timedMock: 'Vaxtlı sınağa başlayın',
+    openPlan: 'Hazırlıq planını açın',
+  },
+  whatNext: 'Növbəti addımlar',
+};

@@ -1,0 +1,17 @@
+export default {
+  title: 'Təhsil qrupuna qoşulun',
+  joined: '“{name}” qrupuna qoşuldunuz.',
+  checking: 'Dəvət yoxlanılır…',
+  tooManyTitle: 'Həddindən çox cəhd',
+  invalidTitle: 'Bu dəvət linki işləmir',
+  invalidText: 'Ola bilsin, səhv yazılıb, ləğv edilib və ya vaxtı keçib. Qrup sahibindən yeni link istəyin.',
+  goToGroups: 'Qruplarınıza keçin',
+  eyebrow: 'Dəvət',
+  meta: 'Üzvlər: {count} / {limit} · yaradan: {name}',
+  visibleTitle: 'Üzvlər nələri görə bilər',
+  visibleText: 'Üzvlər adınızı, paylaşmaq istədiyiniz məşq suallarını, viktorina nəticələrini və — yalnız siz razılıq versəniz — həftəlik məşq saylarınızı görür. Materiallarınız, qeydləriniz, işarələmələriniz və e-poçt ünvanınız heç vaxt paylaşılmır.',
+  alreadyMember: 'Artıq üzvsünüz — qrupu açın',
+  full: 'Bu qrup doludur',
+  join: 'Qrupa qoşulun',
+  notNow: 'İndi yox',
+};

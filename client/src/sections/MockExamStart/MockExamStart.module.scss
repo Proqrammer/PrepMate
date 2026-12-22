@@ -1,0 +1,176 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-6;
+  border-radius: $radius-lg;
+  background: $ink-surface;
+  color: $text-on-dark;
+  box-shadow: $shadow-md;
+
+  // Segmented control and checkboxes keep light surfaces for contrast.
+  legend {
+    color: $text-on-dark;
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+  color: $text-on-dark;
+}
+
+.text {
+  font-size: $text-sm;
+  color: $text-on-dark-muted;
+}
+
+.note {
+  font-size: $text-sm;
+  color: $accent-300;
+}
+
+.topicList {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-1;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: $space-3 $space-4;
+  border: 1px solid color-mix(in srgb, #{$text-on-dark} 18%, transparent);
+  border-radius: $radius-md;
+}
+
+.topic {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-1 0;
+  font-size: $text-sm;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    accent-color: $accent-500;
+  }
+}
+
+.hint {
+  font-size: $text-xs;
+  color: $text-on-dark-muted;
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $accent-300;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid $accent-300;
+    outline-offset: 2px;
+  }
+}
+
+.timeField {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.timeLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    color: $accent-300;
+  }
+}
+
+.timeInput {
+  width: 120px;
+  min-height: 44px;
+  padding: $space-2 $space-3;
+  border: 1px solid color-mix(in srgb, #{$text-on-dark} 30%, transparent);
+  border-radius: $radius-md;
+  background: $surface;
+  color: $text;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+
+  &:focus-visible {
+    outline: 2px solid $accent-300;
+    outline-offset: 2px;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: $danger-500;
+  }
+}
+
+.weakBox {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  border: 1px solid color-mix(in srgb, #{$text-on-dark} 18%, transparent);
+  border-radius: $radius-md;
+}
+
+.weakIntro {
+  font-size: $text-sm;
+  color: $text-on-dark-muted;
+}
+
+.weakList {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: $space-3;
+    font-size: $text-sm;
+  }
+}
+
+.weakTitle {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.weakLevel {
+  flex-shrink: 0;
+  color: $accent-300;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}

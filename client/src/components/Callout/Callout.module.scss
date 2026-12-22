@@ -1,0 +1,78 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.callout {
+  display: flex;
+  gap: $space-3;
+  padding: $space-4;
+  border: 1px solid transparent;
+  border-radius: $radius-md;
+  text-align: start; // next to its icon, also on centred pages
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  min-width: 0;
+  font-size: $text-sm;
+}
+
+.title {
+  font-weight: $weight-semibold;
+}
+
+.content {
+  color: $text;
+
+  p + p {
+    margin-top: $space-2;
+  }
+}
+
+.info {
+  background: $primary-50;
+  border-color: $primary-100;
+
+  .icon,
+  .title {
+    color: $primary-700;
+  }
+}
+
+.warning {
+  background: $warning-100;
+  border-color: $warning-200;
+
+  .icon,
+  .title {
+    color: $warning-700;
+  }
+}
+
+.danger {
+  background: $danger-100;
+  border-color: color-mix(in srgb, #{$danger-500} 20%, transparent);
+
+  .icon,
+  .title {
+    color: $danger-700;
+  }
+}
+
+.success {
+  background: $success-100;
+  border-color: color-mix(in srgb, #{$success-500} 20%, transparent);
+
+  .icon,
+  .title {
+    color: $success-700;
+  }
+}

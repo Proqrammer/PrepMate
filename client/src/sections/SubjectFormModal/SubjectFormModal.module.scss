@@ -1,0 +1,19 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.row {
+  display: grid;
+  gap: $space-5;
+
+  // The language label is long, so the date column stays narrow and both labels fit on one line.
+  @include up(md) {
+    grid-template-columns: minmax(0, 11.5rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}

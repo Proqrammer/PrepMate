@@ -1,0 +1,91 @@
+@use '@/styles/variables' as *;
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-4;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+  font-size: $text-sm;
+}
+
+.subject {
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.to {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.linkRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2 $space-3;
+}
+
+.link {
+  flex: 1 1 280px;
+  min-width: 0;
+  padding: $space-2 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $text;
+  font-family: $font-mono;
+  font-size: $text-xs;
+  overflow-wrap: anywhere;
+}
+
+.linkActions {
+  display: flex;
+  gap: $space-2;
+}
+
+.details {
+  font-size: $text-sm;
+
+  summary {
+    cursor: pointer;
+    color: $primary-600;
+  }
+}
+
+.text {
+  margin-top: $space-2;
+  padding: $space-3;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  font-family: $font-mono;
+  font-size: $text-xs;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

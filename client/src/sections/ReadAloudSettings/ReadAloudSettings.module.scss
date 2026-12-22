@@ -1,0 +1,83 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.voices {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0; // a fieldset is as wide as its longest voice name by default
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.help,
+.note {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.note {
+  font-size: $text-xs;
+}
+
+.lang {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-1 $space-4;
+
+  @include up(md) {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: center;
+
+    .note {
+      grid-column: 2;
+    }
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+}
+
+.voice {
+  flex: 1 1 14rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  color: $text;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $primary-600;
+  }
+}

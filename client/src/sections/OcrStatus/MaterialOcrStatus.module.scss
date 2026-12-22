@@ -1,0 +1,27 @@
+@use '@/styles/variables' as *;
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin-top: $space-2;
+  max-width: 420px;
+}
+
+.hint {
+  font-size: $text-xs;
+  color: $text-subtle;
+}
+
+.ocr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+  margin-top: $space-1;
+}
+
+.details {
+  font-size: $text-xs;
+  color: $text-muted;
+}

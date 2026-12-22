@@ -1,0 +1,10 @@
+@use '@/styles/variables' as *;
+
+.mark {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: $accent-100;
+  color: inherit;
+  font-weight: $weight-semibold;
+  box-shadow: inset 0 -2px 0 $accent-300;
+}

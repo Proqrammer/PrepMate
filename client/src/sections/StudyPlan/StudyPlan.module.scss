@@ -1,0 +1,303 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  max-width: 860px;
+  margin-inline: auto;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+  padding: $space-5;
+  @include surface;
+}
+
+.summaryText {
+  display: flex;
+  flex: 1 1 320px;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.summaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.summaryTitle {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+}
+
+.timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: $space-4;
+    bottom: $space-4;
+    left: 19px;
+    width: 2px;
+    background: $border;
+  }
+}
+
+.day {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: $space-3;
+  scroll-margin-top: calc(#{$header-height} + #{$space-6});
+
+  @include up(md) {
+    gap: $space-4;
+  }
+
+  --kind-bg: #{$primary-50};
+  --kind-fg: #{$primary-600};
+}
+
+.learn {
+  --kind-bg: #{$primary-50};
+  --kind-fg: #{$primary-600};
+}
+
+.review {
+  --kind-bg: #{$teal-100};
+  --kind-fg: #{$teal-700};
+}
+
+.mock {
+  --kind-bg: #{$accent-100};
+  --kind-fg: #{$accent-700};
+}
+
+.rest {
+  --kind-bg: #{$surface-sunken};
+  --kind-fg: #{$text-muted};
+}
+
+.exam {
+  --kind-bg: #{$ink-surface};
+  --kind-fg: #{$accent-300};
+
+  .dayCard {
+    background: $ink-surface;
+    border-color: $ink-surface;
+  }
+
+  .date {
+    color: $text-on-dark-muted;
+  }
+
+  .dayTitle {
+    color: $text-on-dark;
+  }
+}
+
+.marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: $space-3;
+  border: 3px solid $paper;
+  border-radius: 50%;
+  background: var(--kind-bg);
+  color: var(--kind-fg);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.dayCard {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+  padding: $space-4 $space-5;
+  @include surface;
+  @include transition(border-color, box-shadow, opacity);
+}
+
+.today .dayCard {
+  border-color: $accent-500;
+  box-shadow: 0 0 0 3px color-mix(in srgb, #{$accent-500} 18%, transparent), $shadow-sm;
+}
+
+.today .marker {
+  background: $accent-500;
+  color: $on-accent;
+}
+
+.past:not(.today) .dayCard {
+  background: $surface-raised;
+}
+
+.complete .dayCard {
+  border-color: color-mix(in srgb, #{$success-500} 35%, transparent);
+}
+
+.complete .marker {
+  background: $success-500;
+  color: $on-solid;
+}
+
+.dayHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+}
+
+.todayTag {
+  padding: 1px $space-2;
+  border-radius: $radius-pill;
+  background: $accent-500;
+  color: $on-accent;
+  font-size: $text-xs;
+}
+
+.dayBadges {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+.minutes {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: $text-xs;
+  color: $text-subtle;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+.dayTitle {
+  font-size: $text-md;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+}
+
+.topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1;
+
+  li {
+    padding: 2px $space-2;
+    border-radius: $radius-sm;
+    background: var(--kind-bg);
+    color: var(--kind-fg);
+    font-size: $text-xs;
+    font-weight: $weight-medium;
+  }
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: $space-1;
+}
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-2;
+  margin-inline: -$space-2;
+  border-radius: $radius-sm;
+  font-size: $text-sm;
+  cursor: pointer;
+  @include transition(background-color);
+
+  &:hover {
+    background: $surface-sunken;
+  }
+
+  input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    accent-color: $success-500;
+    cursor: pointer;
+  }
+}
+
+.taskDone span {
+  color: $text-subtle;
+  text-decoration: line-through;
+}
+
+.rest {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.tips {
+  padding: $space-5;
+  border-radius: $radius-lg;
+  background: $accent-50;
+  border: 1px solid $accent-100;
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: $space-2;
+    padding-left: 1.2em;
+    margin-top: $space-3;
+  }
+}
+
+.tipsTitle {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-md;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $accent-700;
+  }
+}
+
+.storageNote {
+  font-size: $text-xs;
+  color: $text-subtle;
+}

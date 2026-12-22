@@ -1,0 +1,17 @@
+export default {
+  title: 'Çalışma grubuna katılın',
+  joined: '“{name}” grubuna katıldınız.',
+  checking: 'Davet kontrol ediliyor…',
+  tooManyTitle: 'Çok fazla deneme',
+  invalidTitle: 'Bu davet bağlantısı çalışmıyor',
+  invalidText: 'Yanlış yazılmış, iptal edilmiş veya süresi dolmuş olabilir. Grup sahibinden yeni bir bağlantı isteyin.',
+  goToGroups: 'Gruplarınıza gidin',
+  eyebrow: 'Davet',
+  meta: 'Üyeler: {count} / {limit} · oluşturan: {name}',
+  visibleTitle: 'Üyeler neleri görebilir',
+  visibleText: 'Üyeler adınızı, paylaşmayı seçtiğiniz alıştırma sorularını, yarışma puanlarını ve yalnızca siz izin verirseniz haftalık alıştırma sayılarınızı görür. Materyalleriniz, notlarınız, vurgularınız ve e-posta adresiniz asla paylaşılmaz.',
+  alreadyMember: 'Zaten üyesiniz: grubu açın',
+  full: 'Bu grup dolu',
+  join: 'Gruba katıl',
+  notNow: 'Şimdi değil',
+};

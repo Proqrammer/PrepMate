@@ -1,0 +1,166 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-8;
+  max-width: 900px;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.title {
+  @include display-heading(clamp(1.875rem, 4vw, #{$text-3xl}));
+}
+
+.form {
+  display: grid;
+  gap: $space-2;
+
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) 220px auto;
+    align-items: center;
+  }
+}
+
+.inputWrap {
+  position: relative;
+}
+
+.inputIcon {
+  position: absolute;
+  left: $space-4;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: $text-subtle;
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 48px;
+  padding: $space-3 $space-4 $space-3 calc(#{$space-4} + 30px);
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface;
+  font: inherit;
+  color: $text;
+
+  &:focus {
+    outline: none;
+    border-color: $primary-500;
+    box-shadow: 0 0 0 3px $primary-100;
+  }
+}
+
+.count {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.groupTitle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+  text-align: center;
+
+  a {
+    color: $ink-800;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.groupCount {
+  padding: 2px $space-3;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+  font-family: $font-body;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+}
+
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-3;
+
+  @include up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: $space-4;
+  }
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-2;
+  height: 100%;
+  padding: $space-5;
+  color: $text;
+  text-decoration: none;
+  @include surface;
+  @include transition(border-color, box-shadow, transform);
+
+  &:hover {
+    border-color: $primary-300;
+    color: $text;
+    box-shadow: $shadow-md;
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
+}
+
+.resultTitle {
+  font-weight: $weight-semibold;
+  line-height: $leading-tight;
+  color: $ink-800;
+  overflow-wrap: anywhere;
+}
+
+.snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: $text-sm;
+  line-height: $leading-normal;
+  color: $text-muted;
+  overflow-wrap: anywhere;
+}
+
+.more {
+  align-self: center;
+}
+
+.title,
+.count {
+  text-align: center;
+}

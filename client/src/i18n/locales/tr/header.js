@@ -1,0 +1,17 @@
+export default {
+  questions: 'Sorular',
+  loggedOut: 'Çıkış yaptınız.',
+  home: 'PrepMate ana sayfası',
+  homePage: 'Ana sayfa',
+  main: 'Ana menü',
+  search: 'Arama',
+  subjects: 'Dersler',
+  groups: 'Gruplar',
+  adminPanel: 'Yönetici paneli',
+  admin: 'Yönetici',
+  accountSettings: 'Hesap ayarları',
+  logOut: 'Çıkış yap',
+  openDashboard: 'Panele git',
+  logIn: 'Giriş yap',
+  getStarted: 'Başlayın',
+};

@@ -1,0 +1,120 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.required {
+  margin-left: 2px;
+  color: $danger-500;
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  background: $surface;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  @include transition(border-color, box-shadow);
+
+  &:hover {
+    border-color: $primary-300;
+  }
+
+  &:focus-within {
+    border-color: $primary-500;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #{$primary-500} 18%, transparent);
+  }
+
+  &.invalid {
+    border-color: $danger-500;
+
+    &:focus-within {
+      box-shadow: 0 0 0 3px color-mix(in srgb, #{$danger-500} 16%, transparent);
+    }
+  }
+}
+
+.input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: $space-2 $space-3;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  font-size: $text-base;
+  color: $text;
+
+  &::placeholder {
+    color: $text-subtle;
+    opacity: 1;
+  }
+
+  // The control draws the focus state.
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+
+  &:disabled {
+    color: $text-subtle;
+    cursor: not-allowed;
+  }
+}
+
+.textarea {
+  min-height: 110px;
+  padding-block: $space-3;
+  line-height: $leading-normal;
+  resize: vertical;
+}
+
+.adornment {
+  display: flex;
+  align-items: center;
+  padding-right: $space-1;
+}
+
+.meta {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.hint {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.error {
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  color: $danger-700;
+}
+
+.count {
+  flex-shrink: 0;
+  font-size: $text-xs;
+  color: $text-subtle;
+  font-variant-numeric: tabular-nums;
+}

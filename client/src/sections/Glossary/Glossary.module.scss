@@ -1,0 +1,124 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.search {
+  flex: 1 1 280px;
+  max-width: 480px;
+}
+
+.searchIcon {
+  width: 18px;
+  height: 18px;
+  margin-right: $space-2;
+  color: $text-subtle;
+}
+
+.count {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.letters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-1;
+}
+
+.letterLink {
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-sm;
+  background: $surface;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-700;
+  text-decoration: none;
+  @include transition(background-color, color);
+
+  &:hover {
+    background: $ink-surface;
+    color: $text-on-dark;
+  }
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: $space-8;
+}
+
+.group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-3;
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+
+  @include up(md) {
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: $space-6;
+  }
+}
+
+.letter {
+  font-family: $font-display;
+  font-size: $text-3xl;
+  font-weight: 600;
+  line-height: 1;
+  color: $accent-600;
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid $border;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-1;
+  padding: $space-4 0;
+  border-bottom: 1px solid $border;
+
+  @include up(md) {
+    grid-template-columns: minmax(160px, 0.4fr) minmax(0, 1fr);
+    gap: $space-6;
+  }
+}
+
+.term {
+  overflow-wrap: anywhere;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.definition {
+  overflow-wrap: anywhere;
+  margin: 0;
+  color: $text;
+}
+
+.topics {
+  display: block;
+  margin-top: $space-1;
+  font-size: $text-xs;
+  color: $text-subtle;
+}

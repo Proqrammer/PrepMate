@@ -1,0 +1,94 @@
+--- Slide 1 ---
+Business Design Methodology
+Lecture 6: Design Thinking in Business
+Klaipėda University – Master's Programme
+
+--- Slide 2 ---
+What is Business Design?
+Business design applies the methods of designers to business problems
+Combines three perspectives: desirability, feasibility and viability
+Goal: create offerings that customers want and that the firm can deliver profitably
+Notes:
+Business design is the use of design thinking to create new products, services and business models. Desirability asks whether customers want the solution, feasibility asks whether the firm can build it, and viability asks whether it can make money.
+
+--- Slide 3 ---
+Design Thinking
+A human-centred approach to innovation
+Starts from the needs of real users, not from technology
+Iterative: ideas are tested early and improved many times
+Popularised by IDEO and the Stanford d.school
+Notes:
+Design thinking is a human-centred, iterative approach to solving complex problems. It is especially useful for so-called wicked problems, where the problem itself is unclear at the beginning.
+
+--- Slide 4 ---
+The Five Stages of Design Thinking
+Empathise
+Define
+Ideate
+Prototype
+Test
+Notes:
+The Stanford d.school model describes five stages: empathise, define, ideate, prototype and test. The stages are not strictly linear; teams often go back to an earlier stage when they learn something new.
+
+--- Slide 5 ---
+Stage 1: Empathise
+Observe users in their real environment
+Conduct interviews and shadowing
+Goal: understand needs, feelings and pain points
+Notes:
+Empathy is the foundation of design thinking. Designers set aside their own assumptions and try to understand the experience of the user. For example, a bank team might spend a day observing how elderly customers use online banking.
+
+--- Slide 6 ---
+Stage 2: Define
+Synthesise research into a clear problem statement
+Point-of-view statement: user + need + insight
+"How might we...?" questions open the problem for ideas
+Notes:
+A problem statement describes the user's need in a way that guides the rest of the project. A good point-of-view statement combines a specific user, a real need and a surprising insight from the research.
+
+--- Slide 7 ---
+Stage 3: Ideate
+Generate as many ideas as possible
+Brainstorming rules: defer judgement, build on the ideas of others, go for quantity
+Select the most promising ideas for prototyping
+Notes:
+Ideation is the stage in which the team generates a large number of possible solutions. Quantity matters more than quality at this point, because unusual ideas often lead to the best solutions.
+
+--- Slide 8 ---
+Stage 4: Prototype
+Build quick, cheap versions of the solution
+Paper sketches, storyboards, mock-ups, role plays
+Fail early and cheaply
+Notes:
+A prototype is a simple, low-cost model of a solution that makes an idea tangible so that users can react to it. Prototypes should be rough, because their purpose is learning rather than perfection.
+
+--- Slide 9 ---
+Stage 5: Test
+Put prototypes in front of real users
+Observe reactions and collect feedback
+Refine the solution or return to an earlier stage
+Notes:
+Testing shows whether the solution really meets the user's needs. Feedback from tests often leads the team to redefine the problem, which is why design thinking is described as iterative.
+
+--- Slide 10 ---
+Business Model Canvas
+Nine building blocks on one page
+Customer segments, value propositions, channels, customer relationships
+Revenue streams, key resources, key activities, key partnerships, cost structure
+Notes:
+The Business Model Canvas, developed by Alexander Osterwalder, is a visual tool that describes how a company creates, delivers and captures value. It is often used after design thinking to turn a desirable idea into a viable business model.
+
+--- Slide 11 ---
+Benefits and Limitations
+Benefits: customer focus, lower risk of failure, cross-functional teamwork
+Limitations: time-consuming, hard to scale, depends on the skills of facilitators
+Risk of "innovation theatre": workshops without real implementation
+Notes:
+Critics argue that design thinking is sometimes used as a fashionable workshop format without changing how decisions are made. Its success depends on management support and on the willingness to act on what users say.
+
+--- Slide 12 ---
+Key Takeaways
+Design thinking puts users at the centre of innovation
+Five stages: empathise, define, ideate, prototype, test
+Prototype early, test often, learn from failure
+Exam: be able to apply the five stages to a business case

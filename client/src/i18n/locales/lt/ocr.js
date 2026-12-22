@@ -1,0 +1,16 @@
+export default {
+  readToast: '„{name}“ nuskaitytas atpažįstant tekstą (OCR). Patikrinkite, ar nėra klaidų.',
+  failedToast: '„{name}“ nuskaityti nepavyko: {error}',
+  reading: 'Nuskaitomi skenuoti puslapiai (OCR)… {done} iš {total}',
+  preparing: 'Nuskenuotas PDF: ruošiamas teksto atpažinimas (OCR)…',
+  hint: 'Tai vyksta serveryje ir gali užtrukti kelias minutes. Galite dirbti toliau.',
+  pages: { one: 'Atpažinta: {count} puslapis', few: 'Atpažinta: {count} puslapiai', many: 'Atpažinta: {count} puslapio', other: 'Atpažinta: {count} puslapių' },
+  confidence: 'patikimumas {percent}',
+  skipped: { one: 'neperskaityta dar {count} puslapis (puslapių riba)', few: 'neperskaityta dar {count} puslapiai (puslapių riba)', many: 'neperskaityta dar {count} puslapio (puslapių riba)', other: 'neperskaityta dar {count} puslapių (puslapių riba)' },
+  badgeTitle: 'Šis tekstas atpažintas iš nuskenuotų vaizdų, todėl jame gali būti klaidų',
+  badge: 'OCR tekstas — patikrinkite, ar nėra klaidų',
+  listening: 'Įrašas verčiamas tekstu… {done} iš {total} min.',
+  preparingAudio: 'Garso įrašas: ruošiamasi klausyti…',
+  audioBadge: 'Tekstas iš įrašo — patikrinkite vardus ir terminus',
+  audioToast: '„{name}“ paversta tekstu. Patikrinkite vardus ir terminus.',
+};

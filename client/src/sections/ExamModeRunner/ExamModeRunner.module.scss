@@ -1,0 +1,259 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.runner {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.topRow {
+  position: sticky;
+  top: $header-height;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3 $space-6;
+  padding: $space-3 0;
+  background: $paper;
+}
+
+.position {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+  color: $ink-800;
+}
+
+.savedCount {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-4;
+  border-radius: $radius-pill;
+  background: $ink-surface;
+  color: $text-on-dark;
+  box-shadow: $shadow-sm;
+
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.clock {
+  min-width: 4ch;
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-warning {
+  background: $warning-100;
+  color: $warning-700;
+  box-shadow: inset 0 0 0 1px $warning-200;
+}
+
+.countdown-danger {
+  background: $danger-100;
+  color: $danger-700;
+  box-shadow: inset 0 0 0 2px $danger-500;
+}
+
+.dots ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  padding: 0;
+  list-style: none;
+}
+
+.dot {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid $border-strong;
+  border-radius: $radius-sm;
+  background: $surface;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+  @include transition(background-color, border-color, color, box-shadow);
+
+  &:hover:not(:disabled) {
+    border-color: $primary-300;
+    color: $ink-800;
+  }
+}
+
+.dotSaved {
+  border-color: transparent;
+  background: $primary-100;
+  color: $primary-700;
+}
+
+.dotCurrent {
+  border-color: $ink-800;
+  box-shadow: 0 0 0 2px $ink-800;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-6 $space-5;
+  @include surface($radius-xl);
+  box-shadow: $shadow-md;
+
+  @include up(md) {
+    padding: $space-10;
+  }
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  min-height: 24px;
+}
+
+.type {
+  @include eyebrow;
+}
+
+.saveState {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.save-saved {
+  color: $success-700;
+}
+
+.save-dirty {
+  color: $warning-700;
+}
+
+.save-error {
+  color: $danger-700;
+}
+
+.prompt {
+  font-family: $font-display;
+  font-size: clamp(1.25rem, 3vw, #{$text-2xl});
+  font-weight: 600;
+  line-height: $leading-snug;
+  color: $ink-800;
+  white-space: pre-line;
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 56px;
+  padding: $space-2 $space-4 $space-2 $space-2;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface;
+  cursor: pointer;
+  @include transition(border-color, background-color, box-shadow);
+
+  &:hover {
+    border-color: $primary-300;
+    background: $primary-50;
+  }
+
+  &:focus-within {
+    @include focus-ring(2px);
+  }
+
+  fieldset:disabled & {
+    cursor: not-allowed;
+    opacity: 0.75;
+  }
+}
+
+.optionSelected {
+  border-color: $primary-500;
+  background: $primary-50;
+  box-shadow: inset 0 0 0 1px $primary-500;
+
+  .letter {
+    background: $ink-surface;
+    color: $text-on-dark;
+  }
+}
+
+.radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+}
+
+.letter {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  font-weight: $weight-bold;
+  color: $ink-700;
+  @include transition(background-color, color);
+}
+
+.optionText {
+  flex: 1;
+  min-width: 0;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.footerRight {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $space-2;
+  margin-left: auto;
+}

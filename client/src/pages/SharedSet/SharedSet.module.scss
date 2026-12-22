@@ -1,0 +1,69 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+  max-width: $container-narrow;
+  margin-inline: auto;
+}
+
+.back {
+  align-self: flex-start;
+  margin-bottom: -$space-3;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.title {
+  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
+  overflow-wrap: anywhere;
+}
+
+.subtitle {
+  color: $text-muted;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  font-size: $text-sm;
+
+  summary {
+    width: fit-content;
+    color: $primary-700;
+    font-weight: $weight-semibold;
+    cursor: pointer;
+    border-radius: $radius-sm;
+    @include focus-visible;
+  }
+
+  &[open] summary {
+    margin-bottom: $space-2;
+  }
+}
+
+.attempts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2 $space-4;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+  }
+}

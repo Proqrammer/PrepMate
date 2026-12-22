@@ -1,0 +1,36 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $space-4;
+  padding: $space-16 $space-4;
+  text-align: center;
+}
+
+.code {
+  font-family: $font-display;
+  font-size: clamp(4rem, 16vw, 8rem);
+  font-weight: 600;
+  line-height: 1;
+  color: $primary-300;
+}
+
+.icon {
+  width: 36px;
+  height: 36px;
+  margin-top: -$space-10;
+  color: $accent-600;
+}
+
+.title {
+  @include display-heading($text-2xl);
+}
+
+.text {
+  color: $text-muted;
+}

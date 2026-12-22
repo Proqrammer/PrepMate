@@ -1,0 +1,106 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.label {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: $surface;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  @include transition(border-color, box-shadow);
+
+  &:has(select:disabled) {
+    opacity: 0.6;
+  }
+
+  &:hover {
+    border-color: $primary-300;
+  }
+
+  &:focus-within {
+    border-color: $primary-500;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #{$primary-500} 18%, transparent);
+  }
+
+  &.invalid {
+    border-color: $danger-500;
+  }
+}
+
+.select {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: $space-2 $space-10 $space-2 $space-3;
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  font-size: $text-base;
+  color: $text;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  // The component draws its own arrow.
+  @supports (appearance: base-select) {
+    appearance: base-select;
+    display: block;
+    // A long name fades out before the arrow (the text sits in a box of its own, so no ellipsis here).
+    mask-image: linear-gradient(to right, #000 calc(100% - #{$space-10}), transparent calc(100% - #{$space-8}));
+    align-content: center;
+
+    &::picker-icon {
+      display: none;
+    }
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.sm .select {
+  min-height: 38px;
+  font-size: $text-sm;
+}
+
+.chevron {
+  position: absolute;
+  right: $space-3;
+  width: 18px;
+  height: 18px;
+  color: $text-muted;
+  pointer-events: none;
+  @include transition(rotate);
+
+  select:open + & {
+    rotate: 180deg;
+  }
+}
+
+.hint {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.error {
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  color: $danger-700;
+}

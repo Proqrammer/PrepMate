@@ -1,0 +1,17 @@
+export default {
+  questions: 'Klausimai',
+  loggedOut: 'Atsijungėte.',
+  home: '„PrepMate“ pradžia',
+  homePage: 'Pradžia',
+  main: 'Pagrindinis meniu',
+  search: 'Paieška',
+  subjects: 'Dalykai',
+  groups: 'Grupės',
+  adminPanel: 'Administravimo skydas',
+  admin: 'Admin.',
+  accountSettings: 'Paskyros nustatymai',
+  logOut: 'Atsijungti',
+  openDashboard: 'Atverti pagrindinį',
+  logIn: 'Prisijungti',
+  getStarted: 'Pradėti',
+};

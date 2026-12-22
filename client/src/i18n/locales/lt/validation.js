@@ -1,0 +1,16 @@
+export default {
+  thisField: 'Šis laukas',
+  nameRequired: 'Įveskite savo vardą.',
+  nameShort: 'Vardą turi sudaryti bent 2 simboliai.',
+  nameLong: 'Vardas gali būti ne ilgesnis kaip 80 simbolių.',
+  emailRequired: 'Įveskite savo el. pašto adresą.',
+  emailInvalid: 'Įveskite teisingą el. pašto adresą.',
+  passwordRequired: 'Įveskite slaptažodį.',
+  passwordShort: 'Slaptažodį turi sudaryti bent 8 simboliai.',
+  passwordWeak: 'Slaptažodyje turi būti bent viena raidė ir vienas skaitmuo.',
+  fieldRequired: 'Būtina užpildyti: {field}.',
+  subjectNameRequired: 'Įveskite dalyko pavadinimą.',
+  subjectNameShort: 'Dalyko pavadinimą turi sudaryti bent 2 simboliai.',
+  subjectNameLong: 'Dalyko pavadinimas gali būti ne ilgesnis kaip 120 simbolių.',
+  descriptionLong: 'Aprašymas gali būti ne ilgesnis kaip 1000 simbolių.',
+};

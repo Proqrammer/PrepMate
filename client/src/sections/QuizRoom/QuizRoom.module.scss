@@ -1,0 +1,555 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Live quiz room (W3 #13). Every colour is a theme token (light + dark).
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-bottom: -$space-3;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.title {
+  @include display-heading(clamp(1.5rem, 4vw, #{$text-2xl}));
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
+.inlineIcon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
+.panel {
+  @include surface($radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  padding: $space-5;
+
+  @include up(md) {
+    padding: $space-8;
+  }
+}
+
+.panelTitle {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-3;
+}
+
+// Lobby
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: $space-1 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+  color: $text;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  animation: pop $duration-slow $ease-out;
+
+  svg {
+    width: 14px;
+    height: 14px;
+    color: $accent-600;
+  }
+}
+
+.chipYou {
+  border-color: $primary-300;
+  background: $primary-50;
+  color: $primary-700;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+
+// Question
+.qHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.qCount {
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.timeUp {
+  color: $text-muted;
+  font-weight: $weight-semibold;
+}
+
+.countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  color: $ink-800;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $text-muted;
+  }
+}
+
+.countdownValue {
+  min-width: 2ch;
+  font-family: $font-display;
+  font-size: $text-2xl;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.countdownBar {
+  position: relative;
+  width: 120px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+
+  span {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: $primary-500;
+    transform-origin: left;
+    transition: transform 250ms linear;
+  }
+}
+
+.countdownLow {
+  color: $danger-700;
+
+  .countdownBar span {
+    background: $danger-500;
+  }
+}
+
+.topic {
+  color: $text-subtle;
+  font-size: $text-sm;
+}
+
+.prompt {
+  color: $ink-800;
+  font-size: clamp(1.125rem, 2.6vw, 1.5rem);
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  overflow-wrap: anywhere;
+}
+
+.optionGrid {
+  display: grid;
+  gap: $space-3;
+
+  @include up(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.answer {
+  --answer-bg: #{$primary-50};
+  --answer-fg: #{$primary-700};
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 64px;
+  padding: $space-3 $space-4 $space-3 $space-3;
+  border: 2px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+  color: $text;
+  font: inherit;
+  font-weight: $weight-medium;
+  text-align: left;
+  cursor: pointer;
+  @include transition(border-color, background-color, transform, opacity);
+  @include focus-visible;
+
+  &:hover:not(:disabled) {
+    border-color: var(--answer-fg);
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.answer0 {
+  --answer-bg: #{$primary-100};
+  --answer-fg: #{$primary-700};
+}
+
+.answer1 {
+  --answer-bg: #{$accent-100};
+  --answer-fg: #{$accent-700};
+}
+
+.answer2 {
+  --answer-bg: #{$teal-100};
+  --answer-fg: #{$teal-700};
+}
+
+.answer3 {
+  --answer-bg: #{$warning-100};
+  --answer-fg: #{$warning-700};
+}
+
+.answerLetter {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-md;
+  background: var(--answer-bg);
+  color: var(--answer-fg);
+  font-weight: $weight-bold;
+  font-size: $text-md;
+}
+
+.answerText {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.answerIcon {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.answerChosen {
+  border-color: var(--answer-fg);
+  background: var(--answer-bg);
+}
+
+.answerCorrect {
+  border-color: $success-500;
+  background: $success-100;
+  color: $success-700;
+  opacity: 1;
+}
+
+.answerWrong {
+  border-color: $danger-500;
+  background: $danger-100;
+  color: $danger-700;
+}
+
+.answerDim {
+  opacity: 0.55;
+}
+
+.status {
+  color: $ink-800;
+  font-weight: $weight-semibold;
+}
+
+// Answer distribution (one series, the correct option in the success colour + check label)
+.distribution {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.distRow {
+  display: grid;
+  grid-template-columns: 32px 1fr 3ch;
+  align-items: center;
+  gap: $space-3;
+}
+
+.distLetter {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+}
+
+.distLetterCorrect {
+  background: $success-100;
+  color: $success-700;
+}
+
+.distTrack {
+  height: 14px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: $surface-sunken;
+}
+
+.distBar {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 4px;
+  background: $border-strong;
+  transition: width $duration-slow $ease-out;
+}
+
+.distBarCorrect {
+  background: $success-500;
+}
+
+.distCount {
+  color: $text;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+// Scoreboard
+.scoreboard {
+  @include surface($radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-5;
+
+  @include up(md) {
+    padding: $space-6 $space-8;
+  }
+}
+
+.boardTitle {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.scoreList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scoreRow {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-2 $space-2;
+  border-bottom: 1px solid $border;
+  border-radius: $radius-sm;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.scoreYou {
+  background: $primary-50;
+}
+
+.scoreRank {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: $surface-sunken;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+}
+
+.rank1 {
+  background: $accent-500;
+  color: $on-accent;
+}
+
+.rank2,
+.rank3 {
+  background: $accent-100;
+  color: $accent-700;
+}
+
+.scoreName {
+  flex: 1;
+  min-width: 0;
+  color: $text;
+  font-weight: $weight-medium;
+  @include truncate;
+}
+
+.lastPoints {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.gain {
+  color: $success-700;
+}
+
+.miss {
+  color: $text-subtle;
+}
+
+.scoreValue {
+  min-width: 5ch;
+  color: $ink-800;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.scoreGap {
+  padding: $space-1 $space-3;
+  color: $text-subtle;
+}
+
+// Final
+.youResult {
+  color: $text;
+  font-size: $text-md;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.podiumStep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: $space-1;
+  padding: $space-3 $space-2;
+  border-radius: $radius-lg $radius-lg $radius-sm $radius-sm;
+  background: $surface-sunken;
+  text-align: center;
+  min-width: 0;
+}
+
+.podium1 {
+  order: 2;
+  min-height: 150px;
+  background: $accent-100;
+}
+
+.podium2 {
+  order: 1;
+  min-height: 120px;
+}
+
+.podium3 {
+  order: 3;
+  min-height: 100px;
+}
+
+.podiumRank {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.podiumName {
+  max-width: 100%;
+  color: $text;
+  font-weight: $weight-semibold;
+  @include truncate;
+}
+
+.podiumScore {
+  color: $text-muted;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip,
+  .distBar,
+  .countdownBar span,
+  .answer {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,17 @@
+export default {
+  topics: { one: '{count} tema', few: '{count} temos', many: '{count} temos', other: '{count} temų' },
+  questions: { one: '{count} klausimas', few: '{count} klausimai', many: '{count} klausimo', other: '{count} klausimų' },
+  practiceQuestions: { one: '{count} praktikos klausimas', few: '{count} praktikos klausimai', many: '{count} praktikos klausimo', other: '{count} praktikos klausimų' },
+  examQuestions: { one: '{count} egzamino klausimas', few: '{count} egzamino klausimai', many: '{count} egzamino klausimo', other: '{count} egzamino klausimų' },
+  flashcards: { one: '{count} kortelė', few: '{count} kortelės', many: '{count} kortelės', other: '{count} kortelių' },
+  subjects: { one: '{count} dalykas', few: '{count} dalykai', many: '{count} dalyko', other: '{count} dalykų' },
+  days: { one: '{count} diena', few: '{count} dienos', many: '{count} dienos', other: '{count} dienų' },
+  terms: { one: '{count} sąvoka', few: '{count} sąvokos', many: '{count} sąvokos', other: '{count} sąvokų' },
+  keyTerms: { one: '{count} pagrindinė sąvoka', few: '{count} pagrindinės sąvokos', many: '{count} pagrindinės sąvokos', other: '{count} pagrindinių sąvokų' },
+  cards: { one: '{count} kortelė', few: '{count} kortelės', many: '{count} kortelės', other: '{count} kortelių' },
+  pages: { one: '{count} puslapis', few: '{count} puslapiai', many: '{count} puslapio', other: '{count} puslapių' },
+  dayStreak: { one: '{count} diena iš eilės', few: '{count} dienos iš eilės', many: '{count} dienos iš eilės', other: '{count} dienų iš eilės' },
+  kb: '{count} KB',
+  mb: '{count} MB',
+  gb: '{count} GB',
+};

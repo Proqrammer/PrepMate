@@ -1,0 +1,17 @@
+export default {
+  you: '(jūs)',
+  optedIn: 'Dabar esate rodomi grupės lyderių lentelėje.',
+  optedOut: 'Lyderių lentelėje daugiau nerodomi.',
+  title: 'Lyderių lentelė · pastarosios 7 dienos',
+  optIn: 'Rodyti mane šios grupės lyderių lentelėje. Nariai matys, į kiek praktikos klausimų šią savaitę atsakėte, vidutinį balą ir kiek kortelių pakartojote — bet niekada ne tai, ko mokėtės.',
+  loading: 'Įkeliama lyderių lentelė…',
+  failed: 'Lyderių lentelės įkelti nepavyko',
+  empty: 'Prie lyderių lentelės dar niekas neprisijungė. Pagal numatymą ji išjungta — pažymėkite langelį viršuje ir būkite pirmi.',
+  caption: 'Sutikusių dalyvauti narių savaitės pratybos',
+  rank: 'Vieta',
+  member: 'Narys',
+  practised: 'Spręsta klausimų',
+  average: 'Vidutinis balas',
+  cards: 'Pakartota kortelių',
+  summary: 'Dalyvauja narių: {count} iš {total}. Skaičiuojami pasitikrinimai, bandomieji egzaminai ir bendrinamų rinkinių pratybos.',
+};

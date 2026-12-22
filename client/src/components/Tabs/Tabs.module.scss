@@ -1,0 +1,209 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Below lg the bar bleeds to the page edges (container padding) so tabs can scroll edge to
+// edge, while the list's own padding lines the first tab up with the page content.
+.bar {
+  position: relative;
+  margin-inline: -$space-4;
+  border-bottom: 1px solid $border;
+
+  @include up(md) {
+    margin-inline: -$space-6;
+  }
+
+  @include up(lg) {
+    margin-inline: 0;
+  }
+}
+
+.scroller {
+  position: relative;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  scroll-padding-inline: $space-10;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.list {
+  display: flex;
+  justify-content: center;
+  gap: $space-1;
+  width: max-content;
+  min-width: 100%;
+  padding-inline: $space-4;
+
+  @include up(md) {
+    padding-inline: $space-6;
+  }
+
+  @include up(lg) {
+    padding-inline: 0;
+  }
+}
+
+.fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  width: $space-10;
+  pointer-events: none;
+  opacity: 0;
+  @include transition(opacity);
+}
+
+.fadeStart {
+  left: 0;
+  background: linear-gradient(to right, $paper 15%, transparent);
+}
+
+.fadeEnd {
+  right: 0;
+  background: linear-gradient(to left, $paper 15%, transparent);
+}
+
+.fadeVisible {
+  opacity: 1;
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 48px;
+  padding: $space-2 $space-4;
+  border: 0;
+  background: transparent;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  border-radius: $radius-sm $radius-sm 0 0;
+  @include transition(color, background-color);
+
+  &::after {
+    content: '';
+    position: absolute;
+    left: $space-3;
+    right: $space-3;
+    bottom: 0;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: transparent;
+    @include transition(background-color);
+  }
+
+  &:hover {
+    color: $ink-800;
+    background: $overlay-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+}
+
+.selected {
+  color: $ink-800;
+
+  &::after {
+    background: $accent-500;
+  }
+}
+
+.icon {
+  width: 17px;
+  height: 17px;
+}
+
+.count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: $radius-pill;
+  background: $primary-50;
+  color: $primary-700;
+  font-size: $text-xs;
+  font-variant-numeric: tabular-nums;
+}
+
+.pills {
+  border-bottom: 0;
+
+  .list {
+    gap: $space-2;
+    // Room on both sides, so that the first and the last button can also reach the middle.
+    padding-inline: calc(50% - 3rem);
+  }
+
+  @include up(md) {
+    margin-inline: 0;
+
+    .scroller {
+      overflow: visible;
+    }
+
+    .list {
+      flex-wrap: wrap;
+      width: auto;
+      padding-inline: 0;
+    }
+  }
+
+  .tab {
+    min-height: 44px;
+    border: 1px solid $border-strong;
+    border-radius: $radius-pill;
+    background: $surface;
+
+    &::after {
+      content: none;
+    }
+
+    &:hover {
+      border-color: $primary-300;
+    }
+  }
+
+  .selected,
+  .selected:hover {
+    border-color: $primary-500;
+    background: $primary-100;
+    color: $primary-700;
+  }
+
+  .selected .count {
+    background: $surface;
+  }
+}
+
+.panel {
+  // Keeps the footer in place while the next section loads.
+  min-height: 60vh;
+  padding-top: $space-6;
+
+  // Every section opens softly, also when its loaded content replaces the spinner.
+  @media screen {
+    > * {
+      animation: open 450ms $ease-out backwards;
+    }
+  }
+
+  &:focus-visible {
+    outline-offset: 6px;
+    border-radius: $radius-sm;
+  }
+}
+
+@keyframes open {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+}

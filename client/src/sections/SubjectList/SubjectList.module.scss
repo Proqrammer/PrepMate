@@ -1,0 +1,136 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Flex instead of grid: the cards of a row that is not full stay in the middle.
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-5;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  flex: 0 1 100%;
+  min-width: 0;
+  padding: $space-6 $space-5 $space-4;
+  text-align: center;
+  @include surface;
+  @include transition(box-shadow, border-color, transform);
+
+  @include up(md) {
+    flex-basis: calc((100% - #{$space-5}) / 2);
+  }
+
+  @include up(lg) {
+    flex-basis: calc((100% - 2 * #{$space-5}) / 3);
+  }
+
+  &:hover {
+    border-color: $primary-300;
+    box-shadow: $shadow-md;
+    transform: translateY(-2px);
+  }
+
+  &:focus-within {
+    border-color: $primary-300;
+    box-shadow: $shadow-md;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+.cardTitle {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+  line-height: $leading-snug;
+  overflow-wrap: anywhere;
+}
+
+.cardLink {
+  color: $ink-800;
+  text-decoration: none;
+
+  // The whole card is clickable through the title link.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: $radius-lg;
+  }
+
+  &:hover {
+    color: $primary-700;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      @include focus-ring(2px);
+    }
+  }
+}
+
+.exam {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.facts {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.readiness {
+  position: relative;
+  width: 100%;
+  margin-top: auto;
+  padding-top: $space-2;
+  text-align: left;
+}
+
+// On the label line of the progress bar.
+.percent {
+  position: absolute;
+  top: $space-2;
+  right: 0;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+  color: $ink-800;
+}
+
+.next {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  width: 100%;
+  margin-top: $space-1;
+  padding-top: $space-3;
+  border-top: 1px solid $border;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $primary-600;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+}

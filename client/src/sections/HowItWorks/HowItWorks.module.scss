@@ -1,0 +1,255 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.section {
+  padding-block: $space-16;
+
+  @include up(lg) {
+    padding-block: $space-20;
+  }
+}
+
+.inner {
+  @include container;
+}
+
+.head {
+  max-width: 720px;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.eyebrow {
+  @include eyebrow;
+  margin-bottom: $space-3;
+}
+
+.title {
+  @include display-heading(clamp(1.75rem, 4vw, #{$text-3xl}));
+}
+
+.lead {
+  margin-top: $space-4;
+  line-height: $leading-relaxed;
+  color: $text-muted;
+}
+
+// A numbered path: number | explanation | small picture of the screen.
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-10;
+  margin-top: $space-10;
+  padding: 0;
+  list-style: none;
+
+  @include up(md) {
+    gap: 0;
+    margin-top: $space-12;
+  }
+}
+
+.step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-4;
+
+  @include up(md) {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: $space-8;
+    padding-block: $space-6;
+
+    // The line that joins the numbers.
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 23px;
+      width: 2px;
+      background: $border-strong;
+    }
+
+    &:first-child::before {
+      top: 50%;
+    }
+
+    &:last-child::before {
+      bottom: 50%;
+    }
+  }
+
+  @include up(lg) {
+    gap: $space-12;
+  }
+}
+
+.number {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: $ink-surface;
+  color: $accent-300;
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+  box-shadow: 0 0 0 6px $paper;
+}
+
+.body {
+  @include down(md) {
+    text-align: center;
+  }
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-lg;
+  font-weight: $weight-semibold;
+
+  svg {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: $accent-600;
+  }
+
+  // The number above is enough here; an icon beside a two-line title looks misplaced.
+  @include down(md) {
+    justify-content: center;
+
+    svg {
+      display: none;
+    }
+  }
+}
+
+.stepText {
+  margin-top: $space-2;
+  line-height: $leading-relaxed;
+  color: $text-muted;
+}
+
+.preview {
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+  padding: $space-5;
+  font-size: $text-sm;
+  @include surface;
+  box-shadow: $shadow-md;
+
+  @include up(md) {
+    justify-self: end;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: $text-subtle;
+  }
+
+  .ok {
+    color: $success-500;
+  }
+}
+
+.fieldLabel {
+  margin-bottom: $space-1;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-3;
+  border: 1px solid $border-strong;
+  border-radius: $radius-sm;
+  color: $ink-800;
+
+  & + .fieldLabel {
+    margin-top: $space-3;
+  }
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+    padding: $space-2 $space-3;
+    border-radius: $radius-sm;
+    background: $surface-sunken;
+    color: $ink-800;
+  }
+}
+
+.rowText {
+  flex: 1;
+  @include truncate;
+}
+
+.chips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-2;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-2 $space-3;
+    border: 1px solid $primary-200;
+    border-radius: $radius-sm;
+    background: $primary-50;
+    font-weight: $weight-semibold;
+    line-height: $leading-snug;
+    color: $ink-800;
+  }
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+  margin-top: $space-3;
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  background: $ink-surface;
+  color: $text-on-dark;
+
+  strong {
+    font-family: $font-display;
+    font-size: $text-xl;
+    line-height: 1;
+    color: $accent-300;
+  }
+
+  small {
+    font-size: $text-sm;
+    color: $text-on-dark-muted;
+  }
+}

@@ -1,0 +1,206 @@
+export default {
+  page: {
+    translation: 'Bu metin bir çeviridir. İngilizce sürümden farklılık olursa İngilizce sürüm geçerlidir. Sayfanın altından dili değiştirerek İngilizce sürümü okuyabilirsiniz.',
+    updated: 'Son güncelleme: {date}',
+    print: 'Yazdır veya PDF olarak kaydet',
+    contents: 'İçindekiler',
+    questions: 'Bu sayfayla ilgili sorunuz mu var? {name} ile iletişim: <mail>{email}</mail>.',
+  },
+  privacy: {
+    engineExternal: 'Şu anda bu kurulum, not yazmak ve açık uçlu cevapları puanlamak için <strong>{company}</strong> hizmetini kullanıyor. Aşağıda açıklanan metin bu şirkete gönderilir.',
+    engineExternalIn: 'Şu anda bu kurulum, not yazmak ve açık uçlu cevapları puanlamak için <strong>{company}</strong> hizmetini kullanıyor. Aşağıda açıklanan metin bu şirkete gönderilir (sunucuların yeri: {location}).',
+    engineLocal: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
+    engineOllama: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu ve işletmecinin kendi makinesindeki yerel bir Ollama modelini kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
+    cookies: {
+      local: 'Yerel depolama: temanız ve arayüz diliniz, giriş yaptığınıza dair bir not, ayarlarınızın bir kopyası, odak zamanlayıcısı ve hatırlatıcı durumu, çevrimdışıyken gönderilmeyi bekleyen odak oturumları.',
+      title: 'Çerezler ve tarayıcınızdaki depolama',
+      intro: 'PrepMate bir çerez ve tarayıcınızın yerel depolamasını kullanır. İkisi de uygulamanın çalışması için gereklidir.',
+      refresh: '<code>refreshToken</code>: oturumunuzu 7 güne kadar açık tutar. Yalnızca giriş uç noktalarımıza gönderilir ve betikler tarafından okunamaz.',
+      offline: 'Çevrimdışı önbellek: internetsiz okuyabilmeniz için açtığınız sayfalar ve çalışma verileri. Hesap bazında tutulur ve çıkış yaptığınızda silinir.',
+      noBanner: 'Analiz, reklam veya izleme çerezi kullanmıyoruz. İstediğiniz bir hizmet için kesinlikle gerekli olan depolama AB kurallarına göre onay gerektirmez; bu yüzden PrepMate’te çerez bildirimi yoktur.',
+    },
+    who: {
+      title: 'PrepMate’i kim işletiyor',
+      controller: 'PrepMate, {name} (“biz”) tarafından işletilen bir çalışma uygulamasıdır. Verilerinizin nasıl kullanılacağına biz karar veririz; bu nedenle AB Genel Veri Koruma Tüzüğü (GDPR) uyarınca veri sorumlusu biziz. Bize ulaşın: {mail}.',
+      independent: 'PrepMate bağımsız bir projedir. Hiçbir üniversite tarafından işletilmez ve hiçbir üniversiteyle bağlantılı değildir.',
+    },
+    short: {
+      title: 'Kısaca',
+      collect: 'Uygulamanın çalışması için gerekenleri topluyoruz: hesabınız, yüklediğiniz materyallerin metni ve çalışırken yaptıklarınız.',
+      files: 'Yüklenen dosyalar, metni ve slayt resimleri alınır alınmaz silinir. Yalnızca bunlar saklanır ve onları yalnızca siz görürsünüz.',
+      noSelling: 'Verilerinizi satmıyor, reklam göstermiyor, analiz veya izleme araçları kullanmıyoruz.',
+      noAi: 'Varsayılan olarak hiçbir yapay zekâ şirketi materyallerinizi görmez. PrepMate onları sunucumuzda kendi motoruyla analiz eder.',
+      delete: 'Hesabınızı silmek verilerinizi hemen siler.',
+    },
+    collect: {
+      title: 'Neyi, neden topluyoruz',
+      account: {
+        title: 'Hesabınız',
+        text: 'Adınız, e-posta adresiniz ve parolanız. Parola yalnızca bcrypt özeti olarak saklanır; bu yüzden biz de dâhil kimse okuyamaz. Tercih ettiğiniz dili, e-posta adresinizi onaylayıp onaylamadığınızı, bu koşulları ne zaman kabul ettiğinizi ve rolünüzü (normal kullanıcı veya yönetici) de saklıyoruz. Bunlar size bir hesap sunmak için gereklidir (GDPR md. 6(1)(b), sözleşmenin ifası).',
+      },
+      signIn: {
+        title: 'Girişler ve güvenlik',
+        text: 'Giriş yaptığınızda oturumunuzun açık kalması ve oturumların sonlandırılabilmesi için özetlenmiş bir oturum belirtecini, son kullanma tarihini ve tarayıcınızın user-agent dizesini (örneğin “Windows’ta Chrome”) saklarız. En son ne zaman etkin olduğunuzu (en fazla saatte bir) ve PrepMate’i hangi günlerde kullandığınızı kaydederiz. Bu, hesapları korur ve yöneticiye uygulamayı kaç kişinin kullandığını gösterir (md. 6(1)(f), güvenli bir hizmet yürütmedeki meşru menfaatimiz).',
+      },
+      materials: {
+        title: 'Materyalleriniz',
+        text: 'PDF, Word, PowerPoint veya metin dosyası yüklediğinizde içindeki metni okur, sonra dosyayı sileriz. Taranmış PDF’ler sunucumuzda metin tanıma (OCR) ile okunur ve sayfa görüntüleri de silinir. Çıkarılan metni, dosya adını, türünü, boyutunu ve sayfa sayısını saklarız. Yapıştırdığınız veya yüklediğiniz sınav sorusu listeleri de aynı şekilde saklanır.',
+      },
+      generated: {
+        title: 'PrepMate’in sizin için hazırladıkları',
+        text: 'Çalışma notları, temel terimler, örnek cevaplı alıştırma soruları, sınav soruları için cevap taslakları, çalışma planları, bilgi kartları ve deneme sınavları. Bunlar materyallerinizden oluşturulur ve hesabınıza aittir.',
+      },
+      activity: {
+        title: 'Çalışma etkinliğiniz',
+        text: 'Deneme sınavları ve alıştırmalardaki cevaplarınız ve puanlarınız, bilgi kartı tekrarları, çalışma planındaki işaretler, odak zamanlayıcısı oturumları, sınav sorularına kendi cevaplarınız, düzenlemeleriniz, kişisel notlarınız ve vurgularınız. PrepMate bunları ilerlemenizi ve zayıf konularınızı göstermek için kullanır.',
+      },
+      settings: {
+        title: 'Ayarlar',
+        text: 'Tema, günlük hedef, hatırlatma saati, odak zamanlayıcısı süreleri, sesli okuma hızı ve sesleri.',
+      },
+      groups: {
+        title: 'Çalışma grupları',
+        text: 'Grupları kullanırsanız oluşturduğunuz veya katıldığınız grupları, paylaştığınız soru setlerini, alıştırmalarınızı, yarışma cevaplarınızı ve puanlarınızı saklarız. Diğer üyeler adınızı ve paylaştıklarınızı görür. E-posta adresinizi, materyallerinizi, notlarınızı ve kendi cevaplarınızı asla görmezler.',
+      },
+      calendar: {
+        title: 'Takvim bağlantıları',
+        text: 'Çalışma planınız için özel bir takvim bağlantısı oluşturursanız yalnızca karıştırılmış (özetlenmiş) hâlini, ayrıca en son ne zaman ve ne sıklıkla kullanıldığını saklarız.',
+      },
+      emails: {
+        title: 'E-postalar',
+        text: 'Size yalnızca hesabınızla ilgili e-posta göndeririz: adresinizi onaylamak, parolanızı sıfırlamak ve parolanız veya e-posta adresiniz değiştiğinde sizi uyarmak için. Bülten yoktur. Bu kurulumda e-posta sunucusu ayarlanmamışsa bu e-postalar gönderilmez; yalnızca yöneticinin görebildiği bir giden kutusunda 7 gün tutulur, sonra silinir.',
+      },
+      admin: {
+        title: 'Yöneticinin görebildiği kayıtlar',
+        text: 'Yönetici; hesap listesini (ad, e-posta, kayıt tarihi, son etkinlik, ders sayısı), kullanım sayılarını, başarısız yükleme ve oluşturmaların hata mesajlarını ve bir hesabı devre dışı bırakmak gibi yönetici işlemlerinin günlüğünü görür. Yönetici paneli materyallerinizi, notlarınızı veya cevaplarınızı asla göstermez.',
+      },
+      logs: {
+        title: 'Sunucu günlükleri ve sınırlar',
+        text: 'Sunucu, sorunları bulup gidermek için teknik günlükler (hatalar ve uyarılar, bazen bir hesap kimliğiyle) yazar. Günlük sınırları uygulamak için günde kaç oluşturma ve puanlanmış cevap kullandığınızı da sayarız.',
+      },
+    },
+    notDo: {
+      title: 'Yapmadıklarımız',
+      selling: 'Verilerinizi satmayız, kiralamayız ve pazarlama için paylaşmayız.',
+      tracking: 'Reklam, analiz, izleme pikseli ve sosyal medya eklentisi yoktur. Yazı tipleri ve betikler kendi sunucumuzdan gelir.',
+      automated: 'Hakkınızda hukuki veya benzer şekilde önemli sonuçlar doğuran kararları otomatik yollarla almayız. Deneme sınavı puanları yalnızca alıştırma amaçlı tahminlerdir.',
+      training: 'Materyallerinizi yapay zekâ modellerini eğitmek için kullanmayız.',
+    },
+    ai: {
+      title: 'Materyalleriniz nasıl işlenir (ve yapay zekâ)',
+      own: 'PrepMate varsayılan olarak notları, soruları ve puanları sunucumuzda çalışan kendi metin analizi motoruyla hazırlar. Bunun için dış bir hizmete hiçbir şey gönderilmez.',
+      paid: 'İşletmeci bunun yerine ücretli bir yapay zekâ hizmetini açabilir: Anthropic (Claude), OpenAI veya Google (Gemini). Bu durumda sonucu üretmek için materyallerinizin metni (parçalar hâlinde), ondan çıkarılan taslaklar ve notlar ve açık uçlu bir cevap puanlanırken soru, örnek cevap ve sizin cevabınız o şirkete gönderilir. Adınız ve e-posta adresiniz gönderilmez. Şirket, verileri kendi API koşullarına göre işler ve sunucuları AB dışında olabilir. İşletmeci ayrıca yerel bir yapay zekâ modeli (Ollama) bağlayabilir. O model işletmecinin kendi bilgisayarında veya sunucusunda çalışır; bu yüzden metin oradan çıkmaz.',
+    },
+    readAloud: {
+      title: 'Sesli okuma',
+      text: 'Sesli okuma düğmesi, tarayıcınızda ve cihazınızda bulunan konuşma seslerini kullanır. PrepMate metni hiçbir yere göndermez. Ancak bazı tarayıcılar çevrimiçi sesler sunar (örneğin Chrome’daki “Google” sesleri veya Edge’deki “Online (Natural)” sesleri). Bunlarla tarayıcınız, okunan metni üreticisinin konuşma hizmetine gönderir. Ses listesinde “bu cihazda” yazan sesler cihazınızda kalır.',
+    },
+    storage: {
+      title: 'Verileriniz nerede saklanıyor ve bize kim yardım ediyor',
+      where: 'Verileriniz bir veritabanında saklanır (yeri: {location}). Şu şirketler PrepMate’i işletmemize yardım eder ve verileri yalnızca talimatlarımıza göre işler:',
+      database: 'veritabanı sağlayıcısı (MongoDB Atlas);',
+      hosting: 'PrepMate sunucusunu çalıştıran barındırma sağlayıcısı;',
+      email: 'hesap e-postalarını ileten e-posta sağlayıcısı (e-posta adresiniz ve e-postanın kendisi);',
+      ai: 'yalnızca yukarıda açıklandığı gibi açılmışsa bir yapay zekâ sağlayıcısı.',
+      transfers: 'Bunlardan biri verileri AB dışında işlerse aktarım, Avrupa Komisyonunun Standart Sözleşme Hükümleri veya AB-ABD Veri Gizliliği Çerçevesi gibi GDPR’nin izin verdiği güvencelere dayanır. Hangi sağlayıcıları kullandığımızı bize sorabilirsiniz.',
+    },
+    retention: {
+      title: 'Verilerinizi ne kadar saklıyoruz',
+      account: 'Hesap verileriniz, hesabınızı silene kadar kalır.',
+      subject: 'Bir dersi silmek; materyallerini, notlarını, sorularını, planlarını, bilgi kartlarını, sınavlarını ve diğer çalışma verilerini hemen siler.',
+      everything: 'Hesabınızı silmek, giden kutusundaki e-postalar dâhil yukarıda sayılanların hepsini hemen siler. Sahibi olduğunuz gruplar en eski üyeye geçer (kimse kalmadıysa silinir), paylaştığınız soru setleri kaldırılır. Yönetici işlem günlüğünde e-posta adresiniz “(deleted user)” ile değiştirilir.',
+      links: 'Yüklenen dosyalar: metni ve slayt resimleri alınır alınmaz silinir. Parola sıfırlama bağlantıları 30 dakika, e-posta onay bağlantıları 24 saat, oturumlar 7 gün sonra sona erer.',
+      backups: 'Sağlayıcımızın aldığı veritabanı yedeklerinde silinen veriler, yedeklerin süresi dolana kadar kısa bir süre kalabilir.',
+    },
+    rights: {
+      title: 'Haklarınız',
+      intro: 'GDPR kapsamında şunları yapabilirsiniz:',
+      access: 'verilerinizin bir kopyasını ve onları nasıl kullandığımıza dair bilgi alabilirsiniz (erişim);',
+      correct: 'yanlış verilerin düzeltilmesini isteyebilirsiniz;',
+      delete: 'verilerinizin silinmesini isteyebilirsiniz;',
+      object: 'işlemenin kısıtlanmasını isteyebilir veya meşru menfaatimize dayanan işlemeye itiraz edebilirsiniz;',
+      portability: 'bize verdiğiniz verileri makine tarafından okunabilir biçimde alabilirsiniz (taşınabilirlik);',
+      complain: 'bir veri koruma kurumuna şikâyette bulunabilirsiniz.',
+      how: 'Bunların çoğunu kendiniz yapabilirsiniz. Adınızı ve e-posta adresinizi <link>Hesap</link> sayfasında değiştirin, derslerinizi veya tüm hesabınızı silin, notları Markdown veya PDF, bilgi kartlarını CSV veya Anki dosyası olarak dışa aktarın. Diğer her şey için şu adrese yazın: {mail}. Bir ay içinde cevap veririz. İsteğin size ait olduğunu bilmek için hesabınızın e-posta adresinden yazmanızı isteyebiliriz.',
+      authority: 'Litvanya’da bu kurum Devlet Veri Koruma Müfettişliğidir (Valstybinė duomenų apsaugos inspekcija, vdai.lrv.lt). Yaşadığınız AB ülkesindeki kuruma da başvurabilirsiniz.',
+    },
+    age: {
+      title: 'Yaş',
+      text: 'PrepMate üniversite öğrencileri için yapılmıştır. Hesap oluşturmak için en az {age} yaşında olmanız ya da bir ebeveyn veya vasinin iznini almış olmanız gerekir. Bir çocuğun PrepMate’i bu izin olmadan kullandığını düşünüyorsanız şu adrese yazın: {mail}. Hesabı sileriz.',
+    },
+    security: {
+      title: 'Güvenlik',
+      text: 'Parolalar bcrypt ile özetlenir. Oturumlar kısa ömürlü belirteçler ve betiklerin okuyamadığı bir çerez kullanır. Yalnızca kendi verilerinize ulaşabilmeniz için her istek kontrol edilir. Yüklemeler, boyut ve süre sınırı olan yalıtılmış bir süreçte okunur. Yine de hiçbir sistem tamamen güvenli değildir. Bir ihlal verilerinizi riske atarsa GDPR’nin gerektirdiği şekilde size ve kuruma bildiririz.',
+    },
+    changes: {
+      title: 'Bu politikadaki değişiklikler',
+      text: 'Bu politikayı değiştirdiğimizde üstteki tarihi güncelleriz. Bir değişiklik verilerinizin kullanımı açısından önemliyse PrepMate, uygulamayı bir sonraki açışınızda size bir bildirim gösterir.',
+    },
+    readTerms: 'Kullanım Koşullarını okuyun',
+    intro: 'Bu sayfa PrepMate’in hakkınızda neleri, neden sakladığını ve bu konuda neler yapabileceğinizi açıklar.',
+  },
+  terms: {
+    about: {
+      title: 'Bu koşullar hakkında',
+      agreement: 'Bu koşullar, sizinle PrepMate’i işleten {name} (“biz”) arasındaki anlaşmadır. Hesap oluşturarak bunları kabul edersiniz. Verilerinizi nasıl ele aldığımız <link>Gizlilik Politikasında</link> açıklanır.',
+      independent: 'PrepMate bağımsız bir çalışma aracıdır. Klaipėda Üniversitesi veya başka bir üniversite tarafından işletilmez, onaylanmaz ve onlarla bağlantılı değildir; notları ve soruları resmî ders materyali değildir.',
+    },
+    account: {
+      title: 'Hesabınız',
+      age: 'En az {age} yaşında olmanız ya da bir ebeveyn veya vasinin izni gerekir.',
+      email: 'Okuyabildiğiniz bir e-posta adresi kullanın. Bunu hesabınızı onaylamak ve parolanızı unutursanız size yardımcı olmak için kullanırız.',
+      password: 'Parolanızı kendinize saklayın. Bir hesap bir kişi içindir.',
+      responsible: 'Hesabınızda olanlardan siz sorumlusunuz. Başkasının kullandığını düşünüyorsanız hemen bize bildirin.',
+    },
+    service: {
+      title: 'Hizmet',
+      free: 'PrepMate ücretsizdir. Yüklediğiniz materyalleri notlara, sorulara, bilgi kartlarına, çalışma planlarına ve deneme sınavlarına dönüştürür. Sunucunun herkes için adil kalması amacıyla günlük sınırlar vardır; örneğin kaç kez çalışma paketi oluşturabileceğiniz gibi.',
+      availability: 'PrepMate’i çalışır durumda tutmaya çalışırız ama her zaman erişilebilir veya hatasız olacağına söz veremeyiz. Özellikleri değiştirebilir, ekleyebilir veya kaldırabiliriz. PrepMate’i kapatmayı planlarsak notlarınızı ve bilgi kartlarınızı dışa aktarabilmeniz için size zamanında haber veririz.',
+    },
+    materials: {
+      title: 'Materyalleriniz ve telif hakkı',
+      allowed: 'Ders slaytları, kitaplar ve notlar genellikle yazarlarına aittir. Yalnızca kullanma izniniz olan materyalleri yükleyin; örneğin kendi notlarınızı ya da üniversitenizin dersiniz için verdiği ve kendi çalışmanız için kullandığınız dosyaları. Emin değilseniz öğretim üyenize sorun.',
+      rights: 'Yüklediklerinizin tüm hakları sizde kalır. Bize bunları yalnızca PrepMate’i sizin için çalıştırmak amacıyla saklama ve işleme izni verirsiniz: metni çıkarmak, çalışma paketinizi oluşturmak ve size göstermek. Materyalleriniz ve onlardan alınan metin hesabınıza özel kalır. Bunları yayımlamayız, başka kullanıcılarla paylaşmayız ve başka hiçbir şey için kullanmayız.',
+      sharing: 'Bir çalışma grubunda soru setleri paylaşabilirsiniz. Paylaşılan bir set, seçtiğiniz oluşturulmuş soruların, örnek cevapların ve taslakların kopyalarını içerir; materyallerin kendisini asla içermez. Örnek cevaplar materyallerinizden alıntı yapabilir; bu yüzden yalnızca paylaşma izniniz olanı paylaşın.',
+      report: 'PrepMate’teki bir şeyin telif hakkınızı ihlal ettiğini düşünüyorsanız ayrıntılarla (ne olduğu, nerede göründüğü ve hakların neden size ait olduğu) şu adrese yazın: {mail}. Hızla inceler ve ihlal eden içeriği kaldırırız.',
+    },
+    use: {
+      title: 'Kabul edilebilir kullanım',
+      intro: 'Lütfen şunları yapmayın:',
+      illegal: 'yasa dışı içerik veya başkalarının kişisel verilerini izinsiz yüklemek;',
+      malware: 'kötü amaçlı yazılım yüklemek veya PrepMate’in güvenliğini ve sınırlarını kırmaya, aşırı yüklemeye ya da aşmaya çalışmak;',
+      access: 'başkalarının hesaplarına veya verilerine erişmek ya da betiklerle uygulamadan veri toplamak;',
+      harass: 'çalışma gruplarında ve yarışmalarda başkalarını taciz etmek, onlara hakaret etmek veya spam göndermek;',
+      cheat: 'PrepMate’i kopya çekmek için kullanmak, örneğin bu tür araçlara izin verilmeyen bir sınavda;',
+      resell: 'PrepMate’i yeniden satmak veya başkalarına kendi hizmetiniz gibi sunmak.',
+      consequences: 'Bir hesap bu kuralları ihlal ederse içeriği kaldırabilir veya hesabı devre dışı bırakabiliriz. Durum ciddi veya acil değilse önce size haber verir ve açıklama fırsatı tanırız.',
+    },
+    content: {
+      title: 'Oluşturulan içerik yanlış olabilir',
+      automatic: 'Notlar, temel terimler, sorular, cevaplar, çalışma planları ve puanlar otomatik olarak hazırlanır: PrepMate’in kendi motoruyla ya da işletmeci açtıysa bir yapay zekâ hizmetiyle. Önemli noktaları kaçırabilir, bir slaytı yanlış okuyabilir veya düpedüz yanlış olabilirler. Bir deneme sınavının verdiği puan alıştırma amaçlı bir tahmindir, gerçek sonucunuzun öngörüsü değildir.',
+      check: 'Her zaman derslerinizle ve ders materyallerinizle karşılaştırın. Öğretim üyenizin derste söyledikleri ve resmî ders materyallerinde yazanlar önce gelir.',
+    },
+    ending: {
+      title: 'Hesabınızı sonlandırma',
+      text: 'Hesabınızı istediğiniz zaman <link>Hesap</link> sayfasından silebilirsiniz. Bu, verilerinizi Gizlilik Politikasında açıklandığı şekilde siler. Bu koşulları ciddi biçimde veya tekrar tekrar ihlal eden bir hesabı devre dışı bırakabiliriz.',
+    },
+    liability: {
+      title: 'Sorumluluk',
+      asIs: 'PrepMate olduğu gibi sunulan ücretsiz bir araçtır. Yasaların izin verdiği ölçüde; sınav sonuçlarından, oluşturulan içeriğe dayanarak verdiğiniz kararlardan, kaybolan verilerden veya dolaylı kayıplardan sorumlu değiliz. Önemli her şeyin kendi kopyasını saklayın.',
+      law: 'Bu koşullardaki hiçbir şey, kasten veya ağır ihmalle verilen zarardan doğan sorumluluk gibi yasayla sınırlanamayan sorumluluğu sınırlamaz ve tüketici haklarınızı elinizden almaz.',
+    },
+    changes: {
+      title: 'Bu koşullardaki değişiklikler',
+      text: 'Bu koşulları, örneğin PrepMate’e yeni özellikler geldiğinde güncelleyebiliriz. Üstteki tarih en son sürümü gösterir. Bir değişiklik önemliyse PrepMate, uygulamayı bir sonraki açışınızda size bir bildirim gösterir. Yeni koşulları kabul etmiyorsanız hesabınızı silebilirsiniz.',
+    },
+    law: {
+      title: 'Hukuk ve uyuşmazlıklar',
+      text: 'Bu koşullar Litvanya Cumhuriyeti yasalarına tabidir. Başka bir AB ülkesinde yaşıyorsanız o ülkenin tüketici yasalarının koruması sizde kalır. Bir sorun olursa lütfen önce bize yazın; çoğu sorun e-postayla çözülebilir. Tüketici hukuku size yaşadığınız yerdeki mahkemelere gitme hakkı vermedikçe uyuşmazlıklar Litvanya mahkemelerine götürülür.',
+    },
+    contact: {
+      title: 'İletişim',
+    },
+    readPrivacy: 'Gizlilik Politikasını okuyun',
+    intro: 'PrepMate’i kullanma kuralları, olabildiğince sade bir dille.',
+  },
+};

@@ -1,0 +1,151 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.head {
+  text-align: center;
+
+  h2 {
+    @include display-heading($text-xl);
+  }
+
+  p {
+    margin-top: $space-1;
+    color: $text-muted;
+  }
+}
+
+.small {
+  font-size: $text-sm;
+  color: $text-muted;
+  text-align: center;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+  }
+}
+
+.examples ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+  margin-top: $space-2;
+
+  button {
+    padding: $space-2 $space-4;
+    border: 1px solid $border-strong;
+    border-radius: $radius-lg;
+    background: $surface;
+    color: $text;
+    font-size: $text-sm;
+    text-align: start;
+    @include transition(border-color, background-color);
+
+    &:hover {
+      border-color: $primary-500;
+      background: $primary-50;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.turns {
+  display: flex;
+  flex-direction: column;
+  gap: $space-6;
+
+  &:empty {
+    display: none;
+  }
+
+  li {
+    min-width: 0;
+  }
+}
+
+.question {
+  width: fit-content;
+  max-width: 88%;
+  margin-inline-start: auto;
+  padding: $space-3 $space-4;
+  border-radius: $radius-lg $radius-lg $radius-sm $radius-lg;
+  background: $primary-100;
+  color: $ink-800;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.answer {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  margin-top: $space-3;
+  padding: $space-5;
+  @include surface;
+  overflow-wrap: anywhere;
+}
+
+.sources {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding-top: $space-4;
+  border-top: 1px solid $border;
+
+  h4 {
+    font-size: $text-sm;
+    font-weight: $weight-semibold;
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: $space-3;
+  }
+
+  blockquote {
+    margin: $space-1 0 0;
+    padding-inline-start: $space-3;
+    border-inline-start: 3px solid $accent-300;
+    font-size: $text-sm;
+    color: $text-muted;
+  }
+}
+
+.file {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
+.form {
+  display: flex;
+  align-items: flex-end;
+  gap: $space-3;
+
+  > :first-child {
+    flex: 1;
+    min-width: 0;
+  }
+
+  @include down(sm) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.clear {
+  align-self: center;
+}

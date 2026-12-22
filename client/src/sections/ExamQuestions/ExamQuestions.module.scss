@@ -1,0 +1,536 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-4;
+}
+
+.toolbarActions,
+.emptyActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.emptyActions {
+  justify-content: center;
+}
+
+.sectionTitle {
+  @include display-heading($text-xl);
+}
+
+.summary {
+  margin-top: $space-1;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.muted {
+  font-size: $text-sm;
+  color: $text-subtle;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+
+  > :first-child {
+    min-width: 200px;
+  }
+
+  > :last-child {
+    margin-left: auto;
+  }
+}
+
+.sourceList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  max-width: 100%;
+  padding: $space-1 $space-1 $space-1 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  background: $surface;
+  font-size: $text-sm;
+
+  > svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    color: $primary-600;
+  }
+}
+
+.fileName {
+  @include truncate;
+  min-width: 0;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.groupTitle {
+  @include eyebrow;
+  padding-top: $space-2;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-5;
+  @include surface;
+  scroll-margin-top: calc(#{$header-height} + #{$space-4});
+
+  @include up(md) {
+    padding: $space-6;
+  }
+}
+
+.cardHead {
+  display: flex;
+  gap: $space-3;
+}
+
+.cardMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.number {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+  line-height: $leading-snug;
+  color: $accent-700;
+}
+
+.questionText {
+  font-family: $font-display;
+  font-size: $text-lg;
+  font-weight: 600;
+  line-height: $leading-snug;
+  color: $ink-800;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin-top: $space-2;
+  padding-left: $space-5;
+  list-style: disc;
+  color: $text;
+
+  li::marker {
+    color: $primary-300;
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-2;
+}
+
+.topicChip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 2px 10px;
+  border-radius: $radius-pill;
+  background: $primary-50;
+  border: 1px solid $primary-100;
+  color: $primary-700;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  text-decoration: none;
+  @include truncate;
+  @include transition(background-color, border-color);
+
+  &:hover {
+    background: $primary-100;
+    border-color: $primary-200;
+  }
+}
+
+.noMatch {
+  font-size: $text-sm;
+  color: $danger-700;
+}
+
+.disclosure {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  align-self: flex-start;
+  min-height: 40px;
+  padding: $space-1 $space-2;
+  margin-left: -#{$space-2};
+  border: 0;
+  border-radius: $radius-md;
+  background: none;
+  color: $primary-700;
+  font-weight: $weight-semibold;
+  font-size: $text-sm;
+  cursor: pointer;
+
+  &:hover {
+    background: $primary-50;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  @include transition(transform);
+}
+
+.chevronOpen {
+  transform: rotate(180deg);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding-top: $space-4;
+  border-top: 1px solid $border;
+}
+
+.outline {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+.outlineTitle {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  margin-bottom: $space-3;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  color: $ink-800;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $accent-600;
+  }
+}
+
+.terms {
+  display: grid;
+  gap: $space-2;
+}
+
+.term {
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+
+  dt {
+    font-weight: $weight-bold;
+    color: $ink-800;
+  }
+
+  dd {
+    margin: $space-1 0 0;
+    color: $text;
+  }
+}
+
+.points {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  counter-reset: point;
+}
+
+.point {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-1;
+  padding-left: $space-8;
+  counter-increment: point;
+  line-height: $leading-normal;
+
+  &::before {
+    content: counter(point);
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: $primary-100;
+    color: $primary-700;
+    font-size: $text-xs;
+    font-weight: $weight-bold;
+  }
+}
+
+.pointSource {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-xs;
+  color: $text-subtle;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.sources {
+  font-size: $text-sm;
+  line-height: $leading-normal;
+
+  a {
+    color: $primary-700;
+    font-weight: $weight-semibold;
+  }
+}
+
+.sourcesLabel {
+  font-weight: $weight-semibold;
+  color: $text-muted;
+}
+
+.related {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $teal-700;
+  }
+
+  a {
+    color: $primary-700;
+    font-weight: $weight-semibold;
+  }
+}
+
+.answerBox {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding: $space-4;
+  border-radius: $radius-md;
+  background: $paper;
+  border: 1px solid $border;
+}
+
+.answerActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.answerButtons {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+}
+
+// ---- Add questions -----------------------------------------------------------
+
+.addBody {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.preview {
+  padding: $space-3 $space-4;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+}
+
+.previewTitle {
+  font-weight: $weight-bold;
+  color: $ink-800;
+}
+
+.previewList {
+  display: flex;
+  flex-direction: column;
+  gap: $space-1;
+  margin-top: $space-2;
+  padding-left: $space-5;
+  list-style: decimal;
+  font-size: $text-sm;
+}
+
+.previewGroup {
+  color: $accent-700;
+  font-weight: $weight-semibold;
+}
+
+.fileList {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: $space-2;
+    min-width: 0;
+  }
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: $primary-600;
+  }
+}
+
+.linkButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: $primary-700;
+  font: inherit;
+  font-weight: $weight-semibold;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+// ---- Self-test ---------------------------------------------------------------
+
+.selfTest {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  max-width: $container-narrow;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.selfTestHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.eyebrow {
+  @include eyebrow;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  color: $text-muted;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $primary-600;
+  }
+}
+
+.selfTestActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $space-2;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.scoreRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: $space-3;
+}
+
+.feedback {
+  flex: 1;
+  min-width: 220px;
+  color: $text;
+}
+
+.yourAnswer {
+  font-size: $text-sm;
+
+  summary {
+    cursor: pointer;
+    font-weight: $weight-semibold;
+    color: $text-muted;
+  }
+
+  p {
+    margin-top: $space-2;
+    white-space: pre-wrap;
+  }
+}
+
+// "Not ready / Almost / Ready" stays on one line each.
+.answerActions label,
+.result fieldset label {
+  white-space: nowrap;
+}

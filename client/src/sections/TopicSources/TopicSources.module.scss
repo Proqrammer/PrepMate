@@ -1,0 +1,97 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  padding-top: $space-6;
+  border-top: 1px solid $border;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-md;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $accent-600;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: $space-3;
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: #fff; // slides are drawn on white, also in the dark theme
+  cursor: pointer;
+  @include transition(border-color, box-shadow);
+
+  img,
+  .empty {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+  }
+
+  &:hover {
+    border-color: $primary-500;
+    box-shadow: $shadow-md;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.empty {
+  background: $surface-sunken;
+}
+
+.caption {
+  position: absolute;
+  right: $space-1;
+  bottom: $space-1;
+  padding: 1px 7px;
+  border-radius: $radius-pill;
+  background: rgb(20 20 40 / 78%);
+  color: #fff;
+  font-size: $text-xs;
+}
+
+.more {
+  align-self: center;
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  font-size: $text-sm;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $space-1 $space-3;
+    overflow-wrap: anywhere;
+  }
+}
+
+.numbers {
+  color: $text-muted;
+}

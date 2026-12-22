@@ -1,0 +1,389 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.panel {
+  padding: $space-5;
+  @include surface;
+
+  @include up(md) {
+    padding: $space-6;
+  }
+}
+
+.loading {
+  min-height: 220px;
+}
+
+.skeleton {
+  display: block;
+  height: 180px;
+  border-radius: $radius-md;
+  background: linear-gradient(90deg, $surface-sunken, $surface-raised, $surface-sunken);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-3;
+  text-align: center;
+}
+
+.eyebrow {
+  @include eyebrow;
+  margin-bottom: $space-1;
+}
+
+.title {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-1 $space-3;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.streakOn {
+  background: $accent-100;
+  color: $accent-700;
+}
+
+// Goal and weak topics on the left, today's tasks on the right; one under the other on small screens.
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-4;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: $space-5;
+    align-items: start;
+  }
+}
+
+.goal,
+.due,
+.weakPanel {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
+}
+
+.due {
+  gap: $space-3;
+
+  @include up(lg) {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+}
+
+.goalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3;
+}
+
+.subTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-base;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+
+  svg {
+    width: 18px;
+    height: 18px;
+    color: $accent-600;
+  }
+}
+
+.goalBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  padding: 2px $space-3;
+  border-radius: $radius-pill;
+  background: $primary-50;
+  color: $primary-700;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.goalMet {
+  background: $success-100;
+  color: $success-700;
+}
+
+.muted {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.targets {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+
+  li {
+    position: relative;
+  }
+}
+
+// Shown on the label line of the progress bar (top right).
+.count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  text-align: right;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+  color: $ink-800;
+}
+
+.week {
+  display: flex;
+  gap: $space-2;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid $border-strong;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $text-muted;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+}
+
+.dayMet {
+  border-color: $success-500;
+  background: $success-500;
+  color: $on-solid;
+}
+
+.dayToday {
+  outline: 2px solid $accent-500;
+  outline-offset: 2px;
+}
+
+.goalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3 $space-4;
+}
+
+.smallLink {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-1;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.reminder {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-xs;
+  color: $text-muted;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.subject {
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface-raised;
+
+  summary {
+    display: flex;
+    align-items: center;
+    gap: $space-3;
+    min-height: 52px;
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    svg {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      color: $text-muted;
+      @include transition(transform);
+    }
+  }
+
+  &[open] summary svg {
+    transform: rotate(180deg);
+  }
+}
+
+.subjectName {
+  flex: 1;
+  min-width: 0;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  color: $ink-800;
+}
+
+.subjectCount {
+  flex-shrink: 0;
+  padding: 2px $space-3;
+  border-radius: $radius-pill;
+  background: $primary-50;
+  color: $primary-700;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.subjectBody {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-3;
+  padding: $space-3 $space-4 $space-4;
+  border-top: 1px solid $border;
+}
+
+.tasks {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  width: 100%;
+}
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-2;
+  font-size: $text-sm;
+  color: $text;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin-top: 1px;
+    accent-color: $success-500;
+  }
+}
+
+.taskDone span {
+  color: $text-muted;
+  text-decoration: line-through;
+}
+
+.overdue {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  font-size: $text-sm;
+  color: $warning-700;
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.weak {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  font-size: $text-sm;
+
+  a {
+    font-weight: $weight-semibold;
+  }
+
+  .muted {
+    display: block;
+  }
+}
+
+@include down(md) {
+  .goal {
+    text-align: center;
+  }
+
+  .subTitle {
+    justify-content: center;
+  }
+
+  .goalHead {
+    flex-direction: column;
+    gap: $space-2;
+  }
+
+  .week,
+  .goalActions,
+  .reminder,
+  .overdue {
+    justify-content: center;
+  }
+
+  .weak {
+    text-align: center;
+  }
+}

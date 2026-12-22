@@ -1,0 +1,38 @@
+export default {
+  readiness: {
+    weight: 'svoris {percent}',
+    label: 'Pasirengimas',
+    ring: '{label}: {score} iš 100',
+    title: 'Pasirengimas egzaminui',
+    pace: { one: 'Kad iki egzamino pasiektumėte 80, kasdien pridėkite apie {count} tašką.', few: 'Kad iki egzamino pasiektumėte 80, kasdien pridėkite apie {count} taškus.', many: 'Kad iki egzamino pasiektumėte 80, kasdien pridėkite apie {count} taško.', other: 'Kad iki egzamino pasiektumėte 80, kasdien pridėkite apie {count} taškų.' },
+    components: 'Iš ko susideda pasirengimas',
+    notCounted: 'neskaičiuojama',
+  },
+  components: {
+    mastery: 'Temų mokėjimas',
+    mocks: 'Bandomųjų egzaminų balai',
+    plan: 'Mokymosi planas',
+    flashcards: 'Kortelių įsiminimas',
+  },
+  trend: {
+    weakTopics: 'silpnos temos',
+    improving: 'Gerėja',
+    declining: 'Blogėja',
+    steady: 'Stabilu',
+    empty: 'Užbaikite bandomąjį egzaminą, kad matytumėte balų kaitą.',
+    chartLabel: { one: '{count} bandomojo egzamino balas, naujausias: {score} iš 10. Išsamiau — lentelėje žemiau.', few: '{count} bandomojo egzamino balų kaita, naujausias: {score} iš 10. Išsamiau — lentelėje žemiau.', many: '{count} bandomojo egzamino balo kaita, naujausias: {score} iš 10. Išsamiau — lentelėje žemiau.', other: '{count} bandomojo egzamino balų kaita, naujausias: {score} iš 10. Išsamiau — lentelėje žemiau.' },
+    timedMode: 'Egzamino su laiku režimas',
+    showTable: 'Rodyti balus lentelėje',
+    caption: 'Bandomųjų egzaminų balai, seniausi pirmi',
+    finished: 'Baigta',
+  },
+  loading: 'Įkeliama jūsų pažanga…',
+  failed: 'Jūsų pažangos įkelti nepavyko',
+  actions: {
+    setExamDate: 'Nurodyti egzamino datą',
+    weakMock: 'Pradėti silpnų temų egzaminą',
+    timedMock: 'Pradėti egzaminą su laiku',
+    openPlan: 'Atidaryti mokymosi planą',
+  },
+  whatNext: 'Ką daryti toliau',
+};

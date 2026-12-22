@@ -1,0 +1,17 @@
+export default {
+  questions: 'Questions',
+  loggedOut: 'You have been logged out.',
+  home: 'PrepMate home',
+  homePage: 'Home page',
+  main: 'Main',
+  search: 'Search',
+  subjects: 'Subjects',
+  groups: 'Groups',
+  adminPanel: 'Admin panel',
+  admin: 'Admin',
+  accountSettings: 'Account settings',
+  logOut: 'Log out',
+  openDashboard: 'Open dashboard',
+  logIn: 'Log in',
+  getStarted: 'Get started',
+};

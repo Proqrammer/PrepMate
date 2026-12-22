@@ -1,0 +1,56 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.stack {
+  position: fixed;
+  z-index: 90;
+  left: $space-3;
+  right: $space-3;
+  bottom: $space-3;
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  pointer-events: none;
+
+  @include up(md) {
+    left: auto;
+    right: $space-6;
+    bottom: $space-6;
+    width: 420px;
+  }
+}
+
+.offline,
+.update {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border-radius: $radius-md;
+  background: $ink-surface;
+  color: $text-on-dark;
+  font-size: $text-sm;
+  box-shadow: $shadow-lg;
+  pointer-events: auto;
+
+  svg {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    color: $accent-300;
+  }
+
+  p {
+    flex: 1;
+  }
+
+  strong {
+    color: $text-on-dark;
+  }
+}
+
+@media print {
+  .stack {
+    display: none;
+  }
+}

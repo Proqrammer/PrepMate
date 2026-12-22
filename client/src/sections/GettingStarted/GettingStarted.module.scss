@@ -1,0 +1,105 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $space-8;
+  padding: $space-8 $space-5;
+  border: 1px dashed $border-strong;
+  border-radius: $radius-xl;
+  background: $surface-raised;
+
+  @include up(md) {
+    padding: $space-12;
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.title {
+  @include display-heading($text-2xl);
+}
+
+.text {
+  color: $text-muted;
+}
+
+.steps {
+  display: grid;
+  gap: $space-4;
+  width: 100%;
+  padding: 0;
+  list-style: none;
+
+  @include up(lg) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: $space-4;
+  padding: $space-5;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: $surface;
+}
+
+.index {
+  position: absolute;
+  top: -10px;
+  left: -10px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: $accent-500;
+  color: $on-accent;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: $primary-600;
+}
+
+.stepTitle {
+  font-size: $text-base;
+  font-weight: $weight-semibold;
+}
+
+.stepText {
+  margin-top: $space-1;
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+// Phones: centred headings and actions.
+@include down(md) {
+  .wrap {
+    align-items: center;
+  }
+
+  .head {
+    text-align: center;
+  }
+
+  .step {
+    flex-direction: column;
+    align-items: center;
+    gap: $space-2;
+    text-align: center;
+  }
+}

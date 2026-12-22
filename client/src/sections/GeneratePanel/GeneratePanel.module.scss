@@ -1,0 +1,145 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  padding: $space-6;
+  @include surface;
+  border-top: 4px solid $accent-500;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+}
+
+.iconWrap {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: $radius-md;
+  background: $ink-surface;
+  color: $accent-300;
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+.title {
+  font-family: $font-display;
+  font-size: $text-xl;
+  font-weight: 600;
+}
+
+.subtitle {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+}
+
+.hint {
+  font-size: $text-sm;
+  color: $text-muted;
+}
+
+.inlineAction {
+  margin-top: $space-3;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: 0;
+  padding: $space-4;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $paper;
+
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+.partsLegend {
+  padding: 0 $space-1;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: $text-subtle;
+}
+
+.part {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 32px;
+  font-size: $text-sm;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $primary-600;
+  }
+}
+
+.partsError {
+  font-size: $text-sm;
+  color: $danger-700;
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  padding: $space-3 $space-4;
+  border: 1px solid $accent-100;
+  border-radius: $radius-md;
+  background: $accent-50;
+}
+
+.bannerIcon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: $accent-700;
+}
+
+.bannerBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+}
+
+.bannerText {
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+  @include truncate;
+
+  span {
+    font-weight: $weight-regular;
+    color: $text-muted;
+  }
+}
+
+// Notes editing (#5): "Keep my edits" / "Replace everything" in the regenerate dialog.
+.keepEdits {
+  margin-top: $space-4;
+}

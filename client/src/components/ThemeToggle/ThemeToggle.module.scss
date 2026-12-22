@@ -1,0 +1,77 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.toggle {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  margin-bottom: $space-2;
+  padding: 0;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $ink-800;
+}
+
+.group {
+  display: inline-flex;
+  padding: 3px;
+  gap: 3px;
+  border: 1px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+}
+
+.item {
+  position: relative;
+}
+
+.input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 38px;
+  padding: 0 $space-4;
+  border-radius: $radius-sm;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  color: $text-muted;
+  cursor: pointer;
+  @include transition(background-color, color, box-shadow);
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    color: $ink-800;
+  }
+}
+
+.input:checked + .label {
+  background: $surface;
+  color: $ink-800;
+  box-shadow: $shadow-sm;
+}
+
+.input:focus-visible + .label {
+  @include focus-ring(1px);
+}
+
+.compact .label {
+  min-height: 32px;
+  min-width: 36px;
+  justify-content: center;
+  padding: 0 $space-2;
+}

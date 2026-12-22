@@ -1,0 +1,25 @@
+Organizational Behaviour - Lecture 3: Motivation Theories
+
+1. Maslow's Hierarchy of Needs
+Abraham Maslow (1943) proposed that human needs form a hierarchy: physiological needs, safety needs,
+belongingness and love, esteem, and self-actualization. Lower-level needs must be largely satisfied
+before higher-level needs motivate behaviour. Criticism: limited empirical support; the order of
+needs differs across cultures.
+
+2. Herzberg's Two-Factor Theory
+Frederick Herzberg distinguished hygiene factors (salary, working conditions, company policy,
+supervision) from motivators (achievement, recognition, the work itself, responsibility, growth).
+Hygiene factors prevent dissatisfaction but do not create satisfaction. Motivators create
+satisfaction and drive performance.
+
+3. Vroom's Expectancy Theory
+Motivation = Expectancy x Instrumentality x Valence. Expectancy is the belief that effort leads to
+performance; instrumentality is the belief that performance leads to rewards; valence is the value
+the individual places on those rewards. If any factor is zero, motivation is zero.
+
+4. Equity Theory (Adams)
+Employees compare their input/output ratio with that of referent others. Perceived inequity creates
+tension that people try to reduce, for example by lowering effort or asking for a raise.
+
+Exam tip: be ready to compare content theories (Maslow, Herzberg) with process theories (Vroom, Adams)
+and to apply them to a workplace case.

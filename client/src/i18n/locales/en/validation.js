@@ -1,0 +1,16 @@
+export default {
+  thisField: 'This field',
+  nameRequired: 'Please enter your name.',
+  nameShort: 'Name must be at least 2 characters.',
+  nameLong: 'Name must be at most 80 characters.',
+  emailRequired: 'Please enter your email address.',
+  emailInvalid: 'Please enter a valid email address.',
+  passwordRequired: 'Please enter a password.',
+  passwordShort: 'Password must be at least 8 characters.',
+  passwordWeak: 'Password must contain at least one letter and one digit.',
+  fieldRequired: '{field} is required.',
+  subjectNameRequired: 'Please enter a subject name.',
+  subjectNameShort: 'Subject name must be at least 2 characters.',
+  subjectNameLong: 'Subject name must be at most 120 characters.',
+  descriptionLong: 'Description must be at most 1000 characters.',
+};

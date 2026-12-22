@@ -1,0 +1,17 @@
+export default {
+  title: 'Prisijungti prie mokymosi grupės',
+  joined: 'Prisijungėte prie grupės „{name}“.',
+  checking: 'Tikrinamas kvietimas…',
+  tooManyTitle: 'Per daug bandymų',
+  invalidTitle: 'Ši kvietimo nuoroda neveikia',
+  invalidText: 'Galbūt ji neteisingai įvesta, atšaukta arba nebegalioja. Paprašykite grupės savininko naujos nuorodos.',
+  goToGroups: 'Eiti į savo grupes',
+  eyebrow: 'Kvietimas',
+  meta: 'Nariai: {count} iš {limit} · sukūrė {name}',
+  visibleTitle: 'Ką mato nariai',
+  visibleText: 'Nariai mato jūsų vardą, praktikos klausimus, kuriais pasidalijate, viktorinų rezultatus ir — tik jei sutinkate — savaitės pratybų skaičius. Jūsų medžiaga, konspektai, paryškinimai ir el. pašto adresas niekada nebendrinami.',
+  alreadyMember: 'Jau esate narys — atverti grupę',
+  full: 'Ši grupė pilna',
+  join: 'Prisijungti prie grupės',
+  notNow: 'Ne dabar',
+};
