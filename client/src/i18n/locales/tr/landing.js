@@ -42,16 +42,14 @@ export default {
       source: 'slayt 12',
     },
   },
-  back: {
-    title: 'Kaçırdığınız geri gelir, bildiğiniz bekler.',
-    text: 'Cevaplayamadığınız soru yarın döner. Tam cevapladığınız soru dört gün, sonra on gün, sonra üç hafta sonra gelir; ama hiçbir zaman sınavdan bir gün öncesinden geç kalmaz.',
-    today: 'Bugün',
-    tomorrow: 'Yarın',
-    days: '{count} gün',
-    missed: 'Olmadı',
-    half: 'Yarısı',
-    full: 'Tamamı',
-    caption: 'Soru ne zaman döner',
+  eve: {
+    title: 'Sınavdan önceki akşam neyin kaldığını bilirsiniz',
+    text: 'Son gün PrepMate hâlâ açık olan her şeyi tek sayfada toplar. Slaytları yeniden karıştırmanız gerekmez.',
+    open: 'Henüz cevaplayamadığınız sorular ve iyi bir cevapta olması gereken fikirler',
+    ask: 'Slaytlarınızda olmayan sorular: birine sormak için hâlâ vaktiniz var',
+    short: 'En önemli noktalar tek sayfada, uyumadan önce okumak için',
+    question: 'Bitki ve hayvan hücresi nasıl ayrılır?',
+    gap: 'CRISPR ne için kullanılır?',
   },
   features: {
     eyebrow: 'Neler elde edersiniz',
@@ -90,6 +88,13 @@ export default {
   },
   privacy: {
     title: 'Ders materyalleriniz sizin olarak kalır',
+    path: {
+      sent: 'Siz yüklersiniz',
+      taken: 'Metin ve slayt resimleri',
+      kept: 'Alınır ve hesabınızda saklanır',
+      deleted: 'Dosya silinir',
+      once: 'Okunur okunmaz',
+    },
     files: {
       title: 'Dosyalar metin çıkarıldıktan sonra silinir',
       text: 'Yüklenen dosyalar, metni ve slayt resimleri alınır alınmaz silinir. Çalışma paketinizi oluşturmak için yalnızca bunlar saklanır.',
@@ -106,6 +111,13 @@ export default {
   faq: {
     eyebrow: 'Sorular ve cevaplar',
     title: 'Başlamadan önce bilmekte fayda var',
+    need: {
+      title: 'Başlamak için gerekenler',
+      files: 'Slaytlarınız ya da okuma metinleriniz',
+      list: 'Varsa sınav sorularının listesi',
+      time: 'Günde yaklaşık on beş dakika',
+      try: 'Hesap açmadan bir soru deneyin',
+    },
     cost: {
       q: 'Ücretli mi?',
       a: 'Hayır. PrepMate ücretsizdir ve yapay zekâ aboneliği gerekmez.',
@@ -121,6 +133,10 @@ export default {
     date: {
       q: 'Sınav tarihini henüz bilmiyorsam?',
       a: 'Dersi tarihsiz oluşturun ve çalışmaya başlayın. Tarih, geri sayım ve çalışma planı için kullanılır; istediğiniz zaman ekleyebilirsiniz.',
+    },
+    again: {
+      q: 'Bir soru ne zaman yeniden karşıma çıkar?',
+      a: 'Cevaplayamadığınız soru yarın, yarım cevapladığınız üç gün sonra döner. Tam cevapladığınız soru dört gün, sonra on gün, sonra üç hafta sonra gelir; ama hiçbir zaman sınavdan bir gün öncesinden geç kalmaz.',
     },
     lectures: {
       q: 'Derslerin yerini tutar mı?',

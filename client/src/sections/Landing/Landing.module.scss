@@ -442,7 +442,7 @@ $rule: 34px;
   white-space: nowrap;
 }
 
-// ---- Coming back ----------------------------------------------------------
+// ---- The evening before ---------------------------------------------------
 .ink {
   background: $ink-surface;
   color: $text-on-dark-muted;
@@ -475,106 +475,129 @@ $rule: 34px;
   }
 }
 
-.returns {
+.points {
+  display: grid;
+  gap: $space-4;
+  margin-top: $space-8;
+  color: $text-on-dark;
+
+  li {
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: $space-3;
+    text-align: left;
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+    color: $accent-300;
+  }
+
+  @include down(lg) {
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+
+.eve {
   width: 100%;
   max-width: 660px;
   margin-inline: auto;
-
-  figcaption {
-    padding-bottom: $space-3;
-    font-size: $text-sm;
-  }
-}
-
-.lane {
-  padding-block: $space-4 $space-5;
-  border-top: 1px solid color-mix(in srgb, #{$text-on-dark} 18%, transparent);
-}
-
-.laneName {
-  display: flex;
-  align-items: center;
-  gap: $space-3;
-  color: $text-on-dark;
-  font-weight: $weight-semibold;
-}
-
-// How much of the answer was there: an empty, a half and a full answer box.
-.mark {
-  width: 20px;
-  height: 20px;
-  border: 2px solid $accent-300;
-  border-radius: 5px;
-}
-
-.none {
-  background: none;
-}
-
-.half {
-  background: linear-gradient(0deg, $accent-300 50%, transparent 50%);
-}
-
-.full {
-  background: $accent-300;
-}
-
-.track {
-  display: flex;
-  align-items: center;
-  margin-top: $space-3;
+  overflow: hidden;
+  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  background: $surface;
+  box-shadow: $shadow-md;
+  color: $text;
   font-size: $text-sm;
-  font-weight: $weight-semibold;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  line-height: $leading-snug;
 
-  // A line for the days, then a white note.
-  li {
-    display: flex;
-    flex: var(--days) 1 auto;
-    align-items: center;
-    min-width: 0;
-
-    &::before {
-      content: '';
-      flex: 1;
-      min-width: 8px;
-      border-top: 2px solid color-mix(in srgb, #{$text-on-dark} 45%, transparent);
-    }
+  > * {
+    text-align: left; // `.split` centres its columns on small screens
   }
 
-  span,
-  .start {
-    padding: 4px 9px;
+  .eveCover svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.eveCover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2 $space-4;
+  padding: $space-4 $space-5 $space-4 calc(#{$space-5} + 14px);
+  @include spine(14px);
+  color: #fff;
+
+  strong {
+    font-size: $text-xl;
+  }
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+    padding: $space-1 $space-3;
     border-radius: 4px;
     background: #fff;
     color: #17203f;
+    font-weight: $weight-semibold;
+  }
+}
+
+.eveHead {
+  padding: $space-4 $space-5 $space-2 calc(#{$space-5} + 14px);
+  color: $text-muted;
+  font-weight: $weight-semibold;
+
+  .eveRow + & {
+    border-top: 1px solid $border;
+  }
+}
+
+.eveRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: $space-2 $space-4;
+  align-items: center;
+  padding: $space-2 $space-5 $space-4 calc(#{$space-5} + 14px);
+
+  & + & {
+    padding-top: $space-4;
+    border-top: 1px solid $border;
   }
 
-  .start {
-    flex: none;
-    background: $accent-300;
-    color: $on-accent;
-
-    &::before {
-      content: none;
-    }
+  > strong {
+    font-size: $text-base;
   }
 
-  .rest::before {
-    min-width: 0;
-    border-top-style: dotted;
-    opacity: 0.5;
+  > p {
+    grid-column: 1 / -1;
+    color: $text-muted;
   }
 
-  @include down(sm) {
-    font-size: $text-xs;
-
-    span,
-    .start {
-      padding-inline: 6px;
-    }
+  ul {
+    display: grid;
+    grid-column: 1 / -1;
+    gap: $space-2;
   }
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: $space-3;
+  }
+}
+
+.state {
+  color: $text-muted;
+  white-space: nowrap;
 }
 
 // ---- Tools ----------------------------------------------------------------
@@ -707,10 +730,108 @@ $rule: 34px;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
 
+}
+
+// Below the heading: a small picture and one link, as tall as the content beside it.
+.side {
   @include down(lg) {
-    > .title {
-      text-align: center;
+    display: grid;
+    justify-items: center;
+    text-align: center;
+  }
+}
+
+.path,
+.needs {
+  width: 100%;
+  max-width: 420px;
+  margin-block: $space-6 $space-5;
+  text-align: left;
+}
+
+.path {
+  @include down(lg) {
+    width: fit-content;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 0 $space-4;
+    align-items: center;
+    padding-bottom: $space-5;
+    line-height: $leading-snug;
+
+    &:last-child {
+      padding-bottom: 0;
     }
+
+    // The line to the next stop.
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 44px;
+      bottom: 4px;
+      left: 19px;
+      border-left: 2px solid $border-strong;
+    }
+  }
+
+  svg {
+    grid-row: span 2;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border-radius: $radius-md;
+    background: $primary-50;
+    color: $primary-600;
+  }
+
+  strong {
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    grid-column: 2;
+    color: $text-muted;
+    font-size: $text-sm;
+  }
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 44px;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.needs {
+  padding: $space-5;
+  @include surface;
+
+  h3 {
+    margin-bottom: $space-3;
+    font-size: $text-md;
+    font-weight: $weight-bold;
+  }
+
+  ul {
+    display: grid;
+    gap: $space-3;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: $space-3;
+    line-height: $leading-snug;
   }
 }
 

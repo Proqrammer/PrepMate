@@ -42,16 +42,14 @@ export default {
       source: '12 skaidrė',
     },
   },
-  back: {
-    title: 'Ko nežinojote, sugrįžta. Ką žinote, palaukia.',
-    text: 'Klausimas, į kurį neatsakėte, grįžta rytoj. Visiškai atsakytas grįžta po keturių dienų, paskui po dešimties, paskui po trijų savaičių, bet niekada ne vėliau kaip dieną prieš egzaminą.',
-    today: 'Šiandien',
-    tomorrow: 'Rytoj',
-    days: '{count} d.',
-    missed: 'Nepavyko',
-    half: 'Pusė',
-    full: 'Viskas',
-    caption: 'Kada klausimas grįžta',
+  eve: {
+    title: 'Vakarą prieš egzaminą žinote, kas dar liko',
+    text: 'Paskutinę dieną „PrepMate“ viską, kas dar neatsakyta, surenka viename puslapyje. Skaidrių iš naujo naršyti nereikia.',
+    open: 'Klausimai, į kuriuos dar neatsakote, ir mintys, kurių reikia geram atsakymui',
+    ask: 'Klausimai, kurių skaidrėse nėra: dar spėsite ko nors paklausti',
+    short: 'Svarbiausi dalykai viename puslapyje, perskaityti prieš miegą',
+    question: 'Kuo skiriasi augalo ir gyvūno ląstelės?',
+    gap: 'Kam naudojama CRISPR?',
   },
   features: {
     eyebrow: 'Ką gausite',
@@ -90,6 +88,13 @@ export default {
   },
   privacy: {
     title: 'Kurso medžiaga lieka jūsų',
+    path: {
+      sent: 'Jūs jį įkeliate',
+      taken: 'Tekstas ir skaidrių paveikslėliai',
+      kept: 'Išgaunami ir saugomi jūsų paskyroje',
+      deleted: 'Failas ištrinamas',
+      once: 'Vos tik perskaitomas',
+    },
     files: {
       title: 'Failai ištrinami išgavus tekstą',
       text: 'Įkelti failai ištrinami, kai tik išgaunamas jų tekstas ir skaidrių paveikslėliai. Mokymosi rinkiniui kurti saugomi tik jie.',
@@ -106,6 +111,13 @@ export default {
   faq: {
     eyebrow: 'Klausimai ir atsakymai',
     title: 'Pravartu žinoti prieš pradedant',
+    need: {
+      title: 'Ko reikia pradžiai',
+      files: 'Jūsų skaidrių arba skaitinių',
+      list: 'Egzamino klausimų sąrašo, jei jį turite',
+      time: 'Maždaug penkiolikos minučių per dieną',
+      try: 'Išbandykite klausimą be paskyros',
+    },
     cost: {
       q: 'Ar tai mokama?',
       a: 'Ne. „PrepMate“ yra nemokama, dirbtinio intelekto prenumeratos nereikia.',
@@ -121,6 +133,10 @@ export default {
     date: {
       q: 'O jei dar nežinau egzamino datos?',
       a: 'Sukurkite dalyką be datos ir pradėkite mokytis. Data naudojama atgalinei atskaitai ir mokymosi planui, ją galite pridėti bet kada.',
+    },
+    again: {
+      q: 'Kada klausimą pamatysiu vėl?',
+      a: 'Klausimas, į kurį neatsakėte, grįžta rytoj, atsakytas iš dalies – po trijų dienų. Visiškai atsakytas grįžta po keturių dienų, paskui po dešimties, paskui po trijų savaičių, bet niekada ne vėliau kaip dieną prieš egzaminą.',
     },
     lectures: {
       q: 'Ar tai pakeičia paskaitas?',

@@ -1,7 +1,7 @@
 import { HeroTry } from '@/sections/Landing/HeroTry';
 import { InsideApp } from '@/sections/Landing/InsideApp';
 import { StudyDay } from '@/sections/Landing/StudyDay';
-import { ComesBack } from '@/sections/Landing/ComesBack';
+import { EveningBefore } from '@/sections/Landing/EveningBefore';
 import { Toolbox } from '@/sections/Landing/Toolbox';
 import { Promises } from '@/sections/Landing/Promises';
 import { Questions } from '@/sections/Landing/Questions';
@@ -18,7 +18,7 @@ export default function Landing() {
       <HeroTry />
       <InsideApp />
       <StudyDay />
-      <ComesBack />
+      <EveningBefore />
       <Toolbox />
       <Promises />
       <Questions />

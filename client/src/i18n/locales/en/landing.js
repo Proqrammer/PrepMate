@@ -42,16 +42,14 @@ export default {
       source: 'slide 12',
     },
   },
-  back: {
-    title: 'What you miss comes back. What you know stays away.',
-    text: 'A question you could not answer returns tomorrow. A full answer returns after four days, then ten, then three weeks, and never later than the day before your exam.',
-    today: 'Today',
-    tomorrow: 'Tomorrow',
-    days: '{count} days',
-    missed: 'Missed',
-    half: 'Half of it',
-    full: 'All of it',
-    caption: 'When a question returns',
+  eve: {
+    title: 'The evening before, you know what is left',
+    text: 'On the last day PrepMate puts everything that is still open on one page. You do not have to search through your slides again.',
+    open: 'The questions you cannot answer yet, with the ideas a good answer needs',
+    ask: 'Questions your slides do not cover, so you can still ask someone',
+    short: 'The most important points on one page, to read before you sleep',
+    question: 'How do plant and animal cells differ?',
+    gap: 'What is CRISPR used for?',
   },
   features: {
     eyebrow: 'What you get',
@@ -90,6 +88,13 @@ export default {
   },
   privacy: {
     title: 'Your course materials stay yours',
+    path: {
+      sent: 'You upload it',
+      taken: 'Text and slide pictures',
+      kept: 'Taken out and kept in your account',
+      deleted: 'The file is deleted',
+      once: 'As soon as it has been read',
+    },
     files: {
       title: 'Files deleted after extraction',
       text: 'Uploaded files are removed as soon as the text and slide pictures are taken from them. Only those are kept to build your study pack.',
@@ -106,6 +111,13 @@ export default {
   faq: {
     eyebrow: 'Questions and answers',
     title: 'Good to know before you start',
+    need: {
+      title: 'All you need to begin',
+      files: 'Your slides or readings',
+      list: 'The list of exam questions, if you have one',
+      time: 'About a quarter of an hour a day',
+      try: 'Try a question without an account',
+    },
     cost: {
       q: 'Does it cost anything?',
       a: 'No. PrepMate is free and you do not need an AI subscription.',
@@ -121,6 +133,10 @@ export default {
     date: {
       q: 'What if I do not know the exam date yet?',
       a: 'Create the subject without a date and start studying. The date is used for the countdown and your study plan, and you can add it at any time.',
+    },
+    again: {
+      q: 'When do I see a question again?',
+      a: 'A question you could not answer returns tomorrow, a half answer after three days. A full answer returns after four days, then ten, then three weeks, and never later than the day before your exam.',
     },
     lectures: {
       q: 'Does it replace lectures?',
