@@ -18,16 +18,16 @@ export async function makeSpeech(voiceId, text, { signal } = {}) {
 }
 
 /** A whole text as one MP3: start → { id, done, total, status }, ask for the state, fetch the file. */
-export async function startMp3(parts) {
-  const { data } = await api.post('/speech/mp3', { parts });
+export async function startMp3(parts, { signal } = {}) {
+  const { data } = await api.post('/speech/mp3', { parts }, { signal });
   return data.job;
 }
 export async function getMp3(id, { signal } = {}) {
   const { data } = await api.get(`/speech/mp3/${id}`, { signal });
   return data.job;
 }
-export async function fetchMp3(id) {
-  const { data } = await api.get(`/speech/mp3/${id}/file`, { responseType: 'blob', timeout: 120_000 });
+export async function fetchMp3(id, { signal } = {}) {
+  const { data } = await api.get(`/speech/mp3/${id}/file`, { responseType: 'blob', timeout: 120_000, signal });
   return data;
 }
 export const cancelMp3 = (id) => api.delete(`/speech/mp3/${id}`);

@@ -23,6 +23,7 @@ ENV NODE_ENV=production \
     AI_PROVIDER=local \
     AI_MODE=local \
     UPLOAD_DIR=/data/tmp \
+    PUSH_KEYS_FILE=/data/push-keys.json \
     PAGES_DIR=/data/pages \
     BACKUP_DIR=/data/backups \
     VOICES_DIR=/data/voices

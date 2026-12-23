@@ -4,6 +4,7 @@ import { getPreferences } from './preferences.service.js';
 import { planVersionOf, ticksFor } from './planProgress.service.js';
 import { refreshPlans } from './planRefresh.service.js';
 import { getProgressOverview } from './progress.service.js';
+import { finalizeExpiredExams } from './mockExam.service.js';
 import { DAY_MS, dayNumber, localDayKey, resolveTimeZone, utcDayKey } from './progress/time.js';
 import { dailyCounts, evaluateGoal, goalStreak, HISTORY_DAYS, recentDays } from './today/goal.js';
 
@@ -70,11 +71,12 @@ export async function getToday(userId, { tz } = {}, { now = new Date() } = {}) {
   const zone = resolveTimeZone(tz);
   const todayKey = localDayKey(now, zone);
   await refreshPlans(userId, { tz: zone, now }); // open tasks of past days get new dates first
+  await finalizeExpiredExams(userId);
   const [preferences, events, plan, overview] = await Promise.all([
     getPreferences(userId),
     loadGoalEvents(userId, now),
     todaysPlanTasks(userId, todayKey),
-    getProgressOverview(userId, { tz: zone, now }),
+    getProgressOverview(userId, { tz: zone, now, finalize: false }),
   ]);
   const goal = preferences.dailyGoal;
   const byDay = dailyCounts(events, zone);

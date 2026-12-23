@@ -14,10 +14,9 @@ import styles from './ConceptMap.module.scss';
 const EMPTY = new Set();
 
 function useSize() {
-  const ref = useRef(null);
+  const [el, setEl] = useState(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
-    const el = ref.current;
     if (!el || typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(([entry]) => {
       const { width, height } = entry.contentRect;
@@ -25,8 +24,8 @@ function useSize() {
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
-  return [ref, size];
+  }, [el]);
+  return [setEl, size];
 }
 
 /**

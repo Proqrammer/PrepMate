@@ -60,6 +60,7 @@ export function planDayEvents({ subject, plan, done = new Map(), ticksAt = null,
   const modified = latest(plan.generatedAt, plan.updatedAt, ticksAt);
   const url = subjectUrl(baseUrl, subject.id, 'plan');
   const events = [];
+  const seenUids = new Map();
   plan.days.forEach((day, dayIndex) => {
     const tasks = day.tasks ?? [];
     if (day.kind === 'rest' && !tasks.length) return;
@@ -77,9 +78,13 @@ export function planDayEvents({ subject, plan, done = new Map(), ticksAt = null,
       .concat('', `Open in PrepMate: ${url}`)
       .join('\n');
     const allDone = tasks.length > 0 && doneCount === tasks.length;
+    const baseUid = planDayUid(subject.id, day.date);
+    const seq = (seenUids.get(baseUid) ?? 0) + 1;
+    seenUids.set(baseUid, seq);
+    const uid = seq === 1 ? baseUid : baseUid.replace(`@${UID_DOMAIN}`, `-${seq}@${UID_DOMAIN}`);
     events.push([
       ...commonLines({
-        uid: planDayUid(subject.id, day.date),
+        uid,
         stamp: now,
         modified,
         sequence: sequenceOf(modified),

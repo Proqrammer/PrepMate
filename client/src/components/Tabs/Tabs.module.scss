@@ -144,8 +144,7 @@
 
   .list {
     gap: $space-2;
-    // Room on both sides, so that the first and the last button can also reach the middle.
-    padding-inline: calc(50% - 3rem);
+    padding-inline: $space-4;
   }
 
   @include up(md) {

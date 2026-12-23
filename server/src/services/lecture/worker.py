@@ -5,7 +5,6 @@ Started by transcribe.js: python worker.py <model dir> <audio file> [languages, 
 """
 import ctypes
 import json
-import msvcrt
 import os
 import sys
 import threading
@@ -18,11 +17,17 @@ sys.stdout = sys.stderr  # libraries may print; only JSON goes to the parent
 
 
 def stop_with_parent():
-    """Looks once a second if stdin is closed. A blocking read would hang the loading of libraries on Windows."""
-    kernel = ctypes.WinDLL("kernel32")
-    pipe = ctypes.c_void_p(msvcrt.get_osfhandle(0))
-    while kernel.PeekNamedPipe(pipe, None, 0, None, None, None):
-        time.sleep(1)
+    """Ends when the parent closes stdin. Uses PeekNamedPipe on Windows so library imports cannot deadlock."""
+    if sys.platform == "win32":
+        import msvcrt
+
+        kernel = ctypes.WinDLL("kernel32")
+        pipe = ctypes.c_void_p(msvcrt.get_osfhandle(0))
+        while kernel.PeekNamedPipe(pipe, None, 0, None, None, None):
+            time.sleep(1)
+    else:
+        while sys.stdin.read(1):
+            pass
     os._exit(1)
 
 
@@ -120,7 +125,9 @@ def main():
         if len(sys.argv) < 4:
             return [processor.tokenizer.decode([int(i)]).strip("<|>") for i in model.detect_language(inputs).reshape(-1)]
         known = model.generation_config.lang_to_id
-        allowed = [name for name in sys.argv[3].split(",") if f"<|{name}|>" in known]
+        allowed = [name for name in sys.argv[3].split(",") if name and f"<|{name}|>" in known]
+        if not allowed:
+            return [processor.tokenizer.decode([int(i)]).strip("<|>") for i in model.detect_language(inputs).reshape(-1)]
         start = torch.full((len(inputs), 1), model.generation_config.decoder_start_token_id, device=inputs.device)
         with torch.no_grad():
             scores = model(input_features=inputs, decoder_input_ids=start).logits[:, -1]
@@ -153,5 +160,5 @@ def main():
 
 try:
     main()
-except Exception as error:  # noqa: BLE001 - reported to the parent
+except (Exception, SystemExit) as error:  # noqa: BLE001 - reported to the parent
     send({"error": f"{type(error).__name__}: {error}"[:500]})

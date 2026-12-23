@@ -59,11 +59,12 @@ async function refresh(userId, { tz, now }) {
  * the user. Called before a plan is read; does nothing on most calls. Never fails the request.
  */
 export function refreshPlans(userId, { tz, now = new Date() } = {}) {
-  const key = String(userId);
+  const zone = resolveTimeZone(tz);
+  const key = `${userId}:${zone}`;
   if (!running.has(key)) {
     running.set(
       key,
-      refresh(userId, { tz, now })
+      refresh(userId, { tz: zone, now })
         .catch((err) => logger.warn('Study plans could not be rescheduled', { error: err.message }))
         .finally(() => running.delete(key)),
     );

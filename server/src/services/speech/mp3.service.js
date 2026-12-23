@@ -39,16 +39,23 @@ const toPublic = ({ id, done, total, status }) => ({ id, done, total, status });
 function forget(job) {
   clearTimeout(job.timer);
   job.abort.abort();
+  job.stopEncoder?.();
   if (jobs.get(job.userId) === job) jobs.delete(job.userId);
+  if (job.running) {
+    job.finished?.finally(() => fs.rm(job.file, { force: true }).catch(() => {}));
+    return Promise.resolve();
+  }
   return fs.rm(job.file, { force: true }).catch(() => {});
 }
 
 async function run(job, parts) {
   let encoder = null;
   let trouble = '';
+  job.running = true;
   try {
     await fs.mkdir(folder(), { recursive: true });
     encoder = tools.startEncoder(job.file);
+    job.stopEncoder = () => encoder?.kill();
     encoder.stderr.on('data', (data) => {
       trouble = (trouble + data).slice(-400);
     });
@@ -81,6 +88,7 @@ async function run(job, parts) {
     }
     logger.warn('An MP3 could not be made', { error: String(error?.message).slice(0, 400) });
     job.status = 'failed';
+    await fs.rm(job.file, { force: true }).catch(() => {});
   }
 }
 

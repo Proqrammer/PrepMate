@@ -25,7 +25,7 @@ Set them at the host, never in a file of the repository. `server/.env.example` e
   PC), `CLIENT_URL` (the public address, with `https://`), `ADMIN_EMAILS`, `OPERATOR_NAME`, `OPERATOR_EMAIL`, `DATA_LOCATION`
 - Email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`
 - Optional: `MONGODB_DB_NAME` (another database on the same cluster), `PORT`, `OCR_ENABLED`, `DAILY_GENERATION_LIMIT`, `BACKUP_ENABLED`
-- Already in the image: `NODE_ENV`, `SERVE_CLIENT`, `AI_PROVIDER`, `AI_MODE` and the folders in `/data`
+- Already in the image: `NODE_ENV`, `SERVE_CLIENT`, `AI_PROVIDER`, `AI_MODE`, `PUSH_KEYS_FILE` and the folders in `/data`
 
 ## Steps
 

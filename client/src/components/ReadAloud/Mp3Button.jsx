@@ -43,7 +43,7 @@ export function Mp3Button({ player, title }) {
     job.current = mine;
     setProgress(0);
     try {
-      let state = await startMp3(parts.map(({ text, voice }) => ({ text, voiceId: voice.id })));
+      let state = await startMp3(parts.map(({ text, voice }) => ({ text, voiceId: voice.id })), { signal: mine.abort.signal });
       mine.id = state.id;
       while (job.current === mine && state.status === 'running') {
         setProgress(state.done / state.total);
@@ -55,7 +55,7 @@ export function Mp3Button({ player, title }) {
         return;
       }
       if (state.status !== 'ready') throw new Error(t('readAloud.mp3Failed'));
-      const url = URL.createObjectURL(await fetchMp3(mine.id));
+      const url = URL.createObjectURL(await fetchMp3(mine.id, { signal: mine.abort.signal }));
       const link = document.createElement('a');
       link.href = url;
       link.download = fileName(title);

@@ -3,7 +3,7 @@ import { connectDB, disconnectDB } from './config/db.js';
 import { assertEnv, env } from './config/env.js';
 import { initQueue, stopQueue } from './jobs/queue.js';
 import { cleanupStaleUploads } from './middlewares/upload.js';
-import { recoverInterruptedOcr } from './services/ocr.service.js';
+import { recoverInterruptedOcr, stopOcr } from './services/ocr.service.js';
 import { cleanupIncomingPages } from './services/pageImages.service.js';
 import { startBackups, stopBackups } from './services/backup.service.js';
 import { startReminders, stopReminders } from './services/push/reminders.js';
@@ -15,7 +15,7 @@ import { recoverInterruptedEnhancements, stopEnhancementQueue } from './services
 import { logLocalAiMode } from './services/localAi/startup.js'; // R3-C
 import { logger } from './utils/logger.js';
 
-const SHUTDOWN_TIMEOUT_MS = 15_000;
+const SHUTDOWN_TIMEOUT_MS = 40_000;
 
 const start = async () => {
   assertEnv();
@@ -57,6 +57,7 @@ const start = async () => {
     try {
       await new Promise((resolve) => server.close(resolve));
       await stopQueue();
+      await stopOcr();
       await stopEnhancementQueue(); // R3-C
       await flushMail(); // R3-B: queued emails
       await stopBackups();

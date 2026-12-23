@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 /**
@@ -9,9 +9,10 @@ export function useLinkToken() {
   const [searchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
-  const [token] = useState(() => searchParams.get('token') || location.state?.token || '');
+  const urlToken = searchParams.get('token');
+  const token = urlToken || location.state?.token || '';
   useEffect(() => {
-    if (searchParams.get('token')) navigate(location.pathname, { replace: true, state: { ...location.state, token } });
-  }, [searchParams, location.pathname, location.state, navigate, token]);
+    if (urlToken) navigate(location.pathname, { replace: true, state: { ...location.state, token: urlToken } });
+  }, [urlToken, location.pathname, location.state, navigate]);
   return token;
 }

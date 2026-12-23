@@ -5,9 +5,8 @@ import { after, before, describe, it } from 'node:test';
 import { FIXTURES_DIR, registerUser, skip, sleep, startTestApp, stopTestApp } from '../helpers/setup.js';
 import { startFakeOllama } from '../helpers/fakeOllama.js';
 
-const fake = await startFakeOllama();
+let fake;
 delete process.env.AI_MODE;
-process.env.OLLAMA_URL = fake.url;
 process.env.OLLAMA_HEALTH_CACHE_MS = '0';
 process.env.ADMIN_EMAILS = 'admin.local@example.com';
 
@@ -22,12 +21,14 @@ describe('AI_MODE=local makes no local-AI call', { skip }, () => {
   const api = (method, url) => request(app)[method](`/api/v1${url}`).set('Authorization', admin.auth);
 
   before(async () => {
+    fake = await startFakeOllama();
+    process.env.OLLAMA_URL = fake.url;
     ({ app, request, models } = await startTestApp({ withQueue: true }));
     admin = await registerUser(request, app, { email: 'admin.local@example.com' });
   });
   after(async () => {
     await stopTestApp();
-    await fake.close();
+    await fake?.close();
   });
 
   it('status, test, admin system info, generation and grading work without contacting Ollama', async () => {

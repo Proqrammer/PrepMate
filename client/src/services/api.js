@@ -19,6 +19,13 @@ export function setSessionHint(active) {
   else removeKey(SESSION_HINT_KEY);
 }
 let refreshPromise = null;
+let sessionEpoch = 0;
+
+/** Invalidates any in-flight refresh or retry from an earlier login/logout cycle. */
+export function bumpSessionEpoch() {
+  sessionEpoch += 1;
+  refreshPromise = null;
+}
 
 // W2-B (PWA): id of the signed-in user, sent as X-PrepMate-Scope on GETs (per-user offline cache).
 let cacheScope = null;
@@ -57,17 +64,19 @@ const refreshClient = axios.create({ baseURL: API_BASE_URL, withCredentials: tru
  * in-flight request, which matters because the server rotates the cookie on every refresh.
  */
 export function refreshSession() {
+  const epoch = sessionEpoch;
   if (!refreshPromise) {
     refreshPromise = refreshClient
       .post('/auth/refresh')
       .then(({ data }) => {
+        if (epoch !== sessionEpoch) throw Object.assign(new Error('Session changed'), { code: 'SESSION_CHANGED' });
         setAccessToken(data.accessToken);
         setSessionHint(true);
         sessionListeners.onRefresh?.(data.user);
         return data;
       })
       .catch((error) => {
-        if (error.response?.status === 401) setSessionHint(false);
+        if (epoch === sessionEpoch && error.response?.status === 401) setSessionHint(false);
         throw error;
       })
       .finally(() => {
@@ -103,9 +112,12 @@ api.interceptors.response.use(
     }
 
     original._retried = true;
+    const epoch = sessionEpoch;
     try {
       await refreshSession();
+      if (epoch !== sessionEpoch) return Promise.reject(error);
     } catch (refreshError) {
+      if (epoch !== sessionEpoch) return Promise.reject(error);
       // Only a 401 from /auth/refresh means the session is really gone. Network errors, 429 and
       // 5xx are transient: fail this request but keep the user logged in so a later call can
       // refresh again.

@@ -21,12 +21,18 @@ export function assertInviteAttemptsLeft(userId, now = Date.now()) {
 }
 
 export function recordInviteFailure(userId, now = Date.now()) {
-  const list = recent(userId, now);
+  const key = String(userId);
+  const list = recent(key, now);
   list.push(now);
-  failures.set(String(userId), list);
-  if (failures.size > 10_000) {
-    for (const [key, times] of failures) if (!times.some((t) => now - t < INVITE_WINDOW_MS)) failures.delete(key);
+  if (!failures.has(key) && failures.size >= 10_000) {
+    while (failures.size >= 10_000) {
+      const oldest = failures.keys().next().value;
+      if (oldest === undefined) break;
+      failures.delete(oldest);
+    }
   }
+  failures.delete(key);
+  failures.set(key, list);
 }
 
 export function resetInviteFailures(userId) {

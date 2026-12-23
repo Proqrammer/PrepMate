@@ -26,6 +26,17 @@ export function SubjectsProvider({ children }) {
   }, [reload]);
 
   const colours = useMemo(() => subjectColours(data), [data]);
-  const value = { ...state, colourOf: (id) => colours.get(id) ?? 1 };
+  const value = useMemo(
+    () => ({
+      data: state.data,
+      error: state.error,
+      loading: state.loading,
+      initialLoading: state.initialLoading,
+      reload: state.reload,
+      setData: state.setData,
+      colourOf: (id) => colours.get(id) ?? 1,
+    }),
+    [state.data, state.error, state.loading, state.initialLoading, state.reload, state.setData, colours],
+  );
   return <SubjectsContext.Provider value={value}>{children}</SubjectsContext.Provider>;
 }

@@ -8,7 +8,7 @@
  */
 import { Flashcard, Question, Subject, Topic } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
-import { createCustomCard } from '../flashcard.service.js';
+import { createCustomCardsBatch } from '../flashcard.service.js';
 import { loadSetForMember } from './sharedSet.service.js';
 
 const titleKey = (title) => String(title ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
@@ -53,6 +53,7 @@ export async function copySetToSubject(userId, setId, { subjectId, mode, indexes
 
   const result = { questions: 0, flashcards: 0, skipped: 0 };
   const newQuestions = [];
+  const newCards = [];
   for (const item of items) {
     const topic = topicByTitle.get(titleKey(item.topicTitle)) ?? null;
     if (mode === 'questions' && item.kind !== 'outline') {
@@ -80,8 +81,11 @@ export async function copySetToSubject(userId, setId, { subjectId, mode, indexes
       continue;
     }
     cardFronts.add(front);
-    await createCustomCard(userId, subject._id, { front, back, topicId: topic ? String(topic) : null });
-    result.flashcards += 1;
+    newCards.push({ front, back, topicId: topic ? String(topic) : null });
+  }
+  if (newCards.length) {
+    const created = await createCustomCardsBatch(userId, subject._id, newCards);
+    result.flashcards = created.length;
   }
   if (newQuestions.length) {
     await Question.insertMany(newQuestions);

@@ -47,7 +47,9 @@ export default function Print() {
     () => Object.fromEntries(OPTIONS.map((o) => [o.id, flag(params, o.id, o.initial)])),
     [params],
   );
-  const selected = useMemo(() => (params.get('topics') ? params.get('topics').split(',').filter(Boolean) : []), [params]);
+  const topicsParam = params.get('topics');
+  const noneSelected = topicsParam === 'none';
+  const selected = useMemo(() => (!topicsParam || noneSelected ? [] : topicsParam.split(',').filter(Boolean)), [topicsParam, noneSelected]);
 
   const fetcher = useCallback(
     async (signal) => {
@@ -76,12 +78,13 @@ export default function Print() {
     );
 
   const toggleTopic = (topicId, allIds) => {
-    const base = selected.length ? selected : allIds;
+    const base = noneSelected ? [] : selected.length ? selected : allIds;
     const nextIds = base.includes(topicId) ? base.filter((id) => id !== topicId) : [...base, topicId];
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
-        if (!nextIds.length || nextIds.length === allIds.length) next.delete('topics');
+        if (!nextIds.length) next.set('topics', 'none');
+        else if (nextIds.length === allIds.length) next.delete('topics');
         else next.set('topics', nextIds.join(','));
         return next;
       },
@@ -100,7 +103,7 @@ export default function Print() {
 
   const { subject, topics } = state.data;
   const allIds = topics.map((t) => t.id);
-  const shownTopics = selected.length ? topics.filter((t) => selected.includes(t.id)) : topics;
+  const shownTopics = noneSelected ? [] : selected.length ? topics.filter((t) => selected.includes(t.id)) : topics;
 
   const download = async () => {
     setDownloading(true);
@@ -135,13 +138,13 @@ export default function Print() {
       </fieldset>
       <details className={styles.topicPicker} open={topicsOpen}>
         <summary>
-          <span>{selected.length ? t('print.topicsSome', { shown: shownTopics.length, total: topics.length }) : t('print.topicsAll', { count: topics.length })}</span>
+          <span>{noneSelected || selected.length ? t('print.topicsSome', { shown: shownTopics.length, total: topics.length }) : t('print.topicsAll', { count: topics.length })}</span>
           <ChevronDown aria-hidden="true" />
         </summary>
         <div className={styles.topicChecks}>
           {topics.map((topic, index) => (
             <label key={topic.id} className={styles.check}>
-              <input type="checkbox" checked={!selected.length || selected.includes(topic.id)} onChange={() => toggleTopic(topic.id, allIds)} />
+              <input type="checkbox" checked={!noneSelected && (!selected.length || selected.includes(topic.id))} onChange={() => toggleTopic(topic.id, allIds)} />
               <span>
                 {index + 1}. {topic.title}
               </span>
@@ -164,7 +167,7 @@ export default function Print() {
         titleAs="p"
         actions={
           <>
-            <Button variant="secondary" size="sm" icon={FileDown} onClick={download} loading={downloading}>
+            <Button variant="secondary" size="sm" icon={FileDown} onClick={download} loading={downloading} disabled={!shownTopics.length}>
               {t('print.downloadMarkdown')}
             </Button>
             <Button size="sm" icon={Printer} onClick={() => window.print()} disabled={!shownTopics.length}>

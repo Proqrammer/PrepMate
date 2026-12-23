@@ -21,7 +21,7 @@ export const FEED_REFRESH_HOURS = 6;
 const LAST_USED_RESOLUTION_MS = 10 * 60 * 1000;
 
 /** Public origin of the web app, used for links back to the subject page. */
-export const appBaseUrl = () => env.CLIENT_URL.split(',')[0].trim().replace(/\/+$/, '');
+export const appBaseUrl = () => env.APP_URL || env.CLIENT_URL.split(',')[0].trim().replace(/\/+$/, '');
 
 export const hashFeedToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 
@@ -132,8 +132,8 @@ export async function createFeed(userId, { subjectId = null } = {}) {
   if (subjectId) subjectName = (await getOwnedSubject(userId, subjectId, { name: 1 })).name;
   const token = crypto.randomBytes(24).toString('base64url');
   const scope = { owner: userId, subject: subjectId ?? null };
-  await CalendarFeed.deleteMany(scope);
   const feed = await CalendarFeed.create({ ...scope, tokenHash: hashFeedToken(token), tokenHint: token.slice(0, 4) });
+  await CalendarFeed.deleteMany({ ...scope, _id: mongoose.trusted({ $ne: feed._id }) });
   const names = new Map(subjectId ? [[String(subjectId), subjectName]] : []);
   return { feed: serializeFeed(feed.toObject(), names), token, path: feedPath(token) };
 }

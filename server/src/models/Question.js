@@ -38,6 +38,7 @@ const questionSchema = new mongoose.Schema(
 );
 
 questionSchema.index({ subject: 1, topic: 1 });
+questionSchema.index({ owner: 1, subject: 1, topic: 1 });
 questionSchema.plugin(toJSONPlugin);
 
 export const Question = mongoose.models.Question || mongoose.model('Question', questionSchema);

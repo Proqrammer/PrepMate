@@ -45,8 +45,11 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
   );
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [timeUp, setTimeUp] = useState(false);
   const finishedRef = useRef(false);
+  const submittingRef = useRef(false);
+  const saveSeqRef = useRef({});
   const timers = useRef({});
   const lastSaved = useRef(Object.fromEntries(items.map((item, index) => [index, item.answer ?? ''])));
 
@@ -88,14 +91,19 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
 
   const save = useCallback(
     async (index, payload) => {
+      const seq = (saveSeqRef.current[index] = (saveSeqRef.current[index] ?? 0) + 1);
       setStatus((all) => ({ ...all, [index]: 'saving' }));
       try {
         const result = await saveExamAnswer(mockExam.id, { index, ...payload });
         if (typeof payload.answer === 'string') lastSaved.current[index] = payload.answer;
-        setStatus((all) => ({ ...all, [index]: result.item.savedAt ? 'saved' : null }));
+        if (saveSeqRef.current[index] === seq) {
+          setStatus((all) => ({ ...all, [index]: result.item.savedAt ? 'saved' : null }));
+        }
       } catch (error) {
         if (await handleClosed(error)) return;
-        setStatus((all) => ({ ...all, [index]: 'error' }));
+        if (saveSeqRef.current[index] === seq) {
+          setStatus((all) => ({ ...all, [index]: 'error' }));
+        }
         toast.error(getErrorMessage(error, t('exam.answerNotSaved')));
       }
     },
@@ -117,10 +125,16 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
     [drafts, items, save],
   );
 
+  const flushAllOpen = useCallback(async () => {
+    const pending = items.map((_, i) => flushOpen(i)).filter(Boolean);
+    if (pending.length) await Promise.all(pending);
+  }, [flushOpen, items]);
+
   const changeOpen = (text) => {
     const index = current;
+    saveSeqRef.current[index] = (saveSeqRef.current[index] ?? 0) + 1;
     setDrafts((all) => ({ ...all, [index]: { ...all[index], answer: text } }));
-    setStatus((all) => ({ ...all, [index]: all[index] === 'saving' ? 'saving' : 'dirty' }));
+    setStatus((all) => ({ ...all, [index]: 'dirty' }));
     window.clearTimeout(timers.current[index]);
     timers.current[index] = window.setTimeout(() => save(index, { answer: text }), AUTOSAVE_MS);
   };
@@ -132,22 +146,27 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
 
   const submit = useCallback(
     async ({ auto = false } = {}) => {
-      if (finishedRef.current) return;
+      if (finishedRef.current || submittingRef.current) return;
+      submittingRef.current = true;
       setConfirmSubmit(false);
       setSubmitting(true);
+      setSubmitError('');
       try {
-        if (!auto) await flushOpen(current);
-        else flushOpen(current)?.catch(() => null);
+        if (!auto) await flushAllOpen();
+        else await flushAllOpen().catch(() => null);
         const finished = await finishMockExam(mockExam.id);
         if (auto) toast.info(t('exam.timeUpToast'));
         goFinished(finished);
       } catch (error) {
         if (await handleClosed(error)) return;
+        submittingRef.current = false;
         setSubmitting(false);
-        toast.error(getErrorMessage(error, t('exam.submitFailed')));
+        const msg = getErrorMessage(error, t('exam.submitFailed'));
+        setSubmitError(msg);
+        toast.error(msg);
       }
     },
-    [current, flushOpen, goFinished, handleClosed, mockExam.id, toast, t],
+    [flushAllOpen, goFinished, handleClosed, mockExam.id, toast, t],
   );
 
   const handleExpire = useCallback(() => {
@@ -178,7 +197,7 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
   const isLast = current === items.length - 1;
   const requestSubmit = () => (unanswered > 0 ? setConfirmSubmit(true) : submit());
   const submitButton = (variant) => (
-    <Button variant={variant} icon={Send} onClick={requestSubmit} loading={submitting} disabled={timeUp}>
+    <Button variant={variant} icon={Send} onClick={requestSubmit} loading={submitting} disabled={timeUp && !submitError}>
       {t('exam.submit')}
     </Button>
   );
@@ -196,8 +215,13 @@ export function ExamModeRunner({ mockExam, onUpdate, onFinished }) {
       </div>
 
       {timeUp && (
-        <Callout tone="warning" role="alert" title={t('exam.timeUp')}>
-          {t('exam.submitting')}
+        <Callout tone={submitError ? 'danger' : 'warning'} role="alert" title={t('exam.timeUp')}>
+          <p>{submitError || t('exam.submitting')}</p>
+          {submitError && (
+            <Button size="sm" onClick={() => submit()} loading={submitting}>
+              {t('exam.submit')}
+            </Button>
+          )}
         </Callout>
       )}
 

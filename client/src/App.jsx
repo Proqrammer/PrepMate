@@ -64,9 +64,9 @@ export default function App() {
           <Route element={<PublicOnlyRoute />}>
             <Route path="login" element={<Login />} />
             <Route path="register" element={<Register />} />
-            <Route path="forgot-password" element={<ForgotPassword />} />
           </Route>
           {/* R3-B: open signed in or out (email links, legal pages) */}
+          <Route path="forgot-password" element={<ForgotPassword />} />
           <Route path="reset-password" element={<ResetPassword />} />
           <Route path="verify-email" element={<VerifyEmail />} />
           <Route path="lists/:token" element={<SharedList />} />

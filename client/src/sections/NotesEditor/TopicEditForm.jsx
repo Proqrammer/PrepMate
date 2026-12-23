@@ -102,18 +102,21 @@ export function TopicEditForm({ topic, onSaved, onCancel }) {
   const generated = useMemo(() => {
     const ownPoints = new Set((topic.own?.keyPoints ?? []).map(key));
     const ownTerms = new Set((topic.own?.keyTerms ?? []).map(key));
+    const ownExamples = new Set((topic.own?.examples ?? []).map(key));
     return {
       keyPoints: [...(topic.keyPoints ?? []).filter((p) => !ownPoints.has(key(p))), ...(topic.hidden?.keyPoints ?? [])],
       keyTerms: [...(topic.keyTerms ?? []).filter((t) => !ownTerms.has(termKey(t))), ...(topic.hidden?.keyTerms ?? [])],
-      examples: [...(topic.examples ?? []), ...(topic.hidden?.examples ?? [])],
+      examples: [...(topic.examples ?? []).filter((e) => !ownExamples.has(key(e))), ...(topic.hidden?.examples ?? [])],
     };
   }, [topic]);
   const genPointKeys = new Set(generated.keyPoints.map(key));
   const genTerms = new Map(generated.keyTerms.map((t) => [termKey(t), t]));
+  const genExampleKeys = new Set(generated.examples.map(key));
   const ownPointKeys = new Set(keyPoints.map(key).filter((k) => !genPointKeys.has(k)));
   const ownTermKeys = new Set(
     keyTerms.filter((t) => !genTerms.has(termKey(t)) || key(genTerms.get(termKey(t)).definition) !== key(t.definition)).map(termKey),
   );
+  const ownExampleKeys = new Set(examples.map(key).filter((k) => !genExampleKeys.has(k)));
   const hiddenPoints = generated.keyPoints.filter((p) => !keyPoints.some((x) => key(x) === key(p)));
   const hiddenTerms = generated.keyTerms.filter((t) => !keyTerms.some((x) => termKey(x) === termKey(t)));
   const hiddenExamples = generated.examples.filter((e) => !examples.some((x) => key(x) === key(e)));
@@ -299,7 +302,7 @@ export function TopicEditForm({ topic, onSaved, onCancel }) {
           kind="examples"
           items={examples}
           hidden={hiddenExamples}
-          ownKeys={new Set()}
+          ownKeys={ownExampleKeys}
           keyOf={key}
           onChange={setExamples}
           onRestore={(item) => setExamples((list) => [...list, item])}

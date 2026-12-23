@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import JSZip from 'jszip';
 import mammoth from 'mammoth';
-import { assertZipWithinLimits } from './zipGuard.js';
+import { assertZipWithinLimits, createReadBudget, isXmlPart, readZipEntryText } from './zipGuard.js';
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
@@ -103,10 +103,13 @@ export const htmlToText = (html) => {
 
 export const parseDocx = async (filePath) => {
   const buffer = await fs.readFile(filePath);
-  // Zip-bomb guard on the declared sizes before mammoth inflates anything. Images are never
-  // read (the image converter below ignores them), so only the XML parts are inflated. Runs
-  // inside the parser worker, whose heap limit and timeout catch archives that lie about sizes.
-  assertZipWithinLimits(await JSZip.loadAsync(buffer));
+  const zip = await JSZip.loadAsync(buffer);
+  assertZipWithinLimits(zip);
+  const budget = createReadBudget();
+  // Verify actual inflated size of XML parts (central-directory headers can lie).
+  for (const file of Object.values(zip.files)) {
+    if (!file.dir && isXmlPart(file.name)) await readZipEntryText(file, budget);
+  }
   const result = await mammoth.convertToHtml(
     { buffer },
     { convertImage: mammoth.images.imgElement(() => ({ src: '' })), ignoreEmptyParagraphs: true },

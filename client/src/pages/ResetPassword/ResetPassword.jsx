@@ -33,8 +33,8 @@ export default function ResetPassword() {
     let active = true;
     checkResetToken(token)
       .then((valid) => active && setCheck(valid ? 'valid' : 'invalid'))
-      // Offline / server problem: let the student try; the submit gives the real answer.
-      .catch(() => active && setCheck('valid'));
+      // Offline / 5xx server problem: let the student try; malformed/4xx link is definitely invalid.
+      .catch((err) => active && setCheck(err?.response && err.response.status < 500 ? 'invalid' : 'valid'));
     return () => {
       active = false;
     };

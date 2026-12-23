@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { cx } from '@/utils/cx';
 import { formatDecimal, formatNumber, formatWith, useT } from '@/i18n';
 import styles from './Admin.module.scss';
@@ -22,16 +22,15 @@ const niceMax = (value) => {
 export function DailyBarChart({ title, points, valueKey, valueLabel, partKey, partLabel }) {
   const t = useT();
   const titleId = useId();
-  const plotRef = useRef(null);
+  const [plotEl, setPlotEl] = useState(null);
   const [W, setW] = useState(560);
   const [active, setActive] = useState(null);
   useEffect(() => {
-    const el = plotRef.current;
-    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    if (!plotEl || typeof ResizeObserver === 'undefined') return undefined;
     const observer = new ResizeObserver(([entry]) => setW(Math.max(260, Math.round(entry.contentRect.width))));
-    observer.observe(el);
+    observer.observe(plotEl);
     return () => observer.disconnect();
-  }, []);
+  }, [plotEl]);
 
   const max = niceMax(Math.max(0, ...points.map((p) => p[valueKey])));
   const plotW = W - PAD.left - PAD.right;
@@ -64,7 +63,7 @@ export function DailyBarChart({ title, points, valueKey, valueLabel, partKey, pa
           </li>
         </ul>
       )}
-      <div className={styles.plot} ref={plotRef} onMouseLeave={() => setActive(null)}>
+      <div className={styles.plot} ref={setPlotEl} onMouseLeave={() => setActive(null)}>
         <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} role="img" aria-label={t('admin.chart.label', { title, count: total })}>
           {[0, max / 2, max].map((tick) => (
             <g key={tick} aria-hidden="true">
@@ -105,7 +104,7 @@ export function DailyBarChart({ title, points, valueKey, valueLabel, partKey, pa
           </text>
         </svg>
         {activePoint && (
-          <div className={styles.tooltip} style={{ left: `${((PAD.left + (active + 0.5) * slot) / W) * 100}%` }} aria-hidden="true">
+          <div className={styles.tooltip} style={{ left: `${Math.min(86, Math.max(14, ((PAD.left + (active + 0.5) * slot) / W) * 100))}%` }} aria-hidden="true">
             <strong>{fmt(activePoint.date)}</strong>
             <span>
               {valueLabel}: {activePoint[valueKey]}

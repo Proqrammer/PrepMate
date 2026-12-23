@@ -273,12 +273,6 @@ export function buildCheatSheet({ topics = [], questions = [], examQuestions = [
       }
     }
 
-    // Coverage: the best two items of every topic get a boost so each topic is represented.
-    kept.sort((a, b) => b.score - a.score);
-    kept.forEach((item, i) => {
-      if (item.quality >= DEFAULT_OFF_QUALITY) item.score *= i === 0 ? 1.35 : i === 1 ? 1.12 : 1;
-    });
-
     outTopics.push({
       id: topicId,
       title: cleanTitle(topic.title),
@@ -291,7 +285,15 @@ export function buildCheatSheet({ topics = [], questions = [], examQuestions = [
     });
   }
 
-  for (const t of outTopics) t.items = t.items.filter((it) => !it.dropped);
+  for (const t of outTopics) {
+    t.items = t.items.filter((it) => !it.dropped);
+    // Coverage: the best two surviving items of every topic get a boost so each topic is represented.
+    t.items.sort((a, b) => b.score - a.score);
+    t.items.forEach((item, i) => {
+      if (item.quality >= DEFAULT_OFF_QUALITY) item.score *= i === 0 ? 1.35 : i === 1 ? 1.12 : 1;
+    });
+    t.items.sort((a, b) => b.score - a.score);
+  }
   const all = outTopics.flatMap((t) => t.items).sort((a, b) => b.score - a.score);
   all.forEach((item, i) => {
     item.rank = i + 1;

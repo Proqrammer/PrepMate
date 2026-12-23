@@ -64,7 +64,7 @@ export function BackupCard() {
       text={t('backups.intro')}
       action={
         data && (
-          <Button icon={DatabaseBackup} onClick={save} loading={saving}>
+          <Button icon={DatabaseBackup} onClick={save} loading={saving} disabled={restoring}>
             {t('backups.now')}
           </Button>
         )
@@ -85,7 +85,14 @@ export function BackupCard() {
                 <li key={backup.name}>
                   <strong>{formatDateTime(backup.createdAt)}</strong>
                   <span className={styles.size}>{formatBytes(backup.size)}</span>
-                  <Button variant="ghost" size="sm" icon={RotateCcw} onClick={() => setChosen(backup)} aria-label={t('backups.restoreOf', { date: formatDateTime(backup.createdAt) })}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={RotateCcw}
+                    onClick={() => setChosen(backup)}
+                    disabled={saving || restoring}
+                    aria-label={t('backups.restoreOf', { date: formatDateTime(backup.createdAt) })}
+                  >
                     {t('backups.restore')}
                   </Button>
                 </li>

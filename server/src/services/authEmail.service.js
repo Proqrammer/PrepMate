@@ -246,7 +246,9 @@ export async function requestEmailChange(userId, { newEmail, password }) {
     userId: user._id,
     mail: emailChangeNoticeMail({ name: firstName(user.name), newEmail: address, operator: operator(), locale: await mailLocale(user._id) }),
   });
-  return User.findById(user._id);
+  const fresh = await User.findById(user._id);
+  if (!fresh) throw ApiError.unauthorized('Account no longer exists');
+  return fresh;
 }
 
 export async function cancelEmailChange(userId) {
@@ -254,7 +256,9 @@ export async function cancelEmailChange(userId) {
   if (!user) throw ApiError.unauthorized('Account no longer exists');
   const unset = user.emailVerification && user.emailVerification.email !== user.email ? { emailVerification: 1 } : {};
   await User.updateOne({ _id: user._id }, { $set: { pendingEmail: null }, ...(Object.keys(unset).length ? { $unset: unset } : {}) }, { timestamps: false });
-  return User.findById(user._id);
+  const fresh = await User.findById(user._id);
+  if (!fresh) throw ApiError.unauthorized('Account no longer exists');
+  return fresh;
 }
 
 // ---------------------------------------------------------------- terms, migration
@@ -262,7 +266,9 @@ export async function cancelEmailChange(userId) {
 export async function acceptTerms(userId, now = new Date()) {
   const result = await User.updateOne({ _id: userId }, { $set: { termsAcceptedAt: now, termsVersion: LEGAL_VERSION } }, { timestamps: false });
   if (!result.matchedCount) throw ApiError.unauthorized('Account no longer exists');
-  return User.findById(userId);
+  const fresh = await User.findById(userId);
+  if (!fresh) throw ApiError.unauthorized('Account no longer exists');
+  return fresh;
 }
 
 /**

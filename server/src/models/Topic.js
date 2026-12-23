@@ -65,6 +65,7 @@ const topicSchema = new mongoose.Schema(
         {
           keyPoints: { type: [String], default: [] },
           keyTerms: { type: [String], default: [] },
+          examples: { type: [String], default: [] },
         },
         { _id: false },
       ),
@@ -92,6 +93,7 @@ const topicSchema = new mongoose.Schema(
 );
 
 topicSchema.index({ subject: 1, order: 1 });
+topicSchema.index({ owner: 1, subject: 1, order: 1 });
 topicSchema.plugin(toJSONPlugin);
 
 export const Topic = mongoose.models.Topic || mongoose.model('Topic', topicSchema);

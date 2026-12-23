@@ -32,5 +32,5 @@ export const listQuestions = async (req, res) => {
 };
 
 export const getPlan = async (req, res) => {
-  res.json({ plan: await contentService.getPlan(req.user.id, req.validated.params.subjectId) });
+  res.json({ plan: await contentService.getPlan(req.user.id, req.validated.params.subjectId, req.validated.query) });
 };

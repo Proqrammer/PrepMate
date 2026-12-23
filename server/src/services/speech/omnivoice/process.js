@@ -36,11 +36,35 @@ export class OmniVoiceProcess extends EventEmitter {
     });
     this.child.stdin.on('error', () => {}); // 'exit' reports it
     this.child.on('error', (error) => this.emit('error', error));
-    this.child.on('exit', (code) => this.emit('exit', `${code}: ${trouble}`));
-    createInterface({ input: this.child.stdout }).on('line', (line) => {
-      const { id, rate, pcm, error } = JSON.parse(line);
-      if (id === undefined) this.emit('ready');
-      else this.emit('message', error ? { id, error } : { id, wav: finishAudio(fromPcm(pcm), rate) });
+    this.child.on('exit', (code) => {
+      this.rl?.close();
+      this.emit('exit', `${code}: ${trouble}`);
+    });
+    this.rl = createInterface({ input: this.child.stdout });
+    this.rl.on('line', (line) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      let msg;
+      try {
+        msg = JSON.parse(trimmed);
+      } catch (err) {
+        this.emit('error', new Error(`Invalid OmniVoice worker output: ${err.message}`));
+        return;
+      }
+      const { id, rate, pcm, error } = msg;
+      if (id === undefined) {
+        this.emit('ready');
+        return;
+      }
+      if (error) {
+        this.emit('message', { id, error });
+        return;
+      }
+      try {
+        this.emit('message', { id, wav: finishAudio(fromPcm(pcm), rate) });
+      } catch (err) {
+        this.emit('message', { id, error: err?.message || 'Audio decoding failed' });
+      }
     });
   }
 
@@ -49,6 +73,7 @@ export class OmniVoiceProcess extends EventEmitter {
   }
 
   async terminate() {
+    this.rl?.close();
     this.child.stdin.destroy(); // env\Scripts\python.exe only starts the real Python, which ends when its input closes
     this.child.kill();
   }

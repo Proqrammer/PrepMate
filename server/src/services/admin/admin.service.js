@@ -249,6 +249,7 @@ export async function setUserDisabled(actorId, targetId, disabled) {
     User.findById(target._id, { name: 1, email: 1, role: 1, disabled: 1, disabledAt: 1, createdAt: 1, lastActiveAt: 1 }).lean(),
     Subject.countDocuments({ owner: target._id }),
   ]);
+  if (!fresh) throw ApiError.notFound('User not found');
   return userRow(fresh, subjectCount);
 }
 

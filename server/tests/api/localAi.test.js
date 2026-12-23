@@ -9,10 +9,9 @@ import { after, before, describe, it } from 'node:test';
 import { FIXTURES_DIR, registerUser, skip, sleep, startTestApp, stopTestApp } from '../helpers/setup.js';
 import { startFakeOllama, translateText } from '../helpers/fakeOllama.js';
 
-const fake = await startFakeOllama();
+let fake;
 // Must be set before the app (and config/env.js) is imported by startTestApp.
 process.env.AI_MODE = 'hybrid';
-process.env.OLLAMA_URL = fake.url;
 process.env.OLLAMA_HEALTH_CACHE_MS = '0';
 process.env.OLLAMA_GRADING_TIMEOUT_MS = '1500';
 
@@ -58,6 +57,8 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
   const translationsOf = async (user, subjectId) => (await api(user).get(`/subjects/${subjectId}/translations`).expect(200)).body;
 
   before(async () => {
+    fake = await startFakeOllama();
+    process.env.OLLAMA_URL = fake.url;
     ({ app, request, models } = await startTestApp({ withQueue: true }));
     enhancement = await import('../../src/services/localAi/enhancement.service.js');
     alice = await registerUser(request, app, { name: 'Ali Student' });
@@ -66,7 +67,7 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
   after(async () => {
     await enhancement?.stopEnhancementQueue();
     await stopTestApp();
-    await fake.close();
+    await fake?.close();
   });
 
   it('reports the status (auth required) and runs the test translation', async () => {

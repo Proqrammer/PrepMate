@@ -36,15 +36,18 @@ export class Lane {
   /** @returns {Promise<Uint8Array>} the WAV; `signal` takes a waiting sentence out of the queue. */
   add({ userId, text, voice }, signal) {
     return new Promise((resolve, reject) => {
-      const job = { id: this.nextId, userId, text, voice, resolve, reject };
+      const job = { id: this.nextId, userId, text, voice, resolve, reject, cleanup: null };
       this.nextId += 1;
       this.waiting.push(job);
-      signal?.addEventListener('abort', () => {
+      const onAbort = () => {
         const at = this.waiting.indexOf(job);
         if (at === -1) return;
         this.waiting.splice(at, 1);
+        job.cleanup?.();
         reject(new Error('cancelled'));
-      });
+      };
+      job.cleanup = () => signal?.removeEventListener('abort', onAbort);
+      signal?.addEventListener('abort', onAbort, { once: true });
       this.next();
     });
   }
@@ -72,6 +75,7 @@ export class Lane {
       this.ensureWorker();
       if (!this.ready) return; // 'ready' comes back here
       const job = this.waiting.shift();
+      job.cleanup?.();
       this.running = job;
       job.timer = setTimeout(() => this.crashed('timeout'), JOB_TIMEOUT_MS);
       this.worker.postMessage({ id: job.id, text: job.text, voice: job.voice });
@@ -124,7 +128,10 @@ export class Lane {
   }
 
   refuseWaiting(reason) {
-    for (const job of this.waiting.splice(0)) job.reject(new Error(reason));
+    for (const job of this.waiting.splice(0)) {
+      job.cleanup?.();
+      job.reject(new Error(reason));
+    }
   }
 
   crashed(reason) {

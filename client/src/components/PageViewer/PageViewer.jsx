@@ -12,7 +12,7 @@ import styles from './PageViewer.module.scss';
 function Page({ material, number, onChange }) {
   const t = useT();
   const { url, failed } = usePageImage(material.id, number);
-  const numbers = material.pages.images;
+  const numbers = useMemo(() => material.pages?.images ?? [], [material.pages?.images]);
   const at = numbers.indexOf(number);
 
   useEffect(() => {
@@ -53,15 +53,18 @@ export function PageViewerProvider({ materials, children }) {
     () => ({
       hasImage: (id, number) => Boolean(byId.get(id)?.pages?.images?.includes(number)),
       figuresOf: (id) => byId.get(id)?.pages?.figures ?? [],
-      open: (id, number) => setShown({ material: byId.get(id), number }),
+      open: (id, number) => {
+        const material = byId.get(id);
+        if (material) setShown({ material, number });
+      },
     }),
     [byId],
   );
   return (
     <PageViewerContext.Provider value={value}>
       {children}
-      <Modal open={Boolean(shown)} onClose={() => setShown(null)} title={shown?.material.originalName ?? ''} size="xl">
-        {shown && <Page material={shown.material} number={shown.number} onChange={setNumber} />}
+      <Modal open={Boolean(shown)} onClose={() => setShown(null)} title={shown?.material?.originalName ?? ''} size="xl">
+        {shown?.material && <Page material={shown.material} number={shown.number} onChange={setNumber} />}
       </Modal>
     </PageViewerContext.Provider>
   );

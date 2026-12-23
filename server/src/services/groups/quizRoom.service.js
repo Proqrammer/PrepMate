@@ -362,7 +362,15 @@ export async function answerRoom(userId, roomId, { index, optionIndex }) {
     if (err?.code === 11000) throw ApiError.conflict('You have already answered this question', 'ALREADY_ANSWERED');
     throw err;
   }
-  await QuizRoom.updateOne({ _id: room._id }, { $inc: { version: 1 } });
+  const bumped = await QuizRoom.findOneAndUpdate(
+    { _id: room._id, status: 'question', currentIndex: index },
+    { $inc: { version: 1 } },
+    { returnDocument: 'after' },
+  ).lean();
+  if (!bumped) {
+    await QuizAnswer.deleteOne({ room: room._id, user: userId, index });
+    throw ApiError.conflict('This question is closed', 'QUESTION_CLOSED');
+  }
   // Everyone answered → show the result right away.
   const answered = await QuizAnswer.countDocuments({ room: room._id, index });
   if (answered >= room.participants.length) {

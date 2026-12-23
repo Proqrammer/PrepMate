@@ -57,6 +57,7 @@ const mockExamSchema = new mongoose.Schema(
 );
 
 mockExamSchema.index({ subject: 1, createdAt: -1 });
+mockExamSchema.index({ owner: 1, mode: 1, status: 1, deadline: 1 });
 mockExamSchema.plugin(toJSONPlugin);
 
 export const MockExam = mongoose.models.MockExam || mongoose.model('MockExam', mockExamSchema);

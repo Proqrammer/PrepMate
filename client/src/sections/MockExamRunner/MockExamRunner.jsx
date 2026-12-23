@@ -135,14 +135,16 @@ export function MockExamRunner({ mockExam, initialIndex, onUpdate, onFinished })
           <div className={frame.question}>
             <div className={frame.meta}>
               <span>{item.type === 'mcq' ? t('common.multipleChoice') : t('common.openQuestion')}</span>
-              {answered && <Badge tone="neutral">{t('setPractice.answered')}</Badge>}
+              {(answered || completed) && (
+                <Badge tone={answered ? 'neutral' : 'warning'}>{answered ? t('setPractice.answered') : t('common.notAnswered')}</Badge>
+              )}
             </div>
             <h1 id="mock-question" className={frame.prompt}>
               {item.prompt}
             </h1>
 
-            {answered ? (
-              <AnsweredItem item={item} />
+            {answered || completed ? (
+              <AnsweredItem item={completed && !answered ? { ...item, score: item.score ?? 0 } : item} />
             ) : (
               <form id={formId} onSubmit={handleSubmit} className={frame.form} aria-busy={submitting}>
                 {item.type === 'mcq' ? (
@@ -218,7 +220,9 @@ export function MockExamRunner({ mockExam, initialIndex, onUpdate, onFinished })
             items={items.map((entry, index) =>
               isAnswered(entry)
                 ? { tone: scoreTone(entry.score), label: t('mock.dotScored', { number: index + 1, score: formatScore(entry.score) }) }
-                : { tone: null, label: t('mock.dotNotAnswered', { number: index + 1 }) },
+                : completed
+                  ? { tone: 'danger', label: t('mock.dotScored', { number: index + 1, score: formatScore(0) }) }
+                  : { tone: null, label: t('mock.dotNotAnswered', { number: index + 1 }) },
             )}
           />
           {completed && !isLast && (

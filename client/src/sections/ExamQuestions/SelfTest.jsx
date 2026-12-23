@@ -44,7 +44,7 @@ export function SelfTest({ subjectId, questions, onChange, onExit }) {
 
   const question = byId.get(queue[index]);
 
-  if (!queue.length) {
+  if (!queue.length || !question) {
     return (
       <EmptyState
         icon={CheckCheck}

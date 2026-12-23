@@ -12,6 +12,7 @@ import { PushSubscription, RecallAttempt, SharedList, UsageEvent } from '../mode
 import { flushMail } from './mail/index.js';
 import { revokeAccessTokens } from './access.service.js';
 import { cancelOcr } from './ocr.service.js';
+import { cancelOwnerEnhancements } from './localAi/enhancement.service.js';
 import { removePageImages } from './pageImages.service.js';
 import { removeUserFromGroups } from './groups/group.service.js';
 import { anonymizeAuditTarget } from './admin/admin.service.js';
@@ -21,6 +22,7 @@ export async function deleteAccount(userId) {
   // Still-valid access tokens must not create new documents for the deleted account.
   revokeAccessTokens(userId);
   cancelOcr({ ownerId: userId });
+  cancelOwnerEnhancements(userId);
   // R3-B: let queued emails (e.g. the registration confirmation) land before their cleanup below.
   await flushMail();
   // Jobs first so an in-flight generation sees its job disappear as early as possible.

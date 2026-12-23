@@ -18,6 +18,7 @@ import {
 import { ApiError } from '../../utils/ApiError.js';
 import { assertOwner, groupNotFound, loadGroupForMember, memberOf, nameOf, namesOf, sameId } from './access.js';
 import { assertInviteAttemptsLeft, recordInviteFailure } from './inviteGuard.js';
+import { ROOM_MAX_AGE_MS } from './quizRoom.service.js';
 
 export const MAX_OWNED_GROUPS = 20;
 export const MAX_MEMBERSHIPS = 50;
@@ -87,7 +88,11 @@ export async function serializeGroup(group, userId) {
   const isOwner = sameId(group.owner, userId);
   const [setCount, openRooms] = await Promise.all([
     SharedSet.countDocuments({ group: group._id }),
-    QuizRoom.countDocuments({ group: group._id, status: mongoose.trusted({ $ne: 'finished' }) }),
+    QuizRoom.countDocuments({
+      group: group._id,
+      status: mongoose.trusted({ $ne: 'finished' }),
+      createdAt: mongoose.trusted({ $gte: new Date(Date.now() - ROOM_MAX_AGE_MS) }),
+    }),
   ]);
   return {
     id: String(group._id),
@@ -121,7 +126,13 @@ export async function listGroups(userId) {
       : [],
     ids.length
       ? QuizRoom.aggregate([
-          { $match: { group: mongoose.trusted({ $in: ids }), status: mongoose.trusted({ $ne: 'finished' }) } },
+          {
+            $match: {
+              group: mongoose.trusted({ $in: ids }),
+              status: mongoose.trusted({ $ne: 'finished' }),
+              createdAt: mongoose.trusted({ $gte: new Date(Date.now() - ROOM_MAX_AGE_MS) }),
+            },
+          },
           { $group: { _id: '$group', count: { $sum: 1 } } },
         ])
       : [],
@@ -256,6 +267,7 @@ export async function joinByInvite(userId, rawCode) {
   }
   let joined = false;
   const group = await mutateGroup({ _id: found._id, 'invite.code': code }, (g) => {
+    joined = false;
     if (memberOf(g, userId)) return null;
     if (g.members.length >= (g.memberLimit ?? GROUP_MEMBER_LIMIT)) {
       throw ApiError.conflict('This group is full', 'GROUP_FULL');
@@ -275,6 +287,10 @@ async function removeMember(groupId, memberId) {
     if (!memberOf(g, memberId)) return null;
     return { members: g.members.filter((m) => !sameId(m.user, memberId)) };
   });
+  await QuizRoom.updateMany(
+    { group: groupId, status: mongoose.trusted({ $ne: 'finished' }), 'participants.user': memberId },
+    { $pull: { participants: { user: memberId } }, $inc: { version: 1 } },
+  );
   // Their practice runs in this group are no longer reachable: remove them.
   await SetAttempt.deleteMany({ group: groupId, owner: memberId });
 }
@@ -350,8 +366,8 @@ export async function getLeaderboard(userId, groupId, { now = new Date() } = {})
     const recent = mongoose.trusted({ $gte: since });
     const [attempts, mocks, setRuns, reviews] = await Promise.all([
       QuestionAttempt.find({ owner: inIds, createdAt: recent }, { owner: 1, score: 1 }).lean(),
-      MockExam.find({ owner: inIds, updatedAt: recent }, { owner: 1, items: 1 }).lean(),
-      SetAttempt.find({ owner: inIds, updatedAt: recent }, { owner: 1, items: 1 }).lean(),
+      MockExam.find({ owner: inIds, updatedAt: recent }, { owner: 1, 'items.answeredAt': 1, 'items.score': 1 }).lean(),
+      SetAttempt.find({ owner: inIds, updatedAt: recent }, { owner: 1, 'items.answeredAt': 1, 'items.score': 1 }).lean(),
       FlashcardReview.aggregate([
         { $match: { owner: inIds, reviewedAt: recent } },
         { $group: { _id: '$owner', count: { $sum: 1 } } },

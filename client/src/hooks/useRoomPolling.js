@@ -43,6 +43,7 @@ export function useRoomPolling(roomId) {
       .finally(() => {
         inFlight.current = null;
       });
+    request.abort = () => controller.abort();
     inFlight.current = request;
     return request;
   }, [roomId, apply]);
@@ -63,6 +64,7 @@ export function useRoomPolling(roomId) {
     return () => {
       stopped = true;
       clearTimeout(timerRef.current);
+      inFlight.current?.abort?.();
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [poll]);

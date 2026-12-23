@@ -17,17 +17,19 @@ export function DailyQuestions() {
   const { course, courses, doneToday, target } = data;
   const near = courses.find((item) => item.total > 0 && (item.daysLeft === 0 || item.daysLeft === 1));
   const ready = Boolean(course?.total);
-  const done = Math.min(doneToday.length, target);
+  const totalToday = ready ? Math.min(target, doneToday.length + Math.max(0, data.remaining ?? (data.next ? 1 : 0))) : target;
+  const shownTotal = Math.max(1, totalToday || target);
+  const done = Math.min(doneToday.length, shownTotal);
   const finished = ready && !data.next;
   let text = t('dailyQuestions.askText');
   if (finished) text = t('dailyQuestions.done');
-  else if (ready) text = t('dailyQuestions.progress', { course: course.name, done, total: target });
+  else if (ready) text = t('dailyQuestions.progress', { course: course.name, done, total: shownTotal });
 
   return (
     <section className={styles.card} aria-labelledby="daily-title">
       {ready && (
         <span className={styles.boxes} aria-hidden="true">
-          {Array.from({ length: target }, (_, index) => (
+          {Array.from({ length: shownTotal }, (_, index) => (
             <span key={index} className={cx(index < done && styles.filled)}>
               {index < done ? <Check /> : index + 1}
             </span>

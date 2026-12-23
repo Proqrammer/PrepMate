@@ -483,28 +483,57 @@ const resolveTopic = async (userId, subjectId, topicId) => {
 };
 
 export async function createCustomCard(userId, subjectId, { front, back, topicId }) {
+  const [card] = await createCustomCardsBatch(userId, subjectId, [{ front, back, topicId }]);
+  return card;
+}
+
+/** Inserts custom cards for one subject in a single batch (used by shared-set copying). */
+export async function createCustomCardsBatch(userId, subjectId, items) {
+  if (!items.length) return [];
   await assertSubjectOwned(userId, subjectId);
   const deck = await getDeck(userId, subjectId);
   const settings = plainSettings(deck);
-  const { topic, topicTitle, order } = await resolveTopic(userId, subjectId, topicId);
-  const _id = new mongoose.Types.ObjectId();
-  const fresh = newCardState(settings);
-  delete fresh.due;
-  delete fresh.lastReviewedAt;
-  const card = await Flashcard.create({
-    _id,
-    owner: userId,
-    subject: subjectId,
-    topic,
-    topicTitle,
-    source: { kind: 'custom', ref: null, key: customKey(_id) },
-    front,
-    back,
-    // After the topic's own terms and questions; cards without a topic come last.
-    position: order === null ? 1_000_000_000 : order * 10_000 + 9_000,
-    ...fresh,
+  const topicIds = [...new Set(items.map((i) => i.topicId).filter(Boolean).map(String))];
+  const topics = topicIds.length
+    ? await Topic.find({ owner: userId, subject: subjectId, _id: trusted({ $in: topicIds }) }).select({ title: 1, order: 1 }).lean()
+    : [];
+  const topicById = new Map(topics.map((t) => [String(t._id), t]));
+  const docs = items.map(({ front, back, topicId }) => {
+    let topic = null;
+    let topicTitle = '';
+    let order = null;
+    if (topicId) {
+      const found = topicById.get(String(topicId));
+      if (!found) {
+        throw ApiError.badRequest('topicId: Topic not found in this subject', [
+          { location: 'body', path: 'topicId', message: 'Topic not found in this subject', code: 'custom' },
+        ]);
+      }
+      topic = found._id;
+      topicTitle = found.title;
+      order = found.order;
+    }
+    const _id = new mongoose.Types.ObjectId();
+    const fresh = newCardState(settings);
+    delete fresh.due;
+    delete fresh.lastReviewedAt;
+    return {
+      _id,
+      owner: userId,
+      subject: subjectId,
+      topic,
+      topicTitle,
+      source: { kind: 'custom', ref: null, key: customKey(_id) },
+      front,
+      back,
+      // After the topic's own terms and questions; cards without a topic come last.
+      position: order === null ? 1_000_000_000 : order * 10_000 + 9_000,
+      ...fresh,
+    };
   });
-  return serializeCard(card, { settings, now: new Date() });
+  const created = await Flashcard.insertMany(docs);
+  const now = new Date();
+  return created.map((card) => serializeCard(card, { settings, now }));
 }
 
 export async function updateCard(userId, cardId, changes) {

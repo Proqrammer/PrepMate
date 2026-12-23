@@ -177,9 +177,9 @@
     }
   }
 
-  // The tools below need the room: the actions are on the first page and in the menu.
+  // Compact header keeps actions visible so edit/delete/study shortcuts remain reachable across all tabs and viewports.
   .actions {
-    display: none;
+    gap: $space-2;
   }
 }
 

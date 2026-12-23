@@ -6,7 +6,7 @@ import * as subjects from '../controllers/subject.controller.js';
 import { uploadMaterials } from '../middlewares/upload.js';
 import { validate } from '../middlewares/validate.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { generateSchema, listQuestionsSchema } from '../validations/content.validation.js';
+import { generateSchema, getPlanSchema, listQuestionsSchema } from '../validations/content.validation.js';
 import { createMockExamSchema } from '../validations/mockExam.validation.js';
 import { createSubjectSchema, subjectParamsSchema, updateSubjectSchema } from '../validations/subject.validation.js';
 
@@ -32,7 +32,7 @@ router.post(
 router.post('/:subjectId/generate', validate(generateSchema), asyncHandler(content.generate));
 router.get('/:subjectId/topics', withSubject, asyncHandler(content.listTopics));
 router.get('/:subjectId/questions', validate(listQuestionsSchema), asyncHandler(content.listQuestions));
-router.get('/:subjectId/plan', withSubject, asyncHandler(content.getPlan));
+router.get('/:subjectId/plan', validate(getPlanSchema), asyncHandler(content.getPlan));
 
 router.get('/:subjectId/mock-exams', withSubject, asyncHandler(mockExams.listMockExams));
 router.post('/:subjectId/mock-exams', validate(createMockExamSchema), asyncHandler(mockExams.createMockExam));

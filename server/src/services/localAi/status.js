@@ -69,10 +69,13 @@ const displayUrl = () => {
 
 let cache = null; // { at, value }
 let inFlight = null;
+let cacheEpoch = 0;
 
 /** Forget the cached health (after a failed call, or when the student presses "Check again"). */
 export const invalidateLocalAiStatus = () => {
+  cacheEpoch += 1;
   cache = null;
+  inFlight = null;
 };
 
 /**
@@ -84,6 +87,7 @@ export const invalidateLocalAiStatus = () => {
 export async function getLocalAiStatus({ force = false, timeoutMs = 3000 } = {}) {
   const fresh = cache && Date.now() - cache.at < env.OLLAMA_HEALTH_CACHE_MS;
   if (!force && fresh) return { ...cache.value, queue: queueState() };
+  const epoch = cacheEpoch;
   const enabled = isLocalAiEnabled();
   if (enabled) {
     inFlight ??= probe({ timeoutMs }).finally(() => {
@@ -113,7 +117,7 @@ export async function getLocalAiStatus({ force = false, timeoutMs = 3000 } = {})
     checkedAt: new Date().toISOString(),
     recommended: RECOMMENDED_MODELS,
   };
-  cache = { at: Date.now(), value };
+  if (epoch === cacheEpoch) cache = { at: Date.now(), value };
   return { ...value, queue: queueState() };
 }
 

@@ -44,6 +44,7 @@ export const reschedulePlan = ({ plan, ticks, topics, examDate, todayKey, every 
   const done = {};
   let moved = 0;
   let studiedToday = false;
+  const todayTopicIds = new Set();
   plan.days.forEach((day, i) => {
     const key = dayKey(day.date);
     if (key > todayKey) return;
@@ -51,17 +52,25 @@ export const reschedulePlan = ({ plan, ticks, topics, examDate, todayKey, every 
     const finished = tasks.filter((task) => ticks.has(task.id));
     if (key < todayKey) moved += tasks.length - finished.length;
     if (!finished.length) return;
-    if (key === todayKey) studiedToday = true;
-    finished.forEach((task, j) => {
-      done[`${kept.length}:${j}`] = ticks.get(task.id) ?? null;
+    const keepTasks = key === todayKey ? tasks : finished;
+    if (key === todayKey) {
+      studiedToday = true;
+      for (const tid of day.topics ?? []) todayTopicIds.add(String(tid));
+    }
+    keepTasks.forEach((task, j) => {
+      if (ticks.has(task.id)) done[`${kept.length}:${j}`] = ticks.get(task.id) ?? null;
     });
-    kept.push({ date: day.date, title: day.title, topics: day.topics, tasks: finished.map((task) => task.text), minutes: day.minutes, kind: day.kind });
+    kept.push({ date: day.date, title: day.title, topics: day.topics, tasks: keepTasks.map((task) => task.text), minutes: day.minutes, kind: day.kind });
   });
   const today = new Date(`${todayKey}T00:00:00Z`);
   const tomorrow = new Date(today.getTime() + 86_400_000);
   const exam = dayKey(examDate);
-  // What was ticked today stays; the rest starts tomorrow, unless the exam is then.
-  const start = studiedToday && !(exam && exam <= dayKey(tomorrow)) ? tomorrow : today;
-  const next = buildStudyPlan({ topics, examDate, today: start, spread: { every, offset }, learnedIds: learnedTopics(plan, ticks, topics) });
+  const learnedIds = learnedTopics(plan, ticks, topics);
+  for (const tid of todayTopicIds) learnedIds.add(tid);
+  if (studiedToday && exam && exam <= todayKey) {
+    return { days: kept, done, examDate: new Date(`${exam}T00:00:00Z`), tips: plan.tips ?? [], moved };
+  }
+  const start = studiedToday ? tomorrow : today;
+  const next = buildStudyPlan({ topics, examDate, today: start, spread: { every, offset }, learnedIds });
   return { days: [...kept, ...next.days], done, examDate: next.examDate, tips: next.tips, moved };
 };

@@ -34,21 +34,27 @@ export function useRecorder(onRecorded) {
       release(stream);
       return;
     }
-    const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 64_000 });
-    const session = { recorder, stream, keep: false, timer: null };
-    const parts = [];
-    recorder.ondataavailable = (event) => event.data.size && parts.push(event.data);
-    recorder.onstop = () => session.keep && done.current(new Blob(parts, { type: recorder.mimeType }));
-    stream.getAudioTracks()[0].onended = () => end(true); // the microphone was unplugged
-    recorder.start(1000);
+    try {
+      const recorder = new MediaRecorder(stream, { audioBitsPerSecond: 64_000 });
+      const session = { recorder, stream, keep: false, timer: null };
+      const parts = [];
+      recorder.ondataavailable = (event) => event.data.size && parts.push(event.data);
+      recorder.onstop = () => session.keep && done.current(new Blob(parts, { type: recorder.mimeType }));
+      const [track] = stream.getAudioTracks();
+      if (track) track.onended = () => end(true); // the microphone was unplugged
+      recorder.start(1000);
     const began = Date.now();
     session.timer = window.setInterval(() => {
       const passed = Math.floor((Date.now() - began) / 1000);
       if (passed >= MAX_RECORDING_S) end(true);
       else setSeconds(passed);
-    }, 250);
-    current.current = session;
-    setSeconds(0);
+      }, 250);
+      current.current = session;
+      setSeconds(0);
+    } catch (err) {
+      release(stream);
+      throw err;
+    }
   }, [end]);
 
   useEffect(() => {

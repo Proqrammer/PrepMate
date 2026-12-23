@@ -51,17 +51,22 @@ const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * dropped, and any other mention of a file name is removed.
  */
 export function sourceStripper(fileNames) {
-  const names = [...new Set(fileNames.filter((n) => typeof n === 'string' && n.trim().length >= 3))].sort((a, b) => b.length - a.length);
+  const names = [...new Set(fileNames.map((n) => (typeof n === 'string' ? n.trim() : '')).filter((n) => n.length >= 3))].sort(
+    (a, b) => b.length - a.length,
+  );
   if (!names.length) return (text) => text ?? '';
   const any = names.map(escapeRegex).join('|');
-  const inParens = new RegExp(`\\s*\\((?:[^()]*?)(?:${any})(?:[^()]*?)\\)`, 'g');
-  const bare = new RegExp(`(?:${any})`, 'g');
+  const inParens = new RegExp(`\\s*\\((?:[^()]*?)(?:${any})(?:[^()]*?)\\)`, 'gi');
+  const bare = new RegExp(`(?:${any})`, 'gi');
   return (text) =>
     String(text ?? '')
       .replace(inParens, '')
       .replace(bare, '')
       .replace(/[ \t]{2,}/g, ' ');
 }
+
+const DELETED_SOURCE_PARENS =
+  /\s*\([^()]*?(?:\.(?:pdf|docx?|pptx?|txt|md|csv|rtf|odt|odp|mp3|wav|m4a|aac|ogg|flac|opus)\b|,\s*(?:slides?|pages?|pp?\.)\s*\d+(?:\s*[-–]\s*\d+)?(?:\s*,[^()]*)?)[^()]*\)/gi;
 
 const orderBy = (docs, ids) => {
   const byId = new Map(docs.map((d) => [String(d._id), d]));
@@ -94,13 +99,21 @@ export async function shareSet(userId, groupId, { subjectId, title, description,
   if (questions.length !== new Set(questionIds).size || examQuestions.length !== new Set(examQuestionIds).size) {
     throw ApiError.badRequest('Some of the selected questions were not found in this subject');
   }
-  const topicIds = questions.map((q) => q.topic).filter(Boolean);
   const [topics, materials] = await Promise.all([
-    topicIds.length ? Topic.find({ ...scope, _id: mongoose.trusted({ $in: topicIds }) }, { title: 1 }).lean() : [],
+    Topic.find(scope, { title: 1, 'sources.files.name': 1 }).lean(),
     Material.find(scope, { originalName: 1 }).lean(),
   ]);
   const topicTitle = new Map(topics.map((t) => [String(t._id), t.title]));
-  const strip = sourceStripper(materials.map((m) => m.originalName));
+  const knownFiles = [
+    ...materials.map((m) => m.originalName),
+    ...topics.flatMap((t) => (t.sources?.files ?? []).map((f) => f.name)),
+    ...examQuestions.flatMap((eq) => (eq.outline?.points ?? []).map((p) => (typeof p.source === 'string' ? p.source : null))),
+  ];
+  const stripKnown = sourceStripper(knownFiles);
+  const strip = (text) =>
+    stripKnown(text)
+      .replace(DELETED_SOURCE_PARENS, '')
+      .replace(/[ \t]{2,}/g, ' ');
 
   const items = [
     ...orderBy(questions, [...new Set(questionIds)]).map((q) => ({

@@ -152,7 +152,8 @@
 
 .actions {
   position: sticky;
-  bottom: 0;
+  bottom: var(--pm-bottom, 0);
+  z-index: 2;
   display: flex;
   justify-content: flex-end;
   gap: $space-3;

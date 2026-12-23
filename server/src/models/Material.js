@@ -46,6 +46,7 @@ const materialSchema = new mongoose.Schema(
 );
 
 materialSchema.index({ subject: 1, createdAt: 1 });
+materialSchema.index({ owner: 1, subject: 1, role: 1 });
 materialSchema.plugin(toJSONPlugin);
 
 export const Material = mongoose.models.Material || mongoose.model('Material', materialSchema);

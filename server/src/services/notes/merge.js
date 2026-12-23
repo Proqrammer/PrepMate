@@ -31,20 +31,21 @@ export const generatedItems = (topic) => {
   const hidden = plain(topic.hidden) ?? {};
   const ownPoints = new Set((own.keyPoints ?? []).map(itemKey));
   const ownTerms = new Set((own.keyTerms ?? []).map(termKey));
+  const ownExamples = new Set((own.examples ?? []).map(itemKey));
   return {
     keyPoints: uniqueBy([...(topic.keyPoints ?? []).filter((p) => !ownPoints.has(itemKey(p))), ...(hidden.keyPoints ?? [])], itemKey),
     keyTerms: uniqueBy(
       [...termsOf(topic.keyTerms).filter((t) => !ownTerms.has(termKey(t))), ...termsOf(hidden.keyTerms)],
       termKey,
     ),
-    examples: uniqueBy([...(topic.examples ?? []), ...(hidden.examples ?? [])], itemKey),
+    examples: uniqueBy([...(topic.examples ?? []).filter((e) => !ownExamples.has(itemKey(e))), ...(hidden.examples ?? [])], itemKey),
   };
 };
 
 /**
  * Given the lists the student wants to see, derives which items are their own (not generated)
  * and which generated items are hidden (removed from view, restorable).
- * @returns {{ keyPoints, keyTerms, examples, own: { keyPoints, keyTerms }, hidden: { keyPoints, keyTerms, examples } }}
+ * @returns {{ keyPoints, keyTerms, examples, own: { keyPoints, keyTerms, examples }, hidden: { keyPoints, keyTerms, examples } }}
  */
 export const deriveLists = (generated, visible) => {
   const keyPoints = uniqueBy(visible.keyPoints ?? [], itemKey);
@@ -53,6 +54,7 @@ export const deriveLists = (generated, visible) => {
 
   const genPoints = new Set(generated.keyPoints.map(itemKey));
   const genTerms = new Map(generated.keyTerms.map((t) => [termKey(t), t]));
+  const genExamples = new Set(generated.examples.map(itemKey));
 
   const visiblePoints = new Set(keyPoints.map(itemKey));
   const visibleTermKeys = new Set(keyTerms.map(termKey));
@@ -71,6 +73,7 @@ export const deriveLists = (generated, visible) => {
           return !gen || defKey(gen) !== defKey(t);
         })
         .map((t) => t.term),
+      examples: examples.filter((e) => !genExamples.has(itemKey(e))),
     },
     hidden: {
       keyPoints: generated.keyPoints.filter((p) => !visiblePoints.has(itemKey(p))),
@@ -91,7 +94,7 @@ export const computeEditedFields = (topic) => {
   const hidden = plain(topic.hidden) ?? {};
   if (own.keyPoints?.length || hidden.keyPoints?.length) fields.push('keyPoints');
   if (own.keyTerms?.length || hidden.keyTerms?.length) fields.push('keyTerms');
-  if (hidden.examples?.length) fields.push('examples');
+  if (own.examples?.length || hidden.examples?.length) fields.push('examples');
   return fields;
 };
 
@@ -199,8 +202,10 @@ export const applyEdits = (oldTopic, fresh) => {
   const hiddenExamples = new Set((hidden.examples ?? []).map(itemKey));
   const ownPointKeys = new Set((own.keyPoints ?? []).map(itemKey));
   const ownTermKeys = new Set((own.keyTerms ?? []).map(termKey));
+  const ownExampleKeys = new Set((own.examples ?? []).map(itemKey));
   const ownPoints = (oldTopic.keyPoints ?? []).filter((p) => ownPointKeys.has(itemKey(p)));
   const ownTerms = termsOf(oldTopic.keyTerms).filter((t) => ownTermKeys.has(termKey(t)));
+  const ownExamples = (oldTopic.examples ?? []).filter((e) => ownExampleKeys.has(itemKey(e)));
 
   const freshPoints = fresh.keyPoints ?? [];
   const freshTerms = termsOf(fresh.keyTerms);
@@ -211,13 +216,13 @@ export const applyEdits = (oldTopic, fresh) => {
     [...freshTerms.filter((t) => !hiddenTerms.has(termKey(t)) && !ownTermKeys.has(termKey(t))), ...ownTerms],
     termKey,
   );
-  result.examples = uniqueBy(freshExamples.filter((e) => !hiddenExamples.has(itemKey(e))), itemKey);
+  result.examples = uniqueBy([...freshExamples.filter((e) => !hiddenExamples.has(itemKey(e))), ...ownExamples], itemKey);
   result.hidden = {
     keyPoints: freshPoints.filter((p) => hiddenPoints.has(itemKey(p))),
     keyTerms: freshTerms.filter((t) => hiddenTerms.has(termKey(t)) && !ownTermKeys.has(termKey(t))),
     examples: freshExamples.filter((e) => hiddenExamples.has(itemKey(e))),
   };
-  result.own = { keyPoints: ownPoints, keyTerms: ownTerms.map((t) => t.term) };
+  result.own = { keyPoints: ownPoints, keyTerms: ownTerms.map((t) => t.term), examples: ownExamples };
   result.original = Object.keys(original).length ? original : undefined;
   result.editedFields = computeEditedFields({ ...result });
   result.editedByUser = result.editedFields.length > 0;

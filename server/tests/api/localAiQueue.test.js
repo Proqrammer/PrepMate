@@ -4,9 +4,8 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { registerUser, skip, sleep, startTestApp, stopTestApp } from '../helpers/setup.js';
 import { startFakeOllama } from '../helpers/fakeOllama.js';
 
-const fake = await startFakeOllama();
+let fake;
 process.env.AI_MODE = 'hybrid';
-process.env.OLLAMA_URL = fake.url.replace('http://', 'http://user:hunter2@');
 process.env.OLLAMA_HEALTH_CACHE_MS = '0';
 process.env.OLLAMA_TIMEOUT_MS = '250';
 
@@ -37,6 +36,8 @@ describe('local AI queue', { skip }, () => {
   const runOf = (subject) => models.AiEnhancement.findOne({ subject: subject.id }).lean();
 
   before(async () => {
+    fake = await startFakeOllama();
+    process.env.OLLAMA_URL = fake.url.replace('http://', 'http://user:hunter2@');
     ({ app, request, models } = await startTestApp());
     enhancement = await import('../../src/services/localAi/enhancement.service.js');
     ann = await registerUser(request, app);
@@ -48,7 +49,7 @@ describe('local AI queue', { skip }, () => {
   after(async () => {
     await enhancement?.stopEnhancementQueue();
     await stopTestApp();
-    await fake.close();
+    await fake?.close();
   });
 
   it('never shows credentials of OLLAMA_URL', async () => {

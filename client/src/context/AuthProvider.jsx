@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthContext } from './AuthContext';
-import { hasSessionHint, refreshSession, setCacheScope, setSessionListeners } from '@/services/api';
+import { bumpSessionEpoch, hasSessionHint, refreshSession, setCacheScope, setSessionListeners } from '@/services/api';
 import * as authService from '@/services/auth.service';
 import { disablePush } from '@/pwa/push';
 import { clearOfflineData, forgetUserData, readOfflineProfile, rememberOfflineProfile } from '@/pwa/offlineData';
@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
         if (nextUser) setUser(nextUser);
       },
       onExpired: () => {
+        bumpSessionEpoch();
         // The session is gone (expired, revoked or the account was disabled): drop the cached API data
         // too, as on logout. Per-user browser state (queued focus sessions, timer) is kept for a re-login.
         clearOfflineData(null);
@@ -74,6 +75,7 @@ export function AuthProvider({ children }) {
   }, [userOffline]);
 
   const login = useCallback(async (credentials) => {
+    bumpSessionEpoch();
     const nextUser = await authService.login(credentials);
     setSignedOut(false);
     setUser(nextUser);
@@ -82,6 +84,7 @@ export function AuthProvider({ children }) {
   }, []);
 
   const register = useCallback(async (payload) => {
+    bumpSessionEpoch();
     const nextUser = await authService.register(payload);
     setSignedOut(false);
     setUser(nextUser);
@@ -94,6 +97,7 @@ export function AuthProvider({ children }) {
       await disablePush(); // needs the session
       await authService.logout();
     } finally {
+      bumpSessionEpoch();
       await forgetUserData(userIdRef.current); // W2-B: offline caches + per-user browser state
       setSignedOut(true);
       setUser(null);
@@ -119,6 +123,7 @@ export function AuthProvider({ children }) {
 
   const deleteAccount = useCallback(async (password) => {
     await authService.deleteAccount(password);
+    bumpSessionEpoch();
     await disablePush({ tellServer: false }); // the server has deleted everything
     await forgetUserData(userIdRef.current); // W2-B
     setSignedOut(true);

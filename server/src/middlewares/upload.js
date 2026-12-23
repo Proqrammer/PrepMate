@@ -103,5 +103,11 @@ const answerFile = multer({
   storage,
   limits: { fileSize: ANSWER_FILE_MB * 1024 * 1024, files: 1, fields: 2, fieldSize: 1024, parts: 4 },
 }).single('file');
-export const uploadAnswerFile = (req, res, next) =>
-  answerFile(req, res, (err) => next(err?.code === 'LIMIT_FILE_SIZE' ? new ApiError(413, `File is too large (max ${ANSWER_FILE_MB} MB per file)`, 'FILE_TOO_LARGE') : err));
+const answerUploadMessage = (err) => {
+  if (err?.code === 'LIMIT_FILE_SIZE') return new ApiError(413, `File is too large (max ${ANSWER_FILE_MB} MB per file)`, 'FILE_TOO_LARGE');
+  if (['LIMIT_FILE_COUNT', 'LIMIT_PART_COUNT', 'LIMIT_UNEXPECTED_FILE', 'LIMIT_FIELD_COUNT', 'LIMIT_FIELD_KEY', 'LIMIT_FIELD_VALUE'].includes(err?.code)) {
+    return ApiError.badRequest('Upload one recording or picture in the "file" field');
+  }
+  return err;
+};
+export const uploadAnswerFile = (req, res, next) => answerFile(req, res, (err) => next(answerUploadMessage(err)));

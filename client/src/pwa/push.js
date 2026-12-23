@@ -41,6 +41,11 @@ const whenActive = (registration) =>
     }
     const timer = window.setTimeout(() => reject(new Error('The notification worker did not start')), READY_MS);
     worker.addEventListener('statechange', () => {
+      if (worker.state === 'redundant') {
+        window.clearTimeout(timer);
+        reject(new Error('The notification worker failed to activate'));
+        return;
+      }
       if (worker.state !== 'activated') return;
       window.clearTimeout(timer);
       resolve();

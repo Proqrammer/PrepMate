@@ -134,6 +134,7 @@ const nextWaiting = () => {
   slots.waiting.sort((a, b) => b.priority - a.priority || a.seq - b.seq);
   const entry = slots.waiting.shift();
   clearTimeout(entry.timer);
+  entry.cleanup?.();
   slots.active += 1;
   entry.resolve();
 };
@@ -150,11 +151,12 @@ const acquire = ({ priority = 0, maxWaitMs = Infinity, signal } = {}) =>
       resolve();
       return;
     }
-    const entry = { priority, seq: (seq += 1), resolve, timer: null };
+    const entry = { priority, seq: (seq += 1), resolve, timer: null, cleanup: null };
     const leave = (err) => {
       const i = slots.waiting.indexOf(entry);
       if (i !== -1) slots.waiting.splice(i, 1);
       clearTimeout(entry.timer);
+      entry.cleanup?.();
       reject(err);
     };
     if (Number.isFinite(maxWaitMs)) {
@@ -163,7 +165,9 @@ const acquire = ({ priority = 0, maxWaitMs = Infinity, signal } = {}) =>
         Math.max(0, maxWaitMs),
       );
     }
-    signal?.addEventListener?.('abort', () => leave(signal.reason ?? new Error('aborted')), { once: true });
+    const onAbort = () => leave(signal.reason ?? new Error('aborted'));
+    entry.cleanup = () => signal?.removeEventListener?.('abort', onAbort);
+    signal?.addEventListener?.('abort', onAbort, { once: true });
     slots.waiting.push(entry);
   });
 
@@ -198,6 +202,7 @@ export const stripThinking = (text) =>
   String(text ?? '')
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/^[\s\S]*?<\/think>/i, '')
+    .replace(/<think>[\s\S]*$/i, '')
     .trim();
 
 // Ollama < 0.5 only knows format: "json"; remember when a server rejected a JSON schema.

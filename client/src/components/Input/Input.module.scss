@@ -98,6 +98,10 @@
   padding-right: 3px;
 }
 
+.hasAdornment .input {
+  padding-right: $space-1;
+}
+
 .meta {
   display: flex;
   align-items: flex-start;

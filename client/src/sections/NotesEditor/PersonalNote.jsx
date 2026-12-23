@@ -22,6 +22,14 @@ export function PersonalNote({ topic, note, onSave }) {
   const [error, setError] = useState('');
   const body = note?.body ?? '';
 
+  const [prevTopicId, setPrevTopicId] = useState(topic.id);
+  if (prevTopicId !== topic.id) {
+    setPrevTopicId(topic.id);
+    setEditing(false);
+    setDraft('');
+    setError('');
+  }
+
   const start = () => {
     setDraft(body);
     setError('');

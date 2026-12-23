@@ -463,7 +463,9 @@ export async function finishMockExam(userId, mockExamId) {
     );
     if (updated) return updated;
   }
-  return getMockExam(userId, mockExamId);
+  const latest = await getMockExam(userId, mockExamId);
+  if (latest.status === 'completed') return latest;
+  throw ApiError.conflict('Mock exam could not be completed while answers are still being saved. Try again.', 'MOCK_EXAM_BUSY');
 }
 
 const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -494,7 +496,9 @@ async function finishExamAttempt(userId, mockExam) {
       if (latest.status === 'completed') return latest;
       await sleepMs(100);
     }
-    return getMockExam(userId, mockExam._id);
+    const latest = await getMockExam(userId, mockExam._id);
+    if (latest.status === 'completed') return latest;
+    throw ApiError.conflict('This mock exam is still finalizing. Try again in a moment.', 'MOCK_EXAM_BUSY');
   }
 
   const subject = await getOwnedSubject(userId, claimed.subject, { language: 1 }).catch(() => null);

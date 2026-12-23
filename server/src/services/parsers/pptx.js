@@ -102,6 +102,12 @@ export const attributeOf = (rawTag, name) => {
   }
 };
 
+const resolveSlideTarget = (target) => {
+  const clean = target.startsWith('/') ? target.slice(1) : path.posix.join('ppt/slides', target);
+  const normalized = path.posix.normalize(clean);
+  return normalized.startsWith('..') ? null : normalized;
+};
+
 /** Finds the notes slide referenced by a slide's relationships file, if any. */
 const findNotesPath = async (zip, slideNumber, budget) => {
   const relsFile = zip.file(`ppt/slides/_rels/slide${slideNumber}.xml.rels`);
@@ -113,7 +119,7 @@ const findNotesPath = async (zip, slideNumber, budget) => {
     const type = attributeOf(raw, 'Type') || '';
     const target = attributeOf(raw, 'Target');
     if (target && NOTES_REL_TYPE.test(type)) {
-      notesPath = path.posix.normalize(path.posix.join('ppt/slides', target));
+      notesPath = resolveSlideTarget(target);
     }
   });
   return notesPath;
@@ -128,8 +134,7 @@ export const parsePptx = async (filePath) => {
   const slideNumbers = Object.keys(zip.files)
     .map((name) => SLIDE_PATH.exec(name)?.[1])
     .filter(Boolean)
-    .map(Number)
-    .sort((a, b) => a - b);
+    .sort((a, b) => Number(a) - Number(b));
 
   const sections = [];
   for (const [index, slideNumber] of slideNumbers.entries()) {

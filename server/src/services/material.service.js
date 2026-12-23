@@ -80,10 +80,11 @@ export async function createMaterialsFromUploads(userId, subjectId, files, { rol
         const { text, pageCount, kind, needsOcr } = isRecording
           ? { text: '', pageCount: null, kind: 'audio', needsOcr: true }
           : await extractText(file.path, file.originalname, { allowOcr: true });
+        let ocrPath = null;
         if (needsOcr) {
           // Scanned PDF or recording: read in the background (status 'processing' until that finishes).
           const release = reserveOcrPlace(userId); // 429 → this file is stored as failed, with the reason
-          const ocrPath = await keepFileForOcr(file.path, path.extname(file.originalname).toLowerCase()).catch((err) => {
+          ocrPath = await keepFileForOcr(file.path, path.extname(file.originalname).toLowerCase()).catch((err) => {
             release();
             throw err;
           });
@@ -98,7 +99,8 @@ export async function createMaterialsFromUploads(userId, subjectId, files, { rol
       if (!(await subjectStillExists())) await abort();
       const created = await Material.create(doc);
       if (doc.status !== 'failed' && role === 'material') {
-        const copy = await keepFileForPages(file.path, doc.kind).catch(() => null);
+        const pendingOcr = ocrQueue.find((item) => item.doc === doc);
+        const copy = await keepFileForPages(pendingOcr?.ocrPath || file.path, doc.kind).catch(() => null);
         if (copy) pageQueue.push({ materialId: created._id, filePath: copy, kind: doc.kind });
       }
       const pending = ocrQueue.find((item) => item.doc === doc);

@@ -112,7 +112,7 @@ export function buildSubjectProgress({
       ...scoreTrend(completedMocks),
       completed: completedMocks.length,
       inProgress: mocks.filter((m) => m.status === 'in_progress').length,
-      best: completedMocks.reduce((best, m) => Math.max(best, m.totalScore ?? 0), 0) || null,
+      best: completedMocks.length ? completedMocks.reduce((best, m) => Math.max(best, m.totalScore ?? 0), 0) : null,
     },
     plan: plan
       ? {
@@ -194,8 +194,8 @@ const overviewRank = (row) => {
 };
 
 /** Compact readiness of every subject of the user (Dashboard), nearest exam first. */
-export async function getProgressOverview(userId, { tz, now = new Date() } = {}) {
-  await finalizeExpiredExams(userId);
+export async function getProgressOverview(userId, { tz, now = new Date(), finalize = true } = {}) {
+  if (finalize) await finalizeExpiredExams(userId);
   const zone = resolveTimeZone(tz);
   const owner = { owner: userId };
   const [subjects, topics, questions, mocks, attempts, plans, progressDocs, reviews] = await Promise.all([

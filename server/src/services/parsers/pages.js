@@ -5,7 +5,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import JSZip from 'jszip';
-import { assertZipWithinLimits, createReadBudget, readZipEntryText } from './zipGuard.js';
+import { assertZipWithinLimits, createReadBudget, readZipEntryBuffer, readZipEntryText } from './zipGuard.js';
 import { openPdf } from './pdf.js';
 import { attributeOf, forEachTag } from './pptx.js';
 
@@ -95,6 +95,12 @@ const renderPdf = async (filePath, outDir) => {
   return { images: pages.map((p) => p.number), figures: figurePages(pages) };
 };
 
+const resolveSlideTarget = (target) => {
+  const clean = target.startsWith('/') ? target.slice(1) : path.posix.join('ppt/slides', target);
+  const normalized = path.posix.normalize(clean);
+  return normalized.startsWith('..') ? null : normalized;
+};
+
 const readPptx = async (filePath, outDir) => {
   const { loadImage } = await import('@napi-rs/canvas');
   const zip = await JSZip.loadAsync(await fs.readFile(filePath));
@@ -103,17 +109,18 @@ const readPptx = async (filePath, outDir) => {
   const slides = Object.keys(zip.files)
     .map((name) => /^ppt\/slides\/slide(\d+)\.xml$/.exec(name)?.[1])
     .filter(Boolean)
-    .map(Number)
-    .sort((a, b) => a - b);
+    .map((raw) => ({ raw, num: Number(raw) }))
+    .sort((a, b) => a.num - b.num);
   const media = [];
-  for (const slide of slides) {
+  for (const { raw: slide } of slides) {
     const names = new Set();
     const rels = zip.file(`ppt/slides/_rels/slide${slide}.xml.rels`);
     if (rels) {
       forEachTag(await readZipEntryText(rels, budget), (name, { closing, raw }) => {
         const target = closing || name !== 'Relationship' ? null : attributeOf(raw, 'Target');
         if (target && /\/image$/.test(attributeOf(raw, 'Type') ?? '') && /\.(png|jpe?g|webp|gif)$/i.test(target)) {
-          names.add(path.posix.normalize(path.posix.join('ppt/slides', target)));
+          const resolved = resolveSlideTarget(target);
+          if (resolved) names.add(resolved);
         }
       });
     }
@@ -128,7 +135,9 @@ const readPptx = async (filePath, outDir) => {
     for (const name of names) {
       const file = zip.file(name);
       if (!file || uses.get(name) >= 3 || (file._data?.uncompressedSize ?? 0) > MAX_MEDIA_BYTES) continue;
-      const image = await loadImage(await file.async('nodebuffer')).catch(() => null);
+      const bytes = await readZipEntryBuffer(file, MAX_MEDIA_BYTES).catch(() => null);
+      if (!bytes) continue;
+      const image = await loadImage(bytes).catch(() => null);
       if (image && image.width >= 240 && image.height >= 160 && (!best || image.width * image.height > best.width * best.height)) best = image;
     }
     if (!best) continue;

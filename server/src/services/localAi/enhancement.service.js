@@ -134,8 +134,21 @@ const queueRun = async ({ ownerId, subjectId, jobId = null, trigger, language })
     if (trigger !== 'generation') return null;
     // A generation replaced the topics: restart from the new pack.
     abortRun(existing._id);
+    return AiEnhancement.findOneAndUpdate({ subject: subjectId, owner: ownerId }, { $set: fields }, { upsert: true, returnDocument: 'after' }).lean();
   }
-  return AiEnhancement.findOneAndUpdate({ subject: subjectId, owner: ownerId }, { $set: fields }, { upsert: true, returnDocument: 'after' }).lean();
+  if (trigger === 'generation') {
+    return AiEnhancement.findOneAndUpdate({ subject: subjectId, owner: ownerId }, { $set: fields }, { upsert: true, returnDocument: 'after' }).lean();
+  }
+  try {
+    return await AiEnhancement.findOneAndUpdate(
+      { subject: subjectId, owner: ownerId, status: mongoose.trusted({ $nin: ACTIVE_ENHANCEMENT_STATUSES }) },
+      { $set: fields },
+      { upsert: true, returnDocument: 'after' },
+    ).lean();
+  } catch (err) {
+    if (err?.code === 11000) return null;
+    throw err;
+  }
 };
 
 const recordSkipped = ({ ownerId, subjectId, jobId, trigger, language, note }) =>
@@ -171,10 +184,24 @@ const recordSkipped = ({ ownerId, subjectId, jobId, trigger, language, note }) =
 let stopped = false;
 let draining = null;
 let wakeRequested = false;
-const controllers = new Map(); // runId → AbortController of the running run
+const controllers = new Map(); // runId → { controller, subjectId, ownerId }
 
 function abortRun(runId) {
-  controllers.get(String(runId))?.abort();
+  controllers.get(String(runId))?.controller.abort();
+}
+
+export function cancelSubjectEnhancements(subjectId) {
+  const target = String(subjectId);
+  for (const { controller, subjectId: sid } of controllers.values()) {
+    if (sid === target) controller.abort();
+  }
+}
+
+export function cancelOwnerEnhancements(ownerId) {
+  const target = String(ownerId);
+  for (const { controller, ownerId: oid } of controllers.values()) {
+    if (oid === target) controller.abort();
+  }
 }
 
 const claimNext = (filter) =>
@@ -235,7 +262,7 @@ export async function recoverInterruptedEnhancements() {
 /** Stops the worker (shutdown, tests): aborts the current call and waits for the loop to end. */
 export async function stopEnhancementQueue() {
   stopped = true;
-  for (const controller of controllers.values()) controller.abort();
+  for (const { controller } of controllers.values()) controller.abort();
   if (draining) await draining.catch(() => {});
 }
 
@@ -378,7 +405,7 @@ const stopReason = async (run) => {
 async function processRun(run) {
   const runId = run._id;
   const controller = new AbortController();
-  controllers.set(String(runId), controller);
+  controllers.set(String(runId), { controller, subjectId: String(run.subject), ownerId: String(run.owner) });
   const finish = (status, note, extra = {}) =>
     updateRun(run, { status, note, step: '', phase: null, finishedAt: new Date(), ...extra });
   try {
@@ -433,7 +460,8 @@ async function processRun(run) {
             invalidateLocalAiStatus();
             const now = await getLocalAiStatus({ force: true });
             if (!now.ready) {
-              await finish(done ? 'partial' : 'failed', `${notReadyMessage(now)} Finished topics are kept.`, { done, failed });
+              const kept = counts.translate + counts.glossary + counts.simple;
+              await finish(kept ? 'partial' : 'failed', `${notReadyMessage(now)} Finished topics are kept.`, { done, failed });
               return;
             }
           }

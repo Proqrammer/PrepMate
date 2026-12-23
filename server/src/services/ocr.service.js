@@ -175,8 +175,21 @@ export function cancelOcr({ materialId, subjectId, ownerId }) {
   return cancelled;
 }
 
+export const hasPendingOcr = () => scheduled.size > 0 || tasks.size > 0;
+
 /** Resolves when every scheduled OCR task has finished (tests, graceful shutdown). */
 export const waitForOcrIdle = () => Promise.allSettled([...tasks]);
+
+/** Aborts active OCR tasks during shutdown and waits for cleanup without deleting queued DB records prematurely. */
+export async function stopOcr() {
+  for (const entry of scheduled.values()) {
+    if (!entry.controller.signal.aborted) {
+      entry.controller.abort(new Error('Server shutting down'));
+      entry.release();
+    }
+  }
+  await waitForOcrIdle();
+}
 
 /**
  * On startup: OCR does not survive a restart, so materials left 'processing' fail with a clear

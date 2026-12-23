@@ -71,8 +71,8 @@ export async function listQuestions(userId, subjectId, { topicId, type, likeliho
   return Question.find(filter).sort({ createdAt: 1, _id: 1 });
 }
 
-export async function getPlan(userId, subjectId) {
+export async function getPlan(userId, subjectId, { tz } = {}) {
   await assertSubjectOwned(userId, subjectId);
-  await refreshPlans(userId);
+  await refreshPlans(userId, { tz });
   return StudyPlan.findOne({ owner: userId, subject: subjectId });
 }

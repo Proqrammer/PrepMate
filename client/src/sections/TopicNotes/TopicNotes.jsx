@@ -163,7 +163,7 @@ function TopicContent({ topic, index, total, notes, onEdit, onExport, extras }) 
           </div>
         )}
 
-        <TopicFigures files={sources.files} />
+        <TopicFigures key={topic.id} files={sources.files} />
 
         {topic.keyPoints?.length > 0 && (
           <section className={cx(styles.block, styles.keyBlock)} aria-labelledby={`kp-${topic.id}`}>
@@ -218,7 +218,7 @@ function TopicContent({ topic, index, total, notes, onEdit, onExport, extras }) 
         <TopicFiles files={sources.files} />
       </div>
 
-      {notes && <PersonalNote topic={topic} note={note} onSave={notes.saveNote} />}
+      {notes && <PersonalNote key={topic.id} topic={topic} note={note} onSave={notes.saveNote} />}
     </article>
   );
 }
@@ -440,6 +440,7 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
             <TopicEditForm key={topic.id} topic={topic} onSaved={handleSaved} onCancel={() => setEditingId(null)} />
           ) : (
             <TopicContent
+              key={topic.id}
               topic={topic}
               index={index}
               total={topics.length}

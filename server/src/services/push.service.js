@@ -15,13 +15,20 @@ export const getPublicKey = async () => (await pushKeys()).publicKey;
 export async function subscribe(userId, { endpoint, keys, tz }) {
   if (!isPushAddress(endpoint)) throw ApiError.badRequest('This browser uses an unknown push service.');
   const timeZone = resolveTimeZone(tz);
-  const known = await PushSubscription.findOne({ endpoint }).lean();
-  if (known && String(known.owner) === String(userId)) {
-    await PushSubscription.updateOne({ _id: known._id }, { $set: { keys, timeZone } });
-    return;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const known = await PushSubscription.findOne({ endpoint }).lean();
+    if (known && String(known.owner) === String(userId)) {
+      await PushSubscription.updateOne({ _id: known._id }, { $set: { keys, timeZone } }, { runValidators: true });
+      break;
+    }
+    if (known) await PushSubscription.deleteOne({ _id: known._id });
+    try {
+      await PushSubscription.create({ owner: userId, endpoint, keys, timeZone });
+      break;
+    } catch (err) {
+      if (err?.code !== 11000 || attempt === 1) throw err;
+    }
   }
-  if (known) await PushSubscription.deleteOne({ _id: known._id });
-  await PushSubscription.create({ owner: userId, endpoint, keys, timeZone });
   const extra = await PushSubscription.find({ owner: userId }).sort({ updatedAt: -1 }).skip(MAX_BROWSERS).select({ _id: 1 }).lean();
   for (const { _id } of extra) await PushSubscription.deleteOne({ _id });
 }

@@ -261,54 +261,67 @@ const storeAttempt = async (attempt) => {
   }
 };
 
+const recallLocks = new Map();
+const withRecallLock = async (key, task) => {
+  const prev = recallLocks.get(key) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(task);
+  recallLocks.set(key, next);
+  try {
+    return await next;
+  } finally {
+    if (recallLocks.get(key) === next) recallLocks.delete(key);
+  }
+};
+
 /**
  * Saves an answer and the ideas the student found in it, and plans when the question returns. The ideas
  * are those the student has on the screen, so the match is not refreshed here.
  */
-export async function saveAttempt(userId, questionId, { answer, ticked = [], tz }) {
-  const time = clock(tz);
-  let question = await findQuestion(userId, questionId);
-  if (coverage(question) === 'pending') {
-    await refreshQuietly(userId, question.subject);
-    question = await findQuestion(userId, questionId);
-    if (coverage(question) === 'pending') throw new ApiError(503, 'This question is still being compared with your slides. Try again in a moment.');
-  }
-  const [subject, materials] = await Promise.all([getOwnedSubject(userId, question.subject), loadSources(userId, question.subject)]);
-  const ideas = ideasOf(plain(question), materials);
-  if (!ideas.length) throw ApiError.conflict('Your slides do not cover this question, so there is nothing to compare with.', 'QUESTION_NOT_COVERED');
-  if (ticked.some((index) => index >= ideas.length)) throw ApiError.badRequest('ticked: This question has fewer ideas');
+export const saveAttempt = (userId, questionId, { answer, ticked = [], tz }) =>
+  withRecallLock(`${userId}:${questionId}`, async () => {
+    const time = clock(tz);
+    let question = await findQuestion(userId, questionId);
+    if (coverage(question) === 'pending') {
+      await refreshQuietly(userId, question.subject);
+      question = await findQuestion(userId, questionId);
+      if (coverage(question) === 'pending') throw new ApiError(503, 'This question is still being compared with your slides. Try again in a moment.');
+    }
+    const [subject, materials] = await Promise.all([getOwnedSubject(userId, question.subject), loadSources(userId, question.subject)]);
+    const ideas = ideasOf(plain(question), materials);
+    if (!ideas.length) throw ApiError.conflict('Your slides do not cover this question, so there is nothing to compare with.', 'QUESTION_NOT_COVERED');
+    if (ticked.some((index) => index >= ideas.length)) throw ApiError.badRequest('ticked: This question has fewer ideas');
 
-  const result = resultOf({ answer, ticked, ideaCount: ideas.length });
-  const progress = applyResult(plainRecall(question), result, time.today);
-  await storeAttempt({
-    owner: question.owner,
-    subject: question.subject,
-    question: question._id,
-    day: progress.lastDay,
-    answer: answer.trim() ? answer : '',
-    ticked: [...new Set(ticked)].sort((a, b) => a - b),
-    ideaCount: ideas.length,
-    result,
+    const result = resultOf({ answer, ticked, ideaCount: ideas.length });
+    const progress = applyResult(plainRecall(question), result, time.today);
+    await storeAttempt({
+      owner: question.owner,
+      subject: question.subject,
+      question: question._id,
+      day: progress.lastDay,
+      answer: answer.trim() ? answer : '',
+      ticked: [...new Set(ticked)].sort((a, b) => a - b),
+      ideaCount: ideas.length,
+      result,
+    });
+    const saved = await ExamQuestion.findOneAndUpdate(
+      { _id: question._id, owner: userId },
+      { $set: { recall: { ...progress, answeredAt: new Date() } } },
+      { returnDocument: 'after', runValidators: true },
+    );
+    if (!saved) {
+      // Deleted in another tab while the answer was being saved.
+      await RecallAttempt.deleteMany({ question: question._id });
+      throw ApiError.notFound('Exam question not found');
+    }
+
+    const examDay = examDayOf(subject);
+    const { questions } = await loadSummary(userId, subject, time);
+    const { done, next } = todayOf(questions, { today: time.today, examDay });
+    const dayFinished = done.length >= DAILY_TARGET || !next.length;
+    await recordAnswer(userId, progress.lastDay, { subject: String(subject._id), dayFinished });
+    const presented = presentQuestion(saved, { today: time.today, examDay, materials });
+    return { question: presented, result, returnsIn: presented.returnsIn, dayFinished };
   });
-  const saved = await ExamQuestion.findOneAndUpdate(
-    { _id: question._id, owner: userId },
-    { $set: { recall: { ...progress, answeredAt: new Date() } } },
-    { returnDocument: 'after', runValidators: true },
-  );
-  if (!saved) {
-    // Deleted in another tab while the answer was being saved.
-    await RecallAttempt.deleteMany({ question: question._id });
-    throw ApiError.notFound('Exam question not found');
-  }
-
-  const examDay = examDayOf(subject);
-  const { questions } = await loadSummary(userId, subject, time);
-  const { done, next } = todayOf(questions, { today: time.today, examDay });
-  const dayFinished = done.length >= DAILY_TARGET || !next.length;
-  await recordAnswer(userId, progress.lastDay, { subject: String(subject._id), dayFinished });
-  const presented = presentQuestion(saved, { today: time.today, examDay, materials });
-  return { question: presented, result, returnsIn: presented.returnsIn, dayFinished };
-}
 
 // ---------------------------------------------------------------------------
 // The day before the exam

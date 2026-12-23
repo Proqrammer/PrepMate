@@ -54,9 +54,10 @@ const runOnce = (
       clearTimeout(timer);
       clearInterval(watchdog);
       signal?.removeEventListener('abort', onAbort);
-      settle(value);
-      // Whatever happened, the worker must not outlive its file.
-      worker.terminate().catch(() => {});
+      // Whatever happened, the worker must exit before releasing concurrency slots (especially OCR WASM RSS).
+      Promise.resolve(worker.terminate())
+        .catch(() => {})
+        .finally(() => settle(value));
     };
     const onAbort = () => finish(reject, signal.reason);
     signal?.addEventListener('abort', onAbort, { once: true });

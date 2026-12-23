@@ -152,7 +152,13 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const target = new URL(event.notification.data?.url || '/dashboard', self.location.origin).href;
+  let target = new URL('/dashboard', self.location.origin).href;
+  try {
+    const parsed = new URL(event.notification.data?.url || '/dashboard', self.location.origin);
+    if (parsed.origin === self.location.origin) target = parsed.href;
+  } catch {
+    // Fall back to /dashboard on malformed notification URLs
+  }
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });

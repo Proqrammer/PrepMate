@@ -116,33 +116,48 @@ const ensureNote = async (userId, topic) => {
   return new TopicNote({ owner: userId, subject: topic.subject, topic: topic._id, ...titlesOf(topic) });
 };
 
+const topicNoteLocks = new Map();
+const withTopicNoteLock = async (userId, topicId, task) => {
+  const key = `${userId}:${topicId}`;
+  const prev = topicNoteLocks.get(key) ?? Promise.resolve();
+  const next = prev.catch(() => {}).then(task);
+  topicNoteLocks.set(key, next);
+  try {
+    return await next;
+  } finally {
+    if (topicNoteLocks.get(key) === next) topicNoteLocks.delete(key);
+  }
+};
+
 const isEmptyNote = (note) => !note.body.trim() && !note.highlights.length;
 
 /** Saves the Markdown note of a topic (an empty note without highlights is deleted). */
-export async function saveTopicNote(userId, topicId, body) {
-  const topic = await loadTopic(userId, topicId);
-  const note = await ensureNote(userId, topic);
-  note.body = body;
-  note.set(titlesOf(topic));
-  if (isEmptyNote(note)) {
-    if (!note.isNew) await note.deleteOne();
-    return null;
-  }
-  await note.save();
-  return note;
-}
+export const saveTopicNote = (userId, topicId, body) =>
+  withTopicNoteLock(userId, topicId, async () => {
+    const topic = await loadTopic(userId, topicId);
+    const note = await ensureNote(userId, topic);
+    note.body = body;
+    note.set(titlesOf(topic));
+    if (isEmptyNote(note)) {
+      if (!note.isNew) await note.deleteOne();
+      return null;
+    }
+    await note.save();
+    return note;
+  });
 
-export async function addHighlight(userId, topicId, { exact, prefix, suffix, color }) {
-  const topic = await loadTopic(userId, topicId);
-  const note = await ensureNote(userId, topic);
-  if (note.highlights.length >= MAX_HIGHLIGHTS_PER_TOPIC) {
-    throw ApiError.conflict(`A topic can have up to ${MAX_HIGHLIGHTS_PER_TOPIC} highlights.`, 'HIGHLIGHT_LIMIT');
-  }
-  note.highlights.push({ exact, prefix, suffix, color });
-  note.set(titlesOf(topic));
-  await note.save();
-  return { note, highlight: note.highlights[note.highlights.length - 1] };
-}
+export const addHighlight = (userId, topicId, { exact, prefix, suffix, color }) =>
+  withTopicNoteLock(userId, topicId, async () => {
+    const topic = await loadTopic(userId, topicId);
+    const note = await ensureNote(userId, topic);
+    if (note.highlights.length >= MAX_HIGHLIGHTS_PER_TOPIC) {
+      throw ApiError.conflict(`A topic can have up to ${MAX_HIGHLIGHTS_PER_TOPIC} highlights.`, 'HIGHLIGHT_LIMIT');
+    }
+    note.highlights.push({ exact, prefix, suffix, color });
+    note.set(titlesOf(topic));
+    await note.save();
+    return { note, highlight: note.highlights[note.highlights.length - 1] };
+  });
 
 const loadHighlight = async (userId, topicId, highlightId) => {
   const topic = await loadTopic(userId, topicId);
@@ -152,23 +167,25 @@ const loadHighlight = async (userId, topicId, highlightId) => {
   return { note, highlight };
 };
 
-export async function updateHighlight(userId, topicId, highlightId, { color }) {
-  const { note, highlight } = await loadHighlight(userId, topicId, highlightId);
-  highlight.color = color;
-  await note.save();
-  return note;
-}
+export const updateHighlight = (userId, topicId, highlightId, { color }) =>
+  withTopicNoteLock(userId, topicId, async () => {
+    const { note, highlight } = await loadHighlight(userId, topicId, highlightId);
+    highlight.color = color;
+    await note.save();
+    return note;
+  });
 
-export async function removeHighlight(userId, topicId, highlightId) {
-  const { note, highlight } = await loadHighlight(userId, topicId, highlightId);
-  highlight.deleteOne();
-  if (isEmptyNote(note)) {
-    await note.deleteOne();
-    return null;
-  }
-  await note.save();
-  return note;
-}
+export const removeHighlight = (userId, topicId, highlightId) =>
+  withTopicNoteLock(userId, topicId, async () => {
+    const { note, highlight } = await loadHighlight(userId, topicId, highlightId);
+    highlight.deleteOne();
+    if (isEmptyNote(note)) {
+      await note.deleteOne();
+      return null;
+    }
+    await note.save();
+    return note;
+  });
 
 /** Deletes a personal note (e.g. one kept from an earlier version that matches no topic). */
 export async function deleteTopicNote(userId, noteId) {

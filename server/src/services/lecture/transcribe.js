@@ -30,9 +30,14 @@ export const runHelper = (start, { signal, onProgress, silenceMs = SILENCE_MS } 
     let trouble = '';
     let total = 0;
     let timer;
+    let settled = false;
+    const rl = createInterface({ input: child.stdout });
     const finish = (settle, value) => {
+      if (settled) return;
+      settled = true;
       clearTimeout(timer);
       signal?.removeEventListener('abort', onAbort);
+      rl.close();
       child.stdin.destroy(); // the helper ends when its input closes
       child.kill();
       settle(value);
@@ -51,9 +56,17 @@ export const runHelper = (start, { signal, onProgress, silenceMs = SILENCE_MS } 
     });
     child.on('error', (error) => finish(reject, error));
     child.on('close', (code) => finish(reject, new Error(`The recording helper ended (${code}): ${trouble}`)));
-    createInterface({ input: child.stdout }).on('line', (line) => {
+    rl.on('line', (line) => {
       alive();
-      const message = JSON.parse(line);
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      let message;
+      try {
+        message = JSON.parse(trimmed);
+      } catch {
+        finish(reject, new Error('The recording helper returned invalid output'));
+        return;
+      }
       if (message.error) finish(reject, new Error(message.error));
       else if (message.text !== undefined) finish(resolve, message);
       else {

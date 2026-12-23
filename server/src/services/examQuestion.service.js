@@ -66,14 +66,26 @@ const inFlight = new Map();
  * Concurrent calls for one subject share the same run.
  */
 export function refreshMatches(userId, subjectId, { force = false } = {}) {
-  const key = `${userId}:${subjectId}:${force ? 'f' : ''}`;
-  if (!inFlight.has(key)) {
-    inFlight.set(
-      key,
-      doRefresh(userId, subjectId, { force }).finally(() => inFlight.delete(key)),
-    );
+  const key = `${userId}:${subjectId}`;
+  const current = inFlight.get(key);
+  if (current) {
+    current.dirty = true;
+    if (force) current.force = true;
+    return current.promise;
   }
-  return inFlight.get(key);
+  const entry = { dirty: false, force };
+  entry.promise = (async () => {
+    let changed = 0;
+    do {
+      const runForce = entry.force;
+      entry.dirty = false;
+      entry.force = false;
+      changed += await doRefresh(userId, subjectId, { force: runForce });
+    } while (entry.dirty);
+    return changed;
+  })().finally(() => inFlight.delete(key));
+  inFlight.set(key, entry);
+  return entry.promise;
 }
 
 const doRefresh = async (userId, subjectId, { force }) => {
@@ -265,6 +277,12 @@ export async function importExamQuestionFiles(userId, subjectId, files) {
       continue;
     }
     const { ids, found } = await importFromMaterial(userId, material);
+    if (!found) {
+      const message = nothingFound().message;
+      await Material.updateOne({ _id: material._id, owner: userId }, { $set: { status: 'failed', error: message } });
+      material.status = 'failed';
+      material.error = message;
+    }
     allIds.push(...ids);
     results.push({ material, found });
   }

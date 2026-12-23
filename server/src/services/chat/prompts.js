@@ -80,10 +80,15 @@ export const buildAnswerPrompt = ({ question, searchQuestion, turns, passages, l
 });
 
 export const validateAnswer = (count) => (data) => {
+  const maxCitation = Math.max(count, 20);
   const answer = clean(data?.answer, 6000)
-    .replace(/\s*[[(](?:sources?\s*)?\d+(?:\s*,\s*\d+)*[\])]/gi, '')
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/\s*\[[^\]]*\]/g, '')
+    .replace(/\s*\[\s*(?:sources?\s*)?\d+(?:\s*,\s*\d+)*\s*\]/gi, '')
+    .replace(/\s*\(\s*sources?\s+\d+(?:\s*,\s*\d+)*\s*\)/gi, '')
+    .replace(/\s*\(\s*(\d+(?:\s*,\s*\d+)*)\s*\)/g, (full, nums) => {
+      const parsed = nums.split(',').map((n) => Number.parseInt(n.trim(), 10));
+      return parsed.every((n) => n >= 1 && n <= maxCitation) ? '' : full;
+    })
     .replace(/https?:\/\/\S+/g, '')
     .trim();
   if (answer.length < 2) throw new AIOutputError('chat_answer: empty answer');

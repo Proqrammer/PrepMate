@@ -5,7 +5,7 @@ export function formatDuration(seconds) {
   if (typeof seconds !== 'number') return '';
   const m = Math.floor(seconds / 60);
   const s = seconds % 60;
-  if (!m) return `${s} s`;
+  if (!m) return t('common.seconds', { count: s });
   return s ? t('common.minutesSeconds', { minutes: m, seconds: s }) : t('common.minutes', { count: m });
 }
 

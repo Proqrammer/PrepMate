@@ -11,6 +11,7 @@ import { AiEnhancement, TopicTranslation } from '../models/index.js'; // R3-C
 import { RecallAttempt, SharedList, UsageEvent } from '../models/index.js';
 import { detachSubjectFromSets } from './groups/cascade.js';
 import { cancelOcr } from './ocr.service.js';
+import { cancelSubjectEnhancements } from './localAi/enhancement.service.js';
 import { removePageImages } from './pageImages.service.js';
 
 const subjectNotFound = () => ApiError.notFound('Subject not found');
@@ -103,6 +104,7 @@ export async function deleteSubject(userId, subjectId) {
   const subject = await Subject.findOneAndDelete({ _id: subjectId, owner: userId });
   if (!subject) throw subjectNotFound();
   cancelOcr({ subjectId: subject._id });
+  cancelSubjectEnhancements(subject._id);
   const scope = { owner: userId, subject: subject._id };
   await Job.deleteMany(scope);
   await removePageImages(await Material.distinct('_id', scope));

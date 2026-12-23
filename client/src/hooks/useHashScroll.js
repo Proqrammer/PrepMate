@@ -7,7 +7,13 @@ export function useHashScroll() {
   useEffect(() => {
     if (!hash) return undefined;
     const id = window.setTimeout(() => {
-      const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+      let target;
+      try {
+        target = decodeURIComponent(hash.slice(1));
+      } catch {
+        return;
+      }
+      const el = document.getElementById(target);
       el?.scrollIntoView({ block: 'start' });
     }, 50);
     return () => window.clearTimeout(id);

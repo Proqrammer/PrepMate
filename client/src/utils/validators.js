@@ -21,7 +21,7 @@ export function validateEmail(value) {
 export function validatePassword(value) {
   if (!value) return t('validation.passwordRequired');
   if (value.length < 8) return t('validation.passwordShort');
-  if (!/[A-Za-z]/.test(value) || !/\d/.test(value)) {
+  if (!/\p{L}/u.test(value) || !/\d/.test(value)) {
     return t('validation.passwordWeak');
   }
   return '';

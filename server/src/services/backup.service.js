@@ -9,8 +9,11 @@ import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
+import { ACTIVE_ENHANCEMENT_STATUSES } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
+import { clearAccessRevocations, syncAdminRoles } from './access.service.js';
+import { hasPendingOcr } from './ocr.service.js';
 
 const { EJSON } = mongoose.mongo.BSON;
 const NAME_RE = /^prepmate-\d{4}-\d{2}-\d{2}_\d{6}\.json\.gz$/;
@@ -23,6 +26,8 @@ const LEFT_OUT = new Set(['mailoutboxes', 'adminauditlogs', 'pushsubscriptions']
 const ACTIVE_JOBS = ['queued', 'running'];
 
 let working = null; // one backup or restore at a time
+let checking = null;
+let stopped = false;
 let timer = null;
 
 const exclusive = async (task) => {
@@ -82,14 +87,29 @@ async function writeBackup(now = new Date()) {
   const data = { format: FORMAT, createdAt: now, collections: {} };
   for (const collection of collections()) data.collections[collection.collectionName] = await collection.find({}).toArray();
   await fs.mkdir(env.BACKUP_DIR, { recursive: true });
-  const name = fileName(now);
+  let candidate = new Date(now);
+  let name = fileName(candidate);
+  for (let i = 0; i < 60; i += 1) {
+    const exists = await fs.access(path.join(env.BACKUP_DIR, name)).then(() => true, () => false);
+    if (!exists) break;
+    candidate = new Date(candidate.getTime() + 1000);
+    name = fileName(candidate);
+  }
   const file = path.join(env.BACKUP_DIR, name);
-  await fs.writeFile(`${file}.part`, await promisify(gzip)(EJSON.stringify(data, { relaxed: false })));
-  await fs.rename(`${file}.part`, file);
-  // A backup that cannot be read is worse than none: check it before older ones are deleted.
-  const check = await readBackup(name);
-  for (const [key, docs] of Object.entries(data.collections)) {
-    if (check.collections[key]?.length !== docs.length) throw new Error(`The backup is not complete (${key})`);
+  const part = `${file}.part`;
+  const packed = await promisify(gzip)(EJSON.stringify(data, { relaxed: false }));
+  // A backup that cannot be read is worse than none: verify before moving into place and pruning older ones.
+  try {
+    await fs.writeFile(part, packed, { mode: 0o600 });
+    const check = EJSON.parse((await promisify(gunzip)(await fs.readFile(part))).toString('utf8'), { relaxed: false });
+    if (Number(check?.format) !== FORMAT || typeof check.collections !== 'object') throw new Error('The backup format is invalid');
+    for (const [key, docs] of Object.entries(data.collections)) {
+      if (check.collections[key]?.length !== docs.length) throw new Error(`The backup is not complete (${key})`);
+    }
+    await fs.rename(part, file);
+  } catch (err) {
+    await fs.rm(part, { force: true }).catch(() => {});
+    throw err;
   }
   await copyPages(new Set((data.collections.materials ?? []).map((material) => String(material._id))));
   for (const old of (await listBackups()).slice(KEEP)) await fs.rm(path.join(env.BACKUP_DIR, old.name), { force: true });
@@ -106,13 +126,28 @@ export const createBackup = () => exclusive(() => writeBackup());
 export const restoreBackup = (name) =>
   exclusive(async () => {
     const data = await readBackup(name);
-    const { Job } = mongoose.models;
+    const { Job, AiEnhancement } = mongoose.models;
+    if (hasPendingOcr()) throw ApiError.conflict('Files are still being read (OCR). Try again when finished.', 'OCR_IN_PROGRESS');
     if (await Job.exists({ status: mongoose.trusted({ $in: ACTIVE_JOBS }) })) throw ApiError.conflict('A study pack is being generated. Try again when it is finished.', 'JOB_IN_PROGRESS');
+    const enhancements = AiEnhancement?.collection ? await AiEnhancement.collection.find({ status: mongoose.trusted({ $in: ACTIVE_ENHANCEMENT_STATUSES }) }).toArray() : [];
+    if (enhancements.some((run) => ACTIVE_ENHANCEMENT_STATUSES.includes(run.status))) {
+      throw ApiError.conflict('Local AI enhancement is running. Try again when it is finished.', 'ENHANCEMENT_IN_PROGRESS');
+    }
     const saved = await writeBackup();
     for (const collection of collections()) {
       let docs = data.collections[collection.collectionName];
       if (!docs) continue; // a newer kind of data, unknown to this backup: keep it
       if (collection.collectionName === 'jobs') docs = docs.filter((job) => !ACTIVE_JOBS.includes(job.status));
+      if (collection.collectionName === 'aienhancements') {
+        docs = docs.map((run) =>
+          ACTIVE_ENHANCEMENT_STATUSES.includes(run.status)
+            ? { ...run, status: 'interrupted', step: '', finishedAt: new Date(), note: 'Restored from backup; press "Translate now" to continue.' }
+            : run,
+        );
+      }
+      if (collection.collectionName === 'materials') {
+        docs = docs.map((m) => (m.status === 'processing' ? { ...m, status: 'failed', error: 'Text recognition was interrupted when restoring a backup.' } : m));
+      }
       await collection.deleteMany({});
       if (docs.length) await collection.insertMany(docs, { ordered: false });
     }
@@ -121,6 +156,8 @@ export const restoreBackup = (name) =>
     for (const { _id, pages: known } of data.collections.materials ?? []) {
       if (known) await fs.cp(path.join(pages, String(_id)), path.join(env.PAGES_DIR, String(_id)), { recursive: true, force: false }).catch(() => {});
     }
+    if (mongoose.connection.readyState === 1) await syncAdminRoles();
+    clearAccessRevocations();
     logger.warn('Data restored from a backup', { name, savedAs: saved.name });
     return { restored: name, savedAs: saved.name };
   });
@@ -128,13 +165,20 @@ export const restoreBackup = (name) =>
 /** A backup now if the last one is older than a day; checked again while the server runs. */
 export function startBackups() {
   if (!env.BACKUP_ENABLED) return;
+  stopped = false;
   const check = async () => {
-    try {
-      const [last] = await listBackups();
-      if (!last || Date.now() - last.createdAt.getTime() > DAY_MS) await createBackup();
-    } catch (error) {
-      logger.error('The backup could not be written', error);
-    }
+    if (stopped || checking) return checking;
+    checking = (async () => {
+      try {
+        const [last] = await listBackups();
+        if (!stopped && (!last || Date.now() - last.createdAt.getTime() > DAY_MS)) await createBackup();
+      } catch (error) {
+        logger.error('The backup could not be written', error);
+      } finally {
+        checking = null;
+      }
+    })();
+    return checking;
   };
   check();
   timer = setInterval(check, CHECK_EVERY_MS);
@@ -143,6 +187,9 @@ export function startBackups() {
 
 /** Shutdown: lets a running backup finish. */
 export const stopBackups = async () => {
+  stopped = true;
   clearInterval(timer);
+  timer = null;
+  await checking?.catch(() => {});
   await working?.catch(() => {});
 };

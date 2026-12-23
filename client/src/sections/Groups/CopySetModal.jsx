@@ -29,6 +29,7 @@ export function CopySetModal({ open, set, onClose, onCopied }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!subjectId || pending) return;
     setPending(true);
     setError(null);
     try {

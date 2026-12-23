@@ -18,6 +18,7 @@ const serverDir = fileURLToPath(new URL('../../', import.meta.url));
 const nodeEnv = process.env.NODE_ENV || 'development';
 const isProduction = nodeEnv === 'production';
 const isTest = nodeEnv === 'test';
+const usesDevDefaults = nodeEnv === 'development' || isTest;
 
 // The free local engine (no AI service, no API key, no costs) is the default. A paid AI provider is
 // used only when AI_PROVIDER names it explicitly — having a key in the environment is not enough.
@@ -41,13 +42,13 @@ export const env = Object.freeze({
   SERVE_CLIENT: toBool(process.env.SERVE_CLIENT, false),
   CLIENT_DIST_DIR: path.resolve(serverDir, process.env.CLIENT_DIST_DIR || '../client/dist'),
 
-  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || (isProduction ? '' : 'dev-access-secret-change-me'),
-  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || (isProduction ? '' : 'dev-refresh-secret-change-me'),
+  JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET || (usesDevDefaults ? 'dev-access-secret-change-me' : ''),
+  JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET || (usesDevDefaults ? 'dev-refresh-secret-change-me' : ''),
   JWT_ACCESS_TTL: process.env.JWT_ACCESS_TTL || '15m',
   JWT_REFRESH_TTL_DAYS: toInt(process.env.JWT_REFRESH_TTL_DAYS, 7),
   BCRYPT_ROUNDS: toInt(process.env.BCRYPT_ROUNDS, isTest ? 4 : 12),
 
-  UPLOAD_DIR: path.resolve(process.env.UPLOAD_DIR || 'uploads/tmp'),
+  UPLOAD_DIR: path.resolve(serverDir, process.env.UPLOAD_DIR || 'uploads/tmp'),
   // Key pair of the notifications (services/push), made on first use. New keys end every browser's subscription.
   PUSH_KEYS_FILE: path.resolve(serverDir, process.env.PUSH_KEYS_FILE || (isTest ? path.join(os.tmpdir(), 'prepmate-test-push-keys.json') : 'uploads/push-keys.json')),
   // Models of the natural read-aloud voices (`npm run voices`). Inside uploads/, which updates keep.
@@ -150,10 +151,10 @@ export const env = Object.freeze({
 export const assertEnv = () => {
   const problems = [];
   if (!env.JWT_ACCESS_SECRET || env.JWT_ACCESS_SECRET.length < 32) {
-    if (isProduction) problems.push('JWT_ACCESS_SECRET must be set (32+ chars) in production');
+    if (!usesDevDefaults) problems.push(`JWT_ACCESS_SECRET must be set (32+ chars) when NODE_ENV=${env.NODE_ENV}`);
   }
   if (!env.JWT_REFRESH_SECRET || env.JWT_REFRESH_SECRET.length < 32) {
-    if (isProduction) problems.push('JWT_REFRESH_SECRET must be set (32+ chars) in production');
+    if (!usesDevDefaults) problems.push(`JWT_REFRESH_SECRET must be set (32+ chars) when NODE_ENV=${env.NODE_ENV}`);
   }
   if (!AI_PROVIDERS.includes(env.AI_PROVIDER)) {
     problems.push(`AI_PROVIDER "${env.AI_PROVIDER}" is not one of ${AI_PROVIDERS.join('|')}`);

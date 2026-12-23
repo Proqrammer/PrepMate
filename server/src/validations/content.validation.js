@@ -35,3 +35,8 @@ export const listQuestionsSchema = {
 };
 
 export const materialPageSchema = { params: idParams('materialId').extend({ number: z.coerce.number().int().min(1).max(9999) }) };
+
+export const getPlanSchema = {
+  params: idParams('subjectId'),
+  query: z.object({ tz: z.string().max(64).optional() }),
+};

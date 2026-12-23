@@ -124,10 +124,10 @@ function ItemView({ attempt, index, onAnswered, children }) {
         {item.kind === 'open' && !locked && (
           <Input label={t('common.yourAnswer')} multiline rows={7} value={text} onChange={(e) => setText(e.target.value)} maxLength={10000} />
         )}
-        {item.kind === 'open' && locked && item.answer && (
+        {item.kind === 'open' && locked && (
           <div>
             <p className={styles.label}>{t('common.yourAnswer')}</p>
-            <p className={styles.pre}>{item.answer}</p>
+            <p className={styles.pre}>{item.answer?.trim() ? item.answer : t('common.notAnswered')}</p>
           </div>
         )}
 
@@ -195,6 +195,13 @@ export default function SetPractice() {
   const [current, setCurrent] = useState(null);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [pending, setPending] = useState(false);
+  const [restarting, setRestarting] = useState(false);
+
+  const [prevAttemptId, setPrevAttemptId] = useState(attemptId);
+  if (prevAttemptId !== attemptId) {
+    setPrevAttemptId(attemptId);
+    setCurrent(null);
+  }
 
   if (initialLoading) return <PageLoader label={t('setPractice.loading')} />;
   if (error && !attempt) {
@@ -206,7 +213,8 @@ export default function SetPractice() {
   }
 
   const firstOpen = attempt.items.findIndex((item) => !answered(item));
-  const index = current ?? (firstOpen === -1 ? 0 : firstOpen);
+  const rawIndex = current ?? (firstOpen === -1 ? 0 : firstOpen);
+  const index = Math.min(Math.max(0, rawIndex), Math.max(0, attempt.items.length - 1));
   const finished = attempt.status === 'completed';
   const setLink = `/groups/${attempt.groupId}/sets/${attempt.setId}`;
 
@@ -224,12 +232,16 @@ export default function SetPractice() {
   };
 
   const again = async () => {
+    if (restarting) return;
+    setRestarting(true);
     try {
       const next = await startSetAttempt(attempt.setId, {});
       setCurrent(null);
       navigate(`/practice/${next.id}`);
     } catch (err) {
       toast.error(getErrorMessage(err));
+    } finally {
+      setRestarting(false);
     }
   };
 
@@ -252,7 +264,7 @@ export default function SetPractice() {
             <span>/10</span>
           </p>
           <p className={styles.summaryText}>{t('setPractice.summary', { done: attempt.answeredCount, total: attempt.itemCount })}</p>
-          <Button icon={RotateCcw} onClick={again}>
+          <Button icon={RotateCcw} onClick={again} loading={restarting}>
             {t('setPractice.again')}
           </Button>
         </section>

@@ -20,13 +20,17 @@ export const fitInside = (width, height, max = PHOTO_SIDE) => {
 /** A smaller JPEG, turned the right way up. Drawing it again also drops the place and time stored in a photo. */
 export async function shrinkPhoto(file) {
   const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
-  const canvas = Object.assign(document.createElement('canvas'), fitInside(bitmap.width, bitmap.height));
-  const context = canvas.getContext('2d');
-  context.fillStyle = '#fff';
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
-  if (!blob) throw new Error('The picture could not be converted');
-  return blob;
+  try {
+    const canvas = Object.assign(document.createElement('canvas'), fitInside(bitmap.width, bitmap.height));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('The picture could not be converted');
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+    if (!blob) throw new Error('The picture could not be converted');
+    return blob;
+  } finally {
+    bitmap.close();
+  }
 }

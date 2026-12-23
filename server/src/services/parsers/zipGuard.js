@@ -90,3 +90,38 @@ export const readZipEntryText = (file, budget = createReadBudget()) =>
       });
     stream.resume();
   });
+
+/**
+ * Inflates one binary entry while aborting as soon as inflated bytes exceed `maxBytes`,
+ * regardless of what compressed/uncompressed sizes the zip central directory declares.
+ */
+export const readZipEntryBuffer = (file, maxBytes) =>
+  new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    let settled = false;
+    const stream = file.internalStream('uint8array');
+    stream
+      .on('data', (chunk) => {
+        if (settled) return;
+        size += chunk.length;
+        if (size > maxBytes) {
+          settled = true;
+          stream.pause();
+          reject(fileTooComplex());
+          return;
+        }
+        chunks.push(chunk);
+      })
+      .on('error', (err) => {
+        if (settled) return;
+        settled = true;
+        reject(err);
+      })
+      .on('end', () => {
+        if (settled) return;
+        settled = true;
+        resolve(Buffer.concat(chunks.map((c) => Buffer.from(c.buffer, c.byteOffset, c.byteLength))));
+      });
+    stream.resume();
+  });

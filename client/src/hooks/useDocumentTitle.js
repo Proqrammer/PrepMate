@@ -1,10 +1,11 @@
 import { useEffect } from 'react';
-import { t } from '../i18n/core.js';
+import { t, useLanguage } from '../i18n/index.js';
 
 const APP_NAME = 'PrepMate';
 
 export function useDocumentTitle(title) {
+  const language = useLanguage();
   useEffect(() => {
     document.title = title ? `${title} · ${APP_NAME}` : t('app.defaultTitle');
-  }, [title]);
+  }, [title, language]);
 }

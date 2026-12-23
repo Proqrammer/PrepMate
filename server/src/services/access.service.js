@@ -42,6 +42,9 @@ export const isAccessTokenRevoked = (userId, issuedAtMs) => {
   const at = accessRevokedAt.get(String(userId));
   return at !== undefined && !(issuedAtMs > at);
 };
+export const clearAccessRevocations = () => {
+  accessRevokedAt.clear();
+};
 
 /**
  * Startup: ADMIN_EMAILS is the only source of the admin role — listed emails become admins, every

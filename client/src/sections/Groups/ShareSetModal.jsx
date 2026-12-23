@@ -93,6 +93,7 @@ export function ShareSetModal({ open, groupId, onClose, onShared }) {
 
   const submit = async (event) => {
     event.preventDefault();
+    if (!total || total > MAX_ITEMS || !confirmed || pending) return;
     setPending(true);
     setError(null);
     try {
@@ -132,6 +133,7 @@ export function ShareSetModal({ open, groupId, onClose, onShared }) {
               setSubjectId(e.target.value);
               setSelectedQ(new Set());
               setSelectedE(new Set());
+              setError(null);
               const chosen = subjects.find((s) => s.id === e.target.value);
               if (chosen && !title) setTitle(t('shareSet.defaultTitle', { subject: chosen.name }));
             }}

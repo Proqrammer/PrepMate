@@ -37,8 +37,9 @@ export function Suggestions({ subjectId, hasMaterials, preparing, onAdded, onClo
       const items = picked.map(({ text, group }) => (group ? { text, group } : { text }));
       onAdded(await addRecallQuestions(subjectId, items, 'suggested'));
     } catch (failure) {
-      setSaving(false);
       setSaveError(getErrorMessage(failure));
+    } finally {
+      setSaving(false);
     }
   };
 
