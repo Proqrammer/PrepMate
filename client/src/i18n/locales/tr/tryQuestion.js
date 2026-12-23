@@ -64,7 +64,7 @@ export default {
     blank: 'Kendi sınavınızda bu soru yarın yeniden karşınıza çıkardı.',
     none: 'Hiçbiri işaretlenmedi. Bu fikirlerin hiçbiri cevabınızda yoksa bunu sınavda değil, şimdi öğrenmek daha iyi.',
     some: '{total} fikirden {done}. Konuyu bilmek başka, soruyu cevaplayabilmek başkadır.',
-    all: 'Dördü de var. Çoğu kişi burada Güneş’e uzaklığı söyler, oysa neden o değildir.',
+    all: 'Dördü de var. Şimdi aynısını kendi sınav sorularınızla deneyin.',
   },
   seePlan: 'Mini planımı gör',
   plan: {

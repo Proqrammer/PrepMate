@@ -64,7 +64,7 @@ export default {
     blank: 'With your own exam, this question would come back tomorrow.',
     none: 'Nothing ticked. If none of these ideas is in your answer, it is better to find that out now than in the exam.',
     some: '{done} of {total}. Knowing the topic and being able to answer are different things.',
-    all: 'All four. Many people name the distance to the Sun here, and that is not the reason.',
+    all: 'All four. Now try the same with your own exam questions.',
   },
   seePlan: 'See my mini-plan',
   plan: {

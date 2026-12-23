@@ -64,7 +64,7 @@ export default {
     blank: 'Öz imtahanınızda bu sual sabah yenidən qarşınıza çıxardı.',
     none: 'Heç nə işarələnməyib. Bu fikirlərin heç biri cavabınızda yoxdursa, bunu imtahanda yox, indi bilmək yaxşıdır.',
     some: '{total} fikirdən {done}. Mövzunu bilmək başqa, suala cavab verə bilmək başqadır.',
-    all: 'Dördü də var. Çoxları burada Günəşə olan məsafəni deyir, halbuki səbəb o deyil.',
+    all: 'Dördü də var. İndi eyni şeyi öz imtahan suallarınızla yoxlayın.',
   },
   seePlan: 'Mini-planımı göstər',
   plan: {

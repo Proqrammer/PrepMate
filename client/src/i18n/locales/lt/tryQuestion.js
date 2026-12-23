@@ -64,7 +64,7 @@ export default {
     blank: 'Ruošiantis jūsų egzaminui šis klausimas grįžtų rytoj.',
     none: 'Nieko nepažymėta. Jei nė vienos iš šių minčių jūsų atsakyme nėra, geriau tai sužinoti dabar negu per egzaminą.',
     some: '{done} iš {total}. Žinoti temą ir mokėti atsakyti yra du skirtingi dalykai.',
-    all: 'Visos keturios. Daugelis čia nurodo atstumą iki Saulės, bet priežastis ne ta.',
+    all: 'Visos keturios. Dabar išbandykite tą patį su savo egzamino klausimais.',
   },
   seePlan: 'Rodyti mano mini planą',
   plan: {
