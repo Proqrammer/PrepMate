@@ -1,33 +1,94 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-.page {
-  display: grid;
-  flex: 1;
-  align-content: center;
-  padding: $space-6 $space-4 $space-12;
-
-  @include up(md) {
-    padding-block: $space-12 $space-16;
-  }
-}
-
-// From lg up a picture stands beside the form.
-.book {
-  width: 100%;
-  max-width: 480px;
-  margin-inline: auto;
-  overflow: clip; // not hidden: the panel in the picture is sticky
+@mixin card {
   border: 1px solid $edge;
   border-radius: $radius-xl;
   background: $surface;
   box-shadow: $shadow-lg;
+}
+
+// Coming in: the card rises, the panel falls on the water, words and fields follow one after the other. When only the form changes,
+// it comes from the side.
+@mixin come($delay, $time: 480ms) {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: come $time $ease-out $delay backwards;
+    animation-play-state: var(--scene, running);
+  }
+}
+
+@function after($time) {
+  @return calc(var(--first, 140ms) + #{$time});
+}
+
+@keyframes come {
+  from {
+    opacity: 0;
+    translate: var(--from, 0 24px);
+  }
+}
+
+@keyframes fall {
+  from {
+    opacity: 0;
+    scale: 1.3;
+  }
+}
+
+// On narrow screens the form lies on the water, which goes up behind the menu.
+.page {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: 1;
+  align-content: center;
+  margin-top: -$public-header-space;
+  padding: calc(#{$public-header-space} + #{$space-6}) $space-4 76px; // below the form: the pause button
+
+  @include up(md) {
+    padding-block: calc(#{$public-header-space} + #{$space-12}) $space-24;
+  }
 
   @include up(lg) {
+    margin-top: 0;
+    padding-block: $space-12 $space-16;
+  }
+
+  // Who is logged in is sent on from here: nothing to show for this moment.
+  &:not(:has(.main)) {
+    visibility: hidden;
+  }
+}
+
+// From lg up one card: the water, and the form beside it.
+.book {
+  width: 100%;
+  max-width: 480px;
+  margin-inline: auto;
+
+  @include up(lg) {
+    @include card;
+    @include come(0ms, 560ms);
     display: grid;
     grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
     max-width: 960px;
+    overflow: clip; // not hidden: the panel on the water is sticky
   }
+
+  &[data-turn='forward'] {
+    --first: 0ms;
+    --from: 36px 0;
+  }
+
+  &[data-turn='back'] {
+    --first: 0ms;
+    --from: -36px 0;
+  }
+}
+
+// The opening scene of index.html is still in front of the page.
+:global(:root:has(#splash:not([data-leaving]))) .book {
+  --scene: paused;
 }
 
 .main {
@@ -37,6 +98,11 @@
   min-width: 0;
   padding: $space-8 $space-5 $space-6;
 
+  @include down(lg) {
+    @include card;
+    @include come(0ms, 560ms);
+  }
+
   @include up(sm) {
     padding: $space-10 $space-8 $space-8;
   }
@@ -45,9 +111,21 @@
     min-height: 640px;
     padding: $space-12 $space-16;
   }
+
+  // What stands between the head and the footer: a form or a few lines.
+  > :not(.head, .footer) > * {
+    @include come(after(40ms));
+
+    @for $i from 2 through 8 {
+      &:nth-child(#{$i}) {
+        animation-delay: after($i * 45ms);
+      }
+    }
+  }
 }
 
 .head {
+  @include come(after(0ms));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -91,6 +169,7 @@
 }
 
 .footer {
+  @include come(after(320ms));
   margin-top: $space-6;
   padding-top: $space-5;
   border-top: 1px solid $border;
@@ -102,29 +181,43 @@
   }
 }
 
-// One short panel in the middle of the picture.
 .cover {
-  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  border-radius: 0 0 $radius-xl $radius-xl;
 
   @include up(lg) {
+    position: relative;
+    z-index: 0;
     display: grid;
+    order: -1; // the form comes first for the keyboard and for screen readers
     margin: $space-3 0 $space-3 $space-3;
-    padding: $space-4;
+    padding: $space-4 $space-8;
     border-radius: $radius-lg;
-    @include water(560px);
-    overflow: clip;
+  }
+
+  .water {
+    position: absolute;
+    inset: 0;
   }
 }
 
-// A long form reaches below the screen. Then the middle is that of the part in sight, also while the page moves:
-// the numbers are the space above the picture before and after the page has moved under the header.
+// One short panel in the middle of the water. A long form reaches below the screen. Then the middle is that of the part in sight,
+// also while the page moves: the numbers are the space above the water before and after the page has moved under the header.
 .view {
-  position: sticky;
-  top: calc(#{$header-height} + 60px);
-  display: grid;
-  align-items: center;
-  min-height: min-content;
-  max-height: calc(100vh - #{$header-height} - 118px);
+  display: none;
+
+  @include up(lg) {
+    position: sticky;
+    top: calc(#{$header-height} + 60px);
+    display: grid;
+    align-items: center;
+    min-height: min-content;
+    max-height: calc(100vh - #{$header-height} - 118px);
+    pointer-events: none; // the pointer moves the water, also under the panel
+  }
 }
 
 .panel {
@@ -133,6 +226,11 @@
   border-radius: $radius-md;
   background: color-mix(in oklab, #{$surface} 94%, transparent);
   box-shadow: $edge-light, $shadow-md;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fall 420ms cubic-bezier(0.5, 0, 0.9, 0.5) 260ms backwards;
+    animation-play-state: var(--scene, running);
+  }
 }
 
 .panelTitle {
@@ -152,6 +250,13 @@
     color: $ink-800;
     font-weight: $weight-medium;
     line-height: $leading-snug;
+
+    // After the panel has fallen on the water.
+    @for $i from 1 through 3 {
+      &:nth-child(#{$i}) {
+        @include come(480ms + $i * 110ms);
+      }
+    }
   }
 
   svg {

@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout';
 import { AppLayout } from '@/layouts/AppLayout/AppLayout';
+import { AuthFrame } from '@/sections/AuthShell/AuthFrame';
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/ProtectedRoute/ProtectedRoute';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { ScrollManager } from '@/components/ScrollManager/ScrollManager';
@@ -62,14 +63,16 @@ export default function App() {
       <Routes>
         <Route element={<PublicLayout />}>
           <Route index element={<Landing />} />
-          <Route element={<PublicOnlyRoute />}>
-            <Route path="login" element={<Login />} />
-            <Route path="register" element={<Register />} />
+          <Route element={<AuthFrame />}>
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="login" element={<Login />} />
+              <Route path="register" element={<Register />} />
+            </Route>
+            {/* R3-B: open signed in or out (email links; also the legal pages below) */}
+            <Route path="forgot-password" element={<ForgotPassword />} />
+            <Route path="reset-password" element={<ResetPassword />} />
+            <Route path="verify-email" element={<VerifyEmail />} />
           </Route>
-          {/* R3-B: open signed in or out (email links, legal pages) */}
-          <Route path="forgot-password" element={<ForgotPassword />} />
-          <Route path="reset-password" element={<ResetPassword />} />
-          <Route path="verify-email" element={<VerifyEmail />} />
           <Route path="lists/:token" element={<SharedList />} />
           <Route path="privacy" element={<Privacy />} />
           <Route path="terms" element={<Terms />} />

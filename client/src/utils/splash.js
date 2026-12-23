@@ -53,6 +53,7 @@ async function takeAway(splash) {
   const fade = (element, duration, delay = 0) => element.animate({ opacity: 0 }, { duration, delay, easing: 'ease-out', fill: 'both' });
 
   splash.style.pointerEvents = 'none';
+  splash.dataset.leaving = ''; // the page behind it may begin to move (AuthShell)
   fade(splash.querySelector('.word'), 160);
   for (const sheet of splash.querySelectorAll('.sheet')) fade(sheet, 160);
   fade(splash.querySelector('.ground'), 380, 90);

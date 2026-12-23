@@ -14,13 +14,21 @@
 
 // The number on a clear panel over the water.
 .pool {
+  position: relative;
+  isolation: isolate;
   display: grid;
   place-items: center;
   width: 100%;
   max-width: 560px;
   min-height: 280px;
+  overflow: hidden;
   border-radius: $radius-xl;
-  @include water(520px);
+
+  .water {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
 
   strong {
     padding: $space-4 $space-8 $space-5;
