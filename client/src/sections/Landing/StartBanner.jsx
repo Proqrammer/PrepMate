@@ -1,16 +1,18 @@
 import { ArrowRight } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { WaterLight } from '@/components/WaterLight/WaterLight';
 import { useAuth } from '@/hooks/useAuth';
 import { useT } from '@/i18n';
 import styles from './Landing.module.scss';
 
-/** The last word, on a clear panel over still water. */
+/** The last word, on a clear panel over moving water. */
 export function StartBanner() {
   const t = useT();
   const signedIn = useAuth().status === 'authenticated';
   return (
     <section className={styles.startSection} aria-labelledby="start-title">
       <div className={styles.startCard} data-reveal="up" data-subject="1">
+        <WaterLight className={styles.startWater} />
         <div className={styles.startText}>
           <h2 id="start-title" className={styles.title}>
             {t('landing.cta.title')}

@@ -16,14 +16,22 @@
   fill: $brand-mark;
 }
 
+.markSpine {
+  fill: $brand-spine;
+}
+
 .markLetter {
   fill: $on-brand;
+}
+
+.markDot {
+  fill: $brand-dot;
 }
 
 .word {
   font-family: $font-display;
   font-size: 1.25rem;
-  font-weight: $weight-medium;
+  font-weight: $weight-bold;
   letter-spacing: -0.02em;
   color: $ink-800;
 }

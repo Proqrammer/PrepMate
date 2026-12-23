@@ -14,7 +14,7 @@ $light-tokens: (
   'ink-surface': oklch(25% 0.04 243),
   'ink-surface-hover': oklch(33% 0.045 240),
   'footer-bg': oklch(96.2% 0.006 95),
-  'brand-mark': oklch(50% 0.105 242),
+  'brand-mark': #2148c7,
   // Pool blue: actions, links, the current choice.
   'primary-700': oklch(42% 0.095 243),
   'primary-600': oklch(50% 0.105 242),
@@ -111,7 +111,7 @@ $dark-tokens: (
   'ink-surface': oklch(28% 0.022 238),
   'ink-surface-hover': oklch(34% 0.026 236),
   'footer-bg': oklch(15.5% 0.01 240),
-  'brand-mark': oklch(57% 0.1 241),
+  'brand-mark': #3b62e0,
   'primary-700': oklch(86% 0.065 225),
   'primary-600': oklch(78% 0.075 235),
   'primary-500': oklch(71% 0.085 237),

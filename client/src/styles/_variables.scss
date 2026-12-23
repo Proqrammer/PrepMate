@@ -52,7 +52,10 @@ $ink-surface: var(--pm-ink-surface);
 $ink-surface-hover: var(--pm-ink-surface-hover);
 $footer-bg: var(--pm-footer-bg);
 $brand-mark: var(--pm-brand-mark);
-$on-brand: #fff; // the letter of the mark, in both themes
+// The rest of the mark is the same in both themes.
+$on-brand: #fff;
+$brand-spine: rgb(0 0 0 / 0.26);
+$brand-dot: #f5c02e;
 $on-accent: var(--pm-on-accent);
 $on-solid: var(--pm-on-solid);
 $on-dark-primary: var(--pm-on-dark-primary);

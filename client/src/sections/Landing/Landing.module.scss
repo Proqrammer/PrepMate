@@ -774,7 +774,7 @@
   }
 }
 
-// ---- Start: still water, a clear panel ---------------------------------------
+// ---- Start: moving water, a clear panel ---------------------------------------
 .startSection {
   @include container(1240px);
   padding-bottom: clamp(#{$space-12}, 7vw, #{$space-24});
@@ -784,8 +784,20 @@
   @include water(720px);
   padding: clamp(#{$space-4}, 5vw, 5rem);
   border-radius: $radius-xl;
+  // Phones: the pause button stands below the panel.
+  padding-bottom: 76px;
+
+  @include up(md) {
+    padding-bottom: 5vw;
+  }
+
+  .startWater {
+    position: absolute;
+    inset: 0;
+  }
 
   .startText {
+    position: relative;
     max-width: 560px;
     padding: clamp(#{$space-6}, 4vw, #{$space-12});
     border-radius: $radius-lg;
