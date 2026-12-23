@@ -41,6 +41,7 @@ $start-wide: $space-8;
 .intro {
   color: $text-muted;
   font-size: $text-sm;
+  text-wrap: balance;
 }
 
 .stepBadge {
@@ -83,6 +84,13 @@ $start-wide: $space-8;
 
   .actions {
     padding: $space-2 0 0;
+
+    // As wide as the field and the choices above it.
+    @include down(lg) {
+      > * {
+        flex: 1 1 100%;
+      }
+    }
   }
 }
 
@@ -96,12 +104,23 @@ $start-wide: $space-8;
   padding: 0;
   border: 0;
   text-align: left;
+
+  @include down(lg) {
+    text-align: center;
+  }
 }
 
 .fieldLabel {
   color: $ink-800;
   font-size: $text-sm;
   font-weight: $weight-semibold;
+}
+
+// A legend is not a flex item: it has its own padding and ignores the gap.
+legend.fieldLabel {
+  width: 100%;
+  margin-bottom: $space-2;
+  padding: 0;
 }
 
 .textInput {
@@ -113,6 +132,10 @@ $start-wide: $space-8;
   background: $surface;
   color: $ink-800;
   font-size: $text-base;
+
+  @include down(lg) {
+    text-align: center;
+  }
 
   &::placeholder {
     color: $text-subtle;
@@ -128,6 +151,13 @@ $start-wide: $space-8;
   display: flex;
   flex-wrap: wrap;
   gap: $space-2;
+
+  // Phones and tablets: every row is filled from edge to edge.
+  @include down(lg) {
+    > * {
+      flex: 1 1 auto;
+    }
+  }
 }
 
 .pill {
@@ -142,8 +172,9 @@ $start-wide: $space-8;
   cursor: pointer;
   @include transition(background-color, border-color, color);
 
-  @include down(sm) {
-    padding-inline: $space-3;
+  @include down(lg) {
+    min-height: 44px;
+    padding-inline: $space-2;
   }
 
   &:hover {
@@ -153,6 +184,22 @@ $start-wide: $space-8;
 
   &:focus-visible {
     @include focus-ring(2px);
+  }
+}
+
+.dayPills {
+  @include down(lg) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+
+    > * {
+      padding-inline: $space-1;
+    }
+  }
+
+  // Very small phones: "14 days" needs the room.
+  @media (max-width: 349px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

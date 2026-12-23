@@ -171,7 +171,7 @@ export function TryQuestion() {
 
           <fieldset className={styles.pillsGroup}>
             <legend className={styles.fieldLabel}>{t('tryQuestion.setup.whenLabel')}</legend>
-            <div className={styles.pills}>
+            <div className={cx(styles.pills, styles.dayPills)}>
               {TRY_DAY_OPTIONS.map((days) => {
                 const active = days === daysLeft;
                 return (
