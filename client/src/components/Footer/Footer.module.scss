@@ -82,9 +82,11 @@ $line: $border;
     min-height: 34px;
   }
 
-  @include down(md) {
+  @include down(lg) {
     text-align: center;
+  }
 
+  @include down(md) {
     li a {
       min-height: 44px;
     }
@@ -118,7 +120,7 @@ $line: $border;
     color: $primary-600;
   }
 
-  @include down(md) {
+  @include down(lg) {
     flex-direction: column;
     gap: $space-2;
     text-align: center;
@@ -135,7 +137,7 @@ $line: $border;
   font-size: $text-xs;
   text-align: center;
 
-  @include up(md) {
+  @include up(lg) {
     flex-direction: row;
     text-align: left;
   }
@@ -156,7 +158,7 @@ $line: $border;
 .theme {
   flex-shrink: 0;
 
-  @include up(md) {
+  @include up(lg) {
     margin-left: auto;
   }
 }

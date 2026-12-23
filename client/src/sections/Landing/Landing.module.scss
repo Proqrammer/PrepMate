@@ -618,6 +618,10 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
   gap: $space-8 $space-8;
 
+  @include down(lg) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  }
+
   li {
     display: grid;
     grid-template-columns: 40px minmax(0, 1fr);
@@ -626,6 +630,12 @@
 
     @include up(sm) {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    @include down(lg) {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      text-align: center;
     }
   }
 
@@ -644,6 +654,12 @@
     @include down(sm) {
       grid-row: span 2;
     }
+
+    @include down(lg) {
+      grid-row: auto;
+      margin-inline: auto;
+      margin-bottom: $space-2;
+    }
   }
 
   h4 {
@@ -653,6 +669,10 @@
   p {
     color: $text-muted;
     font-size: $text-sm;
+
+    @include down(lg) {
+      max-width: 34ch;
+    }
   }
 }
 
@@ -690,7 +710,7 @@
   @include down(lg) {
     width: 100%;
     margin-inline: auto;
-    text-align: left;
+    text-align: center;
   }
 }
 
@@ -717,6 +737,17 @@
       left: 21px;
       border-left: 1px solid $border-strong;
     }
+
+    @include down(lg) {
+      grid-template-columns: minmax(0, 1fr);
+      justify-items: center;
+      gap: $space-2;
+      padding-bottom: $space-5;
+
+      &:not(:last-child)::before {
+        display: none;
+      }
+    }
   }
 
   svg {
@@ -728,6 +759,10 @@
     background: $surface;
     box-shadow: $shadow-sm;
     color: $primary-600;
+
+    @include down(lg) {
+      grid-row: auto;
+    }
   }
 
   strong {
@@ -739,6 +774,10 @@
     grid-column: 2;
     color: $text-muted;
     font-size: $text-sm;
+
+    @include down(lg) {
+      grid-column: 1;
+    }
   }
 }
 
@@ -775,6 +814,13 @@
     gap: $space-3;
     color: $ink-800;
     line-height: $leading-snug;
+
+    @include down(lg) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: $space-2;
+    }
   }
 }
 
@@ -784,6 +830,13 @@
   > div {
     padding-block: $space-6;
     border-top: 1px solid $border;
+
+    @include down(lg) {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
   }
 
   dt {
@@ -796,6 +849,12 @@
     font-size: $text-lg;
     letter-spacing: -0.018em;
     line-height: $leading-snug;
+
+    @include down(lg) {
+      display: flex;
+      flex-direction: column;
+      gap: $space-2;
+    }
   }
 
   svg {
@@ -809,6 +868,11 @@
     margin: $space-2 0 0;
     padding-left: calc(24px + #{$space-4});
     color: $text-muted;
+
+    @include down(lg) {
+      padding-left: 0;
+      margin-inline: auto;
+    }
   }
 }
 
@@ -851,6 +915,18 @@
       color: $text-muted;
       @include transition(rotate);
     }
+
+    @include down(lg) {
+      position: relative;
+      justify-content: center;
+      padding-inline: $space-8;
+      text-align: center;
+
+      svg {
+        position: absolute;
+        right: 0;
+      }
+    }
   }
 
   [open] summary svg {
@@ -861,6 +937,12 @@
     max-width: 62ch;
     padding: 0 $space-10 $space-6 0;
     color: $text-muted;
+
+    @include down(lg) {
+      margin-inline: auto;
+      padding-inline: 0;
+      text-align: center;
+    }
   }
 }
 
