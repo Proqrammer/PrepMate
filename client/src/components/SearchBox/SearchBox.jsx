@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, GraduationCap, ListChecks, Search, X } from 'lucide-react';
+import { ArrowRight, BookOpen, GraduationCap, Layers, ListChecks, Search, StickyNote, X } from 'lucide-react';
 import { Highlight } from '@/components/Highlight/Highlight';
 import { Spinner } from '@/components/Spinner/Spinner';
 import { SEARCH_TYPE_LABELS, searchContent, searchResultLink } from '@/services/search.service';
@@ -11,7 +11,7 @@ import styles from './SearchBox.module.scss';
 
 const MIN_CHARS = 2;
 const DEBOUNCE_MS = 250;
-const TYPE_ICONS = { topic: BookOpen, question: ListChecks, exam_question: GraduationCap };
+const TYPE_ICONS = { topic: BookOpen, note: StickyNote, flashcard: Layers, question: ListChecks, exam_question: GraduationCap };
 
 /**
  * Header search (combobox): live results from the user's own notes, practice questions and exam

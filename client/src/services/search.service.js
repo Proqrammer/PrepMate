@@ -10,12 +10,20 @@ export async function searchContent(q, { subjectId, limit, signal } = {}) {
   return data;
 }
 
-/** Where a result opens: the topic's notes, the question in the bank, or the exam question. */
+/** Where a result opens: the topic's notes, personal note, flashcard deck, question bank, or exam question. */
 export function searchResultLink(result) {
   const base = `/subjects/${result.subjectId}`;
   if (result.type === 'topic') return `${base}?tab=notes&topic=${result.id}`;
+  if (result.type === 'note') return result.topicId ? `${base}?tab=notes&topic=${result.topicId}` : `${base}?tab=notes`;
+  if (result.type === 'flashcard') return `${base}?tab=flashcards`;
   if (result.type === 'exam_question') return `${base}?tab=exam-questions&q=${result.id}`;
   return `${base}?tab=questions&question=${result.id}`;
 }
 
-export const SEARCH_TYPE_LABELS = { get topic() { return t('search.types.topic'); }, get question() { return t('search.types.question'); }, get exam_question() { return t('search.types.examQuestion'); } };
+export const SEARCH_TYPE_LABELS = {
+  get topic() { return t('search.types.topic'); },
+  get note() { return t('search.types.note'); },
+  get flashcard() { return t('search.types.flashcard'); },
+  get question() { return t('search.types.question'); },
+  get exam_question() { return t('search.types.examQuestion'); },
+};

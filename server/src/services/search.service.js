@@ -5,7 +5,8 @@
  * FerretDB, no text index needed), then ranked in memory with field weights, and returned with
  * highlighted snippets (character ranges, never HTML).
  */
-import { ExamQuestion, Question, Subject, Topic } from '../models/index.js';
+import mongoose from 'mongoose';
+import { ExamQuestion, Flashcard, Question, Subject, Topic, TopicNote } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { stem } from './local/stemmer.js';
 import { squash } from './local/text.js';
@@ -73,6 +74,16 @@ const FIELDS = {
     ['parts', 5, (d) => (d.parts ?? []).join(' · ')],
     ['group', 2, (d) => d.group],
     ['userAnswer', 2, (d) => d.userAnswer],
+  ],
+  flashcard: [
+    ['front', 7, (d) => d.front],
+    ['back', 3, (d) => d.back],
+    ['topicTitle', 2, (d) => d.topicTitle],
+  ],
+  note: [
+    ['topicTitle', 6, (d) => d.topicTitle || d.generatedTitle || stripMd(d.body).slice(0, 80)],
+    ['body', 5, (d) => stripMd(d.body)],
+    ['highlights', 3, (d) => (d.highlights ?? []).map((h) => h.exact).join(' · ')],
   ],
 };
 
@@ -179,7 +190,7 @@ export async function search(userId, { q, subjectId, limit = DEFAULT_LIMIT }) {
   // MongoDB and FerretDB treat a RegExp value as $regex; the patterns contain escaped user input only.
   // Lookbehind is not portable to the database engines, so the database query uses the plain patterns.
   const dbRegex = new RegExp(terms.map((t) => t.pattern).join('|'), 'i');
-  const [topics, questions, examQuestions] = await Promise.all([
+  const [topics, questions, examQuestions, flashcards, topicNotes] = await Promise.all([
     Topic.find({
       ...scope,
       $or: [{ title: dbRegex }, { summary: dbRegex }, { explanation: dbRegex }, { keyPoints: dbRegex }, { 'keyTerms.term': dbRegex }, { 'keyTerms.definition': dbRegex }],
@@ -193,6 +204,21 @@ export async function search(userId, { q, subjectId, limit = DEFAULT_LIMIT }) {
       .lean(),
     ExamQuestion.find({ ...scope, $or: [{ text: dbRegex }, { parts: dbRegex }, { group: dbRegex }, { userAnswer: dbRegex }] })
       .select({ subject: 1, text: 1, parts: 1, group: 1, userAnswer: 1, order: 1 })
+      .limit(CANDIDATES_PER_TYPE)
+      .lean(),
+    Flashcard.find({
+      ...scope,
+      orphaned: mongoose.trusted({ $ne: true }),
+      $or: [{ front: dbRegex }, { back: dbRegex }],
+    })
+      .select({ subject: 1, topic: 1, topicTitle: 1, front: 1, back: 1 })
+      .limit(CANDIDATES_PER_TYPE)
+      .lean(),
+    TopicNote.find({
+      ...scope,
+      $or: [{ body: dbRegex }, { 'highlights.exact': dbRegex }, { topicTitle: dbRegex }],
+    })
+      .select({ subject: 1, topic: 1, topicTitle: 1, generatedTitle: 1, body: 1, highlights: 1 })
       .limit(CANDIDATES_PER_TYPE)
       .lean(),
   ]);
@@ -225,11 +251,13 @@ export async function search(userId, { q, subjectId, limit = DEFAULT_LIMIT }) {
   for (const d of topics) add('topic', d, (doc) => ({ order: doc.order }));
   for (const d of questions) add('question', d, (doc) => ({ topicId: doc.topic ? String(doc.topic) : null, questionType: doc.type }));
   for (const d of examQuestions) add('exam_question', d, (doc) => ({ order: doc.order }));
+  for (const d of flashcards) add('flashcard', d, (doc) => ({ topicId: doc.topic ? String(doc.topic) : null }));
+  for (const d of topicNotes) add('note', d, (doc) => ({ topicId: doc.topic ? String(doc.topic) : null }));
 
   // Several words: when some results contain all of them, show only those (AND), else any (OR).
   const complete = results.filter((r) => r.coverage === 1);
   const kept = terms.length > 1 && complete.length ? complete : results;
-  const typeRank = { topic: 0, exam_question: 1, question: 2 };
+  const typeRank = { topic: 0, note: 1, exam_question: 2, question: 3, flashcard: 4 };
   kept.sort((a, b) => b.score - a.score || typeRank[a.type] - typeRank[b.type]);
   const top = kept.slice(0, Math.min(MAX_LIMIT, Math.max(1, limit))).map(({ coverage: _coverage, ...r }) => r);
 

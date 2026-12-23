@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BookOpen, ChevronDown, ChevronUp, ClipboardList, ListChecks, Search as SearchIcon, SearchX } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, ChevronUp, ClipboardList, Layers, ListChecks, Search as SearchIcon, SearchX, StickyNote } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
@@ -15,7 +15,7 @@ import { SEARCH_TYPE_LABELS, searchContent, searchResultLink } from '@/services/
 import { formatNumber, useT } from '@/i18n';
 import styles from './Search.module.scss';
 
-const TYPE_ICONS = { topic: BookOpen, question: ListChecks, exam_question: ClipboardList };
+const TYPE_ICONS = { topic: BookOpen, note: StickyNote, flashcard: Layers, question: ListChecks, exam_question: ClipboardList };
 const MIN_CHARS = 2;
 const FIRST_RESULTS = 4;
 
