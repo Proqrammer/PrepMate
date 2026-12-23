@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Footer } from '@/components/Footer/Footer';
 import { AccountNotices } from '@/components/AccountNotices/AccountNotices';
+import { CommandPalette } from '@/components/CommandPalette/CommandPalette';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { SubjectsProvider } from '@/components/SubjectsProvider/SubjectsProvider';
@@ -38,6 +39,7 @@ export function AppLayout() {
         </div>
       </div>
       <BottomNav />
+      <CommandPalette />
     </SubjectsProvider>
   );
 }

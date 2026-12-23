@@ -15,4 +15,6 @@ export default {
   openDashboard: 'Atverti pagrindinį',
   logIn: 'Prisijungti',
   getStarted: 'Pradėti',
+  quickJump: 'Greitas perėjimas',
+  quickJumpPlaceholder: 'Peršokti į dalyką, puslapį ar ieškoti konspektuose…',
 };

@@ -15,4 +15,6 @@ export default {
   openDashboard: 'Panele git',
   logIn: 'Giriş yap',
   getStarted: 'Başlayın',
+  quickJump: 'Hızlı geçiş',
+  quickJumpPlaceholder: 'Bir derse, sayfaya gidin veya notlarda arayın…',
 };

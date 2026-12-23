@@ -15,4 +15,6 @@ export default {
   openDashboard: 'Panelə keçin',
   logIn: 'Daxil olun',
   getStarted: 'Başlayın',
+  quickJump: 'Sürətli keçid',
+  quickJumpPlaceholder: 'Fənnə, bölməyə keçin və ya qeydlərdə axtarın…',
 };

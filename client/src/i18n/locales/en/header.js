@@ -15,4 +15,6 @@ export default {
   openDashboard: 'Open dashboard',
   logIn: 'Log in',
   getStarted: 'Get started',
+  quickJump: 'Quick jump',
+  quickJumpPlaceholder: 'Jump to a subject, page, or search notes…',
 };

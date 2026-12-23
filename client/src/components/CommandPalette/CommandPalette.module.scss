@@ -1,0 +1,122 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+}
+
+.inputRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  left: $space-3;
+  width: 18px;
+  height: 18px;
+  color: $text-muted;
+  pointer-events: none;
+}
+
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: $space-2 $space-3 $space-2 $space-10;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface;
+  color: $ink-800;
+  font-size: $text-base;
+
+  &::placeholder {
+    color: $text-subtle;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid $border;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  width: 100%;
+  min-height: 44px;
+  padding: $space-2 $space-3;
+  border: 0;
+  border-radius: $radius-sm;
+  background: transparent;
+  color: $ink-800;
+  text-align: left;
+  cursor: pointer;
+  @include transition(background-color, color);
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+}
+
+.active {
+  background: $mark;
+  color: $mark-text;
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: $text-muted;
+
+  .active & {
+    color: $mark-text;
+  }
+}
+
+.swatch {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: $radius-sm;
+  background: $subject-tint;
+  color: $subject-ink;
+  font-family: $font-display;
+  font-size: $text-sm;
+}
+
+.label {
+  flex: 1;
+  min-width: 0;
+  font-weight: $weight-medium;
+  @include truncate;
+}
+
+.group {
+  flex-shrink: 0;
+  color: $text-muted;
+  font-size: $text-xs;
+}
+
+.empty {
+  padding: $space-4 0;
+  color: $text-muted;
+  font-size: $text-sm;
+  text-align: center;
+}
