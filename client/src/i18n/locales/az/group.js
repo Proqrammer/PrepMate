@@ -24,6 +24,7 @@ export default {
   quizIntro: 'Paylaşılan dəsti birlikdə canlı oynayın. Bir viktorinada 50 nəfərə qədər.',
   startQuiz: 'Viktorina başladın',
   loadingQuizzes: 'Viktorinalar yüklənir…',
+  quizzesFailed: 'Viktorinaları yükləyə bilmədik',
   refresh: 'Yeniləyin',
   allGroups: 'Bütün qruplar',
   leave: 'Qrupdan çıxın',

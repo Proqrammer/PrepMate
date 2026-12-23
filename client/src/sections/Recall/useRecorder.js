@@ -43,11 +43,11 @@ export function useRecorder(onRecorded) {
       const [track] = stream.getAudioTracks();
       if (track) track.onended = () => end(true); // the microphone was unplugged
       recorder.start(1000);
-    const began = Date.now();
-    session.timer = window.setInterval(() => {
-      const passed = Math.floor((Date.now() - began) / 1000);
-      if (passed >= MAX_RECORDING_S) end(true);
-      else setSeconds(passed);
+      const began = Date.now();
+      session.timer = window.setInterval(() => {
+        const passed = Math.floor((Date.now() - began) / 1000);
+        if (passed >= MAX_RECORDING_S) end(true);
+        else setSeconds(passed);
       }, 250);
       current.current = session;
       setSeconds(0);

@@ -26,9 +26,9 @@ export const appBaseUrl = () => env.APP_URL || env.CLIENT_URL.split(',')[0].trim
 export const hashFeedToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 
 /** All events of the given subjects (owner already checked): plan days + exam. */
-async function eventsForSubjects(ownerId, subjects, now = new Date()) {
+async function eventsForSubjects(ownerId, subjects, { now, tz }) {
   if (!subjects.length) return [];
-  await refreshPlans(ownerId, { now });
+  await refreshPlans(ownerId, { now, tz });
   const ids = subjects.map((s) => s._id);
   const scope = { owner: ownerId, subject: mongoose.trusted({ $in: ids }) };
   const [plans, progress, topics] = await Promise.all([
@@ -70,9 +70,9 @@ const renderCalendar = ({ name, description, events, refreshHours }) =>
   buildCalendar({ prodId: PROD_ID, name, description, refreshHours, events });
 
 /** .ics of one subject: { filename, utf8Name, body, eventCount }. */
-export async function exportSubjectCalendar(userId, subjectId, { now = new Date() } = {}) {
+export async function exportSubjectCalendar(userId, subjectId, { now = new Date(), tz } = {}) {
   const subject = await getOwnedSubject(userId, subjectId, SUBJECT_FIELDS);
-  const events = await eventsForSubjects(userId, [subject.toObject()], now);
+  const events = await eventsForSubjects(userId, [subject.toObject()], { now, tz });
   return {
     filename: `${fileStem(subject.name)}-study-plan.ics`,
     utf8Name: `${subject.name} - study plan.ics`,
@@ -82,9 +82,9 @@ export async function exportSubjectCalendar(userId, subjectId, { now = new Date(
 }
 
 /** .ics of every subject of the user. */
-export async function exportAllCalendar(userId, { now = new Date() } = {}) {
+export async function exportAllCalendar(userId, { now = new Date(), tz } = {}) {
   const subjects = await Subject.find({ owner: userId }, SUBJECT_FIELDS).sort({ examDate: 1, createdAt: 1 }).lean();
-  const events = await eventsForSubjects(userId, subjects, now);
+  const events = await eventsForSubjects(userId, subjects, { now, tz });
   return {
     filename: 'prepmate-study-plans.ics',
     utf8Name: 'PrepMate - study plans.ics',
@@ -127,12 +127,12 @@ export async function listFeeds(userId, { subjectId } = {}) {
  * Creates the subscription link for a scope (all subjects, or one subject), replacing (revoking) the
  * previous link of that scope. Returns the feed and the token — shown to the student only now.
  */
-export async function createFeed(userId, { subjectId = null } = {}) {
+export async function createFeed(userId, { subjectId = null, tz = null } = {}) {
   let subjectName = null;
   if (subjectId) subjectName = (await getOwnedSubject(userId, subjectId, { name: 1 })).name;
   const token = crypto.randomBytes(24).toString('base64url');
   const scope = { owner: userId, subject: subjectId ?? null };
-  const feed = await CalendarFeed.create({ ...scope, tokenHash: hashFeedToken(token), tokenHint: token.slice(0, 4) });
+  const feed = await CalendarFeed.create({ ...scope, tz, tokenHash: hashFeedToken(token), tokenHint: token.slice(0, 4) });
   await CalendarFeed.deleteMany({ ...scope, _id: mongoose.trusted({ $ne: feed._id }) });
   const names = new Map(subjectId ? [[String(subjectId), subjectName]] : []);
   return { feed: serializeFeed(feed.toObject(), names), token, path: feedPath(token) };
@@ -167,7 +167,7 @@ export async function renderFeed(token, { now = new Date() } = {}) {
     subjects = await Subject.find({ owner: feed.owner }, SUBJECT_FIELDS).sort({ examDate: 1, createdAt: 1 }).lean();
     name = 'PrepMate: study plans';
   }
-  const events = await eventsForSubjects(feed.owner, subjects, now);
+  const events = await eventsForSubjects(feed.owner, subjects, { now, tz: feed.tz });
 
   // Remember when the link was last used (at most one write per 10 minutes).
   if (!feed.lastUsedAt || now - new Date(feed.lastUsedAt) > LAST_USED_RESOLUTION_MS) {

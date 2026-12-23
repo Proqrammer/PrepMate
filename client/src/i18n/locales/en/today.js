@@ -1,4 +1,5 @@
 export default {
+  failed: 'We could not load the plan for today',
   doneOf: '{done} of {target}',
   mastery: '{percent} mastery',
   targets: {

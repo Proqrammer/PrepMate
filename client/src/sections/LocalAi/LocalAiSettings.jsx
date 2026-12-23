@@ -8,6 +8,7 @@ import { Spinner } from '@/components/Spinner/Spinner';
 import { SettingBlock, SettingsCard } from '@/sections/AccountSettings/SettingsCard';
 import { useAuth } from '@/hooks/useAuth';
 import { useFetch } from '@/hooks/useAsync';
+import { useToast } from '@/hooks/useToast';
 import { getLocalAiStatus, testLocalAi } from '@/services/localAi.service';
 import { getErrorMessage } from '@/utils/errors';
 import { languageOptions } from '@/utils/languages';
@@ -106,6 +107,7 @@ function TestBox({ ready, defaultLanguage }) {
 export function LocalAiSettings() {
   const t = useT();
   const { user } = useAuth();
+  const toast = useToast();
   const [refreshing, setRefreshing] = useState(false);
   const fetcher = useCallback((signal) => getLocalAiStatus({ signal }), []);
   const { data: status, error, initialLoading, setData } = useFetch(fetcher);
@@ -114,6 +116,8 @@ export function LocalAiSettings() {
     setRefreshing(true);
     try {
       setData(await getLocalAiStatus({ refresh: true }));
+    } catch (err) {
+      toast.error(getErrorMessage(err));
     } finally {
       setRefreshing(false);
     }

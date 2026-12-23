@@ -48,6 +48,12 @@ export function AddExamQuestions({ open, subjectId, onClose, onAdded, onGoToMate
     onClose();
   };
 
+  const goToMaterials = () => {
+    if (pending) return;
+    close();
+    onGoToMaterials();
+  };
+
   const runPreview = async () => {
     setError('');
     setPending(true);
@@ -110,7 +116,7 @@ export function AddExamQuestions({ open, subjectId, onClose, onAdded, onGoToMate
 
   const handleFiles = (picked) => {
     const { accepted, rejected: reasons } = screenFiles(picked, 0);
-    setFiles(accepted.slice(0, 3));
+    setFiles(accepted);
     setRejected(reasons);
     setError('');
   };
@@ -202,7 +208,7 @@ export function AddExamQuestions({ open, subjectId, onClose, onAdded, onGoToMate
             <p className={styles.muted}>
               <Trans
                 k="examQuestions.add.alreadyUploaded"
-                components={{ link: <button type="button" className={styles.linkButton} onClick={() => { close(); onGoToMaterials(); }} /> }}
+                components={{ link: <button type="button" className={styles.linkButton} disabled={pending} onClick={goToMaterials} /> }}
               />
             </p>
           </>

@@ -76,7 +76,7 @@ export default function QuizRoom() {
   const toast = useToast();
   const { room, error, offset, apply, pollNow } = useRoomPolling(roomId);
   useDocumentTitle(room?.setTitle ? t('quiz.docTitle', { title: room.setTitle }) : t('quiz.liveQuiz'));
-  const [pending, setPending] = useState(null);
+  const [pending, setPending] = useState([]); // names of the running actions: they can overlap
   const [confirmClose, setConfirmClose] = useState(false);
   const live = room?.status === 'question' || room?.status === 'reveal';
   const now = useNow(live);
@@ -87,12 +87,12 @@ export default function QuizRoom() {
   // When the local countdown reaches 0, ask the server right away (it owns the clock).
   useEffect(() => {
     if (room?.status !== 'question' || left > 0) return;
-    const key = `${room.currentIndex}`;
+    const key = `${room.id}:${room.currentIndex}`;
     if (zeroAsked.current === key) return;
     zeroAsked.current = key;
     const id = setTimeout(pollNow, 1600);
     return () => clearTimeout(id);
-  }, [room?.status, room?.currentIndex, left, pollNow]);
+  }, [room?.id, room?.status, room?.currentIndex, left, pollNow]);
 
   if (!room && !error) return <PageLoader label={t('quiz.connecting')} />;
   if (!room && error) {
@@ -104,15 +104,17 @@ export default function QuizRoom() {
   }
 
   const act = async (name, fn) => {
-    setPending(name);
+    setPending((names) => [...names, name]);
     try {
       apply(await fn());
+      return true;
     } catch (err) {
       const code = getErrorCode(err);
       if (code === 'QUESTION_CLOSED' || code === 'ALREADY_ANSWERED') pollNow();
       toast.error(getErrorMessage(err));
+      return false;
     } finally {
-      setPending(null);
+      setPending((names) => names.filter((other) => other !== name));
     }
   };
 
@@ -144,12 +146,12 @@ export default function QuizRoom() {
         {(!you.joined || you.isHost) && (
           <div className={styles.actions}>
             {!you.joined && (
-              <Button size="lg" variant={you.isHost ? 'secondary' : 'primary'} icon={Zap} onClick={() => act('join', () => joinRoom(room.id))} loading={pending === 'join'}>
+              <Button size="lg" variant={you.isHost ? 'secondary' : 'primary'} icon={Zap} onClick={() => act('join', () => joinRoom(room.id))} loading={pending.includes('join')}>
                 {t('quiz.join')}
               </Button>
             )}
             {you.isHost && (
-              <Button size="lg" icon={Play} onClick={() => act('start', () => startRoom(room.id))} loading={pending === 'start'}>
+              <Button size="lg" icon={Play} onClick={() => act('start', () => startRoom(room.id))} loading={pending.includes('start')}>
                 {t('quiz.start')}
               </Button>
             )}
@@ -184,7 +186,7 @@ export default function QuizRoom() {
                   key={`${i}-${option}`}
                   type="button"
                   className={cx(styles.answer, styles[`answer${i % 4}`], chosen && styles.answerChosen, correct && styles.answerCorrect, wrong && styles.answerWrong, reveal && !correct && !chosen && styles.answerDim)}
-                  disabled={reveal || Boolean(mine) || !you.joined || left <= 0 || pending === 'answer'}
+                  disabled={reveal || Boolean(mine) || !you.joined || left <= 0 || pending.includes('answer')}
                   aria-pressed={chosen}
                   onClick={() => act('answer', () => answerRoom(room.id, { index: question.index, optionIndex: i }))}
                 >
@@ -212,7 +214,7 @@ export default function QuizRoom() {
                   : t('common.answeredOf', { done: room.answeredCount, total: room.participantCount })}
           </p>
           {!you.joined && (
-            <Button className={styles.lateJoin} icon={Zap} onClick={() => act('join', () => joinRoom(room.id))} loading={pending === 'join'}>
+            <Button className={styles.lateJoin} icon={Zap} onClick={() => act('join', () => joinRoom(room.id))} loading={pending.includes('join')}>
               {t('quiz.join')}
             </Button>
           )}
@@ -228,7 +230,7 @@ export default function QuizRoom() {
                 <Button
                   icon={SkipForward}
                   onClick={() => act('next', () => nextRoomStep(room.id, { from: { status: 'reveal', index: question.index } }))}
-                  loading={pending === 'next'}
+                  loading={pending.includes('next')}
                 >
                   {question.index + 1 < room.questionCount ? t('quiz.nextQuestion') : t('quiz.showFinal')}
                 </Button>
@@ -237,7 +239,7 @@ export default function QuizRoom() {
                   variant="secondary"
                   icon={SkipForward}
                   onClick={() => act('next', () => nextRoomStep(room.id, { from: { status: 'question', index: question.index } }))}
-                  loading={pending === 'next'}
+                  loading={pending.includes('next')}
                 >
                   {t('quiz.closeNow')}
                 </Button>
@@ -304,10 +306,9 @@ export default function QuizRoom() {
         title={t('quiz.endTitle')}
         message={t('quiz.endText')}
         confirmLabel={t('quiz.end')}
-        pending={pending === 'close'}
+        pending={pending.includes('close')}
         onConfirm={async () => {
-          await act('close', () => closeRoom(room.id));
-          setConfirmClose(false);
+          if (await act('close', () => closeRoom(room.id))) setConfirmClose(false);
         }}
         onCancel={() => setConfirmClose(false)}
       />

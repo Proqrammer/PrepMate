@@ -3,6 +3,7 @@ import { TriangleAlert } from 'lucide-react';
 import { Modal, ModalFooter } from '@/components/Modal/Modal';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
+import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Input } from '@/components/Input/Input';
 import { Select } from '@/components/Select/Select';
 import { Spinner } from '@/components/Spinner/Spinner';
@@ -53,7 +54,7 @@ function PickList({ legend, items, selected, onToggle, onToggleAll, renderLabel 
  */
 export function ShareSetModal({ open, groupId, onClose, onShared }) {
   const t = useT();
-  const { data: subjects, initialLoading: loadingSubjects } = useFetch(fetchSubjects);
+  const { data: subjects, initialLoading: loadingSubjects, error: subjectsError, reload: reloadSubjects } = useFetch(fetchSubjects);
   const [subjectId, setSubjectId] = useState('');
   const subject = subjects?.find((s) => s.id === subjectId);
   const fetchContent = useCallback(
@@ -123,11 +124,13 @@ export function ShareSetModal({ open, groupId, onClose, onShared }) {
 
         {loadingSubjects ? (
           <Spinner showLabel label={t('dashboard.loading')} />
+        ) : !subjects ? (
+          <ErrorState title={t('dashboard.failed')} error={subjectsError} onRetry={reloadSubjects} />
         ) : (
           <Select
             label={t('shareSet.fromSubject')}
             placeholder={t('copySet.chooseSubject')}
-            options={(subjects ?? []).map((s) => ({ value: s.id, label: s.name }))}
+            options={subjects.map((s) => ({ value: s.id, label: s.name }))}
             value={subjectId}
             onChange={(e) => {
               setSubjectId(e.target.value);

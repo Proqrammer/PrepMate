@@ -247,7 +247,7 @@ export function CardBrowser({ subjectId, cards, topics, onEdit, onCardChanged, o
           />
         ) : (
           <>
-            <ul className={styles.rows} role="list">
+            <ul role="list">
               {visible.slice(0, limit).map((card) => (
                 <CardRow
                   key={card.id}

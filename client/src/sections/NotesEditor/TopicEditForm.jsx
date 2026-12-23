@@ -25,16 +25,23 @@ const termString = (t) => `${t.term}\u0000${t.definition}`;
 /** Visible list + restorable hidden items of one kind; own items are editable, generated ones hideable. */
 function ListEditor({ title, items, hidden, ownKeys, keyOf, renderText, onChange, onRestore, addForm, kind }) {
   const t = useT();
+  // While an own item is being typed it stays an input, also when its text happens to equal a generated item.
+  const [editing, setEditing] = useState(null);
   return (
     <fieldset className={styles.list}>
       <legend className={styles.listTitle}>{title}</legend>
       {items.length === 0 && <p className={styles.muted}>{t(`notesEditor.list.${kind}.none`)}</p>}
       <ul className={styles.items} role="list">
         {items.map((item, index) => {
-          const own = ownKeys.has(keyOf(item));
+          const own = index === editing || ownKeys.has(keyOf(item));
           return (
             // Index keys: editing an own item changes its text, and the input must keep focus.
-            <li key={index} className={styles.item}>
+            <li
+              key={index}
+              className={styles.item}
+              onFocus={(event) => own && event.target.matches('input, textarea') && setEditing(index)}
+              onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setEditing(null)}
+            >
               <div className={styles.itemText}>
                 {renderText(item, own, (next) => onChange(items.map((x, i) => (i === index ? next : x))))}
               </div>
@@ -48,7 +55,10 @@ function ListEditor({ title, items, hidden, ownKeys, keyOf, renderText, onChange
                 size="sm"
                 iconOnly
                 icon={own ? Trash2 : EyeOff}
-                onClick={() => onChange(items.filter((_, i) => i !== index))}
+                onClick={() => {
+                  setEditing(null);
+                  onChange(items.filter((_, i) => i !== index));
+                }}
               >
                 {own ? t(`notesEditor.list.${kind}.remove`) : t(`notesEditor.list.${kind}.hide`)}
               </Button>

@@ -24,6 +24,7 @@ export default {
   quizIntro: 'Play a shared set together, live. Up to 50 people per quiz.',
   startQuiz: 'Start a quiz',
   loadingQuizzes: 'Loading quizzes…',
+  quizzesFailed: 'We could not load the quizzes',
   refresh: 'Refresh',
   allGroups: 'All groups',
   leave: 'Leave group',

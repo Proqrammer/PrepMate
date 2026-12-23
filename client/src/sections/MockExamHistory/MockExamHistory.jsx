@@ -31,7 +31,7 @@ export function MockExamHistory({ mockExams, loading, error, onRetry }) {
       <h3 id="mock-history-title" className={styles.title}>
         {t('mock.history.title')}
       </h3>
-      <ul className={styles.list} role="list">
+      <ul role="list">
         {mockExams.map((mock) => {
           const completed = mock.status === 'completed';
           const tone = scoreTone(mock.totalScore);

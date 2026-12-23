@@ -119,6 +119,7 @@
 
 .tooltip {
   position: absolute;
+  left: var(--at);
   z-index: 2;
   display: flex;
   flex-direction: column;
@@ -131,7 +132,7 @@
   font-size: $text-xs;
   box-shadow: $shadow-md;
   pointer-events: none;
-  transform: translate(-50%, calc(-100% - 12px));
+  transform: translate(calc(-1 * var(--at)), calc(-100% - 12px)); // stays inside the chart at both ends
 
   strong {
     font-size: $text-sm;

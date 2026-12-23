@@ -87,7 +87,7 @@ export function Sidebar() {
       </div>
 
       <div className={styles.account}>
-        <NavLink to="/account" className={({ isActive }) => cx(styles.user, isActive && styles.active)} aria-label={t('header.accountSettings')}>
+        <NavLink to="/account" className={({ isActive }) => cx(styles.user, isActive && styles.active)} aria-label={user?.name ? `${user.name}, ${t('header.accountSettings')}` : t('header.accountSettings')}>
           <span className={styles.avatar} aria-hidden="true">
             {initials(user?.name) || <UserRound />}
           </span>

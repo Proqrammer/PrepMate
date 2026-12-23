@@ -224,7 +224,7 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
           groups.map((group) => (
             <section key={`${group.label}-${group.items[0].id}`} aria-label={group.label || t('header.questions')}>
               {group.label && <h3 className={styles.groupTitle}>{group.label}</h3>}
-              <ol className={styles.list} role="list">
+              <ol role="list">
                 {group.items.map((question) => (
                   <ExamQuestionCard
                     key={question.id}

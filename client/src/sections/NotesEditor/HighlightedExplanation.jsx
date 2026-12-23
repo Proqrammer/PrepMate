@@ -14,7 +14,7 @@ const HIGHLIGHT_COLORS = [
   { id: 'pink', get label() { return t('highlights.colors.pink'); } },
 ];
 
-function ColorButtons({ onPick, current, labelKey }) {
+function ColorButtons({ onPick, current, labelKey, disabled }) {
   const t = useT();
   return HIGHLIGHT_COLORS.map((color) => (
     <button
@@ -23,12 +23,16 @@ function ColorButtons({ onPick, current, labelKey }) {
       className={cx(styles.swatch, styles[`swatch-${color.id}`], current === color.id && styles.swatchCurrent)}
       aria-label={t(labelKey, { color: color.label })}
       aria-pressed={current ? current === color.id : undefined}
+      aria-disabled={disabled || undefined} // not `disabled`: the button keeps the focus and the text selection
       // Keep the text selection while clicking.
       onMouseDown={(event) => event.preventDefault()}
-      onClick={() => onPick(color.id)}
+      onClick={() => !disabled && onPick(color.id)}
     />
   ));
 }
+
+// A tap on the toolbar can clear the selection on a phone before the click arrives.
+const TAP_MS = 700;
 
 const clip = (text, max = 90) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
 
@@ -41,6 +45,7 @@ export function HighlightedExplanation({ markdown, highlights = [], extraPlugins
   const t = useT();
   const wrapRef = useRef(null);
   const contentRef = useRef(null);
+  const pressedAt = useRef(0); // last press on the toolbar of the selection
   const [selection, setSelection] = useState(null); // { anchor, top, left }
   const [active, setActive] = useState(null); // { id, top, left }
   const [foundIds, setFoundIds] = useState(() => new Set());
@@ -66,6 +71,7 @@ export function HighlightedExplanation({ markdown, highlights = [], extraPlugins
     const root = contentRef.current;
     const sel = window.getSelection();
     if (!root || !sel || sel.isCollapsed || !sel.rangeCount) {
+      if (Date.now() - pressedAt.current < TAP_MS) return;
       setSelection(null);
       return;
     }
@@ -147,9 +153,9 @@ export function HighlightedExplanation({ markdown, highlights = [], extraPlugins
       </div>
 
       {selection && (
-        <div className={styles.toolbar} role="toolbar" aria-label={t('highlights.toolbar')} style={{ top: selection.top, left: selection.left }}>
+        <div className={styles.toolbar} role="toolbar" aria-label={t('highlights.toolbar')} style={{ top: selection.top, left: selection.left }} onPointerDown={() => { pressedAt.current = Date.now(); }}>
           <Highlighter className={styles.toolbarIcon} aria-hidden="true" />
-          <ColorButtons onPick={add} labelKey="highlights.highlightIn" />
+          <ColorButtons onPick={add} labelKey="highlights.highlightIn" disabled={busy} />
           <button type="button" className={styles.close} aria-label={t('common.close')} onMouseDown={(e) => e.preventDefault()} onClick={() => setSelection(null)} disabled={busy}>
             <X aria-hidden="true" />
           </button>
@@ -158,7 +164,7 @@ export function HighlightedExplanation({ markdown, highlights = [], extraPlugins
 
       {activeHighlight && (
         <div className={styles.toolbar} role="toolbar" aria-label={t('highlights.options')} style={{ top: active.top, left: active.left }}>
-          <ColorButtons current={activeHighlight.color} onPick={(color) => run(() => onRecolor(activeHighlight.id, color))} labelKey="highlights.changeTo" />
+          <ColorButtons current={activeHighlight.color} onPick={(color) => run(() => onRecolor(activeHighlight.id, color))} labelKey="highlights.changeTo" disabled={busy} />
           <button
             type="button"
             className={styles.close}

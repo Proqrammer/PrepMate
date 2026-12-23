@@ -8,7 +8,7 @@ import { SpeechEngine, SpeechItem } from '@/readAloud/engine';
 import { naturalVoices, pickVoice } from '@/readAloud/voices';
 import { timeWords } from '@/readAloud/timing';
 import { listNaturalVoices, makeSpeech, warmVoices } from '@/services/speech.service';
-import { isOffline } from '@/pwa/networkStatus';
+import { isOffline, onNetworkChange } from '@/pwa/networkStatus';
 
 const hasSpeech = () =>
   typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
@@ -55,20 +55,22 @@ export function ReadAloudProvider({ children }) {
   const [state, setState] = useState(IDLE_STATE);
   const [browserVoices, setVoices] = useState(readVoices);
   const [serverVoices, setServerVoices] = useState([]);
+  const [offline, setOffline] = useState(isOffline);
+  useEffect(() => onNetworkChange(setOffline), []);
   const voices = useMemo(() => [...naturalVoices(serverVoices), ...browserVoices], [serverVoices, browserVoices]);
   const [waited, setWaited] = useState(false);
   const [controller] = useState(() => (supported ? createController() : null));
 
   // The natural voices belong to signed-in pages; without them the browser's voices read.
+  // A list that could not be loaded without a network is asked for again when the network is back.
+  const voicesWanted = supported && Boolean(userId) && !offline && !serverVoices.length;
+  useEffect(() => () => setServerVoices([]), [userId]);
   useEffect(() => {
-    if (!supported || !userId) return undefined;
+    if (!voicesWanted) return undefined;
     const abort = new AbortController();
     listNaturalVoices({ signal: abort.signal }).then(setServerVoices, () => {});
-    return () => {
-      abort.abort();
-      setServerVoices([]);
-    };
-  }, [supported, userId]);
+    return () => abort.abort();
+  }, [voicesWanted, userId]);
 
   useEffect(() => {
     if (!controller) return undefined;
@@ -102,9 +104,9 @@ export function ReadAloudProvider({ children }) {
       voices,
       rate: settings.rate,
       voiceFor: (lang) => settings[voiceKey(lang)] || '',
-      online: !isOffline(),
+      online: !offline,
     });
-  }, [controller, voices, settings]);
+  }, [controller, voices, settings, offline]);
 
   // Stop on navigation (another page or tab of a page) and when the page is left or reloaded
   // (Chrome otherwise keeps talking after a reload).
@@ -138,8 +140,8 @@ export function ReadAloudProvider({ children }) {
   );
   const setAutoReadCards = useCallback((on) => save({ autoReadCards: on }), [save]);
   const pickFor = useCallback(
-    (lang) => pickVoice(voices, lang, { preferredURI: settings[voiceKey(lang)] || '', online: !isOffline() }),
-    [voices, settings],
+    (lang) => pickVoice(voices, lang, { preferredURI: settings[voiceKey(lang)] || '', online: !offline }),
+    [voices, settings, offline],
   );
 
   const value = useMemo(

@@ -1,17 +1,16 @@
 import { useEffect, useState } from 'react';
 import { getPageImage } from '@/services/materials.service';
+import { createUrlCache } from '@/utils/urlCache';
 
-const images = new Map(); // "<material>:<number>" → Promise<object URL>; kept while the app is open
+const images = createUrlCache({
+  load: getPageImage,
+  createUrl: (blob) => URL.createObjectURL(blob),
+  revokeUrl: (url) => URL.revokeObjectURL(url),
+  max: 60,
+});
 
-function load(materialId, number) {
-  const key = `${materialId}:${number}`;
-  if (!images.has(key)) {
-    const promise = getPageImage(materialId, number).then((blob) => URL.createObjectURL(blob));
-    promise.catch(() => images.delete(key));
-    images.set(key, promise);
-  }
-  return images.get(key);
-}
+/** On sign-out: the pictures belong to the student who signed in. */
+export const clearPageImages = () => images.clear();
 
 /** Picture of a slide or page as an object URL (the API needs the login, so <img src> cannot load it). */
 export function usePageImage(materialId, number) {
@@ -19,12 +18,14 @@ export function usePageImage(materialId, number) {
   const [state, setState] = useState({ key: null, url: null, failed: false });
   useEffect(() => {
     let active = true;
-    load(materialId, number).then(
+    const { url: loading, release } = images.take(key, materialId, number);
+    loading.then(
       (url) => active && setState({ key, url, failed: false }),
       () => active && setState({ key, url: null, failed: true }),
     );
     return () => {
       active = false;
+      release();
     };
   }, [key, materialId, number]);
   return state.key === key ? state : { url: null, failed: false };

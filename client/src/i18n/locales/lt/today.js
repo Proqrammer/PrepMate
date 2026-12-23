@@ -1,4 +1,5 @@
 export default {
+  failed: 'Šios dienos plano įkelti nepavyko',
   doneOf: '{done} iš {target}',
   mastery: 'mokėjimas: {percent}',
   targets: {

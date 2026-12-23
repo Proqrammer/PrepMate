@@ -45,7 +45,7 @@ export default function Today() {
       setRound((count) => count + 1);
       reloadQuestions();
     } catch (failure) {
-      setNextError(failure);
+      if (wanted.current === subjectId) setNextError(failure);
     }
   };
 
@@ -59,6 +59,7 @@ export default function Today() {
       value={course.id}
       onChange={(event) => {
         setNextError(null);
+        setRound(0);
         setSearchParams({ subject: event.target.value }, { replace: true });
       }}
     />

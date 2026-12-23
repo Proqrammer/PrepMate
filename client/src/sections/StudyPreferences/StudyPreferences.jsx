@@ -165,7 +165,7 @@ function ReminderForm() {
     }
   };
 
-  const test = async () => {
+  const runTest = async () => {
     const result = permission === 'granted' ? 'granted' : await askPermission();
     if (result !== 'granted') {
       toast.info(t('prefs.reminder.inAppOnly'));
@@ -173,13 +173,20 @@ function ReminderForm() {
     }
     const push = await currentPush();
     if (push) {
-      setTesting(true);
       await sendTestPush(push.endpoint).catch((error) => toast.error(getErrorMessage(error)));
-      setTesting(false);
       return;
     }
     const shown = await showLocalNotification(t('prefs.reminder.testTitle'), { body: t('prefs.reminder.testBody'), tag: 'prepmate-test' });
     if (!shown) toast.error(t('prefs.reminder.testFailed'));
+  };
+
+  const test = async () => {
+    setTesting(true);
+    try {
+      await runTest();
+    } finally {
+      setTesting(false);
+    }
   };
 
   return (
@@ -234,7 +241,7 @@ function ReminderForm() {
           </p>
         }
       >
-        <Button variant="secondary" icon={BellRing} onClick={test} loading={testing} disabled={permission === 'denied' || permission === 'unsupported'}>
+        <Button variant="secondary" icon={BellRing} onClick={test} loading={testing} disabled={saving || permission === 'denied' || permission === 'unsupported'}>
           {t('prefs.reminder.test')}
         </Button>
         <Button type="submit" icon={Save} loading={saving} disabled={invalid || !dirty}>

@@ -1,4 +1,5 @@
 import api from './api';
+import { timeZone } from './progress.service';
 
 /** Calendar export (R3-1): .ics downloads and private subscription links. */
 
@@ -18,7 +19,7 @@ const saveBlob = (blob, filename) => {
 /** Downloads the .ics of one subject (`subjectId`) or of all subjects; resolves to { filename, eventCount }. */
 export async function downloadCalendar(subjectId = null) {
   const url = subjectId ? `/subjects/${subjectId}/calendar.ics` : '/calendar.ics';
-  const response = await api.get(url, { responseType: 'blob', timeout: 60_000 });
+  const response = await api.get(url, { params: { tz: timeZone() }, responseType: 'blob', timeout: 60_000 });
   const filename = filenameFrom(response.headers['content-disposition'], 'prepmate.ics');
   saveBlob(response.data, filename);
   return { filename, eventCount: Number(response.headers['x-event-count'] ?? 0) };
@@ -31,7 +32,7 @@ export async function listCalendarFeeds({ subjectId, signal } = {}) {
 
 /** Creates (or replaces) the link of a scope; resolves to { feed, token, path } — the token is shown only now. */
 export async function createCalendarFeed(subjectId = null) {
-  const { data } = await api.post('/calendar/feeds', { subjectId });
+  const { data } = await api.post('/calendar/feeds', { subjectId, tz: timeZone() });
   return data;
 }
 

@@ -25,6 +25,7 @@ const flashcardReviewSchema = new mongoose.Schema(
 );
 
 flashcardReviewSchema.index({ owner: 1, subject: 1, reviewedAt: -1 });
+flashcardReviewSchema.index({ owner: 1, reviewedAt: -1 }); // goal of the day, progress and leaderboard: all subjects
 flashcardReviewSchema.index({ card: 1, reviewedAt: -1 });
 flashcardReviewSchema.plugin(toJSONPlugin);
 

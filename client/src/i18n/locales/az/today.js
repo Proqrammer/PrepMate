@@ -1,4 +1,5 @@
 export default {
+  failed: 'Bu günün planını yükləyə bilmədik',
   doneOf: '{done} / {target}',
   mastery: 'mənimsəmə: {percent}',
   targets: {

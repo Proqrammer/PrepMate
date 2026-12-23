@@ -5,6 +5,7 @@ import { SubjectsContext, subjectColours } from '@/hooks/useSubjects';
 import { SUBJECTS_CHANGED, listSubjects } from '@/services/subjects.service';
 
 const fetchSubjects = (signal) => listSubjects({ signal });
+const MIN_GAP_MS = 5000;
 
 /** One list of subjects for the menu, the dashboard and the colours. */
 export function SubjectsProvider({ children }) {
@@ -12,12 +13,19 @@ export function SubjectsProvider({ children }) {
   const { data, reload } = state;
   const { pathname } = useLocation();
   const loadedFor = useRef(pathname);
+  const loadedAt = useRef(0);
 
-  // The counts in the menu change while studying: read them again on every new page.
+  // The counts in the menu change while studying: read them again on a new page. Going quickly through several
+  // pages asks the server once, at the latest five seconds after the last time.
   useEffect(() => {
-    if (loadedFor.current === pathname) return;
-    loadedFor.current = pathname;
-    reload();
+    if (loadedFor.current === pathname) return undefined;
+    const load = () => {
+      loadedFor.current = pathname;
+      loadedAt.current = Date.now();
+      reload();
+    };
+    const timer = window.setTimeout(load, Math.max(0, loadedAt.current + MIN_GAP_MS - Date.now()));
+    return () => window.clearTimeout(timer);
   }, [pathname, reload]);
 
   useEffect(() => {

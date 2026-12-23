@@ -114,9 +114,12 @@ export function PomodoroProvider({ children }) {
   // Phase end (also right after a reload when it ended while the app was closed).
   const remaining = timer.remainingMs(state, now);
   const ended = state.status === 'running' && state.endsAt <= now;
+  const finishedAt = useRef(null); // end of the phase that was completed last: never complete it twice
   useEffect(() => {
-    if (ended) finishPhase();
-  }, [ended, finishPhase]);
+    if (!ended || finishedAt.current === state.endsAt) return;
+    finishedAt.current = state.endsAt;
+    finishPhase();
+  }, [ended, state.endsAt, finishPhase]);
 
   const value = useMemo(
     () => ({

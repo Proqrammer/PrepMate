@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal, ModalFooter } from '@/components/Modal/Modal';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
+import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { Select } from '@/components/Select/Select';
 import { Spinner } from '@/components/Spinner/Spinner';
@@ -21,7 +22,7 @@ const MODES = [
 /** Copies a shared set into one of the student's own subjects. */
 export function CopySetModal({ open, set, onClose, onCopied }) {
   const t = useT();
-  const { data: subjects, initialLoading } = useFetch(fetchSubjects);
+  const { data: subjects, initialLoading, error: subjectsError, reload } = useFetch(fetchSubjects);
   const [subjectId, setSubjectId] = useState('');
   const [mode, setMode] = useState('questions');
   const [pending, setPending] = useState(false);
@@ -46,7 +47,9 @@ export function CopySetModal({ open, set, onClose, onCopied }) {
       <form className={styles.form} onSubmit={submit}>
         {initialLoading ? (
           <Spinner showLabel label={t('dashboard.loading')} />
-        ) : subjects?.length ? (
+        ) : !subjects ? (
+          <ErrorState title={t('dashboard.failed')} error={subjectsError} onRetry={reload} />
+        ) : subjects.length ? (
           <Select
             label={t('common.subject')}
             placeholder={t('copySet.chooseSubject')}

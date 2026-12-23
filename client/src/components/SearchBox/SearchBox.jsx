@@ -93,6 +93,7 @@ export function SearchBox({ className }) {
 
   const showPanel = open && trimmed.length >= MIN_CHARS;
   const loading = state.status === 'loading' || state.for !== trimmed;
+  const listShown = showPanel && results.length > 0 && state.status !== 'error';
 
   return (
     <div ref={wrapRef} className={cx(styles.wrap, className)}>
@@ -105,10 +106,10 @@ export function SearchBox({ className }) {
           placeholder={t('search.placeholder')}
           aria-label={t('search.inputLabel')}
           role="combobox"
-          aria-expanded={showPanel}
-          aria-controls={listId}
+          aria-expanded={listShown}
+          aria-controls={listShown ? listId : undefined}
           aria-autocomplete="list"
-          aria-activedescendant={showPanel && active >= 0 ? `${listId}-${active}` : undefined}
+          aria-activedescendant={listShown && active >= 0 ? `${listId}-${active}` : undefined}
           value={query}
           maxLength={100}
           onChange={(event) => {

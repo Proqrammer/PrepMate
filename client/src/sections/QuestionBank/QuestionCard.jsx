@@ -152,7 +152,7 @@ export const QuestionCard = memo(function QuestionCard({ question, number, topic
   };
 
   return (
-    <li id={`question-${question.id}`} className={cx(styles.row, open && styles.rowOpen)}>
+    <li id={`question-${question.id}`} className={styles.row}>
       <h4 className={styles.rowTitle}>
         <button type="button" className={styles.toggle} aria-expanded={open} aria-controls={bodyId} onClick={toggle}>
           <span className={styles.number}>

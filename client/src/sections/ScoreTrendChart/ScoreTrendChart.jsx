@@ -112,7 +112,7 @@ export function ScoreTrendChart({ points, direction }) {
             {activePoint && (
               <div
                 className={styles.tooltip}
-                style={{ left: `${(x(active) / W) * 100}%`, top: `${(y(activePoint.score) / H) * 100}%` }}
+                style={{ '--at': `${(x(active) / W) * 100}%`, top: `${(y(activePoint.score) / H) * 100}%` }}
                 aria-hidden="true"
               >
                 <strong>{formatScore(activePoint.score)}/10</strong>

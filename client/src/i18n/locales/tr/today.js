@@ -1,4 +1,5 @@
 export default {
+  failed: 'Bugünün planını yükleyemedik',
   doneOf: '{done} / {target}',
   mastery: 'hâkimiyet: {percent}',
   targets: {

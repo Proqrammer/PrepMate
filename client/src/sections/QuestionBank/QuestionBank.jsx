@@ -131,7 +131,7 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
                 {t(`questions.likelihood.${likelihood}`)}
                 <span>{t('units.questions', { count: items.length })}</span>
               </h3>
-              <ol className={styles.list} role="list">
+              <ol role="list">
                 {items.map(({ question, number }) => (
                   <QuestionCard
                     key={question.id}

@@ -123,6 +123,7 @@ export function SelfTest({ subjectId, questions, onChange, onExit }) {
                 maxLength={20_000}
                 value={answer}
                 onChange={(event) => setAnswer(event.target.value)}
+                readOnly={pending}
                 data-autofocus
               />
               <label className={styles.checkbox}>
@@ -166,11 +167,11 @@ export function SelfTest({ subjectId, questions, onChange, onExit }) {
         <div className={frame.nav}>
           {!result ? (
             <>
-              <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={() => go(index - 1)} className={frame.back}>
+              <Button variant="ghost" icon={ArrowLeft} disabled={index === 0 || pending} onClick={() => go(index - 1)} className={frame.back}>
                 {t('common.previous')}
               </Button>
               <div className={frame.navMain}>
-                <Button variant="secondary" onClick={() => go((index + 1) % queue.length)}>
+                <Button variant="secondary" onClick={() => go((index + 1) % queue.length)} disabled={pending}>
                   {t('examQuestions.test.skip')}
                 </Button>
                 <Button icon={CheckCheck} onClick={check} loading={pending} disabled={!answer.trim()}>

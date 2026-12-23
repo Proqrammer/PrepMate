@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AuthContext } from './AuthContext';
 import { bumpSessionEpoch, hasSessionHint, refreshSession, setCacheScope, setSessionListeners } from '@/services/api';
 import * as authService from '@/services/auth.service';
+import { clearPageImages } from '@/hooks/usePageImage';
 import { disablePush } from '@/pwa/push';
 import { clearOfflineData, forgetUserData, readOfflineProfile, rememberOfflineProfile } from '@/pwa/offlineData';
 
@@ -99,6 +100,7 @@ export function AuthProvider({ children }) {
     } finally {
       bumpSessionEpoch();
       await forgetUserData(userIdRef.current); // W2-B: offline caches + per-user browser state
+      clearPageImages();
       setSignedOut(true);
       setUser(null);
       setStatus('anonymous');
@@ -126,6 +128,7 @@ export function AuthProvider({ children }) {
     bumpSessionEpoch();
     await disablePush({ tellServer: false }); // the server has deleted everything
     await forgetUserData(userIdRef.current); // W2-B
+    clearPageImages();
     setSignedOut(true);
     setUser(null);
     setStatus('anonymous');

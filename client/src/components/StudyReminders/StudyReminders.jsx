@@ -39,16 +39,20 @@ export function StudyReminders() {
     const fire = async ({ catchUp }) => {
       const dayKey = localDateKey(new Date());
       if (readJSON(storageKey, null) === dayKey) return;
-      writeJSON(storageKey, dayKey);
       let text = t('reminders.timeToStudy');
       try {
         const today = await getToday();
-        if (today.goalMet) return; // goal already reached: stay quiet
+        if (today.goalMet) {
+          if (!cancelled) writeJSON(storageKey, dayKey); // goal already reached: stay quiet
+          return;
+        }
         text = remainingGoalText(today) ? t('reminders.dailyGoalLeft', { left: remainingGoalText(today) }) : text;
       } catch {
         // offline: keep the generic text
       }
-      if (cancelled) return;
+      // Marked only now: a run that was cancelled while loading must not use up the reminder of the day.
+      if (cancelled || readJSON(storageKey, null) === dayKey) return;
+      writeJSON(storageKey, dayKey);
       if (!catchUp && !(await currentPush())) await showLocalNotification(t('reminders.notificationTitle'), { body: text, tag: 'prepmate-reminder', url: '/dashboard' });
       toast.info(t('reminders.toast', { text }), { duration: 12000 });
     };
@@ -77,7 +81,7 @@ export function StudyReminders() {
     };
     // reminderKey covers the reminder fields
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, loaded, reminderKey, toast]);
+  }, [userId, loaded, reminderKey, toast, t]);
 
   return null;
 }

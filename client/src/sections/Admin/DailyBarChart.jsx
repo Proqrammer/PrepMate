@@ -79,6 +79,7 @@ export function DailyBarChart({ title, points, valueKey, valueLabel, partKey, pa
             const part = partKey ? p[partKey] : 0;
             const top = y(value);
             const h = PAD.top + plotH - top;
+            const r = Math.min(3, barW / 2, h);
             const partH = value ? (part / value) * h : 0;
             return (
               <g key={p.date} aria-hidden="true" onMouseEnter={() => setActive(i)}>
@@ -86,7 +87,7 @@ export function DailyBarChart({ title, points, valueKey, valueLabel, partKey, pa
                 <rect x={x} y={PAD.top} width={barW} height={plotH} rx={3} className={styles.track} />
                 {value > 0 && (
                   <path
-                    d={`M${x},${PAD.top + plotH} V${top + Math.min(3, h)} q0,-3 3,-3 h${barW - 6} q3,0 3,3 V${PAD.top + plotH} Z`}
+                    d={`M${x},${PAD.top + plotH} V${top + r} q0,${-r} ${r},${-r} h${barW - 2 * r} q${r},0 ${r},${r} V${PAD.top + plotH} Z`}
                     className={cx(styles.bar, active === i && styles.barActive)}
                     style={{ animationDelay: `${i * 20}ms` }}
                   />
@@ -104,7 +105,7 @@ export function DailyBarChart({ title, points, valueKey, valueLabel, partKey, pa
           </text>
         </svg>
         {activePoint && (
-          <div className={styles.tooltip} style={{ left: `${Math.min(86, Math.max(14, ((PAD.left + (active + 0.5) * slot) / W) * 100))}%` }} aria-hidden="true">
+          <div className={styles.tooltip} style={{ '--at': `${((PAD.left + (active + 0.5) * slot) / W) * 100}%` }} aria-hidden="true">
             <strong>{fmt(activePoint.date)}</strong>
             <span>
               {valueLabel}: {activePoint[valueKey]}

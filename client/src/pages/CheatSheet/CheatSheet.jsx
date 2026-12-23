@@ -104,8 +104,12 @@ function TopicToggles({ topic, prefs, status, onPrefs }) {
  * paper). The server ranks the content; this page fits the best-ranked switched-on items.
  */
 export default function CheatSheet() {
-  const t = useT();
   const { subjectId } = useParams();
+  return <SubjectCheatSheet key={subjectId} subjectId={subjectId} />;
+}
+
+function SubjectCheatSheet({ subjectId }) {
+  const t = useT();
   const fetcher = useCallback((signal) => getCheatSheet(subjectId, { signal }), [subjectId]);
   const state = useFetch(fetcher);
   const [prefs, setPrefsState] = useState(() => normalizePrefs(readJSON(storageKey(subjectId), null)));
@@ -116,6 +120,7 @@ export default function CheatSheet() {
   const setPrefs = useCallback(
     (next) => {
       setPrefsState(next);
+      setStatus((current) => ({ ...current, measuring: true }));
       writeJSON(storageKey(subjectId), next);
     },
     [subjectId],
@@ -134,6 +139,7 @@ export default function CheatSheet() {
 
   const { subject, stats } = state.data;
   const back = `/subjects/${subjectId}?tab=notes`;
+  const pages = status.measuring ? prefs.pages : status.usedPages;
   const hidden = status.total != null ? status.total - status.shown : 0;
 
   const settings = (
@@ -222,7 +228,7 @@ export default function CheatSheet() {
         ) : (
           <div
             className={styles.scaler}
-            style={{ '--cs-scale': scale, height: scale < 1 ? `calc(${prefs.pages} * (297mm + 8mm) * ${scale})` : undefined }}
+            style={{ '--cs-scale': scale, height: scale < 1 ? `calc(${pages} * (297mm + 8mm) * ${scale})` : undefined }}
           >
             <CheatSheetPaper subject={subject} topics={topics} prefs={prefs} onFit={handleFit} />
           </div>

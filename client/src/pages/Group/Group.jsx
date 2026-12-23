@@ -42,7 +42,7 @@ export default function Group() {
   const fetchRooms = useCallback((signal) => listRooms(groupId, { signal }), [groupId]);
   const { data: group, error, initialLoading, reload, setData: setGroup } = useFetch(fetchGroup);
   const { data: sets, reload: reloadSets, error: setsError } = useFetch(fetchSets, { enabled: Boolean(group) });
-  const { data: rooms, reload: reloadRooms } = useFetch(fetchRooms, { enabled: Boolean(group) && tab === 'quizzes' });
+  const { data: rooms, reload: reloadRooms, error: roomsError } = useFetch(fetchRooms, { enabled: Boolean(group) && tab === 'quizzes' });
   useDocumentTitle(group?.name ?? t('group.docTitle'));
 
   const [modal, setModal] = useState(null); // 'edit' | 'share' | 'room' | 'delete' | 'leave'
@@ -136,7 +136,11 @@ export default function Group() {
           <RoomList rooms={rooms} canStart={Boolean(sets)} onStart={() => setModal('room')} />
         ) : (
           <div className={shared.pad}>
-            <Spinner showLabel label={t('group.loadingQuizzes')} />
+            {roomsError ? (
+              <ErrorState title={t('group.quizzesFailed')} error={roomsError} onRetry={reloadRooms} />
+            ) : (
+              <Spinner showLabel label={t('group.loadingQuizzes')} />
+            )}
           </div>
         )}
       </section>

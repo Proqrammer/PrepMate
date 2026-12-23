@@ -55,7 +55,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div className={styles.region} aria-label={t('common.notifications')}>
+      <div className={styles.region} role="region" aria-label={t('common.notifications')}>
         {toasts.map((toast) => (
           <Toast key={toast.id} toast={toast} onDismiss={dismiss} />
         ))}

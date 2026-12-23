@@ -24,6 +24,7 @@ export default {
   quizIntro: 'Spręskite bendrinamą rinkinį kartu, tiesiogiai. Vienoje viktorinoje — iki 50 žmonių.',
   startQuiz: 'Pradėti viktoriną',
   loadingQuizzes: 'Įkeliamos viktorinos…',
+  quizzesFailed: 'Viktorinų įkelti nepavyko',
   refresh: 'Atnaujinti',
   allGroups: 'Visos grupės',
   leave: 'Išeiti iš grupės',

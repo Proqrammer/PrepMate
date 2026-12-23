@@ -9,6 +9,7 @@ import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
   createFeedSchema,
+  downloadCalendarSchema,
   feedParamsSchema,
   feedTokenSchema,
   listFeedsSchema,
@@ -41,7 +42,7 @@ const feedTokenLimiter = rateLimit({
 
 router.get('/calendar/:token.ics', feedIpLimiter, feedTokenLimiter, validate(feedTokenSchema), asyncHandler(calendar.feed));
 
-router.get('/calendar.ics', requireAuth, asyncHandler(calendar.downloadAllCalendar));
+router.get('/calendar.ics', requireAuth, validate(downloadCalendarSchema), asyncHandler(calendar.downloadAllCalendar));
 router.get('/subjects/:subjectId/calendar.ics', requireAuth, validate(subjectCalendarSchema), asyncHandler(calendar.downloadSubjectCalendar));
 router.get('/calendar/feeds', requireAuth, validate(listFeedsSchema), asyncHandler(calendar.listFeeds));
 router.post('/calendar/feeds', requireAuth, validate(createFeedSchema), asyncHandler(calendar.createFeed));

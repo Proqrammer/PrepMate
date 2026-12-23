@@ -566,10 +566,10 @@ NotFound for non-admins; tabs `overview|users|failures|system|audit`). Sections 
 ### HTTP API (owner-scoped, 404 when not owned)
 | Method | Path | Body / query | Success |
 |---|---|---|---|
-| GET | /subjects/:subjectId/calendar.ics | — | `text/calendar; charset=utf-8` attachment (`X-Event-Count`) |
-| GET | /calendar.ics | — | same, every subject of the user |
+| GET | /subjects/:subjectId/calendar.ics | `?tz=` (IANA) | `text/calendar; charset=utf-8` attachment (`X-Event-Count`) |
+| GET | /calendar.ics | `?tz=` | same, every subject of the user |
 | GET | /calendar/feeds | `?subjectId=` | 200 `{ feeds: [{ id, scope: all\|subject, subjectId, subjectName, tokenHint, createdAt, lastUsedAt, useCount }] }` (never the token) |
-| POST | /calendar/feeds | `{ subjectId?: id\|null }` (strict) | 201 `{ feed, token, path: '/api/v1/calendar/<token>.ics' }` — token shown only here; replaces the scope's previous link |
+| POST | /calendar/feeds | `{ subjectId?: id\|null, tz? }` (strict) | 201 `{ feed, token, path: '/api/v1/calendar/<token>.ics' }` — token shown only here; replaces the scope's previous link |
 | DELETE | /calendar/feeds/:feedId | — | 204 |
 | GET | /calendar/:token.ics | **no auth**; token `[A-Za-z0-9_-]{32}` (24 random bytes, base64url) | `text/calendar`, `Cache-Control: private, max-age=300`, `X-Robots-Tag: noindex`; 404 for unknown/revoked tokens, deleted subjects, disabled accounts; 429 after 60 req/15 min per IP or 20 req/15 min per token |
 | GET | /subjects/:subjectId/cheatsheet | — | 200 `{ cheatSheet: { subject { id, name, examDate }, generatedAt, topics: [{ id, title, order, level, mastery, examQuestionCount, isSupplementary, priority, items: [{ id, kind: term\|framework\|formula\|list\|point, term?, text, items? (list entries), score, rank (1..N over the subject), quality, defaultOff, reasons[exam\|questions\|weak\|developing\|highlight\|own\|frequent], signals { emphasis, questions, exam } }] }] (weak → developing → not started → strong, then priority), stats } }` |

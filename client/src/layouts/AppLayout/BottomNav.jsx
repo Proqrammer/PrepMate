@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, PenLine, Search, UserRound, Users } from 'lucide-react';
 import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
@@ -18,16 +18,20 @@ export function BottomNav() {
   return (
     <nav className={styles.nav} aria-label={t('header.main')}>
       <ul role="list">
-        {pages.map(({ to, icon: Icon, label, also }) => (
-          <li key={to}>
-            <NavLink to={to} className={({ isActive }) => cx(styles.link, (isActive || also) && styles.active)}>
-              <span className={styles.icon}>
-                <Icon aria-hidden="true" />
-              </span>
-              <span className={styles.label}>{label}</span>
-            </NavLink>
-          </li>
-        ))}
+        {pages.map(({ to, icon: Icon, label, also }) => {
+          const here = pathname === to;
+          const active = here || also || pathname.startsWith(`${to}/`);
+          return (
+            <li key={to}>
+              <Link to={to} className={cx(styles.link, active && styles.active)} aria-current={here ? 'page' : active ? 'true' : undefined}>
+                <span className={styles.icon}>
+                  <Icon aria-hidden="true" />
+                </span>
+                <span className={styles.label}>{label}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );

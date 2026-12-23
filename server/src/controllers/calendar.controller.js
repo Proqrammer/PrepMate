@@ -11,11 +11,11 @@ const sendIcs = (res, file) => {
 };
 
 export const downloadSubjectCalendar = async (req, res) => {
-  sendIcs(res, await calendar.exportSubjectCalendar(req.user.id, req.validated.params.subjectId));
+  sendIcs(res, await calendar.exportSubjectCalendar(req.user.id, req.validated.params.subjectId, req.validated.query));
 };
 
 export const downloadAllCalendar = async (req, res) => {
-  sendIcs(res, await calendar.exportAllCalendar(req.user.id));
+  sendIcs(res, await calendar.exportAllCalendar(req.user.id, req.validated.query));
 };
 
 export const listFeeds = async (req, res) => {

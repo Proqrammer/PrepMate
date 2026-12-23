@@ -11,6 +11,7 @@ import {
   undoFlashcardAnswer,
   updateFlashcard,
 } from '@/services/flashcards.service';
+import { useSubjectColour } from '@/hooks/useSubjects';
 import { getErrorCode, getErrorMessage, getErrorStatus } from '@/utils/errors';
 import { cx } from '@/utils/cx';
 import { CardText } from './CardText';
@@ -63,6 +64,7 @@ export function ReviewSession({ subjectId = null, showSubject = false, onExit, e
   const sessionRef = useRef(null);
 
   const current = queue[0] ?? null;
+  const colour = useSubjectColour(current?.subject);
   const reviewed = tally[1] + tally[2] + tally[3] + tally[4];
 
   /** Fetches the queue; the card on screen stays first so a refresh never swaps it away. */
@@ -357,7 +359,7 @@ export function ReviewSession({ subjectId = null, showSubject = false, onExit, e
   // Cards of the pile that show under the current one.
   const under = Math.min(2, Math.max(0, remaining - 1));
   return (
-    <section ref={sessionRef} className={styles.session} aria-label={t('flashcards.session.label')} aria-busy={submitting}>
+    <section ref={sessionRef} className={styles.session} data-subject={showSubject ? colour : undefined} aria-label={t('flashcards.session.label')} aria-busy={submitting}>
       {liveRegion}
       <div className={styles.top}>
         <p className={styles.counts} aria-label={t('flashcards.session.dueLabel', { new: meta.counts.new, learning: meta.counts.learning, review: meta.counts.review })}>

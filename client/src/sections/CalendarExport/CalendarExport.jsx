@@ -136,7 +136,7 @@ function SubscribeDialog({ open, onClose, subjectId, subjectName }) {
   }
 
   return (
-    <Modal open={open} onClose={close} title={t('calendar.title')} size="md">
+    <Modal open={open} onClose={close} title={t('calendar.title')} size="md" dismissible={!pending}>
       {body}
       <ModalFooter>
         {feed && (
@@ -149,11 +149,11 @@ function SubscribeDialog({ open, onClose, subjectId, subjectName }) {
           icon={feed || created ? RefreshCw : Link}
           onClick={create}
           loading={pending === 'create'}
-          disabled={Boolean(pending) || feedsState.initialLoading}
+          disabled={Boolean(pending) || !feedsState.data}
         >
           {feed || created ? t('calendar.createNew') : t('calendar.createPrivate')}
         </Button>
-        {created && <Button onClick={close}>{t('common.done')}</Button>}
+        {created && <Button onClick={close} disabled={Boolean(pending)}>{t('common.done')}</Button>}
       </ModalFooter>
     </Modal>
   );

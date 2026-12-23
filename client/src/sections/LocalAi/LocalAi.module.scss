@@ -350,7 +350,7 @@
 
   div {
     display: grid;
-    grid-template-columns: minmax(120px, 38%) 1fr;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
     gap: $space-3;
   }
 

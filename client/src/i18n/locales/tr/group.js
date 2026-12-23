@@ -24,6 +24,7 @@ export default {
   quizIntro: 'Paylaşılan bir seti birlikte canlı oynayın. Yarışma başına en fazla 50 kişi.',
   startQuiz: 'Yarışma başlat',
   loadingQuizzes: 'Yarışmalar yükleniyor…',
+  quizzesFailed: 'Yarışmaları yükleyemedik',
   refresh: 'Yenile',
   allGroups: 'Tüm gruplar',
   leave: 'Gruptan ayrıl',

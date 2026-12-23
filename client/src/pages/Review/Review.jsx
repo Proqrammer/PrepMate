@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { Logo } from '@/components/Logo/Logo';
+import { SubjectsProvider } from '@/components/SubjectsProvider/SubjectsProvider';
 import { Button } from '@/components/Button/Button';
 import { ReviewSession } from '@/sections/Flashcards/ReviewSession';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
@@ -27,7 +28,9 @@ export default function Review() {
       </header>
       <main id="main" className={styles.main}>
         <h1 className="visually-hidden">{t('review.title')}</h1>
-        <ReviewSession showSubject onExit={() => navigate('/dashboard')} exitLabel={t('common.backToSubjects')} />
+        <SubjectsProvider>
+          <ReviewSession showSubject onExit={() => navigate('/dashboard')} exitLabel={t('common.backToSubjects')} />
+        </SubjectsProvider>
       </main>
     </div>
   );

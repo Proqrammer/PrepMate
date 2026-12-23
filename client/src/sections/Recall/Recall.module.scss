@@ -652,6 +652,7 @@ $margin: 76px;
 
   input {
     @include tick-box(26px);
+    scroll-margin-block: 100px 140px; // not under the page header or the mark that stays in view
   }
 }
 

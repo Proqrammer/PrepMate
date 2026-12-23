@@ -14,6 +14,8 @@ const calendarFeedSchema = new mongoose.Schema(
     tokenHash: { type: String, required: true, unique: true, private: true },
     // First characters of the token, so the student can tell links apart ("…/aB3x…").
     tokenHint: { type: String, default: '', maxlength: 8 },
+    // Time zone of the browser that made the link: decides which day is "today" for the plan.
+    tz: { type: String, default: null, maxlength: 64 },
     lastUsedAt: { type: Date, default: null },
     useCount: { type: Number, default: 0 },
   },

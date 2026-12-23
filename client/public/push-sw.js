@@ -7,7 +7,7 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('push', (event) => {
   let message = {};
   try {
-    message = event.data.json();
+    message = event.data.json() ?? {};
   } catch {
     // An unreadable message still has to show something.
   }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlarmClock, ArrowRight, Check, ChevronDown, Flame, Play, Settings2, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { usePomodoro } from '@/hooks/usePomodoro';
 import { useSubjects } from '@/hooks/useSubjects';
@@ -25,7 +26,7 @@ const asDate = (key) => new Date(`${key}T00:00:00Z`);
  */
 export function TodayCard({ state }) {
   const t = useT();
-  const { data: today, error, initialLoading, setData } = state;
+  const { data: today, error, initialLoading, reload, setData } = state;
   const pomodoro = usePomodoro();
   const { colourOf } = useSubjects();
   const toast = useToast();
@@ -38,7 +39,7 @@ export function TodayCard({ state }) {
       </section>
     );
   }
-  if (error || !today) return null; // the rest of the dashboard still works
+  if (!today) return <ErrorState title={t('today.failed')} error={error} onRetry={reload} />;
 
   const toggleTask = async (entry, task) => {
     const key = `${entry.subjectId}:${task.key}`;

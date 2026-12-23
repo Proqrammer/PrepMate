@@ -137,7 +137,7 @@ export function AccountEmail() {
         }
       >
         <div className={styles.end}>
-          <Button variant="secondary" icon={MailPlus} onClick={() => setOpen(true)}>
+          <Button variant="secondary" icon={MailPlus} onClick={() => setOpen(true)} disabled={Boolean(busy)}>
             {t('accountEmail.changeEmail')}
           </Button>
         </div>
@@ -149,10 +149,10 @@ export function AccountEmail() {
             <Trans k="accountEmail.waiting" values={{ email: user.pendingEmail }} />
           </p>
           <div className={styles.actions}>
-            <Button variant="secondary" size="sm" icon={Send} loading={busy === 'resend'} onClick={run('resend', resendVerification, (to) => t('accountEmail.newLinkSent', { email: to }))}>
+            <Button variant="secondary" size="sm" icon={Send} loading={busy === 'resend'} disabled={Boolean(busy)} onClick={run('resend', resendVerification, (to) => t('accountEmail.newLinkSent', { email: to }))}>
               {t('notices.resendLink')}
             </Button>
-            <Button variant="ghost" size="sm" icon={X} loading={busy === 'cancel'} onClick={run('cancel', cancelEmailChange, t('accountEmail.changeCancelled'))}>
+            <Button variant="ghost" size="sm" icon={X} loading={busy === 'cancel'} disabled={Boolean(busy)} onClick={run('cancel', cancelEmailChange, t('accountEmail.changeCancelled'))}>
               {t('accountEmail.cancelChange')}
             </Button>
           </div>
@@ -163,7 +163,7 @@ export function AccountEmail() {
         <div className={styles.notice}>
           <p>{t('accountEmail.openLink')}</p>
           <div className={styles.actions}>
-            <Button variant="secondary" size="sm" icon={Send} loading={busy === 'resend'} onClick={run('resend', resendVerification, (to) => t('accountEmail.newLinkSent', { email: to }))}>
+            <Button variant="secondary" size="sm" icon={Send} loading={busy === 'resend'} disabled={Boolean(busy)} onClick={run('resend', resendVerification, (to) => t('accountEmail.newLinkSent', { email: to }))}>
               {t('notices.resendLink')}
             </Button>
           </div>
