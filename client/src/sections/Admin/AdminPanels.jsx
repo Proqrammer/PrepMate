@@ -13,52 +13,6 @@ import { cx } from '@/utils/cx';
 import { serverText } from '@/i18n/serverText';
 import styles from './Admin.module.scss';
 
-/** Overview cards. */
-export function StatCards({ overview }) {
-  const t = useT();
-  const o = overview;
-  const cards = [
-    { icon: Users, tone: 'primary', label: t('admin.tabs.users'), value: o.users.total, note: t('admin.stats.usersNote', { new: o.users.newThisWeek, active: o.users.activeLast7Days }) },
-    { icon: BookOpen, tone: 'accent', label: t('header.subjects'), value: o.subjects.total, note: t('admin.stats.materialsNote', { count: o.materials.total, ocr: o.materials.ocr, failed: o.materials.failed }) },
-    {
-      icon: Sparkles,
-      tone: 'teal',
-      label: t('admin.stats.generationsToday'),
-      value: o.generations.today.total,
-      note: t('admin.stats.generationsNote', { failed: o.generations.today.failed, running: o.generations.inProgress }),
-      alert: o.generations.today.failed > 0,
-    },
-    {
-      icon: CalendarDays,
-      tone: 'success',
-      label: t('admin.stats.generationsWeek'),
-      value: o.generations.last7Days.total,
-      note: t('admin.stats.failedNote', { count: o.generations.last7Days.failed }),
-      alert: o.generations.last7Days.failed > 0,
-    },
-    { icon: GraduationCap, tone: 'accent', label: t('subject.tabs.mockExams'), value: o.mockExams.total, note: t('admin.stats.lastWeek', { count: o.mockExams.last7Days }) },
-    { icon: Layers, tone: 'primary', label: t('admin.stats.reviews'), value: o.flashcardReviews.total, note: t('admin.stats.lastWeek', { count: o.flashcardReviews.last7Days }) },
-    { icon: UsersRound, tone: 'success', label: t('groups.title'), value: o.groups.total, note: `${t('groups.sharedSets', { count: o.groups.sharedSets })} · ${t('admin.stats.quizzes', { count: o.groups.quizRooms })}` },
-    { icon: UserX, tone: 'danger', label: t('admin.stats.disabled'), value: o.users.disabled, note: t('admin.stats.admins', { count: o.users.admins }) },
-  ];
-  return (
-    <ul className={styles.cards}>
-      {cards.map(({ icon: Icon, ...card }) => (
-        <li key={card.label} className={cx(styles.statCard, styles[`tone-${card.tone}`])}>
-          <span className={styles.statIcon} aria-hidden="true">
-            <Icon />
-          </span>
-          <span className={styles.statValue}>
-            <CountUp value={card.value} />
-          </span>
-          <span className={styles.statLabel}>{card.label}</span>
-          <span className={card.alert ? styles.statNoteAlert : styles.statNote}>{card.note}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function SectionHead({ id, icon: Icon, tone = 'primary', title, text }) {
   return (
     <div className={styles.sectionHead}>

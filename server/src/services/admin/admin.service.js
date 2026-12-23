@@ -107,20 +107,29 @@ export async function getOverview({ now = new Date() } = {}) {
   };
 }
 
-/** Daily series of the last SERIES_DAYS UTC days (oldest first): signups, generations (+ failed), active users. */
+/** Daily series of the last SERIES_DAYS UTC days (oldest first): signups, generations (+ failed), active users, materials, mock exams, flashcard reviews. */
 export async function getTimeSeries({ now = new Date(), days = SERIES_DAYS } = {}) {
   const first = new Date(utcDayStart(now).getTime() - (days - 1) * DAY_MS);
   const keys = Array.from({ length: days }, (_, i) => dayKey(new Date(first.getTime() + i * DAY_MS)));
-  const [users, jobs, activity] = await Promise.all([
+  const [users, jobs, activity, materials, mocks, reviews] = await Promise.all([
     User.find({ createdAt: gte(first) }, { createdAt: 1 }).lean(),
     Job.find({ createdAt: gte(first) }, { createdAt: 1, status: 1 }).lean(),
     UserActivityDay.find({ day: gte(keys[0]) }, { day: 1 }).lean(),
+    Material.find({ createdAt: gte(first) }, { createdAt: 1 }).lean(),
+    MockExam.find({ createdAt: gte(first) }, { createdAt: 1 }).lean(),
+    FlashcardReview.find({ reviewedAt: gte(first) }, { reviewedAt: 1 }).lean(),
   ]);
-  const rows = new Map(keys.map((date) => [date, { date, signups: 0, generations: 0, failedGenerations: 0, activeUsers: 0 }]));
-  for (const u of users) {
-    const row = rows.get(dayKey(u.createdAt));
-    if (row) row.signups += 1;
-  }
+  const rows = new Map(keys.map((date) => [date, { date, signups: 0, generations: 0, failedGenerations: 0, activeUsers: 0, materials: 0, mockExams: 0, flashcardReviews: 0 }]));
+  const count = (key, dates) => {
+    for (const date of dates) {
+      const row = rows.get(dayKey(date));
+      if (row) row[key] += 1;
+    }
+  };
+  count('signups', users.map((user) => user.createdAt));
+  count('materials', materials.map((material) => material.createdAt));
+  count('mockExams', mocks.map((mock) => mock.createdAt));
+  count('flashcardReviews', reviews.map((review) => review.reviewedAt));
   for (const j of jobs) {
     const row = rows.get(dayKey(j.createdAt));
     if (!row) continue;

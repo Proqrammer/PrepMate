@@ -28,6 +28,8 @@ $surface: var(--pm-surface);
 $surface-raised: var(--pm-surface-raised);
 $surface-sunken: var(--pm-surface-sunken);
 $pick: var(--pm-pick); // chosen option, current place
+$chart-l: var(--pm-chart-l); // lightness of bars and rings
+$chart-fail: var(--pm-chart-fail); // the part that failed
 $border: var(--pm-border);
 $border-strong: var(--pm-border-strong);
 $text: var(--pm-text);

@@ -105,6 +105,9 @@ $light-tokens: (
   'picture-tick': oklch(42% 0.075 160),
   'subject-mark-l': 45%,
   'subject-mark-c': 1,
+  // Bars and rings in the hue of a subject colour; the part that failed.
+  'chart-l': 56%,
+  'chart-fail': oklch(54% 0.19 28),
   // Water: the light on it (canvas) and the veil over the still picture.
   'water-net': 0.95,
   'water-veil': 0%,
@@ -196,6 +199,8 @@ $dark-tokens: (
   'picture-tick': oklch(43% 0.1 158),
   'subject-mark-l': 31%,
   'subject-mark-c': 0.9,
+  'chart-l': 66%,
+  'chart-fail': oklch(64% 0.2 25),
   'water-net': 0.34,
   'water-veil': 64%,
 );

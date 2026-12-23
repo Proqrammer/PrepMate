@@ -1,0 +1,778 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// First page of the admin panel. Every bar is cut to its height with clip-path, so a new number moves it and its round top
+// stays round. Colours: --subject-* of the figure (data-subject), danger only for what failed.
+
+$move: 620ms;
+
+.overview {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+  container: overview / inline-size;
+}
+
+.overview [data-subject] {
+  --bar: oklch(#{$chart-l} calc(var(--subject-c) * 1.5) var(--subject-h));
+  --bar-quiet: color-mix(in oklab, var(--bar) 18%, #{$surface});
+}
+
+// ---- Live strip ----
+.live {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-1 $space-4;
+  padding: $space-2 $space-4;
+  overflow: hidden;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+  color: $text-muted;
+  font-size: $text-sm;
+
+  @container overview (min-width: 560px) {
+    justify-content: flex-start;
+  }
+}
+
+.liveSign {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  color: $success-700;
+  font-weight: $weight-bold;
+
+  .liveFailed & {
+    color: $danger-700;
+  }
+}
+
+.liveDot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: currentColor;
+    content: '';
+    animation: ring-out 2s $ease-out infinite;
+  }
+
+  .liveFailed &::after {
+    display: none;
+  }
+}
+
+@keyframes ring-out {
+  from {
+    opacity: 0.55;
+  }
+
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+.liveTime {
+  font-variant-numeric: tabular-nums;
+}
+
+.refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 36px;
+  padding: 0 $space-3;
+  border: 0;
+  border-radius: $radius-pill;
+  background: none;
+  color: $primary-600;
+  font: inherit;
+  font-weight: $weight-semibold;
+  cursor: pointer;
+  @include transition(background-color);
+
+  &:hover {
+    background: $surface;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  @container overview (min-width: 560px) {
+    margin-left: auto;
+  }
+}
+
+.refreshing svg {
+  animation: turn 700ms linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.countdown {
+  position: absolute;
+  inset: auto 0 0;
+  height: 2px;
+  background: $success-500;
+  opacity: 0.7;
+  transform-origin: left;
+  animation: fill var(--refresh) linear both;
+
+  .liveFailed & {
+    background: $chart-fail;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+// ---- Figures: one panel, the card under the chosen figure slides ----
+.tiles {
+  @include glider-host;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $space-1;
+  padding: $space-2;
+  border-radius: $radius-lg;
+  background: $surface-sunken;
+
+  @container overview (min-width: 640px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tilesGlider {
+  --glider: #{$surface};
+}
+
+// Name, figure, bars and note stand on the same lines as those of the neighbours (subgrid).
+.tile {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  row-gap: $space-2;
+  min-width: 0;
+  padding: $space-3;
+  border: 0;
+  border-radius: calc(#{$radius-lg} - #{$space-1});
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  @include transition(background-color);
+
+  &:hover:not([aria-pressed='true'], :disabled) {
+    background: color-mix(in oklab, #{$surface} 55%, transparent);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  @container overview (min-width: 560px) {
+    justify-items: stretch;
+    padding: $space-4 $space-5;
+    text-align: left;
+  }
+}
+
+.tileHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-2;
+
+  @container overview (min-width: 560px) {
+    flex-direction: row;
+    gap: $space-3;
+  }
+}
+
+.tileIcon {
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--subject-tint);
+  color: var(--subject-ink);
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+// Something is being made right now.
+.busy::after {
+  position: absolute;
+  inset: -3px;
+  border: 2px solid transparent;
+  border-top-color: var(--bar);
+  border-radius: 50%;
+  content: '';
+  animation: turn 1s linear infinite;
+}
+
+.tileLabel {
+  min-width: 0;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+}
+
+.tileFigure {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-3;
+  @include figure($text-4xl);
+  color: $ink-800;
+
+  @container overview (min-width: 560px) {
+    justify-content: flex-start;
+  }
+}
+
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px $space-2;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+  color: $text-muted;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  line-height: 1.2;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.trendUp {
+  background: $success-100;
+  color: $success-700;
+}
+
+// "+1" rises from a figure that has just grown.
+.gain {
+  position: absolute;
+  top: -6px;
+  right: 0;
+  padding: 2px $space-2;
+  border-radius: $radius-pill;
+  background: var(--subject-ink);
+  color: $surface;
+  font-family: $font-body;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  letter-spacing: 0;
+  opacity: 0;
+  animation: gain 2.4s $ease-out;
+}
+
+@keyframes gain {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.7);
+  }
+
+  15%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+.spark {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  width: 100%;
+  height: 44px;
+}
+
+.sparkBar {
+  position: relative;
+
+  &::before {
+    position: absolute;
+    inset: 0 1px;
+    background: var(--bar);
+    clip-path: inset(calc((1 - max(var(--v), 0.07)) * 100%) 0 0 round 3px);
+    content: '';
+    opacity: 0.45;
+    transition:
+      clip-path $move $ease-out,
+      opacity $duration-fast;
+    animation: grow $move $ease-out calc(var(--i) * 28ms) backwards;
+  }
+
+  &:last-child::before,
+  .tile[aria-pressed='true'] &::before {
+    opacity: 1;
+  }
+}
+
+.spark:hover .sparkBar::before {
+  opacity: 0.35;
+}
+
+.spark .sparkActive.sparkActive::before {
+  opacity: 1;
+}
+
+@keyframes grow {
+  from {
+    clip-path: inset(100% 0 0 round 3px);
+  }
+}
+
+.tileNote {
+  display: flex;
+  grid-row: 4;
+  align-self: start;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px $space-2;
+  min-height: 24px;
+  color: $text-muted;
+  font-size: $text-sm;
+  line-height: $leading-snug;
+
+  @container overview (min-width: 560px) {
+    justify-content: flex-start;
+  }
+}
+
+.tileAlert {
+  color: $danger-700;
+  font-weight: $weight-semibold;
+}
+
+// ---- The last 30 days of the chosen figure ----
+.chartCard {
+  @include surface($radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: $space-3;
+  min-width: 0;
+  padding: $space-5;
+}
+
+.chartHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2 $space-4;
+  text-align: center;
+
+  @container overview (min-width: 560px) {
+    justify-content: space-between;
+  }
+}
+
+.chartTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-3;
+  font-size: $text-xl;
+  animation: come-in 360ms $ease-out;
+}
+
+@keyframes come-in {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+
+.chartTotal {
+  color: $text-muted;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-1 $space-4;
+  margin: 0;
+  padding: 0;
+  color: $text-muted;
+  font-size: $text-sm;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: $space-2;
+  }
+
+  @container overview (min-width: 560px) {
+    justify-content: flex-start;
+  }
+}
+
+.swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--bar);
+}
+
+.swatchPart {
+  background: $chart-fail;
+}
+
+.plot {
+  --left: 36px;
+  --plot: 210px;
+  position: relative;
+  padding: 10px 0 0 var(--left);
+  touch-action: pan-y;
+}
+
+.gridLine {
+  position: absolute;
+  top: calc(10px + (1 - var(--v)) * var(--plot));
+  right: 0;
+  left: var(--left);
+  height: 1px;
+  background: $border;
+
+  span {
+    position: absolute;
+    right: 100%;
+    margin-right: $space-2;
+    color: $text-subtle;
+    font-size: $text-xs;
+    font-variant-numeric: tabular-nums;
+    transform: translateY(-50%);
+  }
+}
+
+.columns {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  height: var(--plot);
+}
+
+.column {
+  position: relative;
+}
+
+.columnActive {
+  background: var(--bar-quiet);
+}
+
+.bar {
+  position: absolute;
+  inset: 0 clamp(1px, 14%, 4px);
+  max-width: 24px;
+  margin-inline: auto;
+  background: var(--bar);
+  clip-path: inset(calc((1 - var(--v)) * 100%) 0 calc(var(--p) * 100% + var(--gap, 0px)) round 4px 4px 0 0);
+  transition:
+    clip-path $move $ease-out calc(var(--i) * 9ms),
+    background-color $move $ease-out;
+  animation: bar-grow $move $ease-out calc(var(--i) * 18ms) backwards;
+}
+
+@keyframes bar-grow {
+  from {
+    clip-path: inset(100% 0 0 round 4px 4px 0 0);
+  }
+}
+
+.barPart {
+  background: $chart-fail;
+  clip-path: inset(calc((1 - var(--v)) * 100%) 0 0);
+}
+
+.barWhole {
+  clip-path: inset(calc((1 - var(--v)) * 100%) 0 0 round 4px 4px 0 0);
+}
+
+.dates {
+  display: flex;
+  justify-content: space-between;
+  padding-top: $space-2;
+  color: $text-subtle;
+  font-size: $text-xs;
+}
+
+.tooltip {
+  position: absolute;
+  top: 0;
+  left: var(--at);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: $space-2 $space-3;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface-raised;
+  box-shadow: $shadow-md;
+  color: $text;
+  font-size: $text-xs;
+  white-space: nowrap;
+  transform: translateX(calc(-1 * var(--at))); // stays inside the chart at both ends
+  pointer-events: none;
+}
+
+.tableView {
+  font-size: $text-sm;
+
+  summary {
+    width: fit-content;
+    min-height: 32px;
+    align-content: center;
+    border-radius: $radius-sm;
+    color: $primary-600;
+    font-weight: $weight-semibold;
+    cursor: pointer;
+
+    &:hover {
+      color: $primary-700;
+      text-decoration: underline;
+    }
+  }
+}
+
+.tableWrap {
+  max-height: 260px;
+  margin-top: $space-2;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+}
+
+// ---- Shares and amounts ----
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5;
+
+  @container overview (min-width: 640px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > :last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @container overview (min-width: 860px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+
+    > :last-child {
+      grid-column: auto;
+    }
+  }
+}
+
+.card {
+  @include surface($radius-lg);
+  container: card / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  min-width: 0;
+  padding: $space-5;
+}
+
+.cardTitle {
+  font-size: $text-lg;
+  text-align: center;
+
+  @container overview (min-width: 560px) {
+    text-align: left;
+  }
+}
+
+.ring {
+  position: relative;
+  width: 132px;
+  margin-inline: auto;
+
+  svg {
+    display: block;
+    transform: rotate(-90deg);
+  }
+
+  p {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  strong {
+    @include figure($text-3xl);
+    color: $ink-800;
+  }
+}
+
+.ringTrack,
+.ringValue {
+  fill: none;
+  stroke-width: 11;
+}
+
+.ringTrack {
+  stroke: var(--bar-quiet);
+}
+
+.ringValue {
+  stroke: var(--bar);
+  stroke-dasharray: var(--share) 100;
+  transition: stroke-dasharray 900ms $ease-out;
+  animation: draw 1.1s $ease-out;
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-3 $space-8;
+  margin: 0;
+
+  @container card (min-width: 520px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: $space-1 $space-3;
+  font-size: $text-sm;
+
+  dt {
+    display: flex;
+    align-items: center;
+    gap: $space-1;
+    min-width: 0;
+    color: $text-muted;
+
+    svg {
+      flex-shrink: 0;
+      width: 15px;
+      height: 15px;
+    }
+
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: inherit;
+      text-underline-offset: 3px;
+    }
+  }
+
+  dd {
+    margin: 0;
+    color: $ink-800;
+    font-weight: $weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.rowDanger {
+  dt,
+  dd {
+    color: $danger-700;
+    font-weight: $weight-bold;
+  }
+}
+
+.meter {
+  grid-column: 1 / -1;
+  height: 7px;
+  border-radius: $radius-pill;
+  background: var(--bar-quiet);
+
+  span {
+    display: block;
+    height: 100%;
+    background: var(--bar);
+    clip-path: inset(0 calc((1 - var(--v)) * 100%) 0 0 round 7px);
+    transition: clip-path 900ms $ease-out;
+    animation: run-in 900ms $ease-out;
+  }
+
+  .rowDanger & span {
+    background: $chart-fail;
+  }
+}
+
+@keyframes run-in {
+  from {
+    clip-path: inset(0 100% 0 0 round 7px);
+  }
+}
+
+.good {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: $space-2;
+  margin-top: auto;
+  color: $success-700;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}

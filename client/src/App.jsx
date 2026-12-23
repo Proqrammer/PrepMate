@@ -9,6 +9,7 @@ import { ErrorBoundary } from '@/components/ErrorBoundary/ErrorBoundary';
 import { useAuth } from '@/hooks/useAuth';
 import { useT } from '@/i18n';
 import { loadLegal } from '@/i18n/core';
+import { preloadSiteInfo } from '@/services/siteInfo.service';
 
 const Landing = lazy(() => import('@/pages/Landing/Landing'));
 const Login = lazy(() => import('@/pages/Login/Login'));
@@ -41,8 +42,8 @@ const Admin = lazy(() => import('@/pages/Admin/Admin'));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword/ForgotPassword'));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword/ResetPassword'));
 const VerifyEmail = lazy(() => import('@/pages/VerifyEmail/VerifyEmail'));
-// R3-D: the legal texts are their own chunk per language, loaded together with the page.
-const withLegalTexts = (load) => () => Promise.all([load(), loadLegal()]).then(([page]) => page);
+// R3-D: the legal texts are their own chunk per language, loaded together with the page and the operator's contact.
+const withLegalTexts = (load) => () => Promise.all([load(), loadLegal(), preloadSiteInfo()]).then(([page]) => page);
 const Privacy = lazy(withLegalTexts(() => import('@/pages/Legal/Privacy')));
 const Terms = lazy(withLegalTexts(() => import('@/pages/Legal/Terms')));
 

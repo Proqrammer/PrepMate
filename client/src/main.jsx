@@ -8,6 +8,7 @@ import { initLanguage } from '@/i18n/language';
 import { registerServiceWorker } from '@/pwa/register';
 import { initInstallPrompt } from '@/pwa/install';
 import { initNetworkStatus } from '@/pwa/networkStatus';
+import { endSplash } from '@/utils/splash';
 
 initNetworkStatus();
 initInstallPrompt();
@@ -21,4 +22,4 @@ const render = () =>
   );
 
 // R3-D: the texts of the active language are one small chunk; render when they are there.
-initLanguage().then(render, render);
+initLanguage().then(render, render).then(endSplash);

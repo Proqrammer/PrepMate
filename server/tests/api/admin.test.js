@@ -101,6 +101,23 @@ describe('admin panel API (W3 #14)', { skip }, () => {
     assert.ok(today.activeUsers >= 3);
   });
 
+  it('counts materials, mock exams and flashcard reviews per day', async () => {
+    const owner = other.user.id;
+    const subject = (await api(other).post('/subjects').send({ name: 'Biology' }).expect(201)).body.subject.id;
+    const daysAgo = (days) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const review = (reviewedAt) => ({ owner, subject, card: subject, rating: 3, kind: 'review', reviewedAt });
+    await models.Material.create({ owner, subject, originalName: 'cells.pdf', kind: 'pdf', status: 'ready' });
+    await models.MockExam.create({ owner, subject });
+    await models.FlashcardReview.create([review(new Date()), review(daysAgo(2)), review(daysAgo(2)), review(daysAgo(40))]);
+    const { overview, series } = (await api(boss).get('/admin/overview').expect(200)).body;
+    const [today, twoDaysAgo] = [series.points.at(-1), series.points.at(-3)];
+    assert.deepEqual([today.materials, today.mockExams, today.flashcardReviews], [1, 1, 1]);
+    assert.deepEqual([twoDaysAgo.materials, twoDaysAgo.mockExams, twoDaysAgo.flashcardReviews], [0, 0, 2]);
+    assert.equal(overview.flashcardReviews.total, 4, 'the review of 40 days ago is in the total only');
+    assert.equal(series.points.reduce((sum, point) => sum + point.flashcardReviews, 0), 3);
+    await request(app).delete(`/api/v1/subjects/${subject}`).set('Authorization', other.auth).expect(204);
+  });
+
   it('lists failures with error messages but never material text or file names', async () => {
     const subject = (await api(student).get('/subjects').expect(200)).body.subjects[0];
     await models.Material.create({

@@ -542,7 +542,7 @@ question advances automatically after 30 s if the host does nothing; unfinished 
 ### HTTP API — admin (`/admin/*`: 401 without a session, 403 `FORBIDDEN` unless role admin, email in `ADMIN_EMAILS` and not disabled)
 | Method | Path | Query | Success |
 |---|---|---|---|
-| GET | /admin/overview | — | 200 `{ overview: { users { total, newThisWeek, activeLast7Days, disabled, admins }, subjects, materials { total, failed, ocr }, generations { today { total, failed }, last7Days {…}, inProgress }, mockExams, flashcardReviews, groups { total, sharedSets, quizRooms } }, series: { days: 30, from, to, points: [{ date, signups, generations, failedGenerations, activeUsers }] } }` (UTC days) |
+| GET | /admin/overview | — | 200 `{ overview: { users { total, newThisWeek, activeLast7Days, disabled, admins }, subjects, materials { total, failed, ocr }, generations { today { total, failed }, last7Days {…}, inProgress }, mockExams, flashcardReviews, groups { total, sharedSets, quizRooms } }, series: { days: 30, from, to, points: [{ date, signups, generations, failedGenerations, activeUsers, materials, mockExams, flashcardReviews }] } }` (UTC days) |
 | GET | /admin/failures | — | 200 `{ failures: { jobs: [{ id, ownerEmail, error, step, parts, createdAt, finishedAt }], materials: [{ id, ownerEmail, kind, size, pageCount, ocr, ocrPages, role, error, createdAt }] } }` — no text, no file names |
 | GET | /admin/users | `q` (name/email, literal), `page`, `limit ≤100`, `sort createdAt\|lastActiveAt\|name\|email`, `dir` | 200 `{ total, page, limit, pages, users: [{ id, name, email, role, disabled, disabledAt, createdAt, lastActiveAt, subjectCount }] }` |
 | POST | /admin/users/:userId/disable, /enable | — | 200 `{ user }`; 409 `CANNOT_CHANGE_SELF`, `CANNOT_CHANGE_ADMIN`; disabling revokes all refresh tokens, login → 403 `ACCOUNT_DISABLED` (only after a correct password), refresh → 401, existing access tokens → 401 (in-process cache) |
@@ -555,7 +555,7 @@ Pages `/groups` (`pages/Groups`), `/groups/:groupId` (`pages/Group`, tabs `sets|
 (`pages/QuizRoom`, `hooks/useRoomPolling.js`: 2 s polling with `since`, 6 s in background tabs, server clock offset),
 `/join/:code` (`pages/JoinGroup`; logged-out visitors go through /login and come back), `/admin` (`pages/Admin`, lazy,
 NotFound for non-admins; tabs `overview|users|failures|system|audit`). Sections `sections/Groups/*`, `sections/QuizRoom/*`,
-`sections/Admin/*` (hand-made SVG `DailyBarChart` with tooltip + table view). Services `services/groups.service.js`,
+`sections/Admin/*` (`Overview` with live figures; `DailyBarChart` with tooltip + table view). Services `services/groups.service.js`,
 `services/admin.service.js`; helpers `utils/groups.js`. Header: Groups link, Admin link for admins only.
 
 ## Calendar export (R3-1), cheat sheet (R3-3), concept map (R3-4) — agent R3-A
@@ -828,5 +828,10 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
   stretches, only `clip-path`). Already in `Tabs`, `SegmentedControl`, `ThemeToggle`, the menus and the topic list. The content below moves to the same side: `useViewSwap(name, shown)` for the element with
   `data-swap-area={name}` (View Transitions; older browsers and windows get a simple movement). `Tabs` does it for its `TabPanel`; `SegmentedControl` with `swaps="name"`. A menu above the moving part needs a
   `view-transition-name`. With reduced motion everything changes at once.
+- **Opening scene** (23 Dec 2026): `#splash` in `client/index.html`, with its CSS, so that it is the first thing painted: three slides become the logo, and the logo flies to its place on the page (`data-logo-mark`).
+  `utils/splash.js` ends it when the page is there (`main` or `h1`, no `data-page-loader`), after 4 s at the latest; a click or a key skips it. Not with reduced motion, in print, on `/print` and `/cheatsheet`.
+  `splash.test.js` compares its logo and its ground with `Logo.jsx` and the theme colours of the page.
+- **Admin overview** (23 Dec 2026): `sections/Admin/Overview.jsx` asks again every 20 s while somebody looks at the tab. A `MetricTile` counts to its new value, shows two weeks as bars and opens its 30 days in
+  `DailyBarChart`; rings and meters below. Bars are cut to their height with `clip-path` and move when the number changes. Colour: the hue of `data-subject` with `$chart-l`; `$chart-fail` only for what failed.
 - **Theme** is set before the first paint by the script in `client/index.html`. When that script changes, put its new hash in `server/src/config/inlineScripts.js`.
 - **Home page pictures** (`assets/screens`, 4 languages x 2 themes x 2 sizes) are real screens of the app with made-up subjects. Take them again when those pages change.

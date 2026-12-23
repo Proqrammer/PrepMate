@@ -23,6 +23,7 @@ function dateTimeFormat(options = {}) {
     year: 'numeric',
     hour: '2-digit',
     minute: '2-digit',
+    second: '2-digit',
     hourCycle: 'h23',
   });
   return {
@@ -37,7 +38,7 @@ function dateTimeFormat(options = {}) {
       return [
         day.join(' '),
         options.weekday && DAYS[options.weekday][DAY_INDEX[part.weekday]],
-        options.hour && `${part.hour}:${part.minute}`,
+        options.hour && [part.hour, part.minute, options.second && part.second].filter(Boolean).join(':'),
       ]
         .filter(Boolean)
         .join(', ');

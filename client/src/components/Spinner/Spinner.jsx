@@ -15,7 +15,7 @@ export function Spinner({ size = 'md', label = t('common.loading'), showLabel = 
 /** Centered spinner filling the page or a section while content loads. */
 export function PageLoader({ label = t('common.loading'), fullScreen = false }) {
   return (
-    <div className={cx(styles.page, fullScreen && styles.fullScreen)}>
+    <div className={cx(styles.page, fullScreen && styles.fullScreen)} data-page-loader="">
       <Spinner size="lg" label={label} showLabel />
     </div>
   );

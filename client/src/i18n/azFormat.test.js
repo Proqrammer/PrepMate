@@ -20,6 +20,13 @@ describe('Azerbaijani formats (browsers have no data for them)', () => {
     assert.equal(day({ hour: '2-digit', minute: '2-digit' }, new Date('2026-12-22T00:05:00Z')), '00:05');
   });
 
+  it('writes the seconds only when they are asked for', () => {
+    const at = new Date('2026-12-22T05:06:07Z');
+    const time = { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' };
+    assert.equal(AZ_FORMATS.DateTimeFormat(time).format(at), '05:06');
+    assert.equal(AZ_FORMATS.DateTimeFormat({ ...time, second: '2-digit' }).format(at), '05:06:07');
+  });
+
   it('formats numbers, percentages, lists and relative times', () => {
     assert.equal(AZ_FORMATS.NumberFormat().format(12345.6), '12.345,6');
     assert.equal(AZ_FORMATS.NumberFormat({ style: 'percent', maximumFractionDigits: 0 }).format(0.42), '42%');
