@@ -1,7 +1,7 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// A clear panel that can be used at once: the question, a well for the answer, two ways on.
+// 3-step guest exam check card on the landing page (light + dark tokens only).
 $start: $space-5;
 $start-wide: $space-8;
 
@@ -15,14 +15,26 @@ $start-wide: $space-8;
 }
 
 .cover {
-  padding: $space-6 $start $space-5;
+  padding: $space-6 $start $space-4;
 
   @include down(lg) {
     text-align: center;
   }
 
   @include up(sm) {
-    padding: $space-8 $start-wide $space-5;
+    padding: $space-6 $start-wide $space-4;
+  }
+}
+
+.topMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2;
+
+  @include down(lg) {
+    justify-content: center;
   }
 }
 
@@ -31,24 +43,135 @@ $start-wide: $space-8;
   font-size: $text-sm;
 }
 
+.stepBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px $space-3;
+  border-radius: $radius-pill;
+  background: $surface-sunken;
+  color: $ink-700;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+}
+
 .question {
   margin-top: $space-2;
   scroll-margin-top: calc(#{$header-height} + #{$space-8});
+  overflow-wrap: anywhere;
   @include display-heading($text-xl);
 
   @include up(sm) {
-    font-size: 2rem;
+    font-size: 1.75rem;
   }
 
   &:focus {
-    outline: none; // gets the focus from code only
+    outline: none;
   }
 }
 
+// ---- Step 1: exam setup --------------------------------------------------------
+.setupForm {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  padding: 0 $start $space-6;
+
+  @include up(sm) {
+    padding: 0 $start-wide $space-6;
+  }
+
+  .actions {
+    padding: $space-2 0 0;
+  }
+}
+
+.field,
+.pillsGroup {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+
+.fieldLabel {
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
+.textInput {
+  width: 100%;
+  min-height: 46px;
+  padding: $space-2 $space-4;
+  border: 1px solid color-mix(in srgb, #{$border-strong} 55%, #{$text-subtle});
+  border-radius: $radius-md;
+  background: $surface;
+  color: $ink-800;
+  font-size: $text-base;
+
+  &::placeholder {
+    color: $text-subtle;
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    @include focus-ring(1px);
+  }
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
+
+.pill {
+  min-height: 40px;
+  padding: $space-1 $space-4;
+  border: 1px solid $border-strong;
+  border-radius: $radius-pill;
+  background: $surface;
+  color: $text;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  cursor: pointer;
+  @include transition(background-color, border-color, color);
+
+  @include down(sm) {
+    padding-inline: $space-3;
+  }
+
+  &:hover {
+    border-color: $primary-500;
+    color: $ink-800;
+  }
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
+}
+
+.pillActive {
+  border-color: $btn-primary-bg;
+  background: $btn-primary-bg;
+  color: $btn-primary-fg;
+
+  &:hover {
+    border-color: $btn-primary-bg;
+    color: $btn-primary-fg;
+  }
+}
+
+// ---- Step 2: answer + compare --------------------------------------------------
 .sheet {
   display: block;
   width: calc(100% - 2 * #{$start});
-  min-height: 9.5rem;
+  min-height: 8.5rem;
   margin-inline: $start;
   padding: $space-3 $space-4;
   border: 1px solid color-mix(in srgb, #{$border-strong} 55%, #{$text-subtle});
@@ -88,7 +211,8 @@ $start-wide: $space-8;
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: $space-3;
+  align-items: center;
+  gap: $space-2 $space-3;
   padding: $space-5 $start $space-6;
 
   @include down(lg) {
@@ -100,7 +224,7 @@ $start-wide: $space-8;
   }
 
   @include up(sm) {
-    padding: $space-5 $start-wide $space-8;
+    padding: $space-5 $start-wide $space-6;
 
     > * {
       flex: none;
@@ -131,7 +255,6 @@ $start-wide: $space-8;
   font-weight: $weight-bold;
 }
 
-// The student's own words: always the blue pen.
 .mine {
   max-height: 9rem;
   margin-top: $space-1;
@@ -156,7 +279,7 @@ $start-wide: $space-8;
   }
 
   legend {
-    float: left; // stands inside the padding, not on the edge
+    float: left;
     width: 100%;
   }
 
@@ -211,28 +334,204 @@ $start-wide: $space-8;
   }
 }
 
+// ---- Step 3: mini-plan + flashcard ---------------------------------------------
+.planBody {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
+  padding: 0 $start $space-5;
+
+  @include up(sm) {
+    padding: 0 $start-wide $space-6;
+  }
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: $space-2;
+  padding: $space-2 $space-3;
+  border-radius: $radius-md;
+  background: $primary-50;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
+
+  svg {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: $primary-600;
+  }
+}
+
+.miniPlan {
+  display: grid;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: $space-3;
+    padding: $space-3;
+    border: 1px solid $border;
+    border-radius: $radius-md;
+    background: $surface;
+    font-size: $text-sm;
+    line-height: $leading-snug;
+  }
+
+  strong {
+    display: block;
+    color: $ink-800;
+    font-weight: $weight-semibold;
+  }
+
+  p {
+    margin-top: 2px;
+    color: $text-muted;
+  }
+}
+
+.dayTag {
+  padding: 2px $space-2;
+  border-radius: $radius-sm;
+  background: $surface-sunken;
+  color: $ink-700;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  white-space: nowrap;
+}
+
+.cardBlock {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+}
+
+.cardMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: $space-1 $space-3;
+}
+
+.flashcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: $space-2;
+  width: 100%;
+  min-height: 108px;
+  padding: $space-4 $space-10 $space-4 $space-4;
+  border: 1.5px solid $border-strong;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+  color: $ink-800;
+  text-align: left;
+  cursor: pointer;
+  @include transition(background-color, border-color);
+
+  &:hover {
+    border-color: $primary-500;
+  }
+
+  &:focus-visible {
+    @include focus-ring(2px);
+  }
+}
+
+.flashcardFlipped {
+  border-color: $primary-500;
+  background: $primary-50;
+}
+
+.cardSide {
+  color: $primary-700;
+  font-size: $text-xs;
+  font-weight: $weight-bold;
+  letter-spacing: 0.02em;
+}
+
+.cardText {
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  line-height: $leading-snug;
+}
+
+.flipIcon {
+  position: absolute;
+  top: $space-3;
+  right: $space-3;
+  width: 16px;
+  height: 16px;
+  color: $text-muted;
+}
+
+// ---- Bottom CTA band -----------------------------------------------------------
 .verdict {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: $space-3 $space-5;
-  padding: $space-4 $space-4 $space-4 $start;
+  padding: $space-4 $start;
   background: $mark;
 
   p {
     flex: 1 1 14rem;
     color: $mark-text;
+    font-size: $text-sm;
     font-weight: $weight-medium;
     line-height: $leading-snug;
   }
 
   @include up(sm) {
-    padding: $space-5 $space-6 $space-5 $start-wide;
+    padding: $space-5 $start-wide;
   }
+}
 
-  @include down(sm) {
-    > a {
-      flex: 1 1 100%;
-    }
+.planCtas {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  width: 100%;
+
+  > a {
+    width: 100%;
+  }
+}
+
+.planLinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-2 $space-4;
+  font-size: $text-sm;
+}
+
+.loginLink,
+.resetLink {
+  min-height: 36px;
+  padding: $space-1 0;
+  border: 0;
+  background: none;
+  color: $mark-text;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring(2px);
   }
 }

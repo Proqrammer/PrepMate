@@ -12,6 +12,7 @@ import { getErrorStatus } from '@/utils/errors';
 import { useT } from '@/i18n';
 import { SetupForm } from './SetupForm';
 import { SetupProgress } from './SetupProgress';
+import { readTryDraft } from '@/sections/TryQuestion/tryDraft';
 import { forgetUnfinished, setupRunner, unfinishedCourse, useSetupRun } from './setupStore';
 import styles from './Setup.module.scss';
 
@@ -71,5 +72,5 @@ export default function Setup() {
     };
     return <ExistingCourse subjectId={unfinished.subjectId} resumed onOther={other} />;
   }
-  return <SetupForm draft={draft} />;
+  return <SetupForm draft={draft ?? readTryDraft()} />;
 }

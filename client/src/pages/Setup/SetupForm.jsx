@@ -13,6 +13,7 @@ import { FileField } from './FileField';
 import { QuestionListField } from './QuestionListField';
 import { fromList, NO_LIST, toList } from './questionList';
 import { setupRunner } from './setupStore';
+import { clearTryDraft } from '@/sections/TryQuestion/tryDraft';
 import styles from './Setup.module.scss';
 
 /** A new course, or with `course` ({ id, name, files }) more files or a list for one that exists. `draft`: what was entered before. */
@@ -45,6 +46,7 @@ export function SetupForm({ course = null, resumed = false, onOther, draft = nul
     else {
       const language = isSupportedLanguage(user.preferredLanguage) ? user.preferredLanguage : 'en';
       const payload = { name: name.trim(), language, ...(examDate ? { examDate } : {}) };
+      clearTryDraft();
       setupRunner.start({ ...chosen, payload, name: payload.name });
     }
   };

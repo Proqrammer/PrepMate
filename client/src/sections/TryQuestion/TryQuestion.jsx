@@ -1,61 +1,103 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, CalendarDays, RotateCw } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { useAuth } from '@/hooks/useAuth';
-import { t, useT } from '@/i18n';
+import { useT } from '@/i18n';
+import { cx } from '@/utils/cx';
+import { computeExamDate, saveTryDraft } from './tryDraft';
+import { TRY_DAY_OPTIONS, TRY_TOPICS, estimateDailyMinutes } from './tryTopics';
 import styles from './TryQuestion.module.scss';
 
-const IDEAS = [
-  { id: 'tilt', get text() { return t('tryQuestion.ideas.tilt'); } },
-  { id: 'angle', get text() { return t('tryQuestion.ideas.angle'); } },
-  { id: 'days', get text() { return t('tryQuestion.ideas.days'); } },
-  { id: 'distance', get text() { return t('tryQuestion.ideas.distance'); } },
-];
-
-/** One question to try without an account: write, compare with the ideas, tick. Nothing is sent or stored. */
+/**
+ * 3-step guest exam check on the landing page (100% browser-only, no backend/AI call):
+ * 1) pick subject name/topic & days until exam -> 2) answer 1 question & tick ideas ->
+ * 3) view personalized mini-plan + flip flashcard -> register/login with prefilled Setup draft.
+ */
 export function TryQuestion() {
   const t = useT();
   const signedIn = useAuth().status === 'authenticated';
-  const [checked, setChecked] = useState(false);
+  const [step, setStep] = useState('setup'); // 'setup' | 'question' | 'compare' | 'plan'
+  const [topicId, setTopicId] = useState(TRY_TOPICS[0].id);
+  const [subjectName, setSubjectName] = useState('');
+  const [daysLeft, setDaysLeft] = useState(7);
   const [answer, setAnswer] = useState('');
   const [blank, setBlank] = useState(false);
   const [empty, setEmpty] = useState(false);
   const [ticked, setTicked] = useState([]);
+  const [flipped, setFlipped] = useState(false);
+
   const heading = useRef(null);
   const sheet = useRef(null);
   const moved = useRef(false);
 
-  // The page keeps its place, only this part changes: take the keyboard and the screen reader along.
+  const topic = TRY_TOPICS.find((item) => item.id === topicId) ?? TRY_TOPICS[0];
+  const ideas = topic.ideaIds.map((id) => ({ id, text: t(`tryQuestion.topics.${topic.id}.ideas.${id}`) }));
+  const displaySubject = subjectName.trim() || t(`tryQuestion.topics.${topic.id}.label`);
+  const stepNumber = step === 'setup' ? 1 : step === 'plan' ? 3 : 2;
+
   useEffect(() => {
     if (!moved.current) return;
     moved.current = false;
-    if (checked) {
-      heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: 'start' });
-    } else {
+    if (step === 'question') {
       sheet.current?.focus();
+      return;
     }
-  }, [checked]);
+    heading.current?.focus({ preventScroll: true });
+    heading.current?.scrollIntoView({ block: 'nearest' });
+  }, [step]);
 
-  const show = (withAnswer) => {
+  const persistDraft = () => {
+    saveTryDraft({
+      name: subjectName.trim() || t(`tryQuestion.topics.${topic.id}.label`),
+      examDate: computeExamDate(daysLeft),
+    });
+  };
+
+  const startCheck = (event) => {
+    event.preventDefault();
+    moved.current = true;
+    setAnswer('');
+    setBlank(false);
+    setEmpty(false);
+    setTicked([]);
+    setFlipped(false);
+    persistDraft();
+    setStep('question');
+  };
+
+  const showCompare = (withAnswer) => {
     moved.current = true;
     setBlank(!withAnswer);
     setTicked([]);
     setEmpty(false);
-    setChecked(true);
+    setStep('compare');
   };
 
-  const check = () => {
+  const checkAnswer = () => {
     if (answer.trim()) {
-      show(true);
+      showCompare(true);
       return;
     }
     setEmpty(true);
     sheet.current?.focus();
   };
 
-  const back = () => {
+  const openPlan = () => {
     moved.current = true;
-    setChecked(false);
+    setFlipped(false);
+    persistDraft();
+    setStep('plan');
+  };
+
+  const restart = () => {
+    moved.current = true;
+    setAnswer('');
+    setBlank(false);
+    setEmpty(false);
+    setTicked([]);
+    setFlipped(false);
+    setStep('setup');
   };
 
   const toggle = (id) => (event) => {
@@ -66,54 +108,96 @@ export function TryQuestion() {
   const verdict = () => {
     if (blank) return t('tryQuestion.verdict.blank');
     if (!ticked.length) return t('tryQuestion.verdict.none');
-    if (ticked.length === IDEAS.length) return t('tryQuestion.verdict.all');
-    return t('tryQuestion.verdict.some', { done: ticked.length, total: IDEAS.length });
+    if (ticked.length === ideas.length) return t('tryQuestion.verdict.all');
+    return t('tryQuestion.verdict.some', { done: ticked.length, total: ideas.length });
   };
+
+  const missedCount = blank ? ideas.length : ideas.length - ticked.length;
+  const dailyMinutes = estimateDailyMinutes(daysLeft, missedCount);
+  const setupState = { from: '/setup' };
 
   return (
     <section className={styles.try} data-subject="2" aria-labelledby="try-question">
       <div className={styles.cover}>
-        <p className={styles.intro}>{t('tryQuestion.intro')}</p>
+        <div className={styles.topMeta}>
+          <p className={styles.intro}>{t('tryQuestion.intro')}</p>
+          <span className={styles.stepBadge} aria-live="polite">
+            {t('tryQuestion.stepLabel', { current: stepNumber, total: 3 })}
+          </span>
+        </div>
         <h2 id="try-question" ref={heading} tabIndex={-1} className={styles.question}>
-          {t('tryQuestion.question')}
+          {step === 'setup' && t('tryQuestion.setup.heading')}
+          {(step === 'question' || step === 'compare') && t(`tryQuestion.topics.${topic.id}.question`)}
+          {step === 'plan' && t('tryQuestion.plan.heading', { subject: displaySubject || t('tryQuestion.plan.defaultSubject') })}
         </h2>
       </div>
 
-      {checked ? (
-        <>
-          <div className={styles.compare}>
-            <section aria-labelledby="try-mine">
-              <h3 id="try-mine" className={styles.blockTitle}>
-                {t('tryQuestion.wrote')}
-              </h3>
-              {blank ? <p className={styles.soft}>{t('tryQuestion.wroteNothing')}</p> : <p className={styles.mine}>{answer.trim()}</p>}
-              <Button variant="secondary" size="sm" onClick={back}>
-                {blank ? t('tryQuestion.tryAgain') : t('tryQuestion.change')}
-              </Button>
-            </section>
-            <fieldset className={styles.ideas} aria-describedby="try-hint">
-              <legend className={styles.blockTitle}>{t('tryQuestion.good')}</legend>
-              <p id="try-hint" className={styles.soft}>
-                {blank ? t('tryQuestion.tickLater') : t('tryQuestion.tick')}
-              </p>
-              <ul role="list">
-                {IDEAS.map(({ id, text }) => (
-                  <li key={id}>
-                    <label>
-                      <input type="checkbox" checked={ticked.includes(id)} onChange={toggle(id)} disabled={blank} />
-                      <span>{text}</span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
-            </fieldset>
+      {step === 'setup' && (
+        <form className={styles.setupForm} onSubmit={startCheck}>
+          <div className={styles.field}>
+            <label htmlFor="try-subject" className={styles.fieldLabel}>
+              {t('tryQuestion.setup.subjectLabel')}
+            </label>
+            <input
+              id="try-subject"
+              type="text"
+              className={styles.textInput}
+              value={subjectName}
+              maxLength={80}
+              placeholder={t('tryQuestion.setup.subjectPlaceholder')}
+              onChange={(event) => setSubjectName(event.target.value)}
+            />
           </div>
-          <div className={styles.verdict}>
-            <p role="status">{verdict()}</p>
-            <Button to={signedIn ? '/setup' : '/register'}>{t('tryQuestion.start')}</Button>
+
+          <fieldset className={styles.pillsGroup}>
+            <legend className={styles.fieldLabel}>{t('tryQuestion.setup.pickTopic')}</legend>
+            <div className={styles.pills}>
+              {TRY_TOPICS.map((item) => {
+                const active = item.id === topicId;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={active}
+                    className={cx(styles.pill, active && styles.pillActive)}
+                    onClick={() => setTopicId(item.id)}
+                  >
+                    {t(`tryQuestion.topics.${item.id}.label`)}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <fieldset className={styles.pillsGroup}>
+            <legend className={styles.fieldLabel}>{t('tryQuestion.setup.whenLabel')}</legend>
+            <div className={styles.pills}>
+              {TRY_DAY_OPTIONS.map((days) => {
+                const active = days === daysLeft;
+                return (
+                  <button
+                    key={days}
+                    type="button"
+                    aria-pressed={active}
+                    className={cx(styles.pill, active && styles.pillActive)}
+                    onClick={() => setDaysLeft(days)}
+                  >
+                    {t('tryQuestion.setup.dayOption', { days })}
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          <div className={styles.actions}>
+            <Button type="submit" iconRight={ArrowRight}>
+              {t('tryQuestion.setup.startCheck')}
+            </Button>
           </div>
-        </>
-      ) : (
+        </form>
+      )}
+
+      {step === 'question' && (
         <>
           <textarea
             ref={sheet}
@@ -135,12 +219,130 @@ export function TryQuestion() {
             </p>
           )}
           <div className={styles.actions}>
-            <Button onClick={check}>
-              {t('tryQuestion.check')}
-            </Button>
-            <Button variant="secondary" onClick={() => show(false)}>
+            <Button onClick={checkAnswer}>{t('tryQuestion.check')}</Button>
+            <Button variant="secondary" onClick={() => showCompare(false)}>
               {t('tryQuestion.notSure')}
             </Button>
+            <Button variant="ghost" size="sm" onClick={restart}>
+              {t('tryQuestion.changeExam')}
+            </Button>
+          </div>
+        </>
+      )}
+
+      {step === 'compare' && (
+        <>
+          <div className={styles.compare}>
+            <section aria-labelledby="try-mine">
+              <h3 id="try-mine" className={styles.blockTitle}>
+                {t('tryQuestion.wrote')}
+              </h3>
+              {blank ? <p className={styles.soft}>{t('tryQuestion.wroteNothing')}</p> : <p className={styles.mine}>{answer.trim()}</p>}
+              <Button variant="secondary" size="sm" onClick={() => { moved.current = true; setStep('question'); }}>
+                {blank ? t('tryQuestion.tryAgain') : t('tryQuestion.change')}
+              </Button>
+            </section>
+            <fieldset className={styles.ideas} aria-describedby="try-hint">
+              <legend className={styles.blockTitle}>{t('tryQuestion.good')}</legend>
+              <p id="try-hint" className={styles.soft}>
+                {blank ? t('tryQuestion.tickLater') : t('tryQuestion.tick')}
+              </p>
+              <ul role="list">
+                {ideas.map(({ id, text }) => (
+                  <li key={id}>
+                    <label>
+                      <input type="checkbox" checked={ticked.includes(id)} onChange={toggle(id)} disabled={blank} />
+                      <span>{text}</span>
+                    </label>
+                  </li>
+                ))}
+              </ul>
+            </fieldset>
+          </div>
+          <div className={styles.verdict}>
+            <p role="status">{verdict()}</p>
+            <Button iconRight={ArrowRight} onClick={openPlan}>
+              {t('tryQuestion.seePlan')}
+            </Button>
+          </div>
+        </>
+      )}
+
+      {step === 'plan' && (
+        <>
+          <div className={styles.planBody}>
+            <p className={styles.summary}>
+              <CalendarDays aria-hidden="true" />
+              <span>
+                {blank
+                  ? t('tryQuestion.plan.summaryBlank', { days: daysLeft, minutes: dailyMinutes })
+                  : t('tryQuestion.plan.summary', { days: daysLeft, done: ticked.length, total: ideas.length, minutes: dailyMinutes })}
+              </span>
+            </p>
+
+            <ol className={styles.miniPlan}>
+              <li>
+                <span className={styles.dayTag}>{t('tryQuestion.plan.dayLabel', { day: 1 })}</span>
+                <div>
+                  <strong>{t('tryQuestion.plan.day1Title')}</strong>
+                  <p>{missedCount > 0 ? t('tryQuestion.plan.day1Text', { missed: missedCount }) : t('tryQuestion.plan.day1AllGood')}</p>
+                </div>
+              </li>
+              <li>
+                <span className={styles.dayTag}>{t('tryQuestion.plan.dayLabel', { day: 2 })}</span>
+                <div>
+                  <strong>{t('tryQuestion.plan.day2Title')}</strong>
+                  <p>{t('tryQuestion.plan.day2Text')}</p>
+                </div>
+              </li>
+              <li>
+                <span className={styles.dayTag}>{t('tryQuestion.plan.dayLabel', { day: 3 })}</span>
+                <div>
+                  <strong>{t('tryQuestion.plan.day3Title')}</strong>
+                  <p>{t('tryQuestion.plan.day3Text')}</p>
+                </div>
+              </li>
+            </ol>
+
+            <div className={styles.cardBlock}>
+              <div className={styles.cardMeta}>
+                <span className={styles.fieldLabel}>{t('tryQuestion.plan.cardTitle')}</span>
+                <span className={styles.soft}>{t('tryQuestion.plan.cardHint')}</span>
+              </div>
+              <button
+                type="button"
+                className={cx(styles.flashcard, flipped && styles.flashcardFlipped)}
+                aria-pressed={flipped}
+                onClick={() => setFlipped((current) => !current)}
+              >
+                <span className={styles.cardSide}>
+                  {flipped ? t('tryQuestion.plan.cardAnswer') : t('tryQuestion.plan.cardQuestion')}
+                </span>
+                <span className={styles.cardText}>
+                  {flipped ? t(`tryQuestion.topics.${topic.id}.cardBack`) : t(`tryQuestion.topics.${topic.id}.cardFront`)}
+                </span>
+                <RotateCw className={styles.flipIcon} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.verdict}>
+            <p>{t('tryQuestion.plan.gapNote')}</p>
+            <div className={styles.planCtas}>
+              <Button to={signedIn ? '/setup' : '/register'} state={signedIn ? undefined : setupState} iconRight={ArrowRight}>
+                {t('tryQuestion.plan.saveCta')}
+              </Button>
+              <div className={styles.planLinks}>
+                {!signedIn && (
+                  <Link to="/login" state={setupState} className={styles.loginLink}>
+                    {t('tryQuestion.plan.haveAccount')}
+                  </Link>
+                )}
+                <button type="button" className={styles.resetLink} onClick={restart}>
+                  {t('tryQuestion.plan.tryOther')}
+                </button>
+              </div>
+            </div>
           </div>
         </>
       )}
