@@ -34,12 +34,18 @@
 }
 
 .actions {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: $space-2;
 
   > button {
     white-space: normal;
+  }
+
+  @container (min-width: 820px) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

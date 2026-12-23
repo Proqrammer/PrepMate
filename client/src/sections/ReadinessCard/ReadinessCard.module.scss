@@ -148,12 +148,16 @@
 // ---- Parts of the number ----
 .card .components {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: $space-5 $space-6;
   margin: 0;
   padding: $space-5 0 0;
   border-top: 1px solid $border;
   list-style: none;
+
+  @include up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   @container (min-width: 820px) {
     padding: 0 0 0 $space-8;
