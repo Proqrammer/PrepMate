@@ -5,6 +5,7 @@
 .stack {
   position: fixed;
   z-index: 90;
+  view-transition-name: pm-status;
   right: $space-3;
   bottom: calc(#{$space-3} + var(--pm-bottom));
   left: $space-3;

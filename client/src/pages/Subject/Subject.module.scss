@@ -15,6 +15,10 @@
 }
 
 .groups {
+  @include glider-host;
+  --glider: #{$mark};
+  --glider-shadow: none;
+
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 2px;
@@ -46,6 +50,14 @@
     height: 20px;
   }
 
+  > * {
+    @include transition(scale);
+  }
+
+  &:active > * {
+    scale: 0.94;
+  }
+
   span {
     max-width: 100%;
     overflow-wrap: anywhere;
@@ -66,7 +78,7 @@
 
 .groupActive,
 .groupActive:hover {
-  background: $mark;
+  background: none;
   color: $mark-text;
 }
 

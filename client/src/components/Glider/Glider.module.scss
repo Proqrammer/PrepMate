@@ -1,0 +1,22 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// Behind the words of the buttons, above the ground of the host.
+.layer {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  filter: var(--glider-shadow, drop-shadow(#{$shadow-glider}));
+  pointer-events: none;
+  @include transition(opacity);
+
+  &[data-shown='false'] {
+    opacity: 0;
+  }
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  background: var(--glider, #{$pick});
+}

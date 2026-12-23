@@ -149,6 +149,12 @@
   color: $text-muted;
 }
 
+.listHost {
+  @include glider-host;
+  --glider: #{$mark};
+  --glider-shadow: none;
+}
+
 .list {
   display: flex;
   flex-direction: column;
@@ -186,7 +192,7 @@
 
 .topicActive,
 .topicActive:hover {
-  background: $mark;
+  background: none;
   color: $mark-text;
   font-weight: $weight-semibold;
 }

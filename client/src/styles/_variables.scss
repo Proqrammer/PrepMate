@@ -149,6 +149,7 @@ $shadow-sm: var(--pm-shadow-sm);
 $shadow-md: var(--pm-shadow-md);
 $shadow-lg: var(--pm-shadow-lg);
 $shadow-button: var(--pm-shadow-button);
+$shadow-glider: var(--pm-shadow-glider); // for drop-shadow()
 
 // ---- Motion ---------------------------------------------------------------
 $ease-out: cubic-bezier(0.22, 1, 0.36, 1);

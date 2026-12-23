@@ -6,6 +6,10 @@
   position: fixed;
   inset: auto $space-2 calc(#{$space-2} + env(safe-area-inset-bottom));
   z-index: 45;
+  isolation: isolate;
+  view-transition-name: pm-bottom-nav;
+  --glider: #{$mark};
+  --glider-shadow: none;
   max-width: 560px;
   margin-inline: auto;
   padding-inline: $space-2;
@@ -50,7 +54,11 @@
   width: 52px;
   height: 30px;
   border-radius: $radius-pill;
-  @include transition(background-color);
+  @include transition(color, scale);
+
+  .link:active & {
+    scale: 0.92;
+  }
 
   svg {
     width: 20px;
@@ -71,7 +79,6 @@
   color: $ink-800;
 
   .icon {
-    background: $mark;
     color: $mark-text;
   }
 }

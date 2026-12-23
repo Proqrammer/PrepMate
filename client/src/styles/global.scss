@@ -228,6 +228,73 @@ dialog::backdrop {
   }
 }
 
+// ---- A part of the page changes (utils/swapView.js) --------------------------------------------
+// Only that part is a picture for a moment; the rest of the page stays alive and can be clicked.
+:root {
+  --swap-x: 0px;
+  --swap-y: 0px;
+  view-transition-name: none;
+
+  &[data-swap='forward'] {
+    --swap-x: 40px;
+  }
+
+  &[data-swap='back'] {
+    --swap-x: -40px;
+  }
+
+  &[data-swap='down'] {
+    --swap-y: 32px;
+  }
+
+  &[data-swap='up'] {
+    --swap-y: -32px;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+// Menus and messages that lie above the moving part.
+::view-transition-group(*),
+::view-transition-new(*) {
+  animation: none;
+}
+
+::view-transition-old(*) {
+  display: none;
+}
+
+::view-transition-old(pm-swap) {
+  display: block;
+  mix-blend-mode: normal;
+  animation: swap-out 150ms ease-in both;
+}
+
+::view-transition-new(pm-swap) {
+  mix-blend-mode: normal;
+  animation: swap-in 380ms $ease-out 70ms both;
+}
+
+:root[data-swap-jump]::view-transition-old(pm-swap) {
+  display: none;
+}
+
+@keyframes swap-out {
+  to {
+    opacity: 0;
+    translate: calc(var(--swap-x) * -0.6) calc(var(--swap-y) * -0.6);
+  }
+}
+
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    translate: var(--swap-x) var(--swap-y);
+  }
+}
+
 /* Deep links (search results): the target element flashes briefly (see hooks/useFocusElement). */
 [data-focused='true'] {
   outline: 3px solid $primary-300;

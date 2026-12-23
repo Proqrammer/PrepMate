@@ -164,6 +164,7 @@ export function ConceptMap({ map }) {
           ]}
           value={view}
           onChange={setView}
+          swaps="concept-map"
           className={styles.viewToggle}
         />
       </div>
@@ -196,7 +197,7 @@ export function ConceptMap({ map }) {
         </p>
       )}
 
-      <div className={`${styles.body} ${selected ? styles.withPanel : ''}`}>
+      <div className={`${styles.body} ${selected ? styles.withPanel : ''}`} data-swap-area="concept-map">
         {view === 'graph' ? (
           <div className={styles.board}>
             <div className={styles.canvas} ref={canvasRef}>

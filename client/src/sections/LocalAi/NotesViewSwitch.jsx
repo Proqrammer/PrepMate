@@ -14,6 +14,7 @@ export function NotesViewSwitch({ localAi, hint = true }) {
         name="notes-view"
         value={localAi.view}
         onChange={localAi.setView}
+        swaps="notes-text"
         options={[
           { value: 'original', label: t('localAi.view.original') },
           { value: 'translated', label: t('localAi.view.translated', { language: languageLabel(localAi.language) }) },

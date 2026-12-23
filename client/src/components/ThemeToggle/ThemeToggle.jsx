@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { Monitor, Moon, Sun } from 'lucide-react';
+import { Glider } from '@/components/Glider/Glider';
 import { usePreferences } from '@/hooks/usePreferences';
 import { useToast } from '@/hooks/useToast';
 import { getErrorMessage } from '@/utils/errors';
@@ -45,6 +46,7 @@ export function ThemeToggle({ compact = false, className }) {
     <fieldset className={cx(styles.toggle, compact ? styles.compact : styles.full, className)}>
       <legend className="visually-hidden">{t('theme.title')}</legend>
       <div className={styles.group}>
+        {compact && <Glider on="input:checked + label" watch={theme} />}
         {OPTIONS.map(({ value, label, icon: Icon }) => {
           const id = `${name}-${value}`;
           return (

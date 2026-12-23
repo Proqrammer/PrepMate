@@ -465,7 +465,8 @@
 }
 
 // ---- Add questions -------------------------------------------------------------------
-.addBody {
+.addBody,
+.addMode {
   display: flex;
   flex-direction: column;
   gap: $space-5;

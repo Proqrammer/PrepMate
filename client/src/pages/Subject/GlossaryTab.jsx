@@ -20,7 +20,9 @@ export function GlossaryTab({ subjectId, topics }) {
           <NotesViewSwitch localAi={localAi} hint={false} />
         </div>
       )}
-      <Glossary topics={shown} />
+      <div data-swap-area="notes-text">
+        <Glossary topics={shown} />
+      </div>
     </div>
   );
 }

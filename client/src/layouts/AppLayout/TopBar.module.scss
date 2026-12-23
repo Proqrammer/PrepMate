@@ -6,6 +6,7 @@
   top: 0;
   z-index: 50;
   background: $paper;
+  view-transition-name: pm-top-bar;
 
   @media print {
     display: none;

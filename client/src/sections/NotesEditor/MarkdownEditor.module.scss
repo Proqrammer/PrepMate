@@ -22,6 +22,7 @@
 }
 
 .tabs {
+  @include glider-host;
   display: inline-flex;
   padding: 3px;
   border: 1px solid $border;
@@ -44,10 +45,10 @@
   color: $text-muted;
   @include focus-visible;
 
+  @include transition(color);
+
   &.tabActive {
-    background: $surface;
     color: $ink-800;
-    box-shadow: $shadow-xs;
   }
 }
 

@@ -45,6 +45,7 @@
 // ---- Footer: three small buttons in a row ----
 .compact {
   .group {
+    @include glider-host;
     display: inline-flex;
     padding: 3px;
     gap: 3px;
@@ -60,13 +61,15 @@
     min-height: 32px;
     padding: 0 $space-2;
     border-radius: $radius-pill;
-    @include transition(background-color, color, box-shadow);
+    @include transition(color, scale);
+
+    &:active {
+      scale: 0.92;
+    }
   }
 
   .input:checked + .label {
-    background: $pick;
     color: $ink-800;
-    box-shadow: $shadow-sm;
   }
 }
 

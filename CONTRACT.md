@@ -824,5 +824,9 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Logo**: round notebook, cobalt with a yellow mark (`components/Logo`, `public/favicon.svg`, `public/icons`).
 - **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option: `$pick`.
 - **Motion** only on `transform` and `opacity`; focus rings appear at once.
+- **From one choice to another** (23 Dec 2026): never a jump. The pill behind the chosen button is `components/Glider` (host: `@include glider-host`; the chosen button has no background of its own; it slides and
+  stretches, only `clip-path`). Already in `Tabs`, `SegmentedControl`, `ThemeToggle`, the menus and the topic list. The content below moves to the same side: `useViewSwap(name, shown)` for the element with
+  `data-swap-area={name}` (View Transitions; older browsers and windows get a simple movement). `Tabs` does it for its `TabPanel`; `SegmentedControl` with `swaps="name"`. A menu above the moving part needs a
+  `view-transition-name`. With reduced motion everything changes at once.
 - **Theme** is set before the first paint by the script in `client/index.html`. When that script changes, put its new hash in `server/src/config/inlineScripts.js`.
 - **Home page pictures** (`assets/screens`, 4 languages x 2 themes x 2 sizes) are real screens of the app with made-up subjects. Take them again when those pages change.

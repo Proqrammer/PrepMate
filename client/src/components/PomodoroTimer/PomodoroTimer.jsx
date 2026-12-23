@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Pause, Play, RotateCcw, Settings2, SkipForward, Timer, X } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { Glider } from '@/components/Glider/Glider';
 import { Select } from '@/components/Select/Select';
 import { usePomodoro } from '@/hooks/usePomodoro';
 import { listSubjects } from '@/services/subjects.service';
@@ -104,6 +105,7 @@ export function PomodoroTimer() {
           </div>
 
           <div className={styles.phases} role="group" aria-label={t('timer.phase')}>
+            <Glider on="[aria-pressed='true']" watch={state.phase} />
             {PHASES.map((phase) => (
               <button
                 key={phase}

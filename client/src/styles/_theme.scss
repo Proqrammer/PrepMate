@@ -87,6 +87,7 @@ $light-tokens: (
   'shadow-sm': (0 1px 3px oklch(40% 0.05 230 / 0.1), 4px 8px 16px -10px oklch(52% 0.09 220 / 0.24)),
   'shadow-md': (2px 3px 6px -2px oklch(40% 0.05 230 / 0.1), 12px 20px 36px -20px oklch(52% 0.09 220 / 0.36)),
   'shadow-lg': (2px 3px 8px -2px oklch(40% 0.05 230 / 0.12), 20px 32px 60px -26px oklch(52% 0.09 220 / 0.46)),
+  'shadow-glider': 0 1px 2px oklch(40% 0.05 230 / 0.2),
   'shadow-button': 6px 10px 18px -10px oklch(50% 0.1 230 / 0.5),
   // How the eight subject colours (global.scss) are mixed: lightness and strength per part.
   'subject-cover-l': 49%,
@@ -179,6 +180,7 @@ $dark-tokens: (
   'shadow-sm': 0 1px 3px oklch(10% 0.02 264 / 0.45),
   'shadow-md': 0 10px 26px -12px oklch(9% 0.02 264 / 0.75),
   'shadow-lg': 0 22px 52px -18px oklch(8% 0.02 264 / 0.9),
+  'shadow-glider': 0 1px 2px oklch(10% 0.02 264 / 0.5),
   'shadow-button': 0 0 0 0 transparent,
   'subject-cover-l': 52%,
   'subject-cover-c': 1,

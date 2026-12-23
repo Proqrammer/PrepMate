@@ -1,13 +1,14 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpen, CalendarClock, PenLine, ScrollText } from 'lucide-react';
+import { Glider } from '@/components/Glider/Glider';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { Button } from '@/components/Button/Button';
-import { GROUPS, SECTIONS, TAB_IDS } from '@/sections/SubjectNav/subjectSections';
+import { GROUPS, SECTIONS, SUBJECT_AREA, TAB_IDS } from '@/sections/SubjectNav/subjectSections';
 import { SubjectHeader } from '@/sections/SubjectHeader/SubjectHeader';
 import { SubjectFormModal } from '@/sections/SubjectFormModal/SubjectFormModal';
 import { MaterialsPanel } from '@/sections/MaterialsPanel/MaterialsPanel';
@@ -23,10 +24,12 @@ import { useFetch } from '@/hooks/useAsync';
 import { useJobPolling } from '@/hooks/useJobPolling';
 import { useToast } from '@/hooks/useToast';
 import { useSubjectColour } from '@/hooks/useSubjects';
+import { useViewSwap } from '@/hooks/useViewSwap';
 import { deleteSubject } from '@/services/subjects.service';
 import { listTopics } from '@/services/content.service';
 import { daysUntil } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
+import { directionOf } from '@/utils/swapView';
 import { MockExamsTab } from './MockExamsTab';
 import { FlashcardsTab } from './FlashcardsTab';
 import { useFocusElement } from '@/hooks/useFocusElement';
@@ -42,7 +45,7 @@ import { serverText } from '@/i18n/serverText';
 // R3-A: concept map tab (lazy: it brings the d3-force layout).
 const ConceptMapTab = lazy(() => import('./ConceptMapTab'));
 
-const ID_PREFIX = 'subject';
+const ID_PREFIX = SUBJECT_AREA;
 
 export function SubjectView({ data, reload, setData }) {
   const t = useT();
@@ -121,6 +124,9 @@ export function SubjectView({ data, reload, setData }) {
     },
     [setSearchParams],
   );
+
+  const swap = useViewSwap(SUBJECT_AREA, tab);
+  const openGroup = (group) => swap(() => selectTab(group.tabs[0]), directionOf(TAB_IDS, tab, group.tabs[0]));
 
   const goToMaterials = useCallback(() => selectTab('materials'), [selectTab]);
 
@@ -319,6 +325,7 @@ export function SubjectView({ data, reload, setData }) {
         {/* From xl up the side menu has all of this (SubjectNav). */}
         <div className={styles.sections}>
           <nav className={styles.groups} aria-label={t('subject.sections')}>
+            <Glider on="[aria-current]" watch={activeGroup.id} />
             {GROUPS.map((group) => {
               const Icon = group.icon;
               const active = group === activeGroup;
@@ -329,7 +336,7 @@ export function SubjectView({ data, reload, setData }) {
                   id={group.id === 'materials' ? `${ID_PREFIX}-tab-materials` : undefined}
                   className={cx(styles.group, active && styles.groupActive)}
                   aria-current={active ? 'true' : undefined}
-                  onClick={() => !active && selectTab(group.tabs[0])}
+                  onClick={() => !active && openGroup(group)}
                 >
                   <Icon aria-hidden="true" />
                   <span>{group.title}</span>

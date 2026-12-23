@@ -50,3 +50,6 @@ export const GROUPS = [
 ];
 
 export const TAB_IDS = GROUPS.flatMap((group) => group.tabs);
+
+/** Name of the area that shows the open part (useViewSwap) and prefix of its ids. */
+export const SUBJECT_AREA = 'subject';

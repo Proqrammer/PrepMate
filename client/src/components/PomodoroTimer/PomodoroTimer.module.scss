@@ -130,6 +130,7 @@
 }
 
 .phases {
+  @include glider-host;
   display: flex;
   gap: 3px;
   padding: 3px;
@@ -149,6 +150,11 @@
   font-size: $text-xs;
   font-weight: $weight-semibold;
   line-height: $leading-tight;
+  @include transition(color, scale);
+
+  &:active:not(:disabled) {
+    scale: 0.96;
+  }
 
   &:hover:not(:disabled) {
     color: $ink-800;
@@ -160,9 +166,7 @@
 }
 
 .phaseActive {
-  background: $pick;
   color: $ink-800;
-  box-shadow: $shadow-sm;
 }
 
 .dial {

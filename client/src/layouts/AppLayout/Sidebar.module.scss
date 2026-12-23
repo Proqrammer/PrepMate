@@ -64,6 +64,11 @@
   padding: $space-3;
 }
 
+.main,
+.list {
+  @include glider-host;
+}
+
 .pages {
   display: flex;
   flex-direction: column;
@@ -100,12 +105,11 @@
   }
 }
 
-// A clear surface lies over the place where the student is.
+// A clear surface lies over the place where the student is (Glider; the account has its own).
 .active,
 .active:hover {
-  background: $pick;
+  background: none;
   color: $ink-800;
-  box-shadow: $shadow-sm;
 
   svg {
     color: $primary-600;
@@ -170,13 +174,6 @@
   }
 }
 
-.current {
-  @include down(xl) {
-    background: $pick;
-    box-shadow: $shadow-sm;
-  }
-}
-
 .subjectName {
   line-height: $leading-snug;
 
@@ -225,7 +222,9 @@
   }
 
   &.active {
+    background: $pick;
     color: $ink-800;
+    box-shadow: $shadow-sm;
   }
 }
 

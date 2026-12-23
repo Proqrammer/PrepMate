@@ -1,5 +1,6 @@
 import { Link, NavLink, matchPath, useLocation } from 'react-router-dom';
 import { BookOpen, LogOut, PenLine, ShieldCheck, UserRound, Users } from 'lucide-react';
+import { Glider } from '@/components/Glider/Glider';
 import { Logo } from '@/components/Logo/Logo';
 import { SubjectNav } from '@/sections/SubjectNav/SubjectNav';
 import { useAuth } from '@/hooks/useAuth';
@@ -42,7 +43,8 @@ export function Sidebar() {
       </Link>
 
       <div className={styles.scroll}>
-        <nav aria-label={t('header.main')}>
+        <nav aria-label={t('header.main')} className={styles.main}>
+          <Glider on="[aria-current='page']" watch={pathname} />
           <ul role="list" className={styles.pages}>
             {pages.map(({ to, icon: Icon, label, inside }) => (
               <li key={to}>
@@ -63,6 +65,7 @@ export function Sidebar() {
           )}
           {subjects.length > 0 && (
             <nav className={styles.list} aria-label={t('dashboard.title')}>
+              <Glider on="[aria-current]" watch={openId} />
               <h2 className={styles.heading}>{t('dashboard.title')}</h2>
               <ul role="list">
                 {subjects.map((subject) => (
@@ -70,7 +73,7 @@ export function Sidebar() {
                     <Link
                       to={`/subjects/${subject.id}`}
                       title={subject.name}
-                      className={cx(styles.subject, subject.id === openId && styles.current)}
+                      className={styles.subject}
                       aria-current={subject.id === openId ? 'true' : undefined}
                     >
                       <span className={styles.cover} aria-hidden="true">

@@ -41,6 +41,10 @@
 }
 
 .list {
+  @include glider-host;
+  --glider: #{$mark};
+  --glider-shadow: none;
+
   display: flex;
   gap: $space-1;
   width: max-content;
@@ -107,14 +111,23 @@
     color: $ink-800;
   }
 
+  > * {
+    @include transition(scale);
+  }
+
+  &:active > * {
+    scale: 0.95;
+  }
+
   &:focus-visible {
     @include focus-ring(-2px);
   }
 }
 
+// The pill behind it is the Glider.
 .selected,
 .selected:hover {
-  background: $mark;
+  background: none;
   color: $mark-text;
 }
 
@@ -143,6 +156,8 @@
   }
 
   .list {
+    --glider: #{$btn-ink-bg};
+
     gap: $space-2;
     padding-inline: $space-4;
   }
@@ -164,10 +179,25 @@
 
   .tab {
     min-height: 44px;
-    border: 1px solid $border;
-    background: $surface;
+    border: 1px solid transparent;
+
+    // The button itself lies under the sliding pill.
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -2;
+      inset: -1px;
+      border: 1px solid $border;
+      border-radius: inherit;
+      background: $surface;
+      @include transition(border-color);
+    }
 
     &:hover {
+      background: none;
+    }
+
+    &:hover::before {
       border-color: $primary-300;
     }
   }
@@ -196,11 +226,17 @@
     }
   }
 
+  // Light words only when the dark pill is there.
   .selected,
   .selected:hover {
-    border-color: $btn-ink-bg;
-    background: $btn-ink-bg;
     color: $btn-ink-fg;
+    transition-duration: $duration-fast;
+    transition-delay: 110ms;
+
+    &::before {
+      border-color: $btn-ink-bg;
+      transition-delay: 160ms;
+    }
   }
 }
 
@@ -210,8 +246,9 @@
   padding-top: $space-6;
 
   // Every section opens softly, also when its loaded content replaces the spinner.
+  // What arrived together with the panel (utils/swapView.js) does not open a second time.
   @media screen {
-    > * {
+    > :not([data-swapped]) {
       animation: open $duration-slow $ease-out backwards;
     }
   }

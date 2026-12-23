@@ -16,6 +16,7 @@
 }
 
 .group {
+  @include glider-host;
   display: flex;
   gap: 3px;
   padding: 3px;
@@ -53,10 +54,14 @@
   overflow-wrap: anywhere;
   cursor: pointer;
   font-variant-numeric: tabular-nums;
-  @include transition(background-color, color, box-shadow);
+  @include transition(color, scale);
 
   &:hover {
     color: $ink-800;
+  }
+
+  &:active {
+    scale: 0.96;
   }
 
   @include down(md) {
@@ -64,10 +69,9 @@
   }
 }
 
+// The clear piece behind it is the Glider.
 .input:checked + .label {
-  background: $pick;
   color: $ink-800;
-  box-shadow: $shadow-sm;
 }
 
 .input:focus-visible + .label {

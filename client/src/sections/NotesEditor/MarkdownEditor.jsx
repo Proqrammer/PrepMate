@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Glider } from '@/components/Glider/Glider';
 import { Markdown } from '@/components/Markdown/Markdown';
 import { cx } from '@/utils/cx';
 import { formatNumber, useT } from '@/i18n';
@@ -22,6 +23,7 @@ export function MarkdownEditor({ label, value, onChange, maxLength, rows = 12, h
           {label}
         </label>
         <div className={styles.tabs} role="group" aria-label={t('editor.viewLabel', { label })}>
+          <Glider on="[aria-pressed='true']" watch={view} />
           {['write', 'preview'].map((mode) => (
             <button
               key={mode}

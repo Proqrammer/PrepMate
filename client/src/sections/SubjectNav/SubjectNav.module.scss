@@ -2,6 +2,7 @@
 @use '@/styles/mixins' as *;
 
 .nav {
+  @include glider-host;
   display: flex;
   flex-direction: column;
   gap: $space-3;
@@ -86,9 +87,8 @@
 
 .active,
 .active:hover {
-  background: $pick;
+  background: none;
   color: $ink-800;
-  box-shadow: $shadow-sm;
 
   svg {
     color: $subject-ink;

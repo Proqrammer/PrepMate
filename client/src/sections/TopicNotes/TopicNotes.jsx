@@ -21,12 +21,15 @@ import {
 } from 'lucide-react';
 import { Markdown } from '@/components/Markdown/Markdown';
 import { Callout } from '@/components/Callout/Callout';
+import { Glider } from '@/components/Glider/Glider';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { useToast } from '@/hooks/useToast';
+import { useViewSwap } from '@/hooks/useViewSwap';
 import { reorderTopics } from '@/services/notes.service';
 import { getErrorMessage } from '@/utils/errors';
 import { cx } from '@/utils/cx';
+import { directionOf } from '@/utils/swapView';
 import { TopicEditForm } from '@/sections/NotesEditor/TopicEditForm';
 import { HighlightedExplanation } from '@/sections/NotesEditor/HighlightedExplanation';
 import { PersonalNote } from '@/sections/NotesEditor/PersonalNote';
@@ -40,6 +43,9 @@ import { TopicFigures, TopicFiles } from '@/sections/TopicSources/TopicSources';
 import { rehypeSources, sourceIndex } from '@/utils/sources';
 import { useT } from '@/i18n';
 import styles from './TopicNotes.module.scss';
+
+const NOTES_AREA = 'notes-text'; // also changed by sections/LocalAi/NotesViewSwitch
+const SIDEWAYS = ['forward', 'back'];
 
 function TopicContent({ topic, index, total, notes, onEdit, onExport, extras }) {
   const t = useT();
@@ -248,6 +254,7 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
     topics.findIndex((topic) => topic.id === selectedId),
   );
   const topic = topics[index];
+  const swap = useViewSwap(NOTES_AREA, topic?.id);
   const previous = topics[index - 1];
   const next = topics[index + 1];
 
@@ -265,10 +272,15 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
     button?.focus();
   }, [topics]);
 
-  const select = (id) => {
-    onSelect(id);
-    setListOpen(false);
-    setEditingId(null);
+  // The next topic comes from the side of the arrow, or from below in the list.
+  const select = (id, sides = ['down', 'up']) => {
+    const show = () => {
+      onSelect(id);
+      setListOpen(false);
+      setEditingId(null);
+    };
+    if (id === topic.id) show();
+    else swap(show, directionOf(topics.map((item) => item.id), topic.id, id, sides));
   };
 
   const move = (from, to, direction) => {
@@ -302,7 +314,7 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
         <nav className={styles.sidebar} aria-label={t('common.topics')}>
           {/* Narrow windows: the open topic, one step back or forward, and the list on demand. */}
           <div className={styles.picker}>
-            <Button variant="secondary" iconOnly icon={ChevronLeft} disabled={!previous} onClick={() => select(previous.id)}>
+            <Button variant="secondary" iconOnly icon={ChevronLeft} disabled={!previous} onClick={() => select(previous.id, SIDEWAYS)}>
               {t('common.previous')}
             </Button>
             <button
@@ -318,7 +330,7 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
               </span>
               <ChevronDown className={cx(styles.chevron, listOpen && styles.chevronOpen)} aria-hidden="true" />
             </button>
-            <Button variant="secondary" iconOnly icon={ChevronRight} disabled={!next} onClick={() => select(next.id)}>
+            <Button variant="secondary" iconOnly icon={ChevronRight} disabled={!next} onClick={() => select(next.id, SIDEWAYS)}>
               {t('common.next')}
             </Button>
           </div>
@@ -342,92 +354,95 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
                 {t('topicNotes.reorderHint')}
               </p>
             )}
-            <ol id="topic-list" className={styles.list} role="list" aria-describedby={reordering ? 'reorder-hint' : undefined}>
-              {topics.map((item, itemIndex) =>
-                reordering ? (
-                  <li
-                    key={item.id}
-                    className={cx(
-                      styles.reorderItem,
-                      dragIndex === itemIndex && styles.dragging,
-                      overIndex === itemIndex && dragIndex !== itemIndex && styles.dropTarget,
-                    )}
-                    draggable
-                    onDragStart={(event) => {
-                      setDragIndex(itemIndex);
-                      event.dataTransfer.effectAllowed = 'move';
-                      event.dataTransfer.setData('text/plain', item.id);
-                    }}
-                    onDragOver={(event) => {
-                      event.preventDefault();
-                      setOverIndex(itemIndex);
-                    }}
-                    onDragEnd={() => {
-                      setDragIndex(null);
-                      setOverIndex(null);
-                    }}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      if (dragIndex !== null) move(dragIndex, itemIndex);
-                      setDragIndex(null);
-                      setOverIndex(null);
-                    }}
-                  >
-                    <GripVertical className={styles.grip} aria-hidden="true" />
-                    <span className={styles.topicNumber}>{itemIndex + 1}</span>
-                    <span className={styles.topicName}>{item.title}</span>
-                    <span className={styles.moveButtons}>
-                      <Button
-                        ref={(node) => moveButtons.current.set(`${item.id}-up`, node)}
-                        variant="ghost"
-                        size="sm"
-                        iconOnly
-                        icon={ArrowUp}
-                        disabled={itemIndex === 0}
-                        onClick={() => move(itemIndex, itemIndex - 1, 'up')}
-                      >
-                        {t('topicNotes.moveUp', { title: item.title })}
-                      </Button>
-                      <Button
-                        ref={(node) => moveButtons.current.set(`${item.id}-down`, node)}
-                        variant="ghost"
-                        size="sm"
-                        iconOnly
-                        icon={ArrowDown}
-                        disabled={itemIndex === topics.length - 1}
-                        onClick={() => move(itemIndex, itemIndex + 1, 'down')}
-                      >
-                        {t('topicNotes.moveDown', { title: item.title })}
-                      </Button>
-                    </span>
-                  </li>
-                ) : (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className={cx(styles.topicButton, item.id === topic.id && styles.topicActive)}
-                      aria-current={item.id === topic.id ? 'true' : undefined}
-                      onClick={() => select(item.id)}
+            <div className={styles.listHost}>
+              <Glider on="[aria-current]" watch={reordering ? 'reorder' : topic.id} />
+              <ol id="topic-list" className={styles.list} role="list" aria-describedby={reordering ? 'reorder-hint' : undefined}>
+                {topics.map((item, itemIndex) =>
+                  reordering ? (
+                    <li
+                      key={item.id}
+                      className={cx(
+                        styles.reorderItem,
+                        dragIndex === itemIndex && styles.dragging,
+                        overIndex === itemIndex && dragIndex !== itemIndex && styles.dropTarget,
+                      )}
+                      draggable
+                      onDragStart={(event) => {
+                        setDragIndex(itemIndex);
+                        event.dataTransfer.effectAllowed = 'move';
+                        event.dataTransfer.setData('text/plain', item.id);
+                      }}
+                      onDragOver={(event) => {
+                        event.preventDefault();
+                        setOverIndex(itemIndex);
+                      }}
+                      onDragEnd={() => {
+                        setDragIndex(null);
+                        setOverIndex(null);
+                      }}
+                      onDrop={(event) => {
+                        event.preventDefault();
+                        if (dragIndex !== null) move(dragIndex, itemIndex);
+                        setDragIndex(null);
+                        setOverIndex(null);
+                      }}
                     >
+                      <GripVertical className={styles.grip} aria-hidden="true" />
                       <span className={styles.topicNumber}>{itemIndex + 1}</span>
                       <span className={styles.topicName}>{item.title}</span>
-                      {item.editedByUser && (
-                        <span className={styles.editedDot} title={t('topicNotes.editedByYou')}>
-                          <UserPen aria-hidden="true" />
-                          <span className="visually-hidden">{t('topicNotes.editedByYou')}</span>
-                        </span>
-                      )}
-                      {(item.isSupplementary || item.missingInfo) && (
-                        <span className={styles.missingMark} title={t('topicNotes.hasMissing')}>
-                          <TriangleAlert aria-hidden="true" />
-                          <span className="visually-hidden">{t('topicNotes.hasMissing')}</span>
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                ),
-              )}
-            </ol>
+                      <span className={styles.moveButtons}>
+                        <Button
+                          ref={(node) => moveButtons.current.set(`${item.id}-up`, node)}
+                          variant="ghost"
+                          size="sm"
+                          iconOnly
+                          icon={ArrowUp}
+                          disabled={itemIndex === 0}
+                          onClick={() => move(itemIndex, itemIndex - 1, 'up')}
+                        >
+                          {t('topicNotes.moveUp', { title: item.title })}
+                        </Button>
+                        <Button
+                          ref={(node) => moveButtons.current.set(`${item.id}-down`, node)}
+                          variant="ghost"
+                          size="sm"
+                          iconOnly
+                          icon={ArrowDown}
+                          disabled={itemIndex === topics.length - 1}
+                          onClick={() => move(itemIndex, itemIndex + 1, 'down')}
+                        >
+                          {t('topicNotes.moveDown', { title: item.title })}
+                        </Button>
+                      </span>
+                    </li>
+                  ) : (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={cx(styles.topicButton, item.id === topic.id && styles.topicActive)}
+                        aria-current={item.id === topic.id ? 'true' : undefined}
+                        onClick={() => select(item.id)}
+                      >
+                        <span className={styles.topicNumber}>{itemIndex + 1}</span>
+                        <span className={styles.topicName}>{item.title}</span>
+                        {item.editedByUser && (
+                          <span className={styles.editedDot} title={t('topicNotes.editedByYou')}>
+                            <UserPen aria-hidden="true" />
+                            <span className="visually-hidden">{t('topicNotes.editedByYou')}</span>
+                          </span>
+                        )}
+                        {(item.isSupplementary || item.missingInfo) && (
+                          <span className={styles.missingMark} title={t('topicNotes.hasMissing')}>
+                            <TriangleAlert aria-hidden="true" />
+                            <span className="visually-hidden">{t('topicNotes.hasMissing')}</span>
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  ),
+                )}
+              </ol>
+            </div>
             <p className="visually-hidden" aria-live="polite">
               {announcement}
             </p>
@@ -435,7 +450,7 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
           </div>
         </nav>
 
-        <div className={styles.content} ref={contentRef}>
+        <div className={styles.content} ref={contentRef} data-swap-area={NOTES_AREA}>
           {editing ? (
             <TopicEditForm key={topic.id} topic={topic} onSaved={handleSaved} onCancel={() => setEditingId(null)} />
           ) : (

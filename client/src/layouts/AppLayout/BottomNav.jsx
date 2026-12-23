@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { BookOpen, PenLine, Search, UserRound, Users } from 'lucide-react';
+import { Glider } from '@/components/Glider/Glider';
 import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
 import styles from './BottomNav.module.scss';
@@ -17,6 +18,7 @@ export function BottomNav() {
   ];
   return (
     <nav className={styles.nav} aria-label={t('header.main')}>
+      <Glider on="[aria-current] > span" watch={pathname} />
       <ul role="list">
         {pages.map(({ to, icon: Icon, label, also }) => {
           const here = pathname === to;

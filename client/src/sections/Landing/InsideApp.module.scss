@@ -34,21 +34,42 @@
 }
 
 .window {
-  display: block;
   overflow: hidden;
   border: 1px solid $edge;
   border-radius: $radius-xl;
   background: $paper;
   box-shadow: $shadow-lg;
 
+  @media (max-width: 599.98px) {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+}
+
+// The three screens lie in one row; the row slides as long as the pill in the switch.
+.row {
+  display: flex;
+  align-items: flex-start;
+  transform: translateX(calc(var(--shown) * -100%));
+  transition: transform 560ms $ease-out;
+}
+
+.screen {
+  flex: 0 0 100%;
+  min-width: 0;
+
+  // A screen that waits outside is a little smaller and paler.
   img {
     display: block;
     width: 100%;
     height: auto;
+    transition:
+      opacity 420ms $ease-out,
+      scale 560ms $ease-out;
   }
 
-  @media (max-width: 599.98px) {
-    max-width: 360px;
-    margin-inline: auto;
+  &[aria-hidden='true'] img {
+    opacity: 0.35;
+    scale: 0.94;
   }
 }
