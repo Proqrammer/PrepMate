@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
-import { Layers, Plus, Settings2 } from 'lucide-react';
+import { Layers, Plus, Settings2, Upload } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { CardBrowser } from '@/sections/Flashcards/CardBrowser';
 import { CardFormModal } from '@/sections/Flashcards/CardFormModal';
+import { DeckImportModal } from '@/sections/Flashcards/DeckImportModal';
 import { DeckSettingsModal } from '@/sections/Flashcards/DeckSettingsModal';
 import { FlashcardOverview } from '@/sections/Flashcards/FlashcardOverview';
 import { ReviewSession } from '@/sections/Flashcards/ReviewSession';
@@ -22,6 +23,7 @@ export function FlashcardsTab({ subjectId, topics, onGoToMaterials }) {
   const toast = useToast();
   const [studying, setStudying] = useState(false);
   const [editing, setEditing] = useState(null); // null | 'new' | card
+  const [importing, setImporting] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   const statsFetcher = useCallback((signal) => getFlashcardStats(subjectId, { signal }), [subjectId]);
@@ -85,6 +87,9 @@ export function FlashcardsTab({ subjectId, topics, onGoToMaterials }) {
         action={
           <>
             <Button onClick={onGoToMaterials}>{t('common.goToMaterials')}</Button>
+            <Button variant="secondary" icon={Upload} onClick={() => setImporting(true)}>
+              {t('flashcards.import.button')}
+            </Button>
             <Button variant="secondary" onClick={() => setEditing('new')}>
               {t('flashcards.createCard')}
             </Button>
@@ -102,6 +107,9 @@ export function FlashcardsTab({ subjectId, topics, onGoToMaterials }) {
             <>
               <Button variant="ghost" icon={Settings2} onClick={() => setOptionsOpen(true)}>
                 {t('flashcards.options')}
+              </Button>
+              <Button variant="secondary" icon={Upload} onClick={() => setImporting(true)}>
+                {t('flashcards.import.button')}
               </Button>
               <Button variant="secondary" icon={Plus} onClick={() => setEditing('new')}>
                 {t('flashcards.newCard')}
@@ -133,6 +141,17 @@ export function FlashcardsTab({ subjectId, topics, onGoToMaterials }) {
         topics={topics}
         onSaved={handleSaved}
         onClose={() => setEditing(null)}
+      />
+      <DeckImportModal
+        open={importing}
+        subjectId={subjectId}
+        topics={topics}
+        onImported={(count) => {
+          setImporting(false);
+          toast.success(t('flashcards.import.done', { count }));
+          refreshAll();
+        }}
+        onClose={() => setImporting(false)}
       />
       <DeckSettingsModal
         open={optionsOpen}

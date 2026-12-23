@@ -34,4 +34,16 @@ export default {
   empty: 'Henüz materyal yok. İlk dosyalarınızı yukarıdan ekleyin.',
   deleteTitle: 'Bu materyal silinsin mi?',
   deleteText: '“{name}” ve ondan çıkarılan metin silinecek. Zaten oluşturulmuş notlar, yeniden oluşturana kadar kalır.',
+  paste: {
+    button: 'Metin yapıştır',
+    heading: 'Not veya metin yapıştırın',
+    intro: 'Dosya oluşturmadan ders notlarını, izlenceyi veya bir makaleyi doğrudan ekleyin.',
+    titleLabel: 'Başlık (isteğe bağlı)',
+    titlePlaceholder: 'ör. 4. hafta ders notları',
+    defaultTitle: 'Yapıştırılan notlar',
+    bodyLabel: 'Metin',
+    bodyPlaceholder: 'Notlarınızı veya okuma metnini buraya yapıştırın…',
+    tooShort: 'Lütfen en az {min} karakter yapıştırın.',
+    submit: 'Materyal olarak ekle',
+  },
 };

@@ -54,6 +54,14 @@ export const createCardSchema = {
   body: z.object({ front, back, topicId: objectId.nullable().optional() }),
 };
 
+export const importCardsSchema = {
+  params: idParams('subjectId'),
+  body: z.object({
+    cards: z.array(z.object({ front, back })).min(1, 'Provide at least one card').max(200),
+    topicId: objectId.nullable().optional(),
+  }),
+};
+
 export const updateCardSchema = {
   params: idParams('cardId'),
   body: z

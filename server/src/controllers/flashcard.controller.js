@@ -31,6 +31,16 @@ export const createCard = async (req, res) => {
   res.status(201).json({ card: await flashcards.createCustomCard(req.user.id, subjectIdOf(req), req.validated.body) });
 };
 
+export const importCards = async (req, res) => {
+  const { cards, topicId = null } = req.validated.body;
+  const created = await flashcards.createCustomCardsBatch(
+    req.user.id,
+    subjectIdOf(req),
+    cards.map((card) => ({ front: card.front, back: card.back, topicId })),
+  );
+  res.status(201).json({ cards: created, count: created.length });
+};
+
 export const updateCard = async (req, res) => {
   res.json({ card: await flashcards.updateCard(req.user.id, req.validated.params.cardId, req.validated.body) });
 };

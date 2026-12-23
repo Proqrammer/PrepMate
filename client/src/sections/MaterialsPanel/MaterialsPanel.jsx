@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AudioLines, CircleAlert, CircleCheck, File, FileText, Presentation, ScanText, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
+import { AudioLines, CircleAlert, CircleCheck, ClipboardPaste, File, FileText, Presentation, ScanText, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
 import { FileDropzone } from '@/components/FileDropzone/FileDropzone';
 import { Button } from '@/components/Button/Button';
 import { Badge } from '@/components/Badge/Badge';
@@ -13,6 +13,7 @@ import { formatDateTime } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
 import { MaterialRoleToggle } from '@/sections/ExamQuestions/MaterialRoleToggle';
 import { MaterialOcrStatus } from '@/sections/OcrStatus/MaterialOcrStatus';
+import { PasteMaterialModal } from './PasteMaterialModal';
 import { t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
 import styles from './MaterialsPanel.module.scss';
@@ -37,6 +38,7 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
   const [uploadError, setUploadError] = useState('');
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [pasting, setPasting] = useState(false);
 
   const uploading = progress !== null;
 
@@ -94,11 +96,16 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
 
   return (
     <section className={styles.panel} aria-labelledby="materials-title">
-      <div className={styles.head}>
-        <h2 id="materials-title" className={styles.title}>
-          {t('materials.title')}
-        </h2>
-        <p className={styles.subtitle}>{t('materials.intro')}</p>
+      <div className={styles.headRow}>
+        <div className={styles.head}>
+          <h2 id="materials-title" className={styles.title}>
+            {t('materials.title')}
+          </h2>
+          <p className={styles.subtitle}>{t('materials.intro')}</p>
+        </div>
+        <Button variant="secondary" size="sm" icon={ClipboardPaste} onClick={() => setPasting(true)} disabled={uploading}>
+          {t('materials.paste.button')}
+        </Button>
       </div>
 
       <FileDropzone
@@ -219,6 +226,16 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
         <ShieldCheck aria-hidden="true" />
         {t('footer.privacyNote')}
       </p>
+
+      <PasteMaterialModal
+        open={pasting}
+        subjectId={subjectId}
+        onUploaded={(created) => {
+          onUploaded(created);
+          toast.success(t('materials.readyToast', { count: created.length }));
+        }}
+        onClose={() => setPasting(false)}
+      />
 
       <ConfirmDialog
         open={Boolean(toDelete)}

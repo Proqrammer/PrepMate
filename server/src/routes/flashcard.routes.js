@@ -9,6 +9,7 @@ import {
   answerSchema,
   cardParamsSchema,
   createCardSchema,
+  importCardsSchema,
   listCardsSchema,
   overviewSchema,
   statsSchema,
@@ -28,6 +29,7 @@ const base = '/subjects/:subjectId/flashcards';
 
 router.get(base, requireAuth, validate(listCardsSchema), asyncHandler(flashcards.listCards));
 router.post(base, requireAuth, validate(createCardSchema), asyncHandler(flashcards.createCard));
+router.post(`${base}/import`, requireAuth, validate(importCardsSchema), asyncHandler(flashcards.importCards));
 router.get(`${base}/queue`, requireAuth, validate(subjectQueueSchema), asyncHandler(flashcards.getQueue));
 router.get(`${base}/stats`, requireAuth, validate(statsSchema), asyncHandler(flashcards.getStats));
 router.post(`${base}/sync`, requireAuth, validate(subjectFlashcardsSchema), asyncHandler(flashcards.sync));

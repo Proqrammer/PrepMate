@@ -34,4 +34,16 @@ export default {
   empty: 'Hələ material yoxdur. İlk fayllarınızı yuxarıdan əlavə edin.',
   deleteTitle: 'Bu material silinsin?',
   deleteText: '“{name}” və ondan çıxarılmış mətn silinəcək. Artıq yaradılmış qeydlər yenidən yaradana qədər qalır.',
+  paste: {
+    button: 'Mətn yapışdır',
+    heading: 'Qeyd və ya mətn yapışdırın',
+    intro: 'Fayl yaratmadan mühazirə qeydlərini, sillabusu və ya məqaləni birbaşa əlavə edin.',
+    titleLabel: 'Başlıq (istəyə bağlı)',
+    titlePlaceholder: 'məs. 4-cü həftə mühazirə qeydləri',
+    defaultTitle: 'Yapışdırılmış qeydlər',
+    bodyLabel: 'Mətn',
+    bodyPlaceholder: 'Qeydlərinizi və ya oxu mətnini bura yapışdırın…',
+    tooShort: 'Ən azı {min} simvol yapışdırın.',
+    submit: 'Material kimi əlavə et',
+  },
 };

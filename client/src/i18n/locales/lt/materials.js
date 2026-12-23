@@ -34,4 +34,16 @@ export default {
   empty: 'Medžiagos dar nėra. Pridėkite pirmuosius failus viršuje.',
   deleteTitle: 'Ištrinti šią medžiagą?',
   deleteText: '„{name}“ ir iš jo išgautas tekstas bus ištrinti. Jau sugeneruoti konspektai liks, kol sugeneruosite iš naujo.',
+  paste: {
+    button: 'Įklijuoti tekstą',
+    heading: 'Pridėti įklijuotus užrašus',
+    intro: 'Įklijuokite paskaitos užrašus, programą ar straipsnį tiesiogiai, nekuriant failo.',
+    titleLabel: 'Pavadinimas (nebūtina)',
+    titlePlaceholder: 'pvz., 4 savaitės paskaitos užrašai',
+    defaultTitle: 'Įklijuoti užrašai',
+    bodyLabel: 'Tekstas',
+    bodyPlaceholder: 'Įklijuokite užrašus ar tekstą čia…',
+    tooShort: 'Įklijuokite bent {min} simbolių.',
+    submit: 'Pridėti kaip medžiagą',
+  },
 };

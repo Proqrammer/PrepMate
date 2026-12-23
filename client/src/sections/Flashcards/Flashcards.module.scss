@@ -421,3 +421,65 @@
     }
   }
 }
+
+.importFileRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $space-3;
+}
+
+.importHint {
+  color: $text-muted;
+  font-size: $text-xs;
+}
+
+.importPreview {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  padding: $space-3 $space-4;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+  background: $surface-sunken;
+}
+
+.importCount {
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  font-variant-numeric: tabular-nums;
+}
+
+.importSample {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: $text-xs;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: $space-1 $space-3;
+    padding-top: $space-2;
+    border-top: 1px solid $border;
+
+    @include up(sm) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+    }
+  }
+
+  strong {
+    color: $ink-800;
+    font-weight: $weight-medium;
+    overflow-wrap: anywhere;
+  }
+
+  span {
+    color: $text-muted;
+    overflow-wrap: anywhere;
+  }
+}

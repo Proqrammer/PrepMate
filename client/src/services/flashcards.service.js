@@ -45,6 +45,11 @@ export async function createFlashcard(subjectId, { front, back, topicId }) {
   return data.card;
 }
 
+export async function importFlashcards(subjectId, { cards, topicId }) {
+  const { data } = await api.post(`${base(subjectId)}/import`, { cards, topicId: topicId || null });
+  return data;
+}
+
 /** changes: `{ front?, back?, topicId?, suspended?, reset? }` (text fields only for your own cards). */
 export async function updateFlashcard(cardId, changes) {
   const { data } = await api.patch(`/flashcards/${cardId}`, changes);

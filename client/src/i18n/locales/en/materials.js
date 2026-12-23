@@ -34,4 +34,16 @@ export default {
   empty: 'No materials yet. Add your first files above.',
   deleteTitle: 'Delete this material?',
   deleteText: '“{name}” and its extracted text will be deleted. Already generated notes stay until you regenerate.',
+  paste: {
+    button: 'Paste text',
+    heading: 'Add pasted notes or text',
+    intro: 'Paste lecture notes, a syllabus or an article directly without saving a file first.',
+    titleLabel: 'Title (optional)',
+    titlePlaceholder: 'e.g. Week 4 lecture notes',
+    defaultTitle: 'Pasted notes',
+    bodyLabel: 'Text',
+    bodyPlaceholder: 'Paste your notes or reading here…',
+    tooShort: 'Please paste at least {min} characters.',
+    submit: 'Add as material',
+  },
 };

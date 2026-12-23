@@ -8,14 +8,33 @@
   min-width: 0;
 }
 
+.headRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: $space-3 $space-4;
+
+  @include down(md) {
+    justify-content: center;
+  }
+}
+
 .head {
   display: flex;
   flex-direction: column;
   gap: $space-1;
+  min-width: 0;
 
   @include down(md) {
     text-align: center;
   }
+}
+
+.pasteForm {
+  display: flex;
+  flex-direction: column;
+  gap: $space-4;
 }
 
 .title {

@@ -8,12 +8,12 @@ import { getErrorMessage, getFieldErrors } from '@/utils/errors';
 import { useT } from '@/i18n';
 import styles from './Flashcards.module.scss';
 
-function CardForm({ subjectId, card, topics, onSaved, onClose }) {
+function CardForm({ subjectId, card, initial, topics = [], onSaved, onClose }) {
   const t = useT();
   const [values, setValues] = useState({
-    front: card?.front ?? '',
-    back: card?.back ?? '',
-    topicId: card?.topic ?? '',
+    front: card?.front ?? initial?.front ?? '',
+    back: card?.back ?? initial?.back ?? '',
+    topicId: card?.topic ?? initial?.topicId ?? '',
   });
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
@@ -90,12 +90,22 @@ function CardForm({ subjectId, card, topics, onSaved, onClose }) {
   );
 }
 
-/** Create or edit one of the student's own cards. `card` null = new card. */
-export function CardFormModal({ open, subjectId, card, topics, onSaved, onClose }) {
+/** Create or edit one of the student's own cards. `card` null = new card; `initial` pre-fills a new card. */
+export function CardFormModal({ open, subjectId, card, initial, topics = [], onSaved, onClose }) {
   const t = useT();
   return (
     <Modal open={open} onClose={onClose} title={card ? t('flashcards.editCard') : t('flashcards.newCard')} description={t('flashcards.form.intro')}>
-      {open && <CardForm key={card?.id ?? 'new'} subjectId={subjectId} card={card} topics={topics} onSaved={onSaved} onClose={onClose} />}
+      {open && (
+        <CardForm
+          key={card?.id ?? initial?.front ?? 'new'}
+          subjectId={subjectId}
+          card={card}
+          initial={initial}
+          topics={topics}
+          onSaved={onSaved}
+          onClose={onClose}
+        />
+      )}
     </Modal>
   );
 }
