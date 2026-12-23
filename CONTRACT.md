@@ -811,6 +811,9 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Tokens.** Values live only in `styles/_theme.scss` (light and dark map, same names), SCSS names in `_variables.scss`. `styles/theme.test.js` checks
   that both maps match and that the text and field-border pairs reach 4.5:1 and 3:1. No literal colours in components. Exceptions: printed paper, slides (always white),
   the reader's own highlighter colours.
+- **Dark theme** (redone 23 Dec 2026, Ali found the first one very bad: nearly black, every layer the same, pictures dark on dark). Navy layers, each clearly lighter than the one
+  below (`paper`, `surface`, `surface-raised`, `pick`), a full blue button with white text, subject colours that stay colourful. Drawings keep white paper and dark ink
+  in both themes (`$picture-paper`, `$subject-mark`); only the water of the public pages is dimmed (`--pm-water-veil`).
 - **Type.** Funnel Display 400 for headings, Funnel Sans for the rest (`styles/_fonts.scss`). The fonts have no `ə`: `assets/fonts/funnel-schwa` adds it.
 - **Slides become questions** (`components/SlideScene`): the picture inside the app, in the colour of the subject (dashboard, invitation to a group). On the dashboard the pages arrive once when it opens. Small spots of colour: `@include subject-ground`. Never put text straight on it:
   use a clear panel (`color-mix(in oklab, $surface 94%, transparent)`).

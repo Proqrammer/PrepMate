@@ -44,13 +44,15 @@ $subject-colours: (242 0.105 214, 190 0.08 186, 300 0.1 296, 32 0.115 40, 152 0.
   --subject-h: #{list.nth($colour, 1)};
   --subject-c: #{list.nth($colour, 2)};
   --subject-w: #{list.nth($colour, 3)};
-  @each $part in cover, ink, tint {
+  @each $part in cover, ink, tint, mark {
     --subject-#{$part}: oklch(var(--pm-subject-#{$part}-l) calc(var(--subject-c) * var(--pm-subject-#{$part}-c)) var(--subject-h));
   }
   @each $part in shade, deep {
     --subject-#{$part}: oklch(var(--pm-subject-#{$part}-l) calc(var(--subject-c) * var(--pm-subject-#{$part}-c)) var(--subject-w));
   }
-  --subject-veil: color-mix(in oklab, var(--subject-deep) var(--pm-water-veil), transparent);
+  // Night over the water of the public pages (dark theme).
+  --subject-night: oklch(24% calc(var(--subject-c) * 0.5) var(--subject-w));
+  --subject-veil: color-mix(in oklab, var(--subject-night) var(--pm-water-veil), transparent);
 }
 
 :root {

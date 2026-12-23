@@ -85,7 +85,12 @@ $subject-ink: var(--subject-ink);
 $subject-tint: var(--subject-tint);
 $subject-shade: var(--subject-shade);
 $subject-deep: var(--subject-deep);
+$subject-night: var(--subject-night);
 $subject-veil: var(--subject-veil);
+// Drawings: paper and ink look the same in both themes.
+$subject-mark: var(--subject-mark);
+$picture-paper: var(--pm-picture-paper);
+$picture-tick: var(--pm-picture-tick);
 
 // ---- Typography -----------------------------------------------------------
 $font-body: 'Funnel Sans Schwa', 'Funnel Sans Variable', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;

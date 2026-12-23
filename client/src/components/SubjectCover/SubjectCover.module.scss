@@ -24,17 +24,17 @@
 
 // ---- Paper and ink -----------------------------------------------------------
 .sheet {
-  fill: $surface;
-  stroke: $subject-ink;
+  fill: $picture-paper;
+  stroke: $subject-mark;
   stroke-opacity: 0.35;
 }
 
 .ink {
-  fill: $subject-ink;
+  fill: $subject-mark;
 }
 
 .soft {
-  fill: $subject-ink;
+  fill: $subject-mark;
   fill-opacity: 0.28;
 }
 
@@ -46,7 +46,7 @@
 .orbit,
 .handle {
   fill: none;
-  stroke: $subject-ink;
+  stroke: $subject-mark;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -76,7 +76,7 @@
 }
 
 .orbit {
-  stroke: $surface;
+  stroke: $picture-paper;
   stroke-width: 4;
 }
 

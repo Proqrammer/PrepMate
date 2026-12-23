@@ -17,13 +17,13 @@
 }
 
 .sheet {
-  fill: $surface;
-  stroke: $subject-ink;
+  fill: $picture-paper;
+  stroke: $subject-mark;
   stroke-opacity: 0.35;
 }
 
 .heading {
-  fill: $subject-ink;
+  fill: $subject-mark;
 }
 
 .lines,
@@ -36,23 +36,23 @@
 }
 
 .lines {
-  stroke: $subject-ink;
+  stroke: $subject-mark;
   stroke-opacity: 0.35;
   stroke-width: 5;
 }
 
 .question {
-  stroke: $subject-ink;
+  stroke: $subject-mark;
   stroke-width: 6;
 }
 
 .tick {
-  stroke: $success-700;
+  stroke: $picture-tick;
   stroke-width: 7;
 }
 
 .way {
-  stroke: $subject-ink;
+  stroke: $subject-mark;
   stroke-width: 3;
   stroke-dasharray: 1 7;
 }

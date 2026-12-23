@@ -3,4 +3,4 @@
  * so there is no flash of the wrong theme). The CSP stays strict (no 'unsafe-inline' scripts): when the
  * inline script changes, update the hash here — tests/unit/inlineScripts.test.js fails until you do.
  */
-export const INLINE_SCRIPT_HASHES = Object.freeze(["'sha256-e2FOljgljEiCPRhZ6qwxKrZraDGvproIOyAnTwC0yig='"]);
+export const INLINE_SCRIPT_HASHES = Object.freeze(["'sha256-dvqAYLmuDABWvCjv+y32F04UrT1cAqPDZKmHbi1JGwI='"]);

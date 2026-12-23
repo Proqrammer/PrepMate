@@ -72,9 +72,9 @@
   @include water-ground($size, $at);
 }
 
-// The plain ground in the colour of the subject (dimmed in the dark theme): under components/SlideScene and as a small dot.
+// The plain ground in the colour of the subject: under components/SlideScene and as a small dot.
 @mixin subject-ground {
-  background-image: linear-gradient($subject-veil, $subject-veil), linear-gradient(165deg, $subject-shade 20%, $subject-deep 115%);
+  background-image: linear-gradient(165deg, $subject-shade 20%, $subject-deep 115%);
 }
 
 // The head of the pages of one subject: words on a clear surface, <SlideScene place="head" /> beside them (phones: above them).

@@ -5,8 +5,8 @@
   // The still picture under the canvas: the first moment, no WebGL, print.
   @include water(620px);
   // water.js reads the colours of the theme from here.
-  color: $subject-shade;
-  outline-color: $subject-deep;
+  color: color-mix(in oklab, #{$subject-night} var(--pm-water-veil), #{$subject-shade});
+  outline-color: color-mix(in oklab, #{$subject-night} var(--pm-water-veil), #{$subject-deep});
 }
 
 .canvas {
