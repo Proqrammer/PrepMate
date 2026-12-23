@@ -23,6 +23,11 @@
   align-items: end;
   margin-bottom: clamp(#{$space-10}, 5vw, #{$space-16});
 
+  @include down(lg) {
+    justify-items: center;
+    text-align: center;
+  }
+
   @include up(lg) {
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   }
@@ -32,12 +37,20 @@
   @include display-heading(clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem));
   max-width: 17ch;
   line-height: 1.06;
+
+  @include down(lg) {
+    margin-inline: auto;
+  }
 }
 
 .lead {
   max-width: 46ch;
   color: $text-muted;
   font-size: $text-md;
+
+  @include down(lg) {
+    margin-inline: auto;
+  }
 }
 
 // ---- Hero -----------------------------------------------------------------
@@ -62,6 +75,13 @@
 .copy {
   padding-top: calc(#{$public-header-space} + #{$space-6});
 
+  @include down(lg) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
   @include up(lg) {
     padding-block: calc(#{$public-header-space} + #{$space-4}) $space-12;
   }
@@ -72,6 +92,10 @@
   max-width: 11ch;
   line-height: 1.01;
   letter-spacing: -0.034em;
+
+  @include down(lg) {
+    margin-inline: auto;
+  }
 
   em {
     font-style: normal;
@@ -84,6 +108,10 @@
   color: $text-muted;
   font-size: clamp(#{$text-md}, 1.05rem + 0.4vw, #{$text-lg});
   line-height: 1.5;
+
+  @include down(lg) {
+    margin-inline: auto;
+  }
 }
 
 .actions {
@@ -91,6 +119,12 @@
   flex-wrap: wrap;
   gap: $space-3;
   margin-top: $space-8;
+
+  @include down(lg) {
+    justify-content: center;
+    width: 100%;
+    max-width: 440px;
+  }
 
   @include down(sm) {
     > * {
@@ -106,6 +140,10 @@
   margin-top: $space-8;
   color: $text-muted;
   font-size: $text-sm;
+
+  @include down(lg) {
+    justify-content: center;
+  }
 
   li {
     display: inline-flex;
@@ -184,6 +222,17 @@
     grid-column: 2;
     max-width: 38ch;
   }
+
+  @include down(md) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+
+    > p {
+      grid-column: 1;
+      margin-inline: auto;
+    }
+  }
 }
 
 .number {
@@ -193,6 +242,10 @@
   font-weight: $weight-light;
   line-height: 0.86;
   color: $ink-800;
+
+  @include down(md) {
+    grid-row: auto;
+  }
 }
 
 .stepTitle {
@@ -220,6 +273,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: $space-3;
+
+    @include down(md) {
+      justify-content: center;
+    }
   }
 
   > ul li {
@@ -382,6 +439,12 @@
     color: $text-on-dark-muted;
   }
 
+  @include down(lg) {
+    > div:first-child {
+      text-align: center;
+    }
+  }
+
   @include up(lg) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   }
@@ -395,6 +458,12 @@
   margin-top: $space-8;
   border-bottom: 1px solid rgb(255 255 255 / 0.14);
   color: $text-on-dark;
+
+  @include down(lg) {
+    max-width: 540px;
+    margin-inline: auto;
+    text-align: left;
+  }
 
   li {
     display: grid;
@@ -524,6 +593,14 @@
 }
 
 .bookHead {
+  @include down(lg) {
+    text-align: center;
+
+    p {
+      margin-inline: auto;
+    }
+  }
+
   h3 {
     font-size: 2rem;
     letter-spacing: $tracking-display;
@@ -592,6 +669,13 @@
 }
 
 .side {
+  @include down(lg) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
   @include up(lg) {
     position: sticky;
     top: 7rem;
@@ -602,6 +686,12 @@
 .needs {
   max-width: 440px;
   margin-block: $space-8 $space-5;
+
+  @include down(lg) {
+    width: 100%;
+    margin-inline: auto;
+    text-align: left;
+  }
 }
 
 .path {
@@ -803,6 +893,11 @@
     border-radius: $radius-lg;
     background: $surface;
     box-shadow: $edge-light, $shadow-lg;
+
+    @include down(lg) {
+      margin-inline: auto;
+      text-align: center;
+    }
   }
 
   .lead {

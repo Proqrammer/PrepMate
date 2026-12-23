@@ -17,6 +17,12 @@
   padding: $space-4 $space-4;
   border-bottom: 1px solid $border;
 
+  @include down(md) {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+
   @include up(sm) {
     padding: $space-5 $space-6;
   }

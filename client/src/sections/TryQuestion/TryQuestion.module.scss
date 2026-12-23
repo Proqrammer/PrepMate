@@ -17,6 +17,10 @@ $start-wide: $space-8;
 .cover {
   padding: $space-6 $start $space-5;
 
+  @include down(lg) {
+    text-align: center;
+  }
+
   @include up(sm) {
     padding: $space-8 $start-wide $space-5;
   }
@@ -86,6 +90,10 @@ $start-wide: $space-8;
   flex-wrap: wrap;
   gap: $space-3;
   padding: $space-5 $start $space-6;
+
+  @include down(lg) {
+    justify-content: center;
+  }
 
   > * {
     flex: 1 1 auto;

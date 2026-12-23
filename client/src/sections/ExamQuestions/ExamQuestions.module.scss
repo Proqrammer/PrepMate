@@ -40,6 +40,10 @@
   display: flex;
   flex-wrap: wrap;
   gap: $space-2;
+
+  @include down(md) {
+    justify-content: center;
+  }
 }
 
 .state {

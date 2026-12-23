@@ -85,6 +85,10 @@
     display: flex;
     flex-wrap: wrap;
     gap: $space-2;
+
+    @container (max-width: 859.98px) {
+      justify-content: center;
+    }
   }
 
   a {

@@ -162,6 +162,11 @@
   flex-direction: column;
   align-items: flex-start;
   gap: $space-2;
+
+  @include down(md) {
+    align-items: center;
+    text-align: center;
+  }
 }
 
 .timeLabel {
