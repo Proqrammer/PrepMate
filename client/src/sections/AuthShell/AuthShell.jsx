@@ -10,8 +10,9 @@ const POINTS = [
 ];
 
 /**
- * Login, registration and password pages. The form is the page; from lg up a clear panel on the water next to
- * it says what PrepMate does. `icon` and `tone` (ok | bad) show the result of a link above the title.
+ * Login, registration and password pages. The form is the page; from lg up clear sheets on the water next to
+ * it say what PrepMate does, spread over the height of the form. `icon` and `tone` (ok | bad) show the result
+ * of a link above the title.
  */
 export function AuthShell({ title, subtitle, icon: Icon, tone, children, footer }) {
   const t = useT();
@@ -19,26 +20,30 @@ export function AuthShell({ title, subtitle, icon: Icon, tone, children, footer 
     <div className={styles.page}>
       <div className={styles.book} data-subject="1">
         <aside className={styles.cover}>
-          <div className={styles.clear}>
-          <div>
+          <div className={styles.intro}>
             <p className={styles.coverTitle}>{t('landing.inside.title')}</p>
             <p className={styles.coverText}>{t('landing.inside.text')}</p>
           </div>
           <ul className={styles.points} role="list">
             {POINTS.map(({ icon: PointIcon, title: name, text }) => (
               <li key={name}>
-                <PointIcon aria-hidden="true" />
-                <div>
-                  <p className={styles.pointTitle}>{name}</p>
-                  <p>{text}</p>
+                <div className={styles.point}>
+                  <span className={styles.pointIcon}>
+                    <PointIcon aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className={styles.pointTitle}>{name}</p>
+                    <p>{text}</p>
+                  </div>
                 </div>
               </li>
             ))}
           </ul>
-          <p className={styles.private}>
-            <ShieldCheck aria-hidden="true" />
-            {t('landing.privacy.title')}
-          </p>
+          <div className={styles.private}>
+            <p>
+              <ShieldCheck aria-hidden="true" />
+              {t('landing.privacy.title')}
+            </p>
           </div>
         </aside>
 
