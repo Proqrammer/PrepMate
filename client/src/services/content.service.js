@@ -1,4 +1,5 @@
 import api from './api';
+import { timeZone } from './progress.service';
 
 export async function listTopics(subjectId, { signal } = {}) {
   const { data } = await api.get(`/subjects/${subjectId}/topics`, { signal });
@@ -19,6 +20,6 @@ export async function listQuestions(subjectId, filters = {}, { signal } = {}) {
 
 /** Resolves to the study plan or `null` when none has been generated yet. */
 export async function getStudyPlan(subjectId, { signal } = {}) {
-  const { data } = await api.get(`/subjects/${subjectId}/plan`, { signal });
+  const { data } = await api.get(`/subjects/${subjectId}/plan`, { params: { tz: timeZone() }, signal });
   return data.plan ?? null;
 }

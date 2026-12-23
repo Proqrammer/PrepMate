@@ -176,11 +176,6 @@
       font-size: $text-md;
     }
   }
-
-  // Compact header keeps actions visible so edit/delete/study shortcuts remain reachable across all tabs and viewports.
-  .actions {
-    gap: $space-2;
-  }
 }
 
 // Phones, above a study tool: as low as possible, the exam in one line.
@@ -205,6 +200,11 @@
       span {
         display: none;
       }
+    }
+
+    // Only the main action, which comes first; the others are on the first page of the subject.
+    .actions > :not(:first-child) {
+      display: none;
     }
   }
 }
