@@ -12,6 +12,7 @@ const subjectSchema = new mongoose.Schema(
     // Picture on its card: '' = one that fits the name, a name of client/src/utils/subjectCovers.js, or 'own-…' (SubjectCover).
     cover: { type: String, default: '', maxlength: 24 },
     lastGeneratedAt: { type: Date, default: null },
+    archived: { type: Boolean, default: false },
     // R3-C: optional local AI (Ollama, AI_MODE=hybrid) per subject; unset = on.
     localAi: {
       translate: { type: Boolean },

@@ -28,6 +28,7 @@ export function Sidebar() {
   const { data: subjects = [], colourOf } = useSubjects();
   const openId = matchPath('/subjects/:subjectId/*', pathname)?.params.subjectId;
   const open = subjects.find((subject) => subject.id === openId);
+  const visibleSubjects = subjects.filter((subject) => !subject.archived || subject.id === openId);
 
   const pages = [
     { to: '/today', icon: PenLine, label: t('header.dailyQuestions') },
@@ -63,12 +64,12 @@ export function Sidebar() {
               <SubjectNav subject={open} colour={colourOf(open.id)} />
             </div>
           )}
-          {subjects.length > 0 && (
+          {visibleSubjects.length > 0 && (
             <nav className={styles.list} aria-label={t('dashboard.title')}>
               <Glider on="[aria-current]" watch={openId} />
               <h2 className={styles.heading}>{t('dashboard.title')}</h2>
               <ul role="list">
-                {subjects.map((subject) => (
+                {visibleSubjects.map((subject) => (
                   <li key={subject.id} data-subject={colourOf(subject.id)}>
                     <Link
                       to={`/subjects/${subject.id}`}

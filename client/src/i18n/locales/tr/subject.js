@@ -41,4 +41,11 @@ export default {
   packReadyStatus: 'Çalışma paketi hazır',
   uploadedStatus: 'Materyaller yüklendi · çalışma paketinizi oluşturun',
   nextStepStatus: 'Sonraki adım: materyallerinizi yükleyin',
+  archive: 'Arşivle',
+  restore: 'Geri yükle',
+  archivedToast: '“{name}” arşive taşındı.',
+  restored: '“{name}” yeniden aktif.',
+  archivedSection: 'Arşivlenenler ({count})',
+  allArchivedTitle: 'Aktif ders yok',
+  allArchivedText: 'Dersleriniz aşağıda arşivde duruyor. Günlük çalışma akışına döndürmek için istediğinizi geri yükleyin.',
 };

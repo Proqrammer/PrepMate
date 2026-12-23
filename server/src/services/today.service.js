@@ -35,7 +35,7 @@ async function todaysPlanTasks(userId, todayKey) {
   const [plans, progressDocs, subjects] = await Promise.all([
     StudyPlan.find({ owner: userId }, { subject: 1, days: 1, rescheduledAt: 1, movedTasks: 1, generatedAt: 1, updatedAt: 1, createdAt: 1 }).lean(),
     PlanProgress.find({ owner: userId }).lean(),
-    Subject.find({ owner: userId }, { name: 1 }).lean(),
+    Subject.find({ owner: userId, archived: mongoose.trusted({ $ne: true }) }, { name: 1 }).lean(),
   ]);
   const names = new Map(subjects.map((s) => [String(s._id), s.name]));
   const progressBy = new Map(progressDocs.map((p) => [String(p.subject), p]));

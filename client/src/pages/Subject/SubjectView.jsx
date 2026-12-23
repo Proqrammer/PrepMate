@@ -23,9 +23,9 @@ import { StudyPlan } from '@/sections/StudyPlan/StudyPlan';
 import { useFetch } from '@/hooks/useAsync';
 import { useJobPolling } from '@/hooks/useJobPolling';
 import { useToast } from '@/hooks/useToast';
-import { useSubjectColour } from '@/hooks/useSubjects';
+import { useSubjectColour, useSubjects } from '@/hooks/useSubjects';
 import { useViewSwap } from '@/hooks/useViewSwap';
-import { deleteSubject } from '@/services/subjects.service';
+import { deleteSubject, updateSubject } from '@/services/subjects.service';
 import { listTopics } from '@/services/content.service';
 import { daysUntil } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
@@ -52,9 +52,11 @@ export function SubjectView({ data, reload, setData }) {
   const { subject, materials = [], stats } = data;
   const toast = useToast();
   const colour = useSubjectColour(subject.id);
+  const subjectsCtx = useSubjects();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState(false);
+  const [archiving, setArchiving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // Bumped after a generation finishes so content tabs remount and refetch.
@@ -169,6 +171,23 @@ export function SubjectView({ data, reload, setData }) {
   };
 
   const handleDateSaved = ([saved]) => setData((current) => ({ ...current, subject: { ...current.subject, ...saved } }));
+
+  const handleArchiveToggle = async () => {
+    setArchiving(true);
+    try {
+      const nextArchived = !subject.archived;
+      const saved = await updateSubject(subject.id, { archived: nextArchived });
+      setData((current) => ({ ...current, subject: { ...current.subject, ...saved } }));
+      subjectsCtx?.setData?.((current) =>
+        (current ?? []).map((item) => (item.id === saved.id ? { ...item, ...saved } : item)),
+      );
+      toast.success(nextArchived ? t('subject.archivedToast', { name: subject.name }) : t('subject.restored', { name: subject.name }));
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setArchiving(false);
+    }
+  };
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -302,6 +321,8 @@ export function SubjectView({ data, reload, setData }) {
         topicCount={topicCount}
         compact={tab !== 'materials'}
         onEdit={() => setEditing(true)}
+        onArchive={handleArchiveToggle}
+        archiving={archiving}
         onDelete={() => setConfirmDelete(true)}
         extraActions={
           <>

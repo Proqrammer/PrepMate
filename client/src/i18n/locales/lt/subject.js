@@ -41,4 +41,11 @@ export default {
   packReadyStatus: 'Mokymosi rinkinys paruoštas',
   uploadedStatus: 'Medžiaga įkelta · sugeneruokite mokymosi rinkinį',
   nextStepStatus: 'Kitas žingsnis: įkelkite medžiagą',
+  archive: 'Archyvuoti',
+  restore: 'Atkurti',
+  archivedToast: '„{name}“ perkeltas į archyvą.',
+  restored: '„{name}“ vėl aktyvus.',
+  archivedSection: 'Archyve ({count})',
+  allArchivedTitle: 'Aktyvių dalykų nėra',
+  allArchivedText: 'Jūsų dalykai yra archyve žemiau. Atkurkite bet kurį, kai norėsite grąžinti jį į kasdienį mokymąsi.',
 };

@@ -230,7 +230,7 @@ const prepareSubject = async (userId, subjectId) => {
 
 /** Every subject of the user (id + name), synced, with its deck. */
 const prepareAllSubjects = async (userId) => {
-  const subjects = await Subject.find({ owner: userId }).select({ name: 1 }).sort({ createdAt: -1 }).lean();
+  const subjects = await Subject.find({ owner: userId, archived: mongoose.trusted({ $ne: true }) }).select({ name: 1 }).sort({ createdAt: -1 }).lean();
   return Promise.all(
     subjects.map(async (subject) => {
       const deck = await getDeck(userId, subject._id);

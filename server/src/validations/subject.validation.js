@@ -38,6 +38,7 @@ export const updateSubjectSchema = {
       examDate: subjectFields.examDate.optional(),
       language: subjectFields.language.optional(),
       cover: subjectFields.cover.optional(),
+      archived: z.boolean().optional(),
     })
     .refine((data) => Object.keys(data).length > 0, { message: 'Nothing to update' }),
 };

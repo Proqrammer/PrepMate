@@ -53,6 +53,8 @@ export default function Dashboard() {
     todayState.reload();
   };
 
+  const activeSubjects = (subjects ?? []).filter((subject) => !subject.archived);
+
   let content;
   if (initialLoading) {
     content = <PageLoader label={t('dashboard.loading')} />;
@@ -63,13 +65,13 @@ export default function Dashboard() {
   } else {
     // One thing at a time: the subjects, or what to do today.
     const views = [
-      { id: 'subjects', label: t('header.subjects'), icon: BookOpen, count: subjects.length },
+      { id: 'subjects', label: t('header.subjects'), icon: BookOpen, count: activeSubjects.length },
       { id: 'today', label: t('common.today'), icon: CalendarCheck, count: openTaskCount(todayState.data) },
     ];
     content = (
       <div className={styles.content}>
         <DailyQuestions />
-        <ExamDatePrompt subjects={subjects} onSaved={handleDatesSaved} postpone />
+        <ExamDatePrompt subjects={activeSubjects} onSaved={handleDatesSaved} postpone />
         <div>
         <Tabs tabs={views} activeId={view} onChange={(next) => setSearchParams(next === 'today' ? { view: next } : {}, { replace: true })} idPrefix="dashboard" label={t('dashboard.eyebrow')} />
         <TabPanel idPrefix="dashboard" id={view} key={view}>
@@ -79,7 +81,13 @@ export default function Dashboard() {
               <DueCardsBanner />
             </div>
           ) : (
-            <SubjectList subjects={subjects} />
+            <SubjectList
+              subjects={subjects}
+              onRestored={(saved) => {
+                setSubjects((current) => current.map((item) => (item.id === saved.id ? { ...item, ...saved } : item)));
+                todayState.reload();
+              }}
+            />
           )}
         </TabPanel>
         </div>
@@ -91,7 +99,7 @@ export default function Dashboard() {
     <div className={styles.page}>
       <PageHeader
         title={t('dashboard.title')}
-        description={subjects?.length > 0 ? t('dashboard.count', { count: subjects.length }) : undefined}
+        description={activeSubjects.length > 0 ? t('dashboard.count', { count: activeSubjects.length }) : undefined}
         actions={
           subjects?.length > 0 && (
             <>

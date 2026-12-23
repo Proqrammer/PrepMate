@@ -41,4 +41,11 @@ export default {
   packReadyStatus: 'Hazırlıq paketi hazırdır',
   uploadedStatus: 'Materiallar yüklənib · hazırlıq paketinizi yaradın',
   nextStepStatus: 'Növbəti addım: materiallarınızı yükləyin',
+  archive: 'Arxivlə',
+  restore: 'Bərpa et',
+  archivedToast: '“{name}” arxivə köçürüldü.',
+  restored: '“{name}” yenidən aktivdir.',
+  archivedSection: 'Arxivdəkilər ({count})',
+  allArchivedTitle: 'Aktiv fənn yoxdur',
+  allArchivedText: 'Fənləriniz aşağıda arxivdə saxlanır. Gündəlik təkrara qaytarmaq üçün istədiyinizi bərpa edin.',
 };

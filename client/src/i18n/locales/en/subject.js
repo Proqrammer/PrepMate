@@ -41,4 +41,11 @@ export default {
   packReadyStatus: 'Study pack ready',
   uploadedStatus: 'Materials uploaded · generate your study pack',
   nextStepStatus: 'Next step: upload your materials',
+  archive: 'Archive',
+  restore: 'Restore',
+  archivedToast: '“{name}” was moved to archive.',
+  restored: '“{name}” is active again.',
+  archivedSection: 'Archived ({count})',
+  allArchivedTitle: 'No active subjects',
+  allArchivedText: 'Your subjects are archived below. Restore one whenever you want it back in your daily study flow.',
 };

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowLeft, CalendarPlus, Pencil, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, ArrowLeft, CalendarPlus, Pencil, Trash2 } from 'lucide-react';
 import { CoverPicture, SubjectCover } from '@/components/SubjectCover/SubjectCover';
 import { Button } from '@/components/Button/Button';
 import { useSubjectColour } from '@/hooks/useSubjects';
@@ -9,7 +9,7 @@ import { formatDecimal, useT } from '@/i18n';
 import styles from './SubjectHeader.module.scss';
 
 /** The head of a subject: name, what is inside, the exam date. `compact`: smaller, above the study tools. */
-export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete, extraActions = null, compact = false }) {
+export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onArchive, archiving = false, onDelete, extraActions = null, compact = false }) {
   const t = useT();
   const colour = useSubjectColour(subject.id);
   const best = stats?.bestScore;
@@ -58,6 +58,17 @@ export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete
           <Button variant="secondary" size="sm" icon={Pencil} onClick={onEdit}>
             {t('common.edit')}
           </Button>
+          {onArchive && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={subject.archived ? ArchiveRestore : Archive}
+              loading={archiving}
+              onClick={onArchive}
+            >
+              {subject.archived ? t('subject.restore') : t('subject.archive')}
+            </Button>
+          )}
           <Button variant="secondary" size="sm" icon={Trash2} onClick={onDelete}>
             {t('common.delete')}
           </Button>

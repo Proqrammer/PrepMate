@@ -128,7 +128,7 @@ const byExam = (a, b) => {
 const loadCourses = async (userId, time) => {
   await refreshAll(userId, await ExamQuestion.distinct('subject', { owner: userId }));
   const [subjects, questions, withMaterials] = await Promise.all([
-    Subject.find({ owner: userId }).select({ name: 1, examDate: 1, createdAt: 1 }).lean(),
+    Subject.find({ owner: userId, archived: mongoose.trusted({ $ne: true }) }).select({ name: 1, examDate: 1, createdAt: 1 }).lean(),
     ExamQuestion.find({ owner: userId }).select({ subject: 1, order: 1, matchStrength: 1, recall: 1, 'outline.points.kind': 1 }).lean(),
     Material.distinct('subject', { owner: userId, ...slidesOnly() }),
   ]);
