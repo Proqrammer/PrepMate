@@ -811,7 +811,7 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Tokens.** Values live only in `styles/_theme.scss` (light and dark map, same names), SCSS names in `_variables.scss`. `styles/theme.test.js` checks
   that both maps match and that the text and field-border pairs reach 4.5:1 and 3:1. No literal colours in components. Exceptions: printed paper, slides (always white),
   the reader's own highlighter colours.
-- **Dark theme** (redone 23 Dec 2026, Ali found the first one very bad: nearly black, every layer the same, pictures dark on dark). Navy layers, each clearly lighter than the one
+- **Dark theme** (redone 23 Dec 2026, the first one was very bad: nearly black, every layer the same, pictures dark on dark). Navy layers, each clearly lighter than the one
   below (`paper`, `surface`, `surface-raised`, `pick`), a full blue button with white text, subject colours that stay colourful. Drawings keep white paper and dark ink
   in both themes (`$picture-paper`, `$subject-mark`); only the water of the public pages is dimmed (`--pm-water-veil`).
 - **Type.** Funnel Display 400 for headings, Funnel Sans for the rest (`styles/_fonts.scss`). The fonts have no `ə`: `assets/fonts/funnel-schwa` adds it.
@@ -820,7 +820,7 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Pictures of subjects** (`components/SubjectCover`, 18 drawings in `Motif.jsx`): on the card and in the head of a subject. Without a choice a subject gets one
   that fits its name, and no two the same (`utils/subjectCovers.js`). The button on the card opens `sections/SubjectCoverModal`: another drawing or an own photo.
 - **Light on water** (`@include water`, `components/WaterLight`) only on public pages: home page (moving, with a pause button; still with reduced motion), login, 404.
-  Ali does not want it to look like a swimming pool: no tiles.
+  It must not look like a swimming pool: no tiles.
 - **Logo**: round notebook, cobalt with a yellow mark (`components/Logo`, `public/favicon.svg`, `public/icons`).
 - **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option: `$pick`.
 - **Motion** only on `transform` and `opacity`; focus rings appear at once.
