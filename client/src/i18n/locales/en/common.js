@@ -44,7 +44,7 @@ export default {
   printSavePdf: 'Print / Save as PDF',
   backToSubjects: 'Back to your subjects',
   goToSubjects: 'Go to your subjects',
-  languageForHeadings: 'Translation language',
+  languageForHeadings: 'Explanation language',
   questionNumber: 'Question {number}',
   questionOf: 'Question {number} of {total}',
   answeredOf: '{done} of {total} answered',

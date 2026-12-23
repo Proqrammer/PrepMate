@@ -35,7 +35,7 @@ export default {
     haveAccount: 'Already have an account? <link>Log in</link>',
     fullName: 'Full name',
     emailHint: 'Your university email works well.',
-    languageHint: 'Your notes can be translated into this language. Headings, explanations and feedback follow the interface language.',
+    languageHint: 'Language of explanations and feedback. If you choose English, Azerbaijani, Turkish or Lithuanian, the interface language is used. Notes stay in the language of your files.',
     agree: 'I agree to the <terms>Terms of use</terms> and the <privacy>Privacy Policy</privacy>.',
     age: 'You need to be at least 16, or have permission from a parent or guardian.',
     submit: 'Create account',

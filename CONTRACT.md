@@ -217,8 +217,8 @@ fields. All have `owner` (ref User) except User itself; all have timestamps.
 - axios instance `withCredentials: true`, attaches access token from memory (not localStorage),
   on 401 calls `/auth/refresh` once (single in-flight promise), then retries; on refresh failure
   logs out. On app load, call `/auth/refresh` to restore the session.
-- UI language: English. Translation language per subject (`subject.language`, default
-  `user.preferredLanguage`): the target of the local AI translation of the notes.
+- UI language: English. Explanation language per subject (`subject.language`, default
+  `user.preferredLanguage`): explanations and feedback; the four interface languages follow the interface instead (`feedbackLanguage`).
 - Topic `explanation` is Markdown.
 
 ## Feature: Exam questions (#1) and Search (#7) — agent W1-A

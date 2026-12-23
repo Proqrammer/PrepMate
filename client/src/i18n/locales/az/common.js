@@ -44,7 +44,7 @@ export default {
   printSavePdf: 'Çap edin / PDF kimi saxlayın',
   backToSubjects: 'Fənlərinizə qayıdın',
   goToSubjects: 'Fənlərinizə keçin',
-  languageForHeadings: 'Tərcümə dili',
+  languageForHeadings: 'İzahların dili',
   questionNumber: 'Sual {number}',
   questionOf: 'Sual {number} / {total}',
   answeredOf: 'Cavablandırılıb: {done} / {total}',

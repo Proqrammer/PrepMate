@@ -2,7 +2,7 @@ export default {
   settings: 'Settings',
   title: 'Your account',
   profileUpdated: 'Your profile was updated.',
-  languageHint: 'Default for new subjects: your notes can be translated into it. Headings, explanations and feedback follow the interface language.',
+  languageHint: 'Language of explanations and feedback in new subjects. If you choose English, Azerbaijani, Turkish or Lithuanian, the interface language is used. Notes stay in the language of your files.',
   deletedToast: 'Your account and all your data were deleted.',
   deleteTitle: 'Delete your account?',
   deleteText: 'This permanently deletes your account, every subject, the extracted text of your materials, notes, questions, study plans and mock exams. This cannot be undone.',

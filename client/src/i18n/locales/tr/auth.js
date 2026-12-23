@@ -35,7 +35,7 @@ export default {
     haveAccount: 'Zaten hesabınız var mı? <link>Giriş yapın</link>',
     fullName: 'Ad soyad',
     emailHint: 'Üniversite e-postanız da olur.',
-    languageHint: 'Notlarınız bu dile çevrilebilir. Başlıklar, açıklamalar ve geri bildirimler arayüz dilindedir.',
+    languageHint: 'Açıklamaların ve geri bildirimlerin dili. İngilizce, Azerbaycanca, Türkçe veya Litvanca seçerseniz arayüz dili kullanılır. Notlar dosyalarınızın dilinde kalır.',
     agree: '<terms>Kullanım Koşullarını</terms> ve <privacy>Gizlilik Politikasını</privacy> kabul ediyorum.',
     age: 'En az 16 yaşında olmanız ya da bir ebeveyn veya vasinin izni gerekir.',
     submit: 'Hesap oluştur',

@@ -35,7 +35,7 @@ export default {
     haveAccount: 'Jau turite paskyrą? <link>Prisijunkite</link>',
     fullName: 'Vardas ir pavardė',
     emailHint: 'Tinka ir jūsų universiteto el. paštas.',
-    languageHint: 'Konspektus galima išversti į šią kalbą. Antraštės, paaiškinimai ir atsiliepimai rodomi sąsajos kalba.',
+    languageHint: 'Paaiškinimų ir atsiliepimų kalba. Pasirinkus anglų, azerbaidžaniečių, turkų ar lietuvių kalbą, naudojama sąsajos kalba. Konspektai lieka jūsų failų kalba.',
     agree: 'Sutinku su <terms>Naudojimo sąlygomis</terms> ir <privacy>Privatumo politika</privacy>.',
     age: 'Turite būti ne jaunesni nei 16 metų arba turėti tėvų ar globėjų sutikimą.',
     submit: 'Sukurti paskyrą',

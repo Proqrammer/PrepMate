@@ -2,7 +2,7 @@ export default {
   settings: 'Ayarlar',
   title: 'Hesabınız',
   profileUpdated: 'Profiliniz güncellendi.',
-  languageHint: 'Yeni dersler için varsayılan: notlarınız bu dile çevrilebilir. Başlıklar, açıklamalar ve geri bildirimler arayüz dilindedir.',
+  languageHint: 'Yeni derslerde açıklamaların ve geri bildirimlerin dili. İngilizce, Azerbaycanca, Türkçe veya Litvanca seçerseniz arayüz dili kullanılır. Notlar dosyalarınızın dilinde kalır.',
   deletedToast: 'Hesabınız ve tüm verileriniz silindi.',
   deleteTitle: 'Hesabınız silinsin mi?',
   deleteText: 'Bu işlem hesabınızı, tüm derslerinizi, materyallerinizden çıkarılan metni, notları, soruları, çalışma planlarını ve deneme sınavlarını kalıcı olarak siler. Geri alınamaz.',

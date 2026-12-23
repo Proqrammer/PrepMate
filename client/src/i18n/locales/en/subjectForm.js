@@ -3,7 +3,7 @@ export default {
   namePlaceholder: 'e.g. Strategic Management',
   examDate: 'Exam date',
   examDateHint: 'Used for the countdown and your study plan.',
-  languageHint: 'Your notes can be translated into this language. Headings, explanations and feedback follow the interface language.',
+  languageHint: 'Language of explanations and feedback. If you choose English, Azerbaijani, Turkish or Lithuanian, the interface language is used. Notes stay in the language of your files.',
   descriptionPlaceholder: 'Optional — lecturer, exam format, anything you want to remember.',
   create: 'Create subject',
   editTitle: 'Edit subject',
