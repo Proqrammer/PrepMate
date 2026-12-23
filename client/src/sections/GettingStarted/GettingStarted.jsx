@@ -1,4 +1,4 @@
-import { BookOpenCheck, CloudUpload, FolderPlus, Plus } from 'lucide-react';
+import { ArrowRight, BookOpenCheck, CloudUpload, FolderPlus, Plus } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { t, useT } from '@/i18n';
 import styles from './GettingStarted.module.scss';
@@ -36,9 +36,14 @@ export function GettingStarted({ name, onCreate }) {
           </li>
         ))}
       </ol>
-      <Button size="lg" icon={Plus} onClick={onCreate}>
-        {t('gettingStarted.createFirst')}
-      </Button>
+      <div className={styles.actions}>
+        <Button to="/setup" variant="accent" size="lg" iconRight={ArrowRight}>
+          {t('gettingStarted.guidedSetup')}
+        </Button>
+        <Button variant="secondary" size="lg" icon={Plus} onClick={onCreate}>
+          {t('gettingStarted.createFirst')}
+        </Button>
+      </div>
     </section>
   );
 }

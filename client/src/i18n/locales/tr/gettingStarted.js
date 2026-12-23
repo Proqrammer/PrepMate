@@ -16,5 +16,6 @@ export default {
     },
   },
   intro: 'Üç adım yeterli. İstediğiniz zaman başka dersler ekleyebilirsiniz.',
-  createFirst: 'İlk dersinizi oluşturun',
+  guidedSetup: 'İlk dersi adım adım kur',
+  createFirst: 'Boş ders oluştur',
 };

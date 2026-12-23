@@ -16,5 +16,6 @@ export default {
     },
   },
   intro: 'It takes three steps. You can add more subjects at any time.',
-  createFirst: 'Create your first subject',
+  guidedSetup: 'Set up your first course',
+  createFirst: 'Create an empty subject',
 };

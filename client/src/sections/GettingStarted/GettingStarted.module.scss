@@ -96,3 +96,14 @@
   color: $text-muted;
   font-size: $text-sm;
 }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-3;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
+}

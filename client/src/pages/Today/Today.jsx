@@ -15,6 +15,7 @@ import { getRecallToday } from '@/services/recall.service';
 import { useT } from '@/i18n';
 import { EndOfDay } from './EndOfDay';
 import { FirstStep } from './FirstStep';
+import { TodayBridge } from './TodayBridge';
 import styles from '@/sections/Recall/Recall.module.scss';
 
 /** Three questions a day: the page is the next question itself, and the end of the day after the last one. */
@@ -116,6 +117,7 @@ export default function Today() {
   return (
     <div className={styles.page}>
       <PageHeader title={t('header.dailyQuestions')} actions={switcher} />
+      <TodayBridge />
       {content}
     </div>
   );

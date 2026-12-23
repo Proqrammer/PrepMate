@@ -22,4 +22,7 @@ export default {
   overdue: { one: 'Dar nepažymėta ankstesnių dienų: {count} plano užduotis', few: 'Dar nepažymėta ankstesnių dienų: {count} plano užduotys', many: 'Dar nepažymėta ankstesnių dienų: {count} plano užduoties', other: 'Dar nepažymėta ankstesnių dienų: {count} plano užduočių' },
   weakTopics: 'Silpnos temos, prie kurių verta grįžti',
   moved: { one: '{count} ankstesnė užduotis perkelta į kitas dienas.', few: '{count} ankstesnės užduotys perkeltos į kitas dienas.', many: '{count} ankstesnės užduoties perkelta į kitas dienas.', other: '{count} ankstesnių užduočių perkelta į kitas dienas.' },
+  alsoToday: 'Taip pat šiandien',
+  bridgeCards: { one: '{formatted} kortelė pakartojimui', few: '{formatted} kortelės pakartojimui', many: '{formatted} kortelės pakartojimui', other: '{formatted} kortelių pakartojimui' },
+  bridgeTasks: { one: 'Liko {formatted} plano užduotis', few: 'Liko {formatted} plano užduotys', many: 'Liko {formatted} plano užduoties', other: 'Liko {formatted} plano užduočių' },
 };

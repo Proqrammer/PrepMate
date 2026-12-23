@@ -16,5 +16,6 @@ export default {
     },
   },
   intro: 'Cəmi üç addım. İstənilən vaxt yeni fənlər əlavə edə bilərsiniz.',
-  createFirst: 'İlk fənninizi yaradın',
+  guidedSetup: 'İlk fənni addım-addım qur',
+  createFirst: 'Boş fənn yarat',
 };

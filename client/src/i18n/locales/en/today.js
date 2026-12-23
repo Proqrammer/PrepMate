@@ -22,4 +22,7 @@ export default {
   overdue: { one: '{count} earlier plan task not ticked yet', other: '{count} earlier plan tasks not ticked yet' },
   weakTopics: 'Weak topics to revisit',
   moved: { one: '{count} earlier task was moved to a coming day.', other: '{count} earlier tasks were moved to the coming days.' },
+  alsoToday: 'Also on your list today',
+  bridgeCards: { one: '{formatted} flashcard due', other: '{formatted} flashcards due' },
+  bridgeTasks: { one: '{formatted} plan task left', other: '{formatted} plan tasks left' },
 };

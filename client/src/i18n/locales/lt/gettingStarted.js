@@ -16,5 +16,6 @@ export default {
     },
   },
   intro: 'Tereikia trijų žingsnių. Daugiau dalykų galėsite pridėti bet kada.',
-  createFirst: 'Sukurti pirmąjį dalyką',
+  guidedSetup: 'Paruošti pirmąjį dalyką',
+  createFirst: 'Sukurti tuščią dalyką',
 };

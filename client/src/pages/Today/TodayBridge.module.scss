@@ -1,0 +1,25 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-3 $space-4;
+  padding: $space-3 $space-4;
+  @include surface($radius-lg);
+}
+
+.label {
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+  font-variant-numeric: tabular-nums;
+}
