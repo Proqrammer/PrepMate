@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { LogIn } from 'lucide-react';
 import { AuthShell } from '@/sections/AuthShell/AuthShell';
-import { Input } from '@/components/Input/Input';
+import { AuthSubmit } from '@/sections/AuthShell/AuthSubmit';
+import { EmailInput } from '@/components/EmailInput/EmailInput';
 import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
-import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { enterApp } from '@/utils/enterApp';
 import { getErrorMessage, getErrorStatus } from '@/utils/errors';
 import { collectErrors, validateEmail } from '@/utils/validators';
 import { Trans, useT } from '@/i18n';
@@ -19,9 +20,7 @@ export default function Login() {
   useDocumentTitle(t('header.logIn'));
   const { login } = useAuth();
   const toast = useToast();
-  const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from || '/dashboard';
 
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
@@ -45,9 +44,8 @@ export default function Login() {
 
     setSubmitting(true);
     try {
-      const user = await login({ email: form.email.trim(), password: form.password });
+      const user = await login({ email: form.email.trim(), password: form.password }, enterApp);
       toast.success(t('auth.login.welcomeToast', { name: user.name.split(' ')[0] }));
-      navigate(from, { replace: true });
     } catch (error) {
       setSubmitting(false);
       setFormError(
@@ -78,17 +76,7 @@ export default function Login() {
             {formError}
           </Callout>
         )}
-        <Input
-          label={t('common.email')}
-          type="email"
-          name="email"
-          autoComplete="email"
-          inputMode="email"
-          value={form.email}
-          onChange={update('email')}
-          error={errors.email}
-          required
-        />
+        <EmailInput label={t('common.email')} value={form.email} onChange={update('email')} error={errors.email} required />
         <PasswordInput
           label={t('common.password')}
           name="password"
@@ -104,9 +92,9 @@ export default function Login() {
             {t('auth.login.forgot')}
           </Link>
         </p>
-        <Button type="submit" size="lg" fullWidth loading={submitting} icon={LogIn}>
+        <AuthSubmit busy={submitting} busyLabel={t('auth.login.busy')} icon={LogIn}>
           {t('header.logIn')}
-        </Button>
+        </AuthSubmit>
       </form>
     </AuthShell>
   );

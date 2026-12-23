@@ -42,10 +42,11 @@ const rgb = (colour) => {
 
 const FRAME_MS = 1000 / 30;
 const MAX_PIXELS = 900_000; // more would not look better, only cost more
+const JUMP_S = 1.12; // time between two jumps of the raft
 
 /**
  * Draws the water into a canvas; the pointer moves it. `raft`: an element that lies on the water. It falls on it at the end of its
- * CSS animation, and the waves rock it. Returns null when WebGL is missing, otherwise { run(on), stop() }.
+ * CSS animation, and the waves rock it. Returns null when WebGL is missing, otherwise { run(on), work(on), stop() }.
  */
 export function startWater(canvas, raft) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
@@ -82,6 +83,8 @@ export function startWater(canvas, raft) {
   let wanted = false;
   let seen = true;
   let running = false;
+  let working = false;
+  let jumped = 0;
 
   const showWaves = () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...surface.size, 0, gl.RGBA, gl.UNSIGNED_BYTE, surface.read());
   const draw = () => {
@@ -119,6 +122,11 @@ export function startWater(canvas, raft) {
     const { lift, x, y } = surface.rock();
     raft.style.transform = surface.awake ? `perspective(700px) scale(${1 + lift * 0.06}) rotateX(${x * 12}deg) rotateY(${y * -12}deg)` : '';
   };
+  const jump = () => {
+    placeRaft();
+    surface.land();
+    jumped = time;
+  };
   const tick = (now) => {
     frame = requestAnimationFrame(tick);
     // The slow light is content with 30 pictures in a second, waves are not.
@@ -126,6 +134,7 @@ export function startWater(canvas, raft) {
     const seconds = Math.min(now - last, 100) / 1000;
     time += seconds;
     last = now;
+    if (working && time - jumped > JUMP_S) jump();
     if (surface.awake) {
       surface.run(seconds);
       showWaves();
@@ -152,9 +161,7 @@ export function startWater(canvas, raft) {
   raft?.addEventListener(
     'animationend',
     (event) => {
-      if (event.target !== raft || !running) return;
-      placeRaft();
-      surface.land();
+      if (event.target === raft && running) jump();
     },
     options,
   );
@@ -176,6 +183,10 @@ export function startWater(canvas, raft) {
     run(on) {
       wanted = on;
       sync();
+    },
+    work(on) {
+      working = on && Boolean(raft?.offsetWidth);
+      if (working && running) jump();
     },
     stop() {
       wanted = false;

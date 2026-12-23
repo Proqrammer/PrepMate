@@ -96,7 +96,7 @@ export const registerUser = async (request, app, overrides = {}) => {
   const body = {
     name: 'Test Student',
     email: `student${userCounter}-${Date.now()}@example.com`,
-    password: 'secret123',
+    password: 'Secret123',
     acceptTerms: true, // R3-B: required for new accounts
     ...overrides,
   };

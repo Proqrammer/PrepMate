@@ -17,6 +17,7 @@ export default {
   noMailServer: 'No email server is set up for this PrepMate',
   login: {
     passwordRequired: 'Please enter your password.',
+    busy: 'Logging you in…',
     welcomeToast: 'Welcome back, {name}!',
     wrong: 'Incorrect email or password.',
     title: 'Welcome back',
@@ -34,11 +35,11 @@ export default {
     haveAccount: 'Already have an account? <link>Log in</link>',
     fullName: 'Full name',
     emailHint: 'Your university email works well.',
-    passwordHint: 'At least 8 characters, including a letter and a digit.',
     languageHint: 'Your notes can be translated into this language. Headings, explanations and feedback follow the interface language.',
     agree: 'I agree to the <terms>Terms of use</terms> and the <privacy>Privacy Policy</privacy>.',
     age: 'You need to be at least 16, or have permission from a parent or guardian.',
     submit: 'Create account',
+    busy: 'Creating your account…',
     privacyNote: 'Your uploaded files are deleted as soon as their text and slide pictures are taken from them, and only you can see your materials.',
   },
   reset: {

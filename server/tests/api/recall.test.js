@@ -27,7 +27,7 @@ describe('recall API', { skip }, () => {
     const { questions } = (await api('post', `/subjects/${subject.id}/recall/questions`).send({ items: [{ text: 'What is a system?' }], origin: 'own' }).expect(201)).body;
     const attempt = { owner: alice.id, subject: subject.id, question: questions[0].id, day: '2026-01-01', result: 'none' };
     await models.RecallAttempt.create(attempt);
-    await api('delete', '/auth/me').send({ password: 'secret123' }).expect(204);
+    await api('delete', '/auth/me').send({ password: 'Secret123' }).expect(204);
     assert.equal(await models.RecallAttempt.countDocuments({ owner: alice.id }), 0);
     assert.equal(await models.UsageEvent.countDocuments({ owner: alice.id }), 0);
   });

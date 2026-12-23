@@ -281,6 +281,43 @@ dialog::backdrop {
   display: none;
 }
 
+// ---- From the login into the app (utils/enterApp.js) -------------------------------------------
+// Two pictures: the page, a circle that grows (clip-path, by the script), and the logo that flies to its place.
+:root[data-entering] {
+  view-transition-name: root;
+
+  * {
+    view-transition-name: none !important;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-old(pm-logo) {
+    display: block;
+    mix-blend-mode: normal;
+    animation: none;
+  }
+
+  &::view-transition-new(root) {
+    mix-blend-mode: normal;
+  }
+
+  &::view-transition-group(pm-logo) {
+    animation: revert;
+    animation-duration: 600ms;
+    animation-timing-function: cubic-bezier(0.4, 0.1, 0.15, 1);
+  }
+
+  // The same picture twice: the bigger one is sharp all the way.
+  &::view-transition-old(pm-logo) {
+    width: 100%;
+    height: 100%;
+  }
+
+  &::view-transition-new(pm-logo) {
+    display: none;
+  }
+}
+
 @keyframes swap-out {
   to {
     opacity: 0;

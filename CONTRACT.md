@@ -83,7 +83,7 @@ as stolen: all of the user's refresh tokens are revoked and 401 is returned.
 
 | Method | Path | Body / query | Success |
 |---|---|---|---|
-| POST | /auth/register | `{ name, email, password }` (password ≥ 8, letter+digit) | 201 `{ user, accessToken }` + cookie |
+| POST | /auth/register | `{ name, email, password }` (password ≥ 8, a capital letter, a digit, no spaces; only new passwords: an older one still logs in) | 201 `{ user, accessToken }` + cookie |
 | POST | /auth/login | `{ email, password }` | 200 `{ user, accessToken }` + cookie |
 | POST | /auth/refresh | cookie | 200 `{ user, accessToken }` + rotated cookie |
 | POST | /auth/logout | cookie | 204, cookie cleared, token revoked |
@@ -822,6 +822,12 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Light on water** (`components/WaterLight`) only on public pages: home page, login and password pages, 404. It moves, has a pause button and stands still with reduced motion. The pointer moves the water: `surface.js` is the wave equation on a coarse grid (a ball under the pointer, a raft for what lies on the water), `water.js` draws it. Bodies in the water are round: straight waves draw squares, and nothing may look like the tiles of a pool. `@include water` is the still picture under it.
 - **Login and sign-up** (`sections/AuthShell`): `AuthFrame` is the route around these five pages with the water and one short panel in its middle (beside a long form: in the middle of the part in sight): a title and three words with icons, no sentences. From lg up the water is beside the form, on narrower screens the form lies on it. Titles are centred at every width. What PrepMate does is told on the home page. Coming in: the card rises, words and fields follow one after the other, the panel falls on the water and is rocked by the waves. When one of these pages follows another, only the form moves, from the side. All this waits for the end of the opening scene (`#splash[data-leaving]`); nothing of it with reduced motion.
   It must not look like a swimming pool: no tiles.
+- **Fields that check themselves** (`components/EmailInput`, `components/PasswordInput/NewPasswordInput`; rules in `utils/validators.js`, the same as in `auth.validation.js` on the server): a right address gets a tick;
+  what is wrong with it, or a slip in a well-known domain ("gmial.com"), is said once the field is left. Below a new password stand its four rules, each with a tick as soon as it is kept, red only after the field is left.
+  A space cannot be typed; a pasted one stays and is marked, a password is never changed silently.
+- **Waiting for the server** (`AuthSubmit`, the button of the login and password forms): the pill draws together to the logo, slides fly into it, the panel jumps on the water (`AuthWork`), the rest steps back. After a no the pill is back.
+  After a yes the app opens from this logo (`utils/enterApp.js`, given to `login` and `register` of `AuthProvider`): a circle grows over the old page and the logo flies to `data-logo-mark` (View Transitions). The screen stands
+  still for 0.6 s at most until the new page is made. With reduced motion there is only the spinner of the button.
 - **Logo**: round notebook, cobalt with a yellow mark (`components/Logo`, `public/favicon.svg`, `public/icons`).
 - **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option: `$pick`.
 - **Motion** only on `transform` and `opacity`; focus rings appear at once.

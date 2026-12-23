@@ -20,11 +20,12 @@ describe('Phase 12 UI utility regressions', () => {
     await loadLanguage('en');
   });
 
-  it('validatePassword supports non-ASCII Unicode letters matching the server (PM-046)', async () => {
+  it('validatePassword takes the capital letters of every alphabet, like the server (PM-046)', async () => {
     await loadLanguage('en');
     assert.equal(validatePassword('Əəəə1234'), '');
-    assert.equal(validatePassword('ğüşıöç12'), '');
-    assert.equal(validatePassword('ąčęėįšųū9'), '');
+    assert.equal(validatePassword('Ğüşıöç12'), '');
+    assert.equal(validatePassword('Ąčęėįšųū9'), '');
+    assert.notEqual(validatePassword('ğüşıöç12'), '');
     assert.notEqual(validatePassword('12345678'), '');
     assert.notEqual(validatePassword('abcdefgh'), '');
     assert.notEqual(validatePassword('abc12'), '');

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CircleCheck, MailPlus, MailWarning, Send, X } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
-import { Input } from '@/components/Input/Input';
+import { EmailInput } from '@/components/EmailInput/EmailInput';
 import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
 import { Modal, ModalFooter } from '@/components/Modal/Modal';
 import { useAuth } from '@/hooks/useAuth';
@@ -63,12 +63,9 @@ function ChangeEmailDialog({ open, onClose, currentEmail }) {
         <p className={styles.help}>
           {t('accountEmail.changeText')}
         </p>
-        <Input
+        <EmailInput
           label={t('accountEmail.newEmail')}
-          type="email"
           name="newEmail"
-          autoComplete="email"
-          inputMode="email"
           value={form.newEmail}
           onChange={(event) => setForm((f) => ({ ...f, newEmail: event.target.value }))}
           error={errors.newEmail}

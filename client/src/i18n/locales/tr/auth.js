@@ -17,6 +17,7 @@ export default {
   noMailServer: 'Bu PrepMate için bir e-posta sunucusu ayarlanmamış',
   login: {
     passwordRequired: 'Lütfen parolanızı girin.',
+    busy: 'Giriş yapılıyor…',
     welcomeToast: 'Tekrar hoş geldiniz, {name}!',
     wrong: 'E-posta veya parola yanlış.',
     title: 'Tekrar hoş geldiniz',
@@ -34,11 +35,11 @@ export default {
     haveAccount: 'Zaten hesabınız var mı? <link>Giriş yapın</link>',
     fullName: 'Ad soyad',
     emailHint: 'Üniversite e-postanız da olur.',
-    passwordHint: 'En az 8 karakter; bir harf ve bir rakam içermeli.',
     languageHint: 'Notlarınız bu dile çevrilebilir. Başlıklar, açıklamalar ve geri bildirimler arayüz dilindedir.',
     agree: '<terms>Kullanım Koşullarını</terms> ve <privacy>Gizlilik Politikasını</privacy> kabul ediyorum.',
     age: 'En az 16 yaşında olmanız ya da bir ebeveyn veya vasinin izni gerekir.',
     submit: 'Hesap oluştur',
+    busy: 'Hesabınız oluşturuluyor…',
     privacyNote: 'Yüklediğiniz dosyalar, metni ve slayt resimleri alınır alınmaz silinir; materyallerinizi yalnızca siz görürsünüz.',
   },
   reset: {

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound, Unlink } from 'lucide-react';
 import { AuthShell } from '@/sections/AuthShell/AuthShell';
+import { AuthSubmit } from '@/sections/AuthShell/AuthSubmit';
+import { NewPasswordInput } from '@/components/PasswordInput/NewPasswordInput';
 import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
@@ -40,6 +42,8 @@ export default function ResetPassword() {
     };
   }, [token]);
 
+  const mismatch = form.confirm === form.password ? '' : t('auth.reset.mismatch');
+
   const update = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
     if (errors[field]) setErrors((current) => ({ ...current, [field]: '' }));
@@ -49,7 +53,7 @@ export default function ResetPassword() {
     event.preventDefault();
     const nextErrors = collectErrors({
       password: validatePassword(form.password),
-      confirm: form.confirm === form.password ? '' : t('auth.reset.mismatch'),
+      confirm: mismatch,
     });
     setErrors(nextErrors);
     setFormError('');
@@ -106,14 +110,11 @@ export default function ResetPassword() {
             {formError}
           </Callout>
         )}
-        <PasswordInput
+        <NewPasswordInput
           label={t('auth.reset.newPassword')}
-          name="password"
-          autoComplete="new-password"
           value={form.password}
           onChange={update('password')}
           error={errors.password}
-          hint={t('auth.register.passwordHint')}
           required
           autoFocus
         />
@@ -123,12 +124,13 @@ export default function ResetPassword() {
           autoComplete="new-password"
           value={form.confirm}
           onChange={update('confirm')}
-          error={errors.confirm}
+          onBlur={() => form.confirm && setErrors((current) => ({ ...current, confirm: mismatch }))}
+          error={errors.confirm && mismatch}
           required
         />
-        <Button type="submit" size="lg" fullWidth loading={saving} icon={KeyRound}>
+        <AuthSubmit busy={saving} busyLabel={t('common.loading')} icon={KeyRound}>
           {t('auth.reset.save')}
-        </Button>
+        </AuthSubmit>
       </form>
     </AuthShell>
   );

@@ -112,6 +112,19 @@
     padding: $space-12 $space-16;
   }
 
+  // While the server works, only the button speaks (AuthSubmit).
+  > .head,
+  > .footer,
+  > :not(.head, .footer) > * {
+    @include transition(opacity);
+  }
+
+  &:has([data-busy]) > .head,
+  &:has([data-busy]) > .footer,
+  > :has([data-busy]) > :not([data-busy]) {
+    opacity: 0.35;
+  }
+
   // What stands between the head and the footer: a form or a few lines.
   > :not(.head, .footer) > * {
     @include come(after(40ms));
@@ -121,6 +134,25 @@
         animation-delay: after($i * 45ms);
       }
     }
+  }
+
+  // The answer was no.
+  > * > [role='alert'] {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: no 420ms $ease-out;
+    }
+  }
+}
+
+@keyframes no {
+  20%,
+  60% {
+    translate: -6px;
+  }
+
+  40%,
+  80% {
+    translate: 6px;
   }
 }
 

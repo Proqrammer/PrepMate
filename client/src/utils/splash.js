@@ -14,7 +14,7 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const flightTo = (from, to) => `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width})`;
 
 /** Something to look at: a page, and no loader in its place. */
-function pageIsThere() {
+export function pageIsThere() {
   const root = document.getElementById('root');
   return Boolean(root.querySelector('main, h1')) && !root.querySelector('[data-page-loader]');
 }
@@ -40,7 +40,7 @@ const scenePlayed = (splash) =>
       .map((move) => move.finished.catch(() => {})),
   );
 
-const placeOfLogo = () =>
+export const placeOfLogo = () =>
   [...document.querySelectorAll('#root [data-logo-mark]')].find((logo) => {
     const box = logo.getBoundingClientRect();
     return box.width > 0 && box.top >= 0 && box.bottom <= window.innerHeight;

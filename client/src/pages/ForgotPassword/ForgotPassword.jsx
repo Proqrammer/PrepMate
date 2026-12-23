@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { MailCheck, Send } from 'lucide-react';
 import { AuthShell } from '@/sections/AuthShell/AuthShell';
-import { Input } from '@/components/Input/Input';
+import { AuthSubmit } from '@/sections/AuthShell/AuthSubmit';
+import { EmailInput } from '@/components/EmailInput/EmailInput';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { useAuth } from '@/hooks/useAuth';
@@ -96,12 +97,8 @@ export default function ForgotPassword() {
             {formError}
           </Callout>
         )}
-        <Input
+        <EmailInput
           label={t('common.email')}
-          type="email"
-          name="email"
-          autoComplete="email"
-          inputMode="email"
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
@@ -111,9 +108,9 @@ export default function ForgotPassword() {
           required
           autoFocus
         />
-        <Button type="submit" size="lg" fullWidth loading={sending} icon={Send}>
+        <AuthSubmit busy={sending} busyLabel={t('common.loading')} icon={Send}>
           {t('auth.forgot.send')}
-        </Button>
+        </AuthSubmit>
       </form>
     </AuthShell>
   );

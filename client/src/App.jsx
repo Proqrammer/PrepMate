@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '@/layouts/PublicLayout/PublicLayout';
 import { AppLayout } from '@/layouts/AppLayout/AppLayout';
 import { AuthFrame } from '@/sections/AuthShell/AuthFrame';
+import Login from '@/pages/Login/Login';
+import Register from '@/pages/Register/Register';
 import { ProtectedRoute, PublicOnlyRoute } from '@/components/ProtectedRoute/ProtectedRoute';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { ScrollManager } from '@/components/ScrollManager/ScrollManager';
@@ -13,8 +15,6 @@ import { loadLegal } from '@/i18n/core';
 import { preloadSiteInfo } from '@/services/siteInfo.service';
 
 const Landing = lazy(() => import('@/pages/Landing/Landing'));
-const Login = lazy(() => import('@/pages/Login/Login'));
-const Register = lazy(() => import('@/pages/Register/Register'));
 const Dashboard = lazy(() => import('@/pages/Dashboard/Dashboard'));
 // Answering exam questions from memory: three a day, the list of a course, set-up, shared lists.
 const Today = lazy(() => import('@/pages/Today/Today'));

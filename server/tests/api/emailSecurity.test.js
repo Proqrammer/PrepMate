@@ -35,12 +35,12 @@ describe('email flows: security', { skip }, () => {
   after(stopTestApp);
 
   it('a password reset cancels a pending email change (an intruder cannot take the account after it)', async () => {
-    const victim = await registerUser(request, app, { email: 'victim@example.com', password: 'victim123' });
+    const victim = await registerUser(request, app, { email: 'victim@example.com', password: 'Victim123' });
     // The intruder knows the password and asks to move the account to their own address …
-    await post('/auth/me/email', { newEmail: 'intruder@example.com', password: 'victim123' }, victim.auth).expect(202);
+    await post('/auth/me/email', { newEmail: 'intruder@example.com', password: 'Victim123' }, victim.auth).expect(202);
     const stolen = tokenOf(await latest('intruder@example.com', 'verify_email'));
     // … the victim gets the notice and resets the password, as the email advises.
-    await post('/auth/reset-password', { token: await resetToken('victim@example.com'), password: 'brandnew1' }).expect(200);
+    await post('/auth/reset-password', { token: await resetToken('victim@example.com'), password: 'Brandnew1' }).expect(200);
     const res = await post('/auth/verify-email', { token: stolen }).expect(400);
     assert.equal(res.body.error.code, 'VERIFY_LINK_INVALID');
     const user = await models.User.findById(victim.user.id).lean();
@@ -53,10 +53,10 @@ describe('email flows: security', { skip }, () => {
     const other = await registerUser(request, app);
     const me = (auth) => request(app).get('/api/v1/auth/me').set('Authorization', auth);
     await me(student.auth).expect(200);
-    await post('/auth/reset-password', { token: await resetToken('tokens@example.com'), password: 'brandnew1' }).expect(200);
+    await post('/auth/reset-password', { token: await resetToken('tokens@example.com'), password: 'Brandnew1' }).expect(200);
     await me(student.auth).expect(401);
     await me(other.auth).expect(200);
-    const login = await post('/auth/login', { email: 'tokens@example.com', password: 'brandnew1' }).expect(200);
+    const login = await post('/auth/login', { email: 'tokens@example.com', password: 'Brandnew1' }).expect(200);
     await me(`Bearer ${login.body.accessToken}`).expect(200);
   });
 
@@ -70,7 +70,7 @@ describe('email flows: security', { skip }, () => {
   it('one reset link used many times at once sets one password', async () => {
     await registerUser(request, app, { email: 'race.reset@example.com' });
     const token = await resetToken('race.reset@example.com');
-    const passwords = Array.from({ length: 6 }, (_, i) => `password${i}${i}`);
+    const passwords = Array.from({ length: 6 }, (_, i) => `Password${i}${i}`);
     const results = await Promise.all(passwords.map((password) => post('/auth/reset-password', { token, password })));
     assert.equal(results.filter((r) => r.status === 200).length, 1, results.map((r) => r.status).join());
     assert.ok(results.filter((r) => r.status !== 200).every((r) => r.body.error.code === 'RESET_LINK_INVALID'));

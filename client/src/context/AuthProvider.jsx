@@ -75,23 +75,19 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('online', reconnect);
   }, [userOffline]);
 
-  const login = useCallback(async (credentials) => {
+  // `enter(change)`: how the page goes over into the app (utils/enterApp.js); PublicOnlyRoute then opens the page behind the login.
+  const signIn = useCallback(async (request, enter = (change) => change()) => {
     bumpSessionEpoch();
-    const nextUser = await authService.login(credentials);
-    setSignedOut(false);
-    setUser(nextUser);
-    setStatus('authenticated');
+    const nextUser = await request();
+    await enter(() => {
+      setSignedOut(false);
+      setUser(nextUser);
+      setStatus('authenticated');
+    });
     return nextUser;
   }, []);
-
-  const register = useCallback(async (payload) => {
-    bumpSessionEpoch();
-    const nextUser = await authService.register(payload);
-    setSignedOut(false);
-    setUser(nextUser);
-    setStatus('authenticated');
-    return nextUser;
-  }, []);
+  const login = useCallback((credentials, enter) => signIn(() => authService.login(credentials), enter), [signIn]);
+  const register = useCallback((payload, enter) => signIn(() => authService.register(payload), enter), [signIn]);
 
   const logout = useCallback(async () => {
     try {

@@ -1,53 +1,43 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { AuthShell } from '@/sections/AuthShell/AuthShell';
+import { AuthSubmit } from '@/sections/AuthShell/AuthSubmit';
 import { Input } from '@/components/Input/Input';
-import { PasswordInput } from '@/components/PasswordInput/PasswordInput';
+import { EmailInput } from '@/components/EmailInput/EmailInput';
+import { NewPasswordInput } from '@/components/PasswordInput/NewPasswordInput';
 import { Select } from '@/components/Select/Select';
-import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/useToast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { enterApp } from '@/utils/enterApp';
 import { languageOptions } from '@/utils/languages';
 import { getErrorMessage, getErrorStatus, getFieldErrors } from '@/utils/errors';
 import { collectErrors, validateEmail, validateName, validatePassword } from '@/utils/validators';
 import { Trans, useLanguage, useT } from '@/i18n';
 import styles from './Register.module.scss';
 
-const VALIDATORS = { name: validateName, email: validateEmail, password: validatePassword };
-
 export default function Register() {
   const t = useT();
   useDocumentTitle(t('auth.register.docTitle'));
   const { register } = useAuth();
   const toast = useToast();
-  const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from || '/dashboard';
 
   const [form, setForm] = useState({ name: '', email: '', password: '', preferredLanguage: null, acceptTerms: false });
   // Follows the interface language until the student picks another one.
   const uiLanguage = useLanguage();
   const headingLanguage = form.preferredLanguage ?? uiLanguage;
   const [errors, setErrors] = useState({});
-  const [touched, setTouched] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   const update = (field) => (event) => {
     const value = event.target.value;
     setForm((current) => ({ ...current, [field]: value }));
-    if (touched[field] && VALIDATORS[field]) {
-      setErrors((current) => ({ ...current, [field]: VALIDATORS[field](value) }));
-    }
-  };
-
-  const handleBlur = (field) => () => {
-    if (!VALIDATORS[field] || !form[field]) return;
-    setTouched((current) => ({ ...current, [field]: true }));
-    setErrors((current) => ({ ...current, [field]: VALIDATORS[field](form[field]) }));
+    // The fields for email and password check themselves while the student writes.
+    if (errors[field]) setErrors((current) => ({ ...current, [field]: field === 'name' ? validateName(value) : '' }));
   };
 
   const handleSubmit = async (event) => {
@@ -60,22 +50,21 @@ export default function Register() {
       acceptTerms: form.acceptTerms ? '' : t('auth.register.acceptRequired'),
     });
     setErrors(nextErrors);
-    setTouched({ name: true, email: true, password: true });
     setFormError('');
     if (Object.keys(nextErrors).length) return;
 
     setSubmitting(true);
     try {
-      await register({
+      const account = {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
         preferredLanguage: headingLanguage,
         uiLanguage,
         acceptTerms: true,
-      });
+      };
+      await register(account, enterApp);
       toast.success(t('auth.register.ready'));
-      navigate(from, { replace: true });
     } catch (error) {
       setSubmitting(false);
       const status = getErrorStatus(error);
@@ -117,35 +106,20 @@ export default function Register() {
           autoComplete="name"
           value={form.name}
           onChange={update('name')}
-          onBlur={handleBlur('name')}
+          onBlur={() => form.name && setErrors((current) => ({ ...current, name: validateName(form.name) }))}
           error={errors.name}
           maxLength={80}
           required
         />
-        <Input
+        <EmailInput
           label={t('common.email')}
-          type="email"
-          name="email"
-          autoComplete="email"
-          inputMode="email"
           value={form.email}
           onChange={update('email')}
-          onBlur={handleBlur('email')}
           error={errors.email}
-          hint={errors.email ? undefined : t('auth.register.emailHint')}
+          hint={t('auth.register.emailHint')}
           required
         />
-        <PasswordInput
-          label={t('common.password')}
-          name="password"
-          autoComplete="new-password"
-          value={form.password}
-          onChange={update('password')}
-          onBlur={handleBlur('password')}
-          error={errors.password}
-          hint={t('auth.register.passwordHint')}
-          required
-        />
+        <NewPasswordInput label={t('common.password')} value={form.password} onChange={update('password')} error={errors.password} required />
         <Select
           label={t('common.languageForHeadings')}
           name="preferredLanguage"
@@ -183,9 +157,9 @@ export default function Register() {
             </p>
           )}
         </div>
-        <Button type="submit" size="lg" fullWidth loading={submitting} icon={UserPlus}>
+        <AuthSubmit busy={submitting} busyLabel={t('auth.register.busy')} icon={UserPlus}>
           {t('auth.register.submit')}
-        </Button>
+        </AuthSubmit>
         <p className={styles.note}>
           {t('auth.register.privacyNote')}
         </p>

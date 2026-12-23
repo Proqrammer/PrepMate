@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
+import bcrypt from 'bcryptjs';
 import { registerUser, skip, startTestApp, stopTestApp } from '../helpers/setup.js';
 
 const refreshCookieOf = (res) => res.headers['set-cookie']?.find((c) => c.startsWith('refreshToken='));
@@ -24,10 +25,10 @@ describe('auth API', { skip }, () => {
   it('registers a user, sets a secure refresh cookie, never leaks secrets', async () => {
     const res = await request(app)
       .post('/api/v1/auth/register')
-      .send({ name: '  Ali  ', email: 'Ali.Student@Example.com', password: 'motivation1', acceptTerms: true })
+      .send({ name: '  Alice  ', email: 'Alice.Student@Example.com', password: 'Motivation1', acceptTerms: true })
       .expect(201);
-    assert.equal(res.body.user.name, 'Ali');
-    assert.equal(res.body.user.email, 'ali.student@example.com');
+    assert.equal(res.body.user.name, 'Alice');
+    assert.equal(res.body.user.email, 'alice.student@example.com');
     assert.equal(res.body.user.preferredLanguage, 'en');
     assert.ok(res.body.user.id && res.body.user.createdAt);
     // R3-B added emailVerified, pendingEmail, termsAcceptedAt, termsVersion, termsUpToDate.
@@ -44,14 +45,14 @@ describe('auth API', { skip }, () => {
     assert.match(cookie, /Path=\/api\/v1\/auth/);
     assert.match(cookie, /SameSite=Lax/i);
 
-    const stored = await models.User.findOne({ email: 'ali.student@example.com' }).select('+passwordHash +refreshTokens');
-    assert.notEqual(stored.passwordHash, 'motivation1');
+    const stored = await models.User.findOne({ email: 'alice.student@example.com' }).select('+passwordHash +refreshTokens');
+    assert.notEqual(stored.passwordHash, 'Motivation1');
     assert.equal(stored.refreshTokens.length, 1);
     assert.notEqual(stored.refreshTokens[0].tokenHash, cookiePair(cookie).split('=')[1], 'only the hash is stored');
   });
 
   it('rejects duplicate emails with 409 EMAIL_TAKEN', async () => {
-    const body = { name: 'Dup User', email: 'dup@example.com', password: 'abcdefg1', acceptTerms: true };
+    const body = { name: 'Dup User', email: 'dup@example.com', password: 'Abcdefg1', acceptTerms: true };
     await request(app).post('/api/v1/auth/register').send(body).expect(201);
     const res = await request(app).post('/api/v1/auth/register').send({ ...body, email: 'DUP@example.com' }).expect(409);
     assert.equal(res.body.error.code, 'EMAIL_TAKEN');
@@ -66,11 +67,20 @@ describe('auth API', { skip }, () => {
     const paths = res.body.error.details.map((d) => d.path);
     assert.ok(paths.includes('name') && paths.includes('email') && paths.includes('password'));
 
-    const noDigit = await request(app)
-      .post('/api/v1/auth/register')
-      .send({ name: 'Abc', email: 'x@example.com', password: 'onlyletters', acceptTerms: true })
-      .expect(400);
-    assert.match(noDigit.body.error.message, /digit/);
+    const cases = { OnlyLetters: /digit/, onlysmall1: /capital letter/, 'With space1': /spaces/, Short1: /8 characters/ };
+    for (const [password, message] of Object.entries(cases)) {
+      const refused = await request(app)
+        .post('/api/v1/auth/register')
+        .send({ name: 'Abc', email: 'x@example.com', password, acceptTerms: true })
+        .expect(400);
+      assert.match(refused.body.error.message, message, password);
+    }
+  });
+
+  it('still lets in with a password from before the rules for new ones', async () => {
+    const { email, user } = await registerUser(request, app);
+    await models.User.updateOne({ _id: user.id }, { passwordHash: await bcrypt.hash('old secret1', 4) });
+    await request(app).post('/api/v1/auth/login').send({ email, password: 'old secret1' }).expect(200);
   });
 
   it('returns 400 for malformed JSON', async () => {
@@ -110,9 +120,9 @@ describe('auth API', { skip }, () => {
     const res = await request(app)
       .patch('/api/v1/auth/me')
       .set('Authorization', auth)
-      .send({ name: 'Ali M', preferredLanguage: 'az' })
+      .send({ name: 'Alice M', preferredLanguage: 'az' })
       .expect(200);
-    assert.equal(res.body.user.name, 'Ali M');
+    assert.equal(res.body.user.name, 'Alice M');
     assert.equal(res.body.user.preferredLanguage, 'az');
     await request(app).patch('/api/v1/auth/me').set('Authorization', auth).send({ preferredLanguage: 'xx' }).expect(400);
     await request(app).patch('/api/v1/auth/me').set('Authorization', auth).send({}).expect(400);

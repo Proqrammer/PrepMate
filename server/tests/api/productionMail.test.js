@@ -36,12 +36,12 @@ describe('production without SMTP', { skip }, () => {
   const outbox = (user) => request(app).get('/api/v1/admin/outbox').set('Authorization', user.auth);
 
   it('an unconfirmed ADMIN_EMAILS account is a normal user; confirming the address makes it admin', async () => {
-    const claimed = await registerUser(request, app, { email: 'owner@example.com', password: 'claimed11' });
+    const claimed = await registerUser(request, app, { email: 'owner@example.com', password: 'Claimed11' });
     assert.equal(claimed.user.role, 'user');
     await outbox(claimed).expect(403);
     const { syncAdminRoles } = await import('../../src/services/access.service.js');
     await syncAdminRoles();
-    const login = await request(app).post('/api/v1/auth/login').send({ email: 'owner@example.com', password: 'claimed11' }).expect(200);
+    const login = await request(app).post('/api/v1/auth/login').send({ email: 'owner@example.com', password: 'Claimed11' }).expect(200);
     assert.equal(login.body.user.role, 'user');
 
     const entry = await models.MailOutbox.findOne({ to: 'owner@example.com', kind: 'verify_email' }).lean();

@@ -3,12 +3,16 @@ import { CircleAlert } from 'lucide-react';
 import { cx } from '@/utils/cx';
 import styles from './Input.module.scss';
 
-/** Labelled text input or textarea (`multiline`) with hint, error and optional counter. */
+/**
+ * Labelled text input or textarea (`multiline`) with hint, error and optional counter.
+ * `invalid`: marked as wrong without a text here, because the page says it at another place.
+ */
 export const Input = forwardRef(function Input(
   {
     label,
     hint,
     error,
+    invalid = Boolean(error),
     id,
     multiline = false,
     rows = 4,
@@ -20,6 +24,7 @@ export const Input = forwardRef(function Input(
     endAdornment,
     className,
     inputClassName,
+    'aria-describedby': describedByPage,
     ...rest
   },
   ref,
@@ -28,7 +33,7 @@ export const Input = forwardRef(function Input(
   const inputId = id ?? generatedId;
   const hintId = hint ? `${inputId}-hint` : undefined;
   const errorId = error ? `${inputId}-error` : undefined;
-  const describedBy = [errorId, hintId].filter(Boolean).join(' ') || undefined;
+  const describedBy = [errorId, hintId, describedByPage].filter(Boolean).join(' ') || undefined;
   const Element = multiline ? 'textarea' : 'input';
 
   return (
@@ -43,12 +48,12 @@ export const Input = forwardRef(function Input(
           )}
         </label>
       )}
-      <div className={cx(styles.control, error && styles.invalid, endAdornment && styles.hasAdornment)}>
+      <div className={cx(styles.control, invalid && styles.invalid, endAdornment && styles.hasAdornment)}>
         <Element
           ref={ref}
           id={inputId}
           className={cx(styles.input, multiline && styles.textarea, inputClassName)}
-          aria-invalid={error ? true : undefined}
+          aria-invalid={invalid || undefined}
           aria-describedby={describedBy}
           required={required}
           maxLength={maxLength}

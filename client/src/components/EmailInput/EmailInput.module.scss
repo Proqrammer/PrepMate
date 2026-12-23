@@ -1,0 +1,33 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.tick {
+  width: 20px;
+  height: 20px;
+  margin-right: $space-3;
+  color: $success-700;
+  opacity: 0;
+  scale: 0.4;
+  @include transition(opacity, scale);
+}
+
+.right {
+  opacity: 1;
+  scale: 1;
+}
+
+.fix {
+  padding: 0;
+  border: 0;
+  border-radius: $radius-sm;
+  background: none;
+  color: $primary-700;
+  font: inherit;
+  font-weight: $weight-semibold;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  @include focus-visible(2px);
+}

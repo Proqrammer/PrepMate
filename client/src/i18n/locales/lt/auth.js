@@ -17,6 +17,7 @@ export default {
   noMailServer: 'Šioje „PrepMate“ sistemoje nenustatytas el. pašto serveris',
   login: {
     passwordRequired: 'Įveskite slaptažodį.',
+    busy: 'Prisijungiama…',
     welcomeToast: 'Sveiki sugrįžę, {name}!',
     wrong: 'Neteisingas el. paštas arba slaptažodis.',
     title: 'Sveiki sugrįžę',
@@ -34,11 +35,11 @@ export default {
     haveAccount: 'Jau turite paskyrą? <link>Prisijunkite</link>',
     fullName: 'Vardas ir pavardė',
     emailHint: 'Tinka ir jūsų universiteto el. paštas.',
-    passwordHint: 'Bent 8 simboliai, iš jų bent viena raidė ir vienas skaitmuo.',
     languageHint: 'Konspektus galima išversti į šią kalbą. Antraštės, paaiškinimai ir atsiliepimai rodomi sąsajos kalba.',
     agree: 'Sutinku su <terms>Naudojimo sąlygomis</terms> ir <privacy>Privatumo politika</privacy>.',
     age: 'Turite būti ne jaunesni nei 16 metų arba turėti tėvų ar globėjų sutikimą.',
     submit: 'Sukurti paskyrą',
+    busy: 'Kuriama jūsų paskyra…',
     privacyNote: 'Įkelti failai ištrinami, kai tik išgaunamas jų tekstas ir skaidrių paveikslėliai, o savo medžiagą matote tik jūs.',
   },
   reset: {

@@ -49,10 +49,10 @@ describe('email features (R3-B)', { skip }, () => {
     it('requires accepting the terms and stores when they were accepted', async () => {
       const res = await request(app)
         .post('/api/v1/auth/register')
-        .send({ name: 'No Terms', email: 'noterms@example.com', password: 'secret123' })
+        .send({ name: 'No Terms', email: 'noterms@example.com', password: 'Secret123' })
         .expect(400);
       assert.equal(res.body.error.details[0].path, 'acceptTerms');
-      await request(app).post('/api/v1/auth/register').send({ name: 'No Terms', email: 'noterms@example.com', password: 'secret123', acceptTerms: false }).expect(400);
+      await request(app).post('/api/v1/auth/register').send({ name: 'No Terms', email: 'noterms@example.com', password: 'Secret123', acceptTerms: false }).expect(400);
 
       const ok = await registerUser(request, app, { email: 'terms.ok@example.com' });
       assert.equal(ok.user.termsUpToDate, true);
@@ -117,7 +117,7 @@ describe('email features (R3-B)', { skip }, () => {
 
   describe('password reset', () => {
     it('answers the same for unknown and known addresses and only emails real accounts', async () => {
-      const student = await registerUser(request, app, { name: 'Rita Reset', email: 'rita@example.com', password: 'oldpass11' });
+      const student = await registerUser(request, app, { name: 'Rita Reset', email: 'rita@example.com', password: 'Oldpass11' });
       const unknown = await forgot('nobody-here@example.com').expect(202);
       const known = await forgot('RITA@example.com').expect(202);
       assert.deepEqual(unknown.body, known.body);
@@ -131,7 +131,7 @@ describe('email features (R3-B)', { skip }, () => {
     });
 
     it('resets once with the password rules, logs out everywhere and sends a notice', async () => {
-      const student = await registerUser(request, app, { email: 'reset.flow@example.com', password: 'oldpass11' });
+      const student = await registerUser(request, app, { email: 'reset.flow@example.com', password: 'Oldpass11' });
       await forgot('reset.flow@example.com').expect(202);
       const token = tokenOf(await latestLink('reset.flow@example.com', 'password_reset'));
       const stored = await models.User.findById(student.user.id).select('+passwordReset').lean();
@@ -142,17 +142,18 @@ describe('email features (R3-B)', { skip }, () => {
       assert.deepEqual((await request(app).post('/api/v1/auth/reset-password/check').send({ token }).expect(200)).body, { valid: true });
       const weak = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'short' }).expect(400);
       assert.equal(weak.body.error.code, 'VALIDATION_ERROR');
-      await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'onlyletters' }).expect(400);
+      for (const password of ['OnlyLetters', 'onlysmall1', 'With space1'])
+        await request(app).post('/api/v1/auth/reset-password').send({ token, password }).expect(400);
 
-      await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'newpass22' }).expect(200);
-      const reused = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'another33' }).expect(400);
+      await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'Newpass22' }).expect(200);
+      const reused = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'Another33' }).expect(400);
       assert.equal(reused.body.error.code, 'RESET_LINK_INVALID');
       assert.deepEqual((await request(app).post('/api/v1/auth/reset-password/check').send({ token }).expect(200)).body, { valid: false });
 
       // Every refresh token was revoked.
       await request(app).post('/api/v1/auth/refresh').set('Cookie', cookieOf({ headers: { 'set-cookie': [student.cookie] } })).expect(401);
-      await request(app).post('/api/v1/auth/login').send({ email: 'reset.flow@example.com', password: 'oldpass11' }).expect(401);
-      const login = await request(app).post('/api/v1/auth/login').send({ email: 'reset.flow@example.com', password: 'newpass22' }).expect(200);
+      await request(app).post('/api/v1/auth/login').send({ email: 'reset.flow@example.com', password: 'Oldpass11' }).expect(401);
+      const login = await request(app).post('/api/v1/auth/login').send({ email: 'reset.flow@example.com', password: 'Newpass22' }).expect(200);
       // The link proved the address.
       assert.equal(login.body.user.emailVerified, true);
       assert.equal((await outboxFor('reset.flow@example.com', 'password_changed')).length, 1);
@@ -163,7 +164,7 @@ describe('email features (R3-B)', { skip }, () => {
       await forgot('expired.reset@example.com').expect(202);
       const token = tokenOf(await latestLink('expired.reset@example.com', 'password_reset'));
       await models.User.updateOne({ _id: student.user.id }, { $set: { 'passwordReset.expiresAt': new Date(Date.now() - 1000) } });
-      const res = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'newpass22' }).expect(400);
+      const res = await request(app).post('/api/v1/auth/reset-password').send({ token, password: 'Newpass22' }).expect(400);
       assert.equal(res.body.error.code, 'RESET_LINK_INVALID');
     });
 
@@ -186,17 +187,17 @@ describe('email features (R3-B)', { skip }, () => {
 
   describe('email change', () => {
     it('needs the password, refuses taken addresses, applies the new address only after verification', async () => {
-      const student = await registerUser(request, app, { name: 'Carl Change', email: 'carl.old@example.com', password: 'carlpass1' });
+      const student = await registerUser(request, app, { name: 'Carl Change', email: 'carl.old@example.com', password: 'Carlpass1' });
       await registerUser(request, app, { email: 'taken@example.com' });
       const as = (req) => req.set('Authorization', student.auth);
 
       const wrong = await as(request(app).post('/api/v1/auth/me/email')).send({ newEmail: 'carl.new@example.com', password: 'nope' }).expect(403);
       assert.equal(wrong.body.error.code, 'INVALID_PASSWORD');
-      const taken = await as(request(app).post('/api/v1/auth/me/email')).send({ newEmail: 'Taken@example.com', password: 'carlpass1' }).expect(409);
+      const taken = await as(request(app).post('/api/v1/auth/me/email')).send({ newEmail: 'Taken@example.com', password: 'Carlpass1' }).expect(409);
       assert.equal(taken.body.error.code, 'EMAIL_TAKEN');
-      await as(request(app).post('/api/v1/auth/me/email')).send({ newEmail: 'carl.old@example.com', password: 'carlpass1' }).expect(400);
+      await as(request(app).post('/api/v1/auth/me/email')).send({ newEmail: 'carl.old@example.com', password: 'Carlpass1' }).expect(400);
 
-      const res = await as(request(app).post('/api/v1/auth/me/email')).send({ newEmail: 'Carl.New@example.com', password: 'carlpass1' }).expect(202);
+      const res = await as(request(app).post('/api/v1/auth/me/email')).send({ newEmail: 'Carl.New@example.com', password: 'Carlpass1' }).expect(202);
       assert.equal(res.body.user.email, 'carl.old@example.com');
       assert.equal(res.body.user.pendingEmail, 'carl.new@example.com');
       const [notice] = await outboxFor('carl.old@example.com', 'email_change_notice');
@@ -207,21 +208,21 @@ describe('email features (R3-B)', { skip }, () => {
 
       const done = await request(app).post('/api/v1/auth/verify-email').send({ token: tokenOf(verify[0].link) }).expect(200);
       assert.deepEqual(done.body, { verified: true, emailChanged: true, email: 'carl.new@example.com' });
-      await request(app).post('/api/v1/auth/login').send({ email: 'carl.old@example.com', password: 'carlpass1' }).expect(401);
-      const login = await request(app).post('/api/v1/auth/login').send({ email: 'carl.new@example.com', password: 'carlpass1' }).expect(200);
+      await request(app).post('/api/v1/auth/login').send({ email: 'carl.old@example.com', password: 'Carlpass1' }).expect(401);
+      const login = await request(app).post('/api/v1/auth/login').send({ email: 'carl.new@example.com', password: 'Carlpass1' }).expect(200);
       assert.equal(login.body.user.pendingEmail, null);
       assert.equal(login.body.user.emailVerified, true);
     });
 
     it('can be cancelled (the link stops working) and refuses an address taken meanwhile', async () => {
-      const student = await registerUser(request, app, { email: 'cancel.me@example.com', password: 'cancel11' });
-      await request(app).post('/api/v1/auth/me/email').set('Authorization', student.auth).send({ newEmail: 'cancel.new@example.com', password: 'cancel11' }).expect(202);
+      const student = await registerUser(request, app, { email: 'cancel.me@example.com', password: 'Cancel11' });
+      await request(app).post('/api/v1/auth/me/email').set('Authorization', student.auth).send({ newEmail: 'cancel.new@example.com', password: 'Cancel11' }).expect(202);
       const token = tokenOf(await latestLink('cancel.new@example.com', 'verify_email'));
       const cancelled = await request(app).delete('/api/v1/auth/me/email').set('Authorization', student.auth).expect(200);
       assert.equal(cancelled.body.user.pendingEmail, null);
       await request(app).post('/api/v1/auth/verify-email').send({ token }).expect(400);
 
-      await request(app).post('/api/v1/auth/me/email').set('Authorization', student.auth).send({ newEmail: 'race@example.com', password: 'cancel11' }).expect(202);
+      await request(app).post('/api/v1/auth/me/email').set('Authorization', student.auth).send({ newEmail: 'race@example.com', password: 'Cancel11' }).expect(202);
       const raceToken = tokenOf(await latestLink('race@example.com', 'verify_email'));
       await registerUser(request, app, { email: 'race@example.com' });
       const res = await request(app).post('/api/v1/auth/verify-email').send({ token: raceToken }).expect(409);
@@ -294,9 +295,9 @@ describe('email features (R3-B)', { skip }, () => {
     });
 
     it('deleting the account deletes its outbox emails', async () => {
-      const student = await registerUser(request, app, { email: 'leaving@example.com', password: 'leave123' });
+      const student = await registerUser(request, app, { email: 'leaving@example.com', password: 'Leave123' });
       assert.equal((await outboxFor('leaving@example.com')).length, 1);
-      await request(app).delete('/api/v1/auth/me').set('Authorization', student.auth).send({ password: 'leave123' }).expect(204);
+      await request(app).delete('/api/v1/auth/me').set('Authorization', student.auth).send({ password: 'Leave123' }).expect(204);
       assert.equal(await models.MailOutbox.countDocuments({ user: student.user.id }), 0);
     });
   });
@@ -321,7 +322,7 @@ describe('email features (R3-B)', { skip }, () => {
       assert.equal((await request(app).get('/api/v1/site-info').expect(200)).body.site.mailDelivery, 'smtp');
 
       // The reset link from the email works.
-      await request(app).post('/api/v1/auth/reset-password').send({ token: tokenOf(link), password: 'viasmtp12' }).expect(200);
+      await request(app).post('/api/v1/auth/reset-password').send({ token: tokenOf(link), password: 'Viasmtp12' }).expect(200);
     });
 
     it('a failing mail server never breaks registration or the forgot-password answer', async () => {

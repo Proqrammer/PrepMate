@@ -10,9 +10,10 @@ const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matche
 /**
  * Sunlight on moving water, drawn by the graphics card; a still picture without WebGL. Only a ground: text never stands on it.
  * The pointer moves the water. `raft`: ref of an element that lies on it; it falls on the water and is rocked by the waves.
+ * `working`: the raft jumps on the water, again and again, until the work is done.
  * It rests when it is off the screen, in a hidden tab, with reduced motion, and when the visitor stops it.
  */
-export function WaterLight({ className, raft }) {
+export function WaterLight({ className, raft, working = false }) {
   const t = useT();
   const canvas = useRef(null);
   const water = useRef(null);
@@ -24,6 +25,10 @@ export function WaterLight({ className, raft }) {
     setDrawn(Boolean(water.current));
     return () => water.current?.stop();
   }, [raft]);
+
+  useEffect(() => {
+    water.current?.work(working);
+  }, [working]);
 
   useEffect(() => {
     water.current?.run(moving);

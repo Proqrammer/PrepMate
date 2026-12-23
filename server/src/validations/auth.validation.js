@@ -4,12 +4,14 @@ import { UI_LANGUAGES } from '../models/preferences.schema.js';
 
 const email = z.string().trim().toLowerCase().max(254).pipe(z.email('Invalid email address'));
 
+// The student sees the same rules with ticks: client/src/utils/validators.js. Only for new passwords: an older one still logs in.
 const password = z
   .string()
   .min(8, 'Password must be at least 8 characters')
   .max(128, 'Password must be at most 128 characters')
-  .regex(/\p{L}/u, 'Password must contain at least one letter')
-  .regex(/\d/, 'Password must contain at least one digit');
+  .regex(/\p{Lu}/u, 'Password must contain at least one capital letter')
+  .regex(/\d/, 'Password must contain at least one digit')
+  .regex(/^\S*$/, 'Password must not contain spaces');
 
 // R3-B: shared with the password reset / email change schemas.
 export { email as emailSchema, password as passwordSchema };
