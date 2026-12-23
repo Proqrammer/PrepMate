@@ -22,6 +22,7 @@ before(() => {
   User.findById = (userId) => query(db.users.find(matches({ _id: userId })) ?? null);
   Subject.exists = async (filter) => db.subjects.find(matches(filter)) ?? null;
   Subject.findOne = (filter) => query(db.subjects.find(matches(filter)) ?? null);
+  Subject.countDocuments = async (filter) => db.subjects.filter(matches(filter)).length;
   Subject.create = async (doc) => {
     db.subjects.push({ _id: id(), ...doc });
     return db.subjects.at(-1);

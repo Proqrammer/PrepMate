@@ -12,7 +12,7 @@ export default {
     engineLocal: 'Hazırda bu quraşdırma PrepMate-in öz daxili mühərrikindən istifadə edir. Heç bir süni intellekt şirkəti məlumatlarınızı almır.',
     engineOllama: 'Hazırda bu quraşdırma PrepMate-in öz daxili mühərrikindən və operatorun öz kompüterində işləyən lokal Ollama modelindən istifadə edir. Heç bir süni intellekt şirkəti məlumatlarınızı almır.',
     cookies: {
-      local: 'Lokal yaddaş: görünüş və interfeys dili, daxil olduğunuza dair qeyd, parametrlərinizin surəti, fokus taymerinin və xatırlatmanın vəziyyəti, oflayn olduğunuz müddətdə göndərilməyi gözləyən fokus sessiyaları və hələ yadda saxlamadığınız cavablar.',
+      local: 'Lokal yaddaş: görünüş və interfeys dili, daxil olduğunuza dair qeyd, parametrlərinizin surəti, fokus taymerinin və xatırlatmanın vəziyyəti, oflayn olduğunuz müddətdə göndərilməyi gözləyən fokus sessiyaları, hələ yadda saxlamadığınız cavablar, fənn haqqında söhbətləriniz, xülasə vərəqlərinizin görünüşü və hazırlığını bitirmədiyiniz fənn. Hesabınıza aid olanlar hesabdan çıxanda silinir.',
       title: 'Kukilər və brauzerinizdəki yaddaş',
       intro: 'PrepMate bir kukidən və brauzerinizin lokal yaddaşından istifadə edir. Hər ikisi tətbiqin işləməsi üçün lazımdır.',
       refresh: '<code>refreshToken</code>: 7 günə qədər daxil olmuş qalmağınızı təmin edir. Yalnız giriş ünvanlarımıza göndərilir və skriptlər onu oxuya bilmir.',
@@ -30,13 +30,13 @@ export default {
       files: 'Yüklənən fayllar mətni və slayd şəkilləri götürülən kimi silinir. Yalnız onlar saxlanılır və onları yalnız siz görürsünüz.',
       noSelling: 'Məlumatlarınızı satmırıq, reklam göstərmirik, kənar izləmə vasitələrindən istifadə etmirik.',
       noAi: 'Standart olaraq heç bir süni intellekt şirkəti materiallarınızı görmür. PrepMate onları serverimizdə öz mühərriki ilə təhlil edir.',
-      delete: 'Hesabınızı silmək məlumatlarınızı dərhal silir.',
+      delete: 'Hesabınızı silmək məlumatlarınızı dərhal silir. Ehtiyat nüsxələr də adətən təxminən dörd həftə ərzində silinir.',
     },
     collect: {
       title: 'Nə toplayırıq və niyə',
       account: {
         title: 'Hesabınız',
-        text: 'Adınız, e-poçt ünvanınız və parolunuz. Parol yalnız bcrypt heşi kimi saxlanılır, ona görə onu heç kim, o cümlədən biz də oxuya bilmirik. Üstünlük verdiyiniz dili, e-poçt ünvanınızı təsdiqləyib-təsdiqləmədiyinizi, bu şərtləri nə vaxt qəbul etdiyinizi və rolunuzu (adi istifadəçi və ya administrator) da saxlayırıq. Bunlar sizə hesab vermək üçün lazımdır (GDPR, maddə 6(1)(b), müqavilənin icrası).',
+        text: 'Adınız, e-poçt ünvanınız və parolunuz. Parol yalnız bcrypt heşi kimi saxlanılır, ona görə onu heç kim, o cümlədən biz də oxuya bilmirik. Üstünlük verdiyiniz dili, e-poçt ünvanınızı təsdiqləyib-təsdiqləmədiyinizi, bu şərtləri nə vaxt qəbul edib yaşınızı nə vaxt təsdiqlədiyinizi və rolunuzu (adi istifadəçi və ya administrator) da saxlayırıq. Bunlar sizə hesab vermək üçün lazımdır (GDPR, maddə 6(1)(b), müqavilənin icrası).',
       },
       signIn: {
         title: 'Girişlər və təhlükəsizlik',
@@ -44,7 +44,7 @@ export default {
       },
       materials: {
         title: 'Materiallarınız',
-        text: 'PDF, Word, PowerPoint və ya mətn faylı yükləyəndə onun mətnini oxuyur, sonra faylı silirik. Skan edilmiş PDF-lər serverimizdə mətn tanıma (OCR) ilə oxunur və səhifə şəkilləri də silinir. Çıxarılmış mətni, faylın adını, növünü, ölçüsünü və səhifə sayını saxlayırıq. Yapışdırdığınız və ya yüklədiyiniz imtahan sualları siyahıları da eyni qaydada saxlanılır.',
+        text: 'PDF, Word, PowerPoint və ya mətn faylı yükləyəndə onun mətnini oxuyur, slaydların və ya səhifələrin kiçik şəkillərini çıxarır, sonra faylı silirik. Skan edilmiş PDF-lər serverimizdə mətn tanıma (OCR) ilə oxunur. Mühazirənin səs yazısı PrepMate-in işlədiyi kompüterdə mətnə çevrilir və sonra silinir. Çıxarılmış mətni, slayd və səhifə şəkillərini, faylın adını, növünü, ölçüsünü və səhifə sayını saxlayırıq. Fənn üçün seçdiyiniz şəkil onu dəyişənə və ya fənni silənə qədər qalır. Yapışdırdığınız və ya yüklədiyiniz imtahan sualları siyahıları da eyni qaydada saxlanılır.',
       },
       generated: {
         title: 'PrepMate-in sizin üçün hazırladıqları',
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Təhsil fəaliyyətiniz',
-        text: 'Sınaq imtahanlarında və məşqdə cavablarınız və ballarınız, fləşkart təkrarları, hazırlıq planındakı işarələr, fokus taymeri sessiyaları, imtahan suallarına öz cavablarınız, düzəlişləriniz, şəxsi qeydləriniz və işarələmələriniz. PrepMate bunlardan nəyə cavab verə bildiyinizi göstərmək və buraxdığınız sualları geri gətirmək üçün istifadə edir. Bundan başqa, öz bazasında beş hadisənin gününü qeyd edir: hazırlığın tamamlanması, ilk cavab, bitirilmiş gün, başqa gün qayıtmağınız və paylaşılan siyahı. Bu qeydlər proqramın kömək edib-etmədiyini göstərir, mətnlərinizi saxlamır və heç kimə ötürülmür. Cavabı səslə deyəndə və ya əlyazmanızın şəklini çəkəndə səs yazısı və ya şəkil PrepMate-in işlədiyi kompüterdə mətnə çevrilir və dərhal silinir; yalnız yadda saxladığınız mətn qalır.',
+        text: 'Sınaq imtahanlarında və məşqdə cavablarınız və ballarınız, fləşkart təkrarları, hazırlıq planındakı işarələr, fokus taymeri sessiyaları, imtahan suallarına öz cavablarınız, düzəlişləriniz, şəxsi qeydləriniz və işarələmələriniz. PrepMate bunlardan nəyə cavab verə bildiyinizi göstərmək və buraxdığınız sualları geri gətirmək üçün istifadə edir. Bundan başqa, öz bazasında beş hadisənin gününü qeyd edir: hazırlığın tamamlanması, ilk cavab, bitirilmiş gün, başqa gün qayıtmağınız və paylaşılan siyahı. Bu qeydlər proqramın kömək edib-etmədiyini göstərir, mətnlərinizi saxlamır və heç kimə ötürülmür. Cavabı səslə deyəndə və ya əlyazmanızın şəklini çəkəndə səs yazısı və ya şəkil PrepMate-in işlədiyi kompüterdə mətnə çevrilir və dərhal silinir; yalnız yadda saxladığınız mətn qalır. Fənn haqqında verdiyiniz suallara həmin kompüterdə, materiallarınız əsasında cavab verilir; söhbət bazamızda deyil, brauzerinizdə saxlanılır.',
       },
       settings: {
         title: 'Parametrlər',
@@ -89,11 +89,11 @@ export default {
     ai: {
       title: 'Materiallarınız necə emal olunur (və süni intellekt)',
       own: 'PrepMate standart olaraq qeydləri, sualları və qiymətləri serverimizdə işləyən öz mətn təhlili mühərriki ilə hazırlayır. Bunun üçün kənar xidmətə heç nə göndərilmir.',
-      paid: 'Operator bunun əvəzinə ödənişli süni intellekt xidmətini işə sala bilər: Anthropic (Claude), OpenAI və ya Google (Gemini). Bu halda nəticəni almaq üçün həmin şirkətə materiallarınızın mətni (hissə-hissə), ondan hazırlanan planlar və qeydlər, açıq cavab qiymətləndiriləndə isə sual, nümunə cavab və sizin cavabınız göndərilir. Adınız və e-poçt ünvanınız göndərilmir. Şirkət məlumatları öz API şərtlərinə uyğun emal edir və serverləri Aİ-dən kənarda ola bilər. Operator həmçinin lokal süni intellekt modelini (Ollama) qoşa bilər. O model operatorun öz kompüterində və ya serverində işləyir, ona görə mətn oradan çıxmır.',
+      paid: 'Operator bunun əvəzinə ödənişli süni intellekt xidmətini işə sala bilər: Anthropic (Claude), OpenAI və ya Google (Gemini). Bu halda nəticəni almaq üçün həmin şirkətə materiallarınızın mətni (hissə-hissə), ondan hazırlanan planlar və qeydlər, açıq cavab qiymətləndiriləndə isə sual, nümunə cavab və sizin cavabınız göndərilir. Adınız və e-poçt ünvanınız göndərilmir. Şirkət məlumatları öz API şərtlərinə uyğun emal edir və serverləri Aİ-dən kənarda ola bilər. Operator həmçinin lokal süni intellekt modelini (Ollama) qoşa bilər. O model operatorun öz kompüterində və ya serverində işləyir, ona görə mətn oradan çıxmır. Açıq cavabları qiymətləndirir, fənn haqqında suallarınıza cavab verir və şəkli çəkilmiş əlyazmanı oxuyur.',
     },
     readAloud: {
       title: 'Səsli oxu',
-      text: 'Səsli oxu düyməsi brauzerinizdə və cihazınızda olan səslərdən istifadə edir. PrepMate mətni heç yerə göndərmir. Lakin bəzi brauzerlər onlayn səslər təklif edir (məsələn, Chrome-da “Google” səsləri və ya Edge-də “Online (Natural)” səsləri). Onları seçəndə brauzeriniz oxunan mətni istehsalçısının nitq xidmətinə göndərir. Səs siyahısında “bu cihazda” qeydi olan səslərdə mətn cihazınızda qalır.',
+      text: 'Səsli oxu düyməsi brauzerinizdə və cihazınızda olan səslərdən və ya bu quraşdırmada varsa, PrepMate-in təbii səslərindən istifadə edir. Təbii səslərdə oxunan mətn PrepMate serverinə gedir, orada səsə çevrilir və saxlanılmır. İstədiyiniz MP3 hazır olandan təxminən bir saat sonra silinir. Bu mətn başqa heç bir şirkətə getmir. Lakin bəzi brauzerlər onlayn səslər təklif edir (məsələn, Chrome-da “Google” səsləri və ya Edge-də “Online (Natural)” səsləri). Onları seçəndə brauzeriniz oxunan mətni istehsalçısının nitq xidmətinə göndərir. Səs siyahısında “bu cihazda” qeydi olan səslərdə mətn cihazınızda qalır.',
     },
     storage: {
       title: 'Məlumatlarınız harada saxlanılır və bizə kim kömək edir',
@@ -108,9 +108,9 @@ export default {
       title: 'Məlumatlarınızı nə qədər saxlayırıq',
       account: 'Hesab məlumatlarınız hesabınızı silənə qədər qalır.',
       subject: 'Fənni silmək onun materiallarını, qeydlərini, suallarını, planlarını, fləşkartlarını, imtahanlarını və digər tədris məlumatlarını dərhal silir.',
-      everything: 'Hesabınızı silmək yuxarıda sadalananların hamısını, göndərilənlər qovluğundakı məktublar daxil olmaqla, dərhal silir. Sahibi olduğunuz qruplar ən köhnə üzvə keçir (heç kim qalmayıbsa, silinir), paylaşdığınız sual dəstləri isə silinir. Admin əməliyyatları jurnalında e-poçt ünvanınız “(deleted user)” ilə əvəz olunur.',
+      everything: 'Hesabınızı silmək yuxarıda sadalananların hamısını, göndərilənlər qovluğundakı məktublar daxil olmaqla, dərhal silir. Sahibi olduğunuz qruplar ən köhnə üzvə keçir (heç kim qalmayıbsa, silinir), paylaşdığınız sual dəstləri isə silinir. Admin əməliyyatları jurnalında e-poçt ünvanınız “(deleted user)” ilə əvəz olunur. Bərpa edilən ehtiyat nüsxə hesabı geri qaytarmasın deyə silinmiş hesabın yalnız daxili nömrəsini saxlayırıq.',
       links: 'Yüklənən fayllar: mətni və slayd şəkilləri götürülən kimi silinir. Parol yeniləmə linklərinin müddəti 30 dəqiqə, e-poçt təsdiq linklərininki 24 saat, sessiyalarınkı 7 gündür.',
-      backups: 'Provayderimizin yaratdığı ehtiyat nüsxələrdə silinmiş məlumatlar vaxtları bitənə qədər qısa müddət qala bilər.',
+      backups: 'PrepMate gündə bir dəfə bütün məlumatların ehtiyat nüsxəsini yaradır və son 14 nüsxəni saxlayır. Silinmiş məlumatlar yeni nüsxələr onları əvəz edənə qədər, adətən iki həftə (slayd şəkilləri: təxminən dörd həftə) bu nüsxələrdə qalır. Ehtiyat nüsxələrdən yalnız itmiş məlumatları bərpa etmək üçün istifadə edirik. Nüsxəni bərpa etsək, həmin müddətdə silinmiş hesablar yenidən silinir. Verilənlər bazası provayderimiz də qısa müddət nüsxə saxlaya bilər.',
     },
     rights: {
       title: 'Hüquqlarınız',
@@ -126,7 +126,7 @@ export default {
     },
     age: {
       title: 'Yaş',
-      text: 'PrepMate universitet tələbələri üçün hazırlanıb. Hesab yaratmaq üçün ən azı {age} yaşınız olmalıdır və ya valideyninizin, yaxud qəyyumunuzun icazəsi olmalıdır. Uşağın PrepMate-dən bu icazə olmadan istifadə etdiyini düşünürsünüzsə, yazın: {mail}. Hesabı siləcəyik.',
+      text: 'PrepMate universitet tələbələri üçün hazırlanıb. Hesab yaratmaq üçün ən azı {age} yaşınız olmalıdır və ya valideyninizin, yaxud qəyyumunuzun icazəsi olmalıdır. Bunu qeydiyyatdan keçəndə təsdiqləyirsiniz. Uşağın PrepMate-dən bu icazə olmadan istifadə etdiyini düşünürsünüzsə, yazın: {mail}. Hesabı siləcəyik.',
     },
     security: {
       title: 'Təhlükəsizlik',

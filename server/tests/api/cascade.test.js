@@ -140,7 +140,8 @@ describe('cascade on subject and account deletion (every collection)', { skip },
 
     // The fixture must touch every collection the app defines (a new model needs a cascade + a line here).
     const mentionsAlice = await mentions([alice.user.id]);
-    for (const Model of Object.values(models).filter((m) => typeof m?.countDocuments === 'function')) {
+    // DeletedAccount is written by the deletion itself.
+    for (const Model of Object.values(models).filter((m) => typeof m?.countDocuments === 'function' && m !== models.DeletedAccount)) {
       assert.ok(mentionsAlice[Model.collection.collectionName], `fixture has no ${Model.modelName} document of Alice`);
     }
 
@@ -151,10 +152,11 @@ describe('cascade on subject and account deletion (every collection)', { skip },
     // The other subject is untouched.
     assert.ok((await mentions([kept.subject.id])).topicnotes, 'the kept subject still has its data');
 
-    // 2) Account deletion (with a subject still full of data): nothing mentions Alice but the anonymised audit log.
+    // 2) Account deletion (with a subject still full of data): nothing mentions Alice but the anonymised audit log and the list of deleted ids.
     await api(alice).delete('/auth/me').send({ password: alice.password }).expect(204);
     const left = await mentions([alice.user.id, alice.email]);
-    assert.deepEqual(Object.keys(left), ['adminauditlogs']);
+    assert.deepEqual(Object.keys(left).sort(), ['adminauditlogs', 'deletedaccounts']);
+    assert.deepEqual(Object.keys(left.deletedaccounts[0]).sort(), ['_id', 'deletedAt'], 'only the id and the day');
     for (const entry of left.adminauditlogs) {
       assert.ok(!JSON.stringify(entry).includes(alice.email), 'audit entries lose the email');
     }

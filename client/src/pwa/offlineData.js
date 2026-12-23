@@ -1,4 +1,5 @@
-import { readJSON, removeKey, storedKeys, writeJSON } from '@/utils/storage';
+import { clearTryDraft } from '../sections/TryQuestion/tryDraft.js';
+import { readJSON, removeKey, storedKeys, writeJSON } from '../utils/storage.js';
 
 /**
  * Per-user offline data (W2-B, #10). The service worker keeps read-only API responses in a cache
@@ -45,8 +46,11 @@ export function readOfflineProfile() {
 /** Everything a signed-out browser should not keep: cached API data, offline profile, per-user state. */
 export async function forgetUserData(userId) {
   removeKey(PROFILE_KEY);
+  clearTryDraft(); // a course that was begun on the home page
+  // Which courses this student had here: the layout of cheat sheets, ticks of old plans.
+  for (const prefix of ['prepmate:cheatsheet:', 'prepmate:plan:']) for (const key of storedKeys(prefix)) removeKey(key);
   if (userId) {
-    for (const key of [`prepmate:prefs:${userId}`, `prepmate:pomodoro:${userId}`, `prepmate:pendingSessions:${userId}`, `prepmate:reminder:${userId}`]) {
+    for (const key of [`prepmate:setup:${userId}`, `prepmate:prefs:${userId}`, `prepmate:pomodoro:${userId}`, `prepmate:pendingSessions:${userId}`, `prepmate:reminder:${userId}`]) {
       removeKey(key);
     }
     for (const key of storedKeys(chatKey(userId, ''))) removeKey(key);

@@ -27,6 +27,17 @@ export const AI_PROVIDERS = Object.freeze(['local', 'anthropic', 'openai', 'gemi
 export const AI_MODES = Object.freeze(['local', 'hybrid']);
 const resolveProvider = () => (process.env.AI_PROVIDER || '').trim().toLowerCase() || 'local';
 
+// Addresses that only this computer or the home network can open. Everything else counts as public.
+const LOCAL_HOST_RE = /^(localhost|.+\.localhost|127(\.\d+){3}|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})$/i;
+const publicAddresses = (list) =>
+  list.filter((address) => {
+    try {
+      return !LOCAL_HOST_RE.test(new URL(address).hostname);
+    } catch {
+      return false;
+    }
+  });
+
 export const env = Object.freeze({
   NODE_ENV: nodeEnv,
   isProduction,
@@ -63,6 +74,7 @@ export const env = Object.freeze({
   MAX_FILES_PER_UPLOAD: toInt(process.env.MAX_FILES_PER_UPLOAD, 10),
   MAX_MATERIAL_CHARS: toInt(process.env.MAX_MATERIAL_CHARS, 1_500_000),
   MAX_MATERIALS_PER_SUBJECT: toInt(process.env.MAX_MATERIALS_PER_SUBJECT, 50),
+  MAX_SUBJECTS_PER_USER: toInt(process.env.MAX_SUBJECTS_PER_USER, 100),
   // Text extraction runs in a worker thread with these limits (protects against parser DoS).
   PARSER_TIMEOUT_MS: toInt(process.env.PARSER_TIMEOUT_MS, 60_000),
   PARSER_MAX_MEMORY_MB: toInt(process.env.PARSER_MAX_MEMORY_MB, 512),
@@ -174,6 +186,25 @@ export const assertEnv = () => {
   }
   if (!/^https?:\/\/[^\s/]+/.test(env.OLLAMA_URL)) problems.push('OLLAMA_URL must be an http(s) URL, e.g. http://127.0.0.1:11434');
   if (!/^https?:\/\/[^\s/]+/.test(env.APP_URL)) problems.push('APP_URL must be an http(s) URL, e.g. https://prepmate.example.com');
+  const online = publicAddresses([...env.CLIENT_URL.split(',').map((address) => address.trim()), env.APP_URL]);
+  if (isProduction) {
+    if (env.JWT_ACCESS_SECRET && env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
+      problems.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be two different values');
+    }
+    if (online.some((address) => !address.startsWith('https://'))) {
+      problems.push('CLIENT_URL and APP_URL must begin with https:// (passwords and session cookies need an encrypted connection)');
+    }
+    // The privacy policy and the terms print these, so a default would be a false statement.
+    const { OPERATOR_NAME, OPERATOR_EMAIL, DATA_LOCATION } = process.env;
+    for (const [name, value] of Object.entries({ OPERATOR_NAME, OPERATOR_EMAIL, DATA_LOCATION })) {
+      if (!value?.trim()) problems.push(`${name} must be set in production: the privacy policy shows it`);
+    }
+    if (/@example\.(com|org|net)$/i.test(env.OPERATOR_EMAIL.trim())) {
+      problems.push('OPERATOR_EMAIL must be a real address in production: people write to it about their data');
+    }
+  } else if (usesDevDefaults && !isTest && online.length) {
+    problems.push(`NODE_ENV=production must be set when PrepMate has a public address (${online[0]})`);
+  }
   if (problems.length) {
     throw new Error(`Invalid configuration:\n- ${problems.join('\n- ')}`);
   }

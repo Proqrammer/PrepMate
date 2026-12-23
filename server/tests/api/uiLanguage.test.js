@@ -92,7 +92,7 @@ describe('interface language', { skip }, () => {
 
     const refused = await request(app)
       .post('/api/v1/auth/register')
-      .send({ name: 'Bad Language', email: 'bad-language@example.com', password: 'Passw0rd!', acceptTerms: true, uiLanguage: 'xx' });
+      .send({ name: 'Bad Language', email: 'bad-language@example.com', password: 'Passw0rd!', acceptTerms: true, confirmAge: true, uiLanguage: 'xx' });
     assert.equal(refused.status, 400);
   });
 

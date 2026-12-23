@@ -61,6 +61,8 @@ export default {
     LOCAL_AI_OFF: 'Yerel yapay zekâ bu sunucuda kapalı.',
     MATERIALS_TOO_COMPLEX: 'Materyalleriniz tek seferde analiz edilemeyecek kadar büyük. Daha az veya daha küçük dosya deneyin.',
     MATERIAL_LIMIT_REACHED: 'Bu ders zaten en fazla sayıda materyal içeriyor. Önce bazılarını silin.',
+    SUBJECT_LIMIT_REACHED: 'En fazla ders sayısına ulaştınız. Önce birini silin.',
+    PASSWORD_CHANGED: 'Parolanız az önce değiştirildi. Lütfen tekrar deneyin.',
     FLASHCARD_LIMIT_REACHED: 'Bu derste özel bilgi kartlarının sayısı zaten maksimumda. Önce bazılarını silin.',
     MATERIAL_NOT_READY: 'Bu dosya okunamadı, bu yüzden ondan soru alınamaz.',
     MOCK_EXAM_BUSY: 'Bu deneme sınavı hâlâ cevapları kaydediyor. Biraz sonra tekrar deneyin.',

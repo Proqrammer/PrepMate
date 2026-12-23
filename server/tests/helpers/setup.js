@@ -98,6 +98,7 @@ export const registerUser = async (request, app, overrides = {}) => {
     email: `student${userCounter}-${Date.now()}@example.com`,
     password: 'Secret123',
     acceptTerms: true, // R3-B: required for new accounts
+    confirmAge: true,
     ...overrides,
   };
   const res = await request(app).post('/api/v1/auth/register').send(body).expect(201);

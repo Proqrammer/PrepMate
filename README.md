@@ -142,7 +142,7 @@ on the owner's account with that company. Check their documentation for current 
 - `DAILY_GENERATION_LIMIT` (default 20) and `DAILY_GRADING_LIMIT` (default 500) per user per day
   protect the server's CPU (and, with a paid provider, your bill). A generation that fails because
   a paid AI provider is down does not count.
-- `MAX_MATERIALS_PER_SUBJECT` (default 50), `MAX_FILE_SIZE_MB` (25), `MAX_FILES_PER_UPLOAD` (10).
+- `MAX_SUBJECTS_PER_USER` (default 100), `MAX_MATERIALS_PER_SUBJECT` (50), `MAX_FILE_SIZE_MB` (25), `MAX_FILES_PER_UPLOAD` (10).
 - With a paid provider, large subjects are read in chunks (`AI_CHUNK_CHARS`, default 12 000
   characters); at most 40 chunks (~480 000 characters) are analysed per generation by either engine.
 

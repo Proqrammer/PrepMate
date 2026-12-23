@@ -12,7 +12,7 @@ export default {
     engineLocal: "Right now this installation uses PrepMate's own local engine. No AI company receives your data.",
     engineOllama: "Right now this installation uses PrepMate's own local engine and a local Ollama model on the operator’s own machine. No AI company receives your data.",
     cookies: {
-      local: 'Local storage: your theme and interface language, a note that you are logged in, a copy of your settings, the focus-timer and reminder state, focus sessions waiting to be sent while you are offline, and answers you have not saved yet.',
+      local: 'Local storage: your theme and interface language, a note that you are logged in, a copy of your settings, the focus-timer and reminder state, focus sessions waiting to be sent while you are offline, answers you have not saved yet, your conversations about a subject, the layout of your cheat sheets and a course you have not finished setting up. What belongs to your account is removed when you log out.',
       title: 'Cookies and storage in your browser',
       intro: "PrepMate uses one cookie and your browser's local storage. Both are needed for the app to work.",
       refresh: '<code>refreshToken</code>: keeps you logged in for up to 7 days. It is sent only to our sign-in endpoints and cannot be read by scripts.',
@@ -30,13 +30,13 @@ export default {
       files: 'Uploaded files are deleted as soon as their text and slide pictures are taken from them. Only those are kept, and only you can see them.',
       noSelling: 'We do not sell your data, show ads, or use outside tracking tools.',
       noAi: 'By default no AI company sees your materials. PrepMate analyses them with its own engine on our server.',
-      delete: 'Deleting your account deletes your data straight away.',
+      delete: 'Deleting your account deletes your data straight away. Backup copies usually follow within about four weeks.',
     },
     collect: {
       title: 'What we collect and why',
       account: {
         title: 'Your account',
-        text: 'Your name, email address and password. The password is stored only as a bcrypt hash, so nobody can read it, us included. We also store your preferred language, whether you confirmed your email address, when you accepted these terms, and your role (normal user or administrator). We need this to give you an account (GDPR Art. 6(1)(b), performance of a contract).',
+        text: 'Your name, email address and password. The password is stored only as a bcrypt hash, so nobody can read it, us included. We also store your preferred language, whether you confirmed your email address, when you accepted these terms and confirmed your age, and your role (normal user or administrator). We need this to give you an account (GDPR Art. 6(1)(b), performance of a contract).',
       },
       signIn: {
         title: 'Sign-ins and security',
@@ -44,7 +44,7 @@ export default {
       },
       materials: {
         title: 'Your materials',
-        text: 'When you upload a PDF, Word, PowerPoint or text file, we read the text out of it and then delete the file. Scanned PDFs are read with text recognition (OCR) on our server, and the page images are deleted too. We keep the extracted text, the file name, type, size and page count. Lists of exam questions you paste or upload are kept the same way.',
+        text: 'When you upload a PDF, Word, PowerPoint or text file, we read the text out of it, make small pictures of its slides or pages and then delete the file. Scanned PDFs are read with text recognition (OCR) on our server. A lecture recording is turned into text on the computer that runs PrepMate and then deleted. We keep the extracted text, the pictures of slides and pages, the file name, type, size and page count. A picture you choose for a subject stays until you replace it or delete the subject. Lists of exam questions you paste or upload are kept the same way.',
       },
       generated: {
         title: 'What PrepMate makes for you',
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Your study activity',
-        text: 'Your answers and scores in mock exams and practice, flashcard reviews, ticks in the study plan, focus-timer sessions, your own answers to exam questions, your edits, personal notes and highlights. PrepMate uses them to show what you can answer and to bring back what you missed. It also notes the day of five events in its own database: finished set-up, first answer, a finished day, a return on another day, and a shared list. These notes show whether the app helps; they contain none of your texts and go to nobody else. If you speak an answer or photograph your handwriting, the recording or photo is turned into text on the computer that runs PrepMate and deleted right after; only the text you save is kept.',
+        text: 'Your answers and scores in mock exams and practice, flashcard reviews, ticks in the study plan, focus-timer sessions, your own answers to exam questions, your edits, personal notes and highlights. PrepMate uses them to show what you can answer and to bring back what you missed. It also notes the day of five events in its own database: finished set-up, first answer, a finished day, a return on another day, and a shared list. These notes show whether the app helps; they contain none of your texts and go to nobody else. If you speak an answer or photograph your handwriting, the recording or photo is turned into text on the computer that runs PrepMate and deleted right after; only the text you save is kept. Questions you ask about a subject are answered on that computer from your materials; the conversation is kept in your browser, not in our database.',
       },
       settings: {
         title: 'Settings',
@@ -89,11 +89,11 @@ export default {
     ai: {
       title: 'How your materials are processed (and AI)',
       own: 'By default PrepMate builds notes, questions and grades with its own text-analysis engine, which runs on our server. Nothing is sent to an outside service for this.',
-      paid: "The operator can switch on a paid AI service instead: Anthropic (Claude), OpenAI or Google (Gemini). In that case the text of your materials (in parts), the outlines and notes made from it, and, when an open answer is graded, the question, the model answer and your answer are sent to that company to produce the result. Your name and email address are not sent. The company processes the data under its own API terms, and its servers may be outside the EU. The operator can also connect a local AI model (Ollama). That model runs on the operator's own computer or server, so the text does not leave it.",
+      paid: "The operator can switch on a paid AI service instead: Anthropic (Claude), OpenAI or Google (Gemini). In that case the text of your materials (in parts), the outlines and notes made from it, and, when an open answer is graded, the question, the model answer and your answer are sent to that company to produce the result. Your name and email address are not sent. The company processes the data under its own API terms, and its servers may be outside the EU. The operator can also connect a local AI model (Ollama). That model runs on the operator's own computer or server, so the text does not leave it. It grades open answers, answers your questions about a subject and reads photographed handwriting.",
     },
     readAloud: {
       title: 'Read-aloud',
-      text: 'The read-aloud button uses the speech voices built into your browser and device. PrepMate does not send the text anywhere. Some browsers offer online voices, though (for example the "Google" voices in Chrome or the "Online (Natural)" voices in Edge). With those, your browser sends the text being read to its maker\'s speech service. Voices marked "on this device" in the voice list stay on your device.',
+      text: 'The read-aloud button uses the speech voices built into your browser and device or, where this installation has them, the natural voices of PrepMate. With a natural voice, the text being read goes to the PrepMate server, is turned into sound there and is not stored. An MP3 you ask for is deleted about an hour after it is ready. No other company gets this text. Some browsers offer online voices, though (for example the "Google" voices in Chrome or the "Online (Natural)" voices in Edge). With those, your browser sends the text being read to its maker\'s speech service. Voices marked "on this device" in the voice list stay on your device.',
     },
     storage: {
       title: 'Where your data is stored and who helps us',
@@ -108,9 +108,9 @@ export default {
       title: 'How long we keep your data',
       account: 'Your account data stays until you delete your account.',
       subject: 'Deleting a subject deletes its materials, notes, questions, plans, flashcards, exams and other study data straight away.',
-      everything: 'Deleting your account deletes everything listed above at once, including outbox emails. Groups you own pass to the longest standing member (or are deleted if nobody is left), and the question sets you shared are removed. In the admin action log your email address is replaced with "(deleted user)".',
+      everything: 'Deleting your account deletes everything listed above at once, including outbox emails. Groups you own pass to the longest standing member (or are deleted if nobody is left), and the question sets you shared are removed. In the admin action log your email address is replaced with "(deleted user)". We keep only the internal number of the deleted account, so that a restored backup cannot bring it back.',
       links: 'Uploaded files: deleted as soon as the text and slide pictures are taken from them. Password reset links expire after 30 minutes, email confirmation links after 24 hours, sessions after 7 days.',
-      backups: 'Database backups made by our provider may keep deleted data for a short time until they expire.',
+      backups: 'PrepMate makes a backup of all data once a day and keeps the last 14. Deleted data stays in these copies until newer ones replace them, usually after two weeks (pictures of slides: about four weeks). We use backups only to repair lost data. If we restore one, accounts deleted in the meantime are deleted again. Our database provider may keep backups for a short time too.',
     },
     rights: {
       title: 'Your rights',
@@ -126,7 +126,7 @@ export default {
     },
     age: {
       title: 'Age',
-      text: 'PrepMate is made for university students. You must be at least {age} years old to create an account, or have permission from a parent or guardian. If you believe a child uses PrepMate without that permission, write to {mail} and we will delete the account.',
+      text: 'PrepMate is made for university students. You must be at least {age} years old to create an account, or have permission from a parent or guardian. You confirm this when you sign up. If you believe a child uses PrepMate without that permission, write to {mail} and we will delete the account.',
     },
     security: {
       title: 'Security',

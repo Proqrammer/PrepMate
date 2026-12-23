@@ -13,11 +13,11 @@
   text-align: center;
 }
 
-// R3-B: "I agree to the Terms of use and the Privacy Policy" checkbox.
+// R3-B: "I agree to the Terms of use and the Privacy Policy" and the age: checkboxes.
 .terms {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: $space-1;
   padding: $space-3 $space-4;
   border-radius: $radius-md;
   background: $surface-sunken;
@@ -40,12 +40,6 @@
     margin: 1px 0 0;
     accent-color: $btn-primary-bg;
   }
-}
-
-.termsHint {
-  padding-left: calc(20px + #{$space-3});
-  font-size: $text-xs;
-  color: $text-muted;
 }
 
 .termsError {

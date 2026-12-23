@@ -77,6 +77,8 @@ const userSchema = new mongoose.Schema(
     // (accounts from before the legal pages existed see a one-time notice).
     termsAcceptedAt: { type: Date, default: null },
     termsVersion: { type: String, default: null, maxlength: 20 },
+    // When the student confirmed the minimum age or a parent's permission. null = account from before this question.
+    ageConfirmedAt: { type: Date, default: null },
   },
   { timestamps: true },
 );

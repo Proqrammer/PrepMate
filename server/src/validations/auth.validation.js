@@ -27,6 +27,8 @@ export const registerSchema = {
     uiLanguage: z.enum(UI_LANGUAGES).optional(), // R3-D: interface and email language
     // R3-B: "I agree to the Terms of use and Privacy Policy" (required for new accounts).
     acceptTerms: z.literal(true, { error: 'Please agree to the Terms of use and the Privacy Policy' }),
+    // "I am at least 16, or a parent or guardian allows it" (GDPR Art. 8; MINIMUM_AGE in config/legal.js).
+    confirmAge: z.literal(true, { error: 'Please confirm your age or the permission of a parent or guardian' }),
   }),
 };
 
@@ -44,6 +46,15 @@ export const updateMeSchema = {
       preferredLanguage: languageCode.optional(),
     })
     .refine((data) => Object.keys(data).length > 0, { message: 'Nothing to update' }),
+};
+
+export const changePasswordSchema = {
+  body: z
+    .object({
+      currentPassword: z.string().min(1, 'Password is required').max(128),
+      newPassword: password,
+    })
+    .strict(),
 };
 
 export const deleteMeSchema = {

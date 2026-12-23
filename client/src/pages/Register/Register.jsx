@@ -25,7 +25,7 @@ export default function Register() {
   const toast = useToast();
   const location = useLocation();
 
-  const [form, setForm] = useState({ name: '', email: '', password: '', preferredLanguage: null, acceptTerms: false });
+  const [form, setForm] = useState({ name: '', email: '', password: '', preferredLanguage: null, acceptTerms: false, confirmAge: false });
   // Follows the interface language until the student picks another one.
   const uiLanguage = useLanguage();
   const headingLanguage = form.preferredLanguage ?? uiLanguage;
@@ -40,6 +40,12 @@ export default function Register() {
     if (errors[field]) setErrors((current) => ({ ...current, [field]: field === 'name' ? validateName(value) : '' }));
   };
 
+  const toggle = (field) => (event) => {
+    const checked = event.target.checked;
+    setForm((current) => ({ ...current, [field]: checked }));
+    if (checked) setErrors((current) => ({ ...current, [field]: '' }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = collectErrors({
@@ -48,6 +54,7 @@ export default function Register() {
       password: validatePassword(form.password),
       // R3-B: required for new accounts
       acceptTerms: form.acceptTerms ? '' : t('auth.register.acceptRequired'),
+      confirmAge: form.confirmAge ? '' : t('auth.register.ageRequired'),
     });
     setErrors(nextErrors);
     setFormError('');
@@ -62,6 +69,7 @@ export default function Register() {
         preferredLanguage: headingLanguage,
         uiLanguage,
         acceptTerms: true,
+        confirmAge: true,
       };
       await register(account, enterApp);
       toast.success(t('auth.register.ready'));
@@ -128,32 +136,44 @@ export default function Register() {
           options={languageOptions()}
           hint={t('auth.register.languageHint')}
         />
-        {/* R3-B: terms + privacy (links open in a new tab so the form keeps its values) */}
+        {/* Terms and privacy (links open in a new tab so the form keeps its values), then the age */}
         <div className={styles.terms}>
           <label className={styles.check}>
             <input
               type="checkbox"
               name="acceptTerms"
               checked={form.acceptTerms}
-              onChange={(event) => {
-                const checked = event.target.checked;
-                setForm((current) => ({ ...current, acceptTerms: checked }));
-                if (checked) setErrors((current) => ({ ...current, acceptTerms: '' }));
-              }}
+              onChange={toggle('acceptTerms')}
               aria-invalid={errors.acceptTerms ? true : undefined}
-              aria-describedby={errors.acceptTerms ? 'accept-terms-error terms-age' : 'terms-age'}
+              aria-describedby={errors.acceptTerms ? 'accept-terms-error' : undefined}
               required
             />
             <span>
               <Trans k="auth.register.agree" components={{ terms: <Link to="/terms" target="_blank" rel="noopener" />, privacy: <Link to="/privacy" target="_blank" rel="noopener" /> }} />
             </span>
           </label>
-          <p id="terms-age" className={styles.termsHint}>
-            {t('auth.register.age')}
-          </p>
           {errors.acceptTerms && (
             <p id="accept-terms-error" className={styles.termsError} role="alert">
               {errors.acceptTerms}
+            </p>
+          )}
+          <label className={styles.check}>
+            <input
+              type="checkbox"
+              name="confirmAge"
+              checked={form.confirmAge}
+              onChange={toggle('confirmAge')}
+              aria-invalid={errors.confirmAge ? true : undefined}
+              aria-describedby={errors.confirmAge ? 'confirm-age-error' : undefined}
+              required
+            />
+            <span>
+              {t('auth.register.age')}
+            </span>
+          </label>
+          {errors.confirmAge && (
+            <p id="confirm-age-error" className={styles.termsError} role="alert">
+              {errors.confirmAge}
             </p>
           )}
         </div>

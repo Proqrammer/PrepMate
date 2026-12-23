@@ -12,7 +12,7 @@ export default {
     engineLocal: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
     engineOllama: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį ir vietinį „Ollama“ modelį operatoriaus kompiuteryje. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
     cookies: {
-      local: 'Vietinė saugykla: apipavidalinimas ir sąsajos kalba, žyma, kad esate prisijungę, nustatymų kopija, susikaupimo laikmačio ir priminimo būsena, susikaupimo etapai, laukiantys išsiuntimo, kol nesate prisijungę prie interneto, ir dar neišsaugoti atsakymai.',
+      local: 'Vietinė saugykla: apipavidalinimas ir sąsajos kalba, žyma, kad esate prisijungę, nustatymų kopija, susikaupimo laikmačio ir priminimo būsena, susikaupimo etapai, laukiantys išsiuntimo, kol nesate prisijungę prie interneto, dar neišsaugoti atsakymai, jūsų pokalbiai apie dalyką, atmintinių išdėstymas ir dalykas, kurio nebaigėte parengti. Tai, kas priklauso jūsų paskyrai, pašalinama atsijungus.',
       title: 'Slapukai ir saugykla jūsų naršyklėje',
       intro: '„PrepMate“ naudoja vieną slapuką ir jūsų naršyklės vietinę saugyklą. Abu būtini programai veikti.',
       refresh: '<code>refreshToken</code>: leidžia likti prisijungus iki 7 dienų. Jis siunčiamas tik mūsų prisijungimo adresams ir jo negali perskaityti scenarijai.',
@@ -30,13 +30,13 @@ export default {
       files: 'Įkelti failai ištrinami, kai tik išgaunamas jų tekstas ir skaidrių paveikslėliai. Saugomi tik jie, ir juos matote tik jūs.',
       noSelling: 'Neparduodame jūsų duomenų, nerodome reklamos ir nenaudojame išorinių sekimo priemonių.',
       noAi: 'Pagal numatymą jokia dirbtinio intelekto įmonė jūsų medžiagos nemato. „PrepMate“ ją analizuoja savo varikliu mūsų serveryje.',
-      delete: 'Ištrynus paskyrą, jūsų duomenys ištrinami iš karto.',
+      delete: 'Ištrynus paskyrą, jūsų duomenys ištrinami iš karto. Atsarginės kopijos paprastai išnyksta maždaug per keturias savaites.',
     },
     collect: {
       title: 'Ką renkame ir kodėl',
       account: {
         title: 'Jūsų paskyra',
-        text: 'Jūsų vardas, el. pašto adresas ir slaptažodis. Slaptažodis saugomas tik kaip „bcrypt“ maiša, todėl jo negali perskaityti niekas, įskaitant mus. Taip pat saugome jūsų pageidaujamą kalbą, ar patvirtinote el. pašto adresą, kada sutikote su šiomis sąlygomis ir jūsų vaidmenį (paprastas naudotojas arba administratorius). To reikia, kad galėtume suteikti jums paskyrą (BDAR 6 str. 1 d. b p., sutarties vykdymas).',
+        text: 'Jūsų vardas, el. pašto adresas ir slaptažodis. Slaptažodis saugomas tik kaip „bcrypt“ maiša, todėl jo negali perskaityti niekas, įskaitant mus. Taip pat saugome jūsų pageidaujamą kalbą, ar patvirtinote el. pašto adresą, kada sutikote su šiomis sąlygomis ir patvirtinote amžių, ir jūsų vaidmenį (paprastas naudotojas arba administratorius). To reikia, kad galėtume suteikti jums paskyrą (BDAR 6 str. 1 d. b p., sutarties vykdymas).',
       },
       signIn: {
         title: 'Prisijungimai ir saugumas',
@@ -44,7 +44,7 @@ export default {
       },
       materials: {
         title: 'Jūsų medžiaga',
-        text: 'Kai įkeliate PDF, „Word“, „PowerPoint“ ar tekstinį failą, nuskaitome jo tekstą ir failą ištriname. Nuskenuoti PDF skaitomi teksto atpažinimo (OCR) būdu mūsų serveryje, o puslapių vaizdai taip pat ištrinami. Saugome išgautą tekstą, failo pavadinimą, tipą, dydį ir puslapių skaičių. Įklijuoti ar įkelti egzamino klausimų sąrašai saugomi taip pat.',
+        text: 'Kai įkeliate PDF, „Word“, „PowerPoint“ ar tekstinį failą, nuskaitome jo tekstą, padarome mažus skaidrių ar puslapių paveikslėlius ir failą ištriname. Nuskenuoti PDF skaitomi teksto atpažinimo (OCR) būdu mūsų serveryje. Paskaitos įrašas paverčiamas tekstu kompiuteryje, kuriame veikia „PrepMate“, ir tada ištrinamas. Saugome išgautą tekstą, skaidrių ir puslapių paveikslėlius, failo pavadinimą, tipą, dydį ir puslapių skaičių. Dalykui pasirinktas paveikslėlis lieka, kol jį pakeisite arba ištrinsite dalyką. Įklijuoti ar įkelti egzamino klausimų sąrašai saugomi taip pat.',
       },
       generated: {
         title: 'Ką „PrepMate“ sukuria jums',
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Jūsų mokymosi veikla',
-        text: 'Jūsų atsakymai ir balai bandomuosiuose egzaminuose bei praktikoje, kortelių pakartojimai, mokymosi plano žymos, susikaupimo laikmačio etapai, jūsų atsakymai į egzamino klausimus, pakeitimai, asmeninės pastabos ir paryškinimai. „PrepMate“ juos naudoja tam, kad parodytų, į ką jau galite atsakyti, ir grąžintų tai, ko neprisiminėte. Be to, savo duomenų bazėje pažymi penkių įvykių dieną: baigtas parengimas, pirmas atsakymas, užbaigta diena, grįžimas kitą dieną ir pasidalytas sąrašas. Šie įrašai rodo, ar programa padeda; juose nėra jūsų tekstų ir jie niekam neperduodami. Jei atsakote balsu arba nufotografuojate rankraštį, įrašas ar nuotrauka paverčiami tekstu kompiuteryje, kuriame veikia „PrepMate“, ir iškart ištrinami; lieka tik jūsų išsaugotas tekstas.',
+        text: 'Jūsų atsakymai ir balai bandomuosiuose egzaminuose bei praktikoje, kortelių pakartojimai, mokymosi plano žymos, susikaupimo laikmačio etapai, jūsų atsakymai į egzamino klausimus, pakeitimai, asmeninės pastabos ir paryškinimai. „PrepMate“ juos naudoja tam, kad parodytų, į ką jau galite atsakyti, ir grąžintų tai, ko neprisiminėte. Be to, savo duomenų bazėje pažymi penkių įvykių dieną: baigtas parengimas, pirmas atsakymas, užbaigta diena, grįžimas kitą dieną ir pasidalytas sąrašas. Šie įrašai rodo, ar programa padeda; juose nėra jūsų tekstų ir jie niekam neperduodami. Jei atsakote balsu arba nufotografuojate rankraštį, įrašas ar nuotrauka paverčiami tekstu kompiuteryje, kuriame veikia „PrepMate“, ir iškart ištrinami; lieka tik jūsų išsaugotas tekstas. Į klausimus apie dalyką atsakoma tame pačiame kompiuteryje pagal jūsų medžiagą; pokalbis saugomas jūsų naršyklėje, o ne mūsų duomenų bazėje.',
       },
       settings: {
         title: 'Nustatymai',
@@ -89,11 +89,11 @@ export default {
     ai: {
       title: 'Kaip apdorojama jūsų medžiaga (ir dirbtinis intelektas)',
       own: 'Pagal numatymą „PrepMate“ konspektus, klausimus ir įvertinimus kuria savo teksto analizės varikliu, veikiančiu mūsų serveryje. Tam niekas nesiunčiama jokiai išorinei paslaugai.',
-      paid: 'Vietoj to operatorius gali įjungti mokamą dirbtinio intelekto paslaugą: „Anthropic“ („Claude“), „OpenAI“ arba „Google“ („Gemini“). Tokiu atveju, kad būtų gautas rezultatas, tai įmonei siunčiamas jūsų medžiagos tekstas (dalimis), iš jo sudaryti planai ir konspektai, o vertinant atvirą atsakymą — klausimas, pavyzdinis atsakymas ir jūsų atsakymas. Jūsų vardas ir el. pašto adresas nesiunčiami. Įmonė tvarko duomenis pagal savo API sąlygas, o jos serveriai gali būti už ES ribų. Operatorius taip pat gali prijungti vietinį dirbtinio intelekto modelį („Ollama“). Jis veikia operatoriaus kompiuteryje ar serveryje, todėl tekstas jo nepalieka.',
+      paid: 'Vietoj to operatorius gali įjungti mokamą dirbtinio intelekto paslaugą: „Anthropic“ („Claude“), „OpenAI“ arba „Google“ („Gemini“). Tokiu atveju, kad būtų gautas rezultatas, tai įmonei siunčiamas jūsų medžiagos tekstas (dalimis), iš jo sudaryti planai ir konspektai, o vertinant atvirą atsakymą — klausimas, pavyzdinis atsakymas ir jūsų atsakymas. Jūsų vardas ir el. pašto adresas nesiunčiami. Įmonė tvarko duomenis pagal savo API sąlygas, o jos serveriai gali būti už ES ribų. Operatorius taip pat gali prijungti vietinį dirbtinio intelekto modelį („Ollama“). Jis veikia operatoriaus kompiuteryje ar serveryje, todėl tekstas jo nepalieka. Jis vertina atvirus atsakymus, atsako į klausimus apie dalyką ir perskaito nufotografuotą rankraštį.',
     },
     readAloud: {
       title: 'Skaitymas balsu',
-      text: 'Skaitymo balsu mygtukas naudoja naršyklėje ir įrenginyje esančius balsus. „PrepMate“ teksto niekur nesiunčia. Tačiau kai kurios naršyklės siūlo internetinius balsus (pavyzdžiui, „Google“ balsus naršyklėje „Chrome“ arba „Online (Natural)“ balsus naršyklėje „Edge“). Naudojant juos, naršyklė siunčia skaitomą tekstą savo kūrėjo kalbos paslaugai. Balsai, sąraše pažymėti „šiame įrenginyje“, lieka jūsų įrenginyje.',
+      text: 'Skaitymo balsu mygtukas naudoja naršyklėje ir įrenginyje esančius balsus arba, jei jie čia įdiegti, natūralius „PrepMate“ balsus. Naudojant natūralų balsą, skaitomas tekstas siunčiamas į „PrepMate“ serverį, ten paverčiamas garsu ir nesaugomas. Jūsų paprašytas MP3 ištrinamas maždaug po valandos, kai yra paruoštas. Jokia kita įmonė šio teksto negauna. Tačiau kai kurios naršyklės siūlo internetinius balsus (pavyzdžiui, „Google“ balsus naršyklėje „Chrome“ arba „Online (Natural)“ balsus naršyklėje „Edge“). Naudojant juos, naršyklė siunčia skaitomą tekstą savo kūrėjo kalbos paslaugai. Balsai, sąraše pažymėti „šiame įrenginyje“, lieka jūsų įrenginyje.',
     },
     storage: {
       title: 'Kur saugomi jūsų duomenys ir kas mums padeda',
@@ -108,9 +108,9 @@ export default {
       title: 'Kiek laiko saugome jūsų duomenis',
       account: 'Paskyros duomenys saugomi, kol ištrinate paskyrą.',
       subject: 'Ištrynus dalyką, iškart ištrinama jo medžiaga, konspektai, klausimai, planai, kortelės, egzaminai ir kiti mokymosi duomenys.',
-      everything: 'Ištrynus paskyrą, iškart ištrinama viskas, kas išvardyta aukščiau, įskaitant siunčiamus laiškus. Jūsų valdomos grupės perduodamos seniausiam nariui (arba ištrinamos, jei nieko nelieka), o jūsų bendrinti klausimų rinkiniai pašalinami. Administratoriaus veiksmų žurnale jūsų el. pašto adresas pakeičiamas į „(deleted user)“.',
+      everything: 'Ištrynus paskyrą, iškart ištrinama viskas, kas išvardyta aukščiau, įskaitant siunčiamus laiškus. Jūsų valdomos grupės perduodamos seniausiam nariui (arba ištrinamos, jei nieko nelieka), o jūsų bendrinti klausimų rinkiniai pašalinami. Administratoriaus veiksmų žurnale jūsų el. pašto adresas pakeičiamas į „(deleted user)“. Saugome tik vidinį ištrintos paskyros numerį, kad atkurta atsarginė kopija jos nesugrąžintų.',
       links: 'Įkelti failai ištrinami, kai tik išgaunamas jų tekstas ir skaidrių paveikslėliai. Slaptažodžio atkūrimo nuorodos galioja 30 minučių, el. pašto patvirtinimo nuorodos — 24 valandas, seansai — 7 dienas.',
-      backups: 'Mūsų teikėjo daromose atsarginėse duomenų bazės kopijose ištrinti duomenys gali trumpai išlikti, kol kopijų galiojimas baigsis.',
+      backups: '„PrepMate“ kartą per dieną daro visų duomenų atsarginę kopiją ir saugo paskutines 14. Ištrinti duomenys šiose kopijose lieka, kol jas pakeičia naujesnės, paprastai dvi savaites (skaidrių paveikslėliai – apie keturias savaites). Kopijas naudojame tik prarastiems duomenims atkurti. Jei kopiją atkuriame, per tą laiką ištrintos paskyros ištrinamos dar kartą. Duomenų bazės teikėjas taip pat gali trumpai saugoti kopijas.',
     },
     rights: {
       title: 'Jūsų teisės',
@@ -126,7 +126,7 @@ export default {
     },
     age: {
       title: 'Amžius',
-      text: '„PrepMate“ skirta universitetų studentams. Kad sukurtumėte paskyrą, turite būti ne jaunesni nei {age} metų arba turėti tėvų ar globėjų sutikimą. Jei manote, kad vaikas naudojasi „PrepMate“ be tokio sutikimo, rašykite {mail} ir paskyrą ištrinsime.',
+      text: '„PrepMate“ skirta universitetų studentams. Kad sukurtumėte paskyrą, turite būti ne jaunesni nei {age} metų arba turėti tėvų ar globėjų sutikimą. Tai patvirtinate registruodamiesi. Jei manote, kad vaikas naudojasi „PrepMate“ be tokio sutikimo, rašykite {mail} ir paskyrą ištrinsime.',
     },
     security: {
       title: 'Saugumas',

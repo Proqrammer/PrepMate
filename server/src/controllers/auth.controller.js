@@ -1,6 +1,6 @@
 import { deleteAccount } from '../services/account.service.js';
 import * as authService from '../services/auth.service.js';
-import { sendRegistrationVerification } from '../services/authEmail.service.js';
+import { changePassword as setNewPassword, sendRegistrationVerification } from '../services/authEmail.service.js';
 import { queueTask } from '../services/mail/index.js';
 import { clearRefreshCookieOptions, REFRESH_COOKIE_NAME, refreshCookieOptions } from '../services/token.service.js';
 
@@ -48,6 +48,10 @@ export const getMe = async (req, res) => {
 export const updateMe = async (req, res) => {
   const user = await authService.updateUser(req.user.id, req.validated.body);
   res.json({ user: user.toPublic() });
+};
+
+export const changePassword = async (req, res) => {
+  sendSession(res, 200, await setNewPassword(req.user.id, req.validated.body, userAgentOf(req)));
 };
 
 export const deleteMe = async (req, res) => {

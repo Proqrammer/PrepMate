@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { env } from '../config/env.js';
 import { Job, Material, MockExam, Question, StudyPlan, Subject, Topic, User } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { Flashcard, FlashcardDeck, FlashcardReview } from '../models/index.js';
@@ -60,6 +61,9 @@ export async function createSubject(userId, { name, description, examDate, langu
   // outlive a deleted account by up to its TTL), so no subject is created for a deleted user.
   const user = await User.findById(userId, { preferredLanguage: 1 }).lean();
   if (!user) throw ApiError.unauthorized('Account no longer exists');
+  if ((await Subject.countDocuments({ owner: userId })) >= env.MAX_SUBJECTS_PER_USER) {
+    throw ApiError.conflict(`You can have up to ${env.MAX_SUBJECTS_PER_USER} subjects. Delete one first.`, 'SUBJECT_LIMIT_REACHED');
+  }
   const explanationLanguage = language || user.preferredLanguage || 'en';
   return Subject.create({
     owner: userId,

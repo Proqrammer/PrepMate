@@ -19,6 +19,13 @@ export default {
   dangerZone: 'Tehlikeli bölge',
   dangerText: 'Hesabınızı ve ona bağlı tüm verileri silin.',
   dangerFinal: 'Bu işlem kalıcıdır ve geri alınamaz.',
+  password: {
+    change: 'Parolayı değiştir',
+    hint: 'Değiştirince diğer tüm cihazlarda oturumunuz kapanır.',
+    current: 'Mevcut parola',
+    enterCurrent: 'Mevcut parolanızı girin.',
+    changed: 'Parolanız değiştirildi. Diğer cihazlarda oturum kapatıldı.',
+  },
   sections: {
     study: 'Hedef ve hatırlatma',
     look: 'Dil ve görünüm',

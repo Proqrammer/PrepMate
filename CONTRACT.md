@@ -89,6 +89,7 @@ as stolen: all of the user's refresh tokens are revoked and 401 is returned.
 | POST | /auth/logout | cookie | 204, cookie cleared, token revoked |
 | GET | /auth/me | — | 200 `{ user }` |
 | PATCH | /auth/me | `{ name?, preferredLanguage? }` | 200 `{ user }` |
+| POST | /auth/me/password | `{ currentPassword, newPassword }` (auth) | 200 `{ user, accessToken }` + new cookie; every other device is logged out, notice by email; 403 `INVALID_PASSWORD` |
 | DELETE | /auth/me | `{ password }` | 204 — deletes user and ALL their data |
 | GET | /subjects | — | 200 `{ subjects: [Subject & { materialCount, topicCount, questionCount }] }` |
 | POST | /subjects | `{ name, description?, examDate?, language? }` | 201 `{ subject }` |
@@ -634,7 +635,7 @@ time (seconds since 2024-01-01), `DTSTAMP` = now, so re-importing updates events
 ### HTTP API
 | Method | Path | Body | Success |
 |---|---|---|---|
-| POST | /auth/register | + `acceptTerms: true` (**required**, 400 otherwise) | 201 as before; stores terms version/time, sends a confirmation link (background) |
+| POST | /auth/register | + `acceptTerms: true`, `confirmAge: true` (both **required**, 400 otherwise) | 201 as before; stores terms version/time, sends a confirmation link (background) |
 | POST | /auth/forgot-password | `{ email }` | 202 `{ ok, message }` — always the same answer; work runs in the background; ≤ 3 emails per address per hour (silent), 10 requests / 15 min per IP (429); disabled accounts get nothing |
 | POST | /auth/reset-password/check | `{ token }` | 200 `{ valid }` |
 | POST | /auth/reset-password | `{ token, password }` (register password rules) | 200 `{ ok }`; single use (conditional update on the hash), revokes ALL refresh tokens, marks the address verified, emails a "password changed" notice; 400 `RESET_LINK_INVALID` (unknown/used/expired/issued for an older address) |
@@ -654,7 +655,7 @@ list/clear, `logMailMode()` at startup), `keyedLimiter.js` (in-memory sliding wi
 `services/authEmail.service.js`; routes in `routes/authEmail.routes.js` (mounted at the API root). Env: `SMTP_HOST, SMTP_PORT (587),
 SMTP_SECURE, SMTP_USER, SMTP_PASS, MAIL_FROM, APP_URL` (links; default first `CLIENT_URL`), `OPERATOR_NAME, OPERATOR_EMAIL,
 DATA_LOCATION`. Without SMTP the link is logged to the console in development (production logs only a pointer to the outbox).
-Tests: `tests/helpers/setup.js` `registerUser` sends `acceptTerms: true` and `stopTestApp` flushes queued mail.
+Tests: `tests/helpers/setup.js` `registerUser` sends `acceptTerms: true, confirmAge: true` and `stopTestApp` flushes queued mail.
 
 ### Client
 - Pages: `/forgot-password` (public-only), `/reset-password`, `/verify-email` (signed in or out; `hooks/useLinkToken.js` moves
@@ -848,3 +849,14 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
   `DailyBarChart`; rings and meters below. Bars are cut to their height with `clip-path` and move when the number changes. Colour: the hue of `data-subject` with `$chart-l`; `$chart-fail` only for what failed.
 - **Theme** is set before the first paint by the script in `client/index.html`. When that script changes, put its new hash in `server/src/config/inlineScripts.js`.
 - **Home page pictures** (`assets/screens`, 4 languages x 2 themes x 2 sizes) are real screens of the app with made-up subjects. Take them again when those pages change.
+
+## Security rules before the launch (24 Dec 2026)
+
+- **Isolation:** `tests/api/isolation.test.js` reads every route from the routers. A new route needs `requireAuth` and, with an id in its
+  path, a request in the right shape in that file; another student must get 404. Report: `docs/pre-launch-security-audit.md`.
+- **Login:** 20 tries per network and 30 wrong ones per email address in 15 minutes (`loginLimiter`); a login or password reset clears the second.
+- **Age:** sign-up needs `confirmAge`; the day is in `User.ageConfirmedAt` (null = account from before).
+- **Limits:** `MAX_SUBJECTS_PER_USER` (100), 409 `SUBJECT_LIMIT_REACHED`.
+- **Deleted accounts:** `DeletedAccount` keeps only the id and the day, so that `restoreBackup` deletes them again.
+- **Settings:** `assertEnv()` stops a public server with missing or false settings (`tests/unit/envProduction.test.js`).
+- **Privacy policy:** when a feature stores or sends something new, change `legal.js` in four languages and the two dates (`config/legal.js`, `legalMeta.js`).

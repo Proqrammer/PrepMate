@@ -5,6 +5,7 @@ import { User } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 import { applySessionState, revokeAccessTokens, roleForUser } from './access.service.js';
+import { createKeyedLimiter } from './mail/keyedLimiter.js';
 import {
   createRefreshToken,
   hashToken,
@@ -16,6 +17,13 @@ import {
 
 // Compared against when the email is unknown so login timing does not reveal registered emails.
 const DUMMY_HASH = bcrypt.hashSync('prepmate-dummy-password-1', env.BCRYPT_ROUNDS);
+
+/**
+ * Wrong passwords per email address, from any network (the limit in rateLimiters.js counts per network).
+ * Higher than that limit, so that one network alone cannot keep a student out of the account. Unknown
+ * addresses count too, or the answer would tell which ones exist. A login or a password reset clears it.
+ */
+export const loginLimiter = createKeyedLimiter({ windowMs: 15 * 60 * 1000, limit: 30 });
 
 const invalidCredentials = () => ApiError.unauthorized('Invalid email or password');
 const accountDisabled = () =>
@@ -90,7 +98,7 @@ const storeRefreshToken = async (userId, record) => {
   if (!outcome) throw ApiError.unauthorized('Account no longer exists');
 };
 
-const issueSession = async (user, userAgent) => {
+export const issueSession = async (user, userAgent) => {
   const { token, record } = createRefreshToken(userAgent);
   await storeRefreshToken(user._id, record);
   return { user: user.toPublic(), accessToken: signAccessToken(user._id), refreshToken: token };
@@ -114,6 +122,7 @@ export async function register({ name, email, password, preferredLanguage, uiLan
       emailVerified: false,
       termsAcceptedAt: new Date(),
       termsVersion: LEGAL_VERSION,
+      ageConfirmedAt: new Date(),
     });
   } catch (err) {
     if (err?.code === 11000) throw ApiError.conflict('An account with this email already exists', 'EMAIL_TAKEN');
@@ -124,9 +133,14 @@ export async function register({ name, email, password, preferredLanguage, uiLan
 }
 
 export async function login({ email, password }, userAgent) {
+  // Counted before the slow comparison, so that many requests at once cannot slip through.
+  if (!loginLimiter.hit(email).allowed) {
+    throw new ApiError(429, 'Too many attempts. Please wait 15 minutes and try again.', 'RATE_LIMITED');
+  }
   const user = await User.findOne({ email }).select('+passwordHash');
   const matches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !matches) throw invalidCredentials();
+  loginLimiter.reset(email);
   // W3 (#14): checked only after a correct password, so this does not reveal which emails exist.
   if (user.disabled) throw accountDisabled();
   await applySessionState(user);

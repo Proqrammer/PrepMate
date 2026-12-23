@@ -12,7 +12,7 @@ export default {
     engineLocal: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
     engineOllama: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu ve işletmecinin kendi makinesindeki yerel bir Ollama modelini kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
     cookies: {
-      local: 'Yerel depolama: temanız ve arayüz diliniz, giriş yaptığınıza dair bir not, ayarlarınızın bir kopyası, odak zamanlayıcısı ve hatırlatıcı durumu, çevrimdışıyken gönderilmeyi bekleyen odak oturumları ve henüz kaydetmediğiniz cevaplar.',
+      local: 'Yerel depolama: temanız ve arayüz diliniz, giriş yaptığınıza dair bir not, ayarlarınızın bir kopyası, odak zamanlayıcısı ve hatırlatıcı durumu, çevrimdışıyken gönderilmeyi bekleyen odak oturumları, henüz kaydetmediğiniz cevaplar, bir ders hakkındaki konuşmalarınız, özet sayfalarınızın düzeni ve kurulumunu bitirmediğiniz ders. Hesabınıza ait olanlar çıkış yaptığınızda silinir.',
       title: 'Çerezler ve tarayıcınızdaki depolama',
       intro: 'PrepMate bir çerez ve tarayıcınızın yerel depolamasını kullanır. İkisi de uygulamanın çalışması için gereklidir.',
       refresh: '<code>refreshToken</code>: oturumunuzu 7 güne kadar açık tutar. Yalnızca giriş uç noktalarımıza gönderilir ve betikler tarafından okunamaz.',
@@ -30,13 +30,13 @@ export default {
       files: 'Yüklenen dosyalar, metni ve slayt resimleri alınır alınmaz silinir. Yalnızca bunlar saklanır ve onları yalnızca siz görürsünüz.',
       noSelling: 'Verilerinizi satmıyor, reklam göstermiyor, dış izleme araçları kullanmıyoruz.',
       noAi: 'Varsayılan olarak hiçbir yapay zekâ şirketi materyallerinizi görmez. PrepMate onları sunucumuzda kendi motoruyla analiz eder.',
-      delete: 'Hesabınızı silmek verilerinizi hemen siler.',
+      delete: 'Hesabınızı silmek verilerinizi hemen siler. Yedek kopyalar da genellikle yaklaşık dört hafta içinde silinir.',
     },
     collect: {
       title: 'Neyi, neden topluyoruz',
       account: {
         title: 'Hesabınız',
-        text: 'Adınız, e-posta adresiniz ve parolanız. Parola yalnızca bcrypt özeti olarak saklanır; bu yüzden biz de dâhil kimse okuyamaz. Tercih ettiğiniz dili, e-posta adresinizi onaylayıp onaylamadığınızı, bu koşulları ne zaman kabul ettiğinizi ve rolünüzü (normal kullanıcı veya yönetici) de saklıyoruz. Bunlar size bir hesap sunmak için gereklidir (GDPR md. 6(1)(b), sözleşmenin ifası).',
+        text: 'Adınız, e-posta adresiniz ve parolanız. Parola yalnızca bcrypt özeti olarak saklanır; bu yüzden biz de dâhil kimse okuyamaz. Tercih ettiğiniz dili, e-posta adresinizi onaylayıp onaylamadığınızı, bu koşulları ne zaman kabul edip yaşınızı ne zaman onayladığınızı ve rolünüzü (normal kullanıcı veya yönetici) de saklıyoruz. Bunlar size bir hesap sunmak için gereklidir (GDPR md. 6(1)(b), sözleşmenin ifası).',
       },
       signIn: {
         title: 'Girişler ve güvenlik',
@@ -44,7 +44,7 @@ export default {
       },
       materials: {
         title: 'Materyalleriniz',
-        text: 'PDF, Word, PowerPoint veya metin dosyası yüklediğinizde içindeki metni okur, sonra dosyayı sileriz. Taranmış PDF’ler sunucumuzda metin tanıma (OCR) ile okunur ve sayfa görüntüleri de silinir. Çıkarılan metni, dosya adını, türünü, boyutunu ve sayfa sayısını saklarız. Yapıştırdığınız veya yüklediğiniz sınav sorusu listeleri de aynı şekilde saklanır.',
+        text: 'PDF, Word, PowerPoint veya metin dosyası yüklediğinizde içindeki metni okur, slaytların veya sayfaların küçük resimlerini çıkarır, sonra dosyayı sileriz. Taranmış PDF’ler sunucumuzda metin tanıma (OCR) ile okunur. Ders kaydı, PrepMate’in çalıştığı bilgisayarda metne çevrilir ve sonra silinir. Çıkarılan metni, slayt ve sayfa resimlerini, dosya adını, türünü, boyutunu ve sayfa sayısını saklarız. Bir ders için seçtiğiniz resim, siz değiştirene veya dersi silene kadar kalır. Yapıştırdığınız veya yüklediğiniz sınav sorusu listeleri de aynı şekilde saklanır.',
       },
       generated: {
         title: 'PrepMate’in sizin için hazırladıkları',
@@ -52,7 +52,7 @@ export default {
       },
       activity: {
         title: 'Çalışma etkinliğiniz',
-        text: 'Deneme sınavları ve alıştırmalardaki cevaplarınız ve puanlarınız, bilgi kartı tekrarları, çalışma planındaki işaretler, odak zamanlayıcısı oturumları, sınav sorularına kendi cevaplarınız, düzenlemeleriniz, kişisel notlarınız ve vurgularınız. PrepMate bunları neleri cevaplayabildiğinizi göstermek ve kaçırdığınız soruları geri getirmek için kullanır. Ayrıca kendi veritabanında beş olayın gününü not eder: kurulumun bitmesi, ilk cevap, tamamlanan gün, başka bir gün geri dönmeniz ve paylaşılan liste. Bu notlar uygulamanın işe yarayıp yaramadığını gösterir; metinlerinizi içermez ve kimseye gönderilmez. Bir cevabı sesli söylerseniz ya da el yazınızın fotoğrafını çekerseniz, kayıt veya fotoğraf PrepMate’in çalıştığı bilgisayarda metne çevrilir ve hemen silinir; yalnızca kaydettiğiniz metin kalır.',
+        text: 'Deneme sınavları ve alıştırmalardaki cevaplarınız ve puanlarınız, bilgi kartı tekrarları, çalışma planındaki işaretler, odak zamanlayıcısı oturumları, sınav sorularına kendi cevaplarınız, düzenlemeleriniz, kişisel notlarınız ve vurgularınız. PrepMate bunları neleri cevaplayabildiğinizi göstermek ve kaçırdığınız soruları geri getirmek için kullanır. Ayrıca kendi veritabanında beş olayın gününü not eder: kurulumun bitmesi, ilk cevap, tamamlanan gün, başka bir gün geri dönmeniz ve paylaşılan liste. Bu notlar uygulamanın işe yarayıp yaramadığını gösterir; metinlerinizi içermez ve kimseye gönderilmez. Bir cevabı sesli söylerseniz ya da el yazınızın fotoğrafını çekerseniz, kayıt veya fotoğraf PrepMate’in çalıştığı bilgisayarda metne çevrilir ve hemen silinir; yalnızca kaydettiğiniz metin kalır. Bir ders hakkında sorduğunuz sorular o bilgisayarda, materyallerinizden cevaplanır; konuşma veritabanımızda değil, tarayıcınızda saklanır.',
       },
       settings: {
         title: 'Ayarlar',
@@ -89,11 +89,11 @@ export default {
     ai: {
       title: 'Materyalleriniz nasıl işlenir (ve yapay zekâ)',
       own: 'PrepMate varsayılan olarak notları, soruları ve puanları sunucumuzda çalışan kendi metin analizi motoruyla hazırlar. Bunun için dış bir hizmete hiçbir şey gönderilmez.',
-      paid: 'İşletmeci bunun yerine ücretli bir yapay zekâ hizmetini açabilir: Anthropic (Claude), OpenAI veya Google (Gemini). Bu durumda sonucu üretmek için materyallerinizin metni (parçalar hâlinde), ondan çıkarılan taslaklar ve notlar ve açık uçlu bir cevap puanlanırken soru, örnek cevap ve sizin cevabınız o şirkete gönderilir. Adınız ve e-posta adresiniz gönderilmez. Şirket, verileri kendi API koşullarına göre işler ve sunucuları AB dışında olabilir. İşletmeci ayrıca yerel bir yapay zekâ modeli (Ollama) bağlayabilir. O model işletmecinin kendi bilgisayarında veya sunucusunda çalışır; bu yüzden metin oradan çıkmaz.',
+      paid: 'İşletmeci bunun yerine ücretli bir yapay zekâ hizmetini açabilir: Anthropic (Claude), OpenAI veya Google (Gemini). Bu durumda sonucu üretmek için materyallerinizin metni (parçalar hâlinde), ondan çıkarılan taslaklar ve notlar ve açık uçlu bir cevap puanlanırken soru, örnek cevap ve sizin cevabınız o şirkete gönderilir. Adınız ve e-posta adresiniz gönderilmez. Şirket, verileri kendi API koşullarına göre işler ve sunucuları AB dışında olabilir. İşletmeci ayrıca yerel bir yapay zekâ modeli (Ollama) bağlayabilir. O model işletmecinin kendi bilgisayarında veya sunucusunda çalışır; bu yüzden metin oradan çıkmaz. Açık uçlu cevapları puanlar, bir ders hakkındaki sorularınızı cevaplar ve fotoğrafı çekilen el yazısını okur.',
     },
     readAloud: {
       title: 'Sesli okuma',
-      text: 'Sesli okuma düğmesi, tarayıcınızda ve cihazınızda bulunan konuşma seslerini kullanır. PrepMate metni hiçbir yere göndermez. Ancak bazı tarayıcılar çevrimiçi sesler sunar (örneğin Chrome’daki “Google” sesleri veya Edge’deki “Online (Natural)” sesleri). Bunlarla tarayıcınız, okunan metni üreticisinin konuşma hizmetine gönderir. Ses listesinde “bu cihazda” yazan sesler cihazınızda kalır.',
+      text: 'Sesli okuma düğmesi, tarayıcınızda ve cihazınızda bulunan konuşma seslerini ya da bu kurulumda varsa PrepMate’in doğal seslerini kullanır. Doğal seslerde okunan metin PrepMate sunucusuna gider, orada sese çevrilir ve saklanmaz. İstediğiniz MP3, hazır olduktan yaklaşık bir saat sonra silinir. Bu metin başka bir şirkete gitmez. Ancak bazı tarayıcılar çevrimiçi sesler sunar (örneğin Chrome’daki “Google” sesleri veya Edge’deki “Online (Natural)” sesleri). Bunlarla tarayıcınız, okunan metni üreticisinin konuşma hizmetine gönderir. Ses listesinde “bu cihazda” yazan sesler cihazınızda kalır.',
     },
     storage: {
       title: 'Verileriniz nerede saklanıyor ve bize kim yardım ediyor',
@@ -108,9 +108,9 @@ export default {
       title: 'Verilerinizi ne kadar saklıyoruz',
       account: 'Hesap verileriniz, hesabınızı silene kadar kalır.',
       subject: 'Bir dersi silmek; materyallerini, notlarını, sorularını, planlarını, bilgi kartlarını, sınavlarını ve diğer çalışma verilerini hemen siler.',
-      everything: 'Hesabınızı silmek, giden kutusundaki e-postalar dâhil yukarıda sayılanların hepsini hemen siler. Sahibi olduğunuz gruplar en eski üyeye geçer (kimse kalmadıysa silinir), paylaştığınız soru setleri kaldırılır. Yönetici işlem günlüğünde e-posta adresiniz “(deleted user)” ile değiştirilir.',
+      everything: 'Hesabınızı silmek, giden kutusundaki e-postalar dâhil yukarıda sayılanların hepsini hemen siler. Sahibi olduğunuz gruplar en eski üyeye geçer (kimse kalmadıysa silinir), paylaştığınız soru setleri kaldırılır. Yönetici işlem günlüğünde e-posta adresiniz “(deleted user)” ile değiştirilir. Geri yüklenen bir yedek hesabı geri getirmesin diye silinen hesabın yalnızca iç numarasını saklarız.',
       links: 'Yüklenen dosyalar: metni ve slayt resimleri alınır alınmaz silinir. Parola sıfırlama bağlantıları 30 dakika, e-posta onay bağlantıları 24 saat, oturumlar 7 gün sonra sona erer.',
-      backups: 'Sağlayıcımızın aldığı veritabanı yedeklerinde silinen veriler, yedeklerin süresi dolana kadar kısa bir süre kalabilir.',
+      backups: 'PrepMate günde bir kez tüm verilerin yedeğini alır ve son 14 yedeği saklar. Silinen veriler, yeni yedekler bunların yerini alana kadar, genellikle iki hafta (slayt resimleri: yaklaşık dört hafta) bu kopyalarda kalır. Yedekleri yalnızca kaybolan verileri kurtarmak için kullanırız. Bir yedeği geri yüklersek o arada silinen hesaplar yeniden silinir. Veritabanı sağlayıcımız da kısa bir süre yedek saklayabilir.',
     },
     rights: {
       title: 'Haklarınız',
@@ -126,7 +126,7 @@ export default {
     },
     age: {
       title: 'Yaş',
-      text: 'PrepMate üniversite öğrencileri için yapılmıştır. Hesap oluşturmak için en az {age} yaşında olmanız ya da bir ebeveyn veya vasinin iznini almış olmanız gerekir. Bir çocuğun PrepMate’i bu izin olmadan kullandığını düşünüyorsanız şu adrese yazın: {mail}. Hesabı sileriz.',
+      text: 'PrepMate üniversite öğrencileri için yapılmıştır. Hesap oluşturmak için en az {age} yaşında olmanız ya da bir ebeveyn veya vasinin iznini almış olmanız gerekir. Bunu kayıt olurken onaylarsınız. Bir çocuğun PrepMate’i bu izin olmadan kullandığını düşünüyorsanız şu adrese yazın: {mail}. Hesabı sileriz.',
     },
     security: {
       title: 'Güvenlik',

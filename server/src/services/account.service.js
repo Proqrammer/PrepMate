@@ -8,7 +8,7 @@ import { UserActivityDay } from '../models/index.js';
 import { MailOutbox } from '../models/index.js'; // R3-B
 import { CalendarFeed } from '../models/index.js'; // R3-A
 import { AiEnhancement, TopicTranslation } from '../models/index.js'; // R3-C
-import { PushSubscription, RecallAttempt, SharedList, SubjectCover, UsageEvent } from '../models/index.js';
+import { DeletedAccount, PushSubscription, RecallAttempt, SharedList, SubjectCover, UsageEvent } from '../models/index.js';
 import { flushMail } from './mail/index.js';
 import { revokeAccessTokens } from './access.service.js';
 import { cancelOcr } from './ocr.service.js';
@@ -19,6 +19,8 @@ import { anonymizeAuditTarget } from './admin/admin.service.js';
 
 /** Deletes every document owned by a user, then the user. */
 export async function deleteAccount(userId) {
+  // First of all, so that a restored backup can never bring the account back (backup.service.js).
+  await DeletedAccount.updateOne({ _id: userId }, { $set: { deletedAt: new Date() } }, { upsert: true });
   // Still-valid access tokens must not create new documents for the deleted account.
   revokeAccessTokens(userId);
   cancelOcr({ ownerId: userId });

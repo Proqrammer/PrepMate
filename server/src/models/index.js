@@ -30,3 +30,4 @@ export { RecallAttempt } from './RecallAttempt.js';
 export { SubjectCover } from './SubjectCover.js';
 export { SharedList } from './SharedList.js';
 export { PushSubscription } from './PushSubscription.js';
+export { DeletedAccount } from './DeletedAccount.js';

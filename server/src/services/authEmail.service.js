@@ -14,7 +14,7 @@ import { LEGAL_VERSION } from '../config/legal.js';
 import { User } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { revokeAccessTokens, roleForUser } from './access.service.js';
-import { verifyPassword, withKeyLock } from './auth.service.js';
+import { issueSession, loginLimiter, verifyPassword, withKeyLock } from './auth.service.js';
 import { hashToken } from './token.service.js';
 import { createKeyedLimiter, queueMail } from './mail/index.js';
 import { emailChangeNoticeMail, passwordChangedMail, passwordResetMail, verifyEmailMail } from './mail/templates.js';
@@ -165,8 +165,31 @@ async function applyReset(token, password) {
   );
   if (result.modifiedCount !== 1) throw invalidResetLink();
   revokeAccessTokens(user._id); // refresh tokens are gone; the 15-minute access tokens go too
+  loginLimiter.reset(user.email);
   queueMail({ to: user.email, kind: 'password_changed', userId: user._id, mail: passwordChangedMail({ name: firstName(user.name), operator: operator(), locale: await mailLocale(user._id) }) });
   return { reset: true };
+}
+
+// ---------------------------------------------------------------- password change (logged in)
+
+/** Sets a new password, logs every other device out and gives this one a new session. */
+export async function changePassword(userId, { currentPassword, newPassword }, userAgent) {
+  const user = await verifyPassword(userId, currentPassword);
+  const set = { passwordHash: await bcrypt.hash(newPassword, env.BCRYPT_ROUNDS), refreshTokens: [] };
+  const unset = { passwordReset: 1 };
+  // As after a reset: whoever knew the old password may have asked to move the account to their address.
+  if (user.pendingEmail) {
+    set.pendingEmail = null;
+    unset.emailVerification = 1;
+  }
+  // Conditional on the old hash: of two changes at once only one counts.
+  const result = await User.updateOne({ _id: user._id, passwordHash: user.passwordHash }, { $set: set, $unset: unset });
+  if (result.modifiedCount !== 1) throw ApiError.conflict('Your password was changed a moment ago. Please try again.', 'PASSWORD_CHANGED');
+  revokeAccessTokens(user._id, Date.now() - 1); // the new session below may begin in this millisecond
+  queueMail({ to: user.email, kind: 'password_changed', userId: user._id, mail: passwordChangedMail({ name: firstName(user.name), operator: operator(), locale: await mailLocale(user._id) }) });
+  const fresh = await User.findById(user._id);
+  if (!fresh) throw ApiError.unauthorized('Account no longer exists');
+  return issueSession(fresh, userAgent);
 }
 
 // ---------------------------------------------------------------- email verification

@@ -4,7 +4,7 @@ import { requireAuth } from '../middlewares/auth.js';
 import { authLimiter, refreshLimiter } from '../middlewares/rateLimiters.js';
 import { validate } from '../middlewares/validate.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { deleteMeSchema, loginSchema, registerSchema, updateMeSchema } from '../validations/auth.validation.js';
+import { changePasswordSchema, deleteMeSchema, loginSchema, registerSchema, updateMeSchema } from '../validations/auth.validation.js';
 
 const router = Router();
 
@@ -12,6 +12,8 @@ router.post('/register', authLimiter, validate(registerSchema), asyncHandler(aut
 router.post('/login', authLimiter, validate(loginSchema), asyncHandler(auth.login));
 router.post('/refresh', refreshLimiter, asyncHandler(auth.refresh));
 router.post('/logout', asyncHandler(auth.logout));
+
+router.post('/me/password', requireAuth, authLimiter, validate(changePasswordSchema), asyncHandler(auth.changePassword));
 
 router
   .route('/me')

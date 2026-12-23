@@ -52,7 +52,7 @@ describe('email features (R3-B)', { skip }, () => {
         .send({ name: 'No Terms', email: 'noterms@example.com', password: 'Secret123' })
         .expect(400);
       assert.equal(res.body.error.details[0].path, 'acceptTerms');
-      await request(app).post('/api/v1/auth/register').send({ name: 'No Terms', email: 'noterms@example.com', password: 'Secret123', acceptTerms: false }).expect(400);
+      await request(app).post('/api/v1/auth/register').send({ name: 'No Terms', email: 'noterms@example.com', password: 'Secret123', acceptTerms: false, confirmAge: true }).expect(400);
 
       const ok = await registerUser(request, app, { email: 'terms.ok@example.com' });
       assert.equal(ok.user.termsUpToDate, true);

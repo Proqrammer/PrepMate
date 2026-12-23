@@ -9,6 +9,7 @@ import { Modal, ModalFooter } from '@/components/Modal/Modal';
 import { useAuth } from '@/hooks/useAuth';
 import { BackupCard } from '@/sections/Backups/BackupCard';
 import { AccountEmail } from '@/sections/AccountEmail/AccountEmail';
+import { AccountPassword } from '@/sections/AccountPassword/AccountPassword';
 import { useToast } from '@/hooks/useToast';
 import { languageOptions } from '@/utils/languages';
 import { formatDate } from '@/utils/formatDate';
@@ -169,6 +170,7 @@ export function ProfileSettings() {
       {/* R3-B: email address, confirmation status and change */}
       <SettingsCard id="email" titleId="email-title" icon={Mail} title={t('account.emailAddress')} text={t('account.emailHint')}>
         <AccountEmail />
+        <AccountPassword />
       </SettingsCard>
     </>
   );

@@ -23,6 +23,8 @@ Set them at the host, never in a file of the repository. `server/.env.example` e
 
 - Required: `MONGODB_URI`, `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (new ones, 32 characters or more, not those of your
   PC), `CLIENT_URL` (the public address, with `https://`), `ADMIN_EMAILS`, `OPERATOR_NAME`, `OPERATOR_EMAIL`, `DATA_LOCATION`
+  The server does not start when one of these is missing, `CLIENT_URL` has no `https://`, the two secrets are the same or
+  `OPERATOR_EMAIL` is an example address. If you run it without the image, set `NODE_ENV=production` too.
 - Email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`
 - Optional: `MONGODB_DB_NAME` (another database on the same cluster), `PORT`, `OCR_ENABLED`, `DAILY_GENERATION_LIMIT`, `BACKUP_ENABLED`
 - Already in the image: `NODE_ENV`, `SERVE_CLIENT`, `AI_PROVIDER`, `AI_MODE`, `PUSH_KEYS_FILE` and the folders in `/data`
@@ -50,7 +52,18 @@ Set them at the host, never in a file of the repository. `server/.env.example` e
 ## Backups
 
 The app writes one compressed backup of all accounts a day to `/data/backups` and keeps 14. They are on the same disk
-as the app, so copy them somewhere else regularly (encrypted: they hold personal data) or use a cluster with its own backups.
+as the app and not encrypted, and they hold personal data. So, before the launch:
+
+1. Choose a disk or volume that the host encrypts.
+2. Copy the newest file somewhere else at least once a week, encrypted. GnuPG asks for a passphrase; keep it in a password manager:
+   ```bash
+   gpg --symmetric --cipher-algo AES256 prepmate-<date>.json.gz
+   ```
+3. Delete copies that are older than four weeks: the privacy policy promises that deleted data disappears from them.
+
+An account that was deleted after a backup stays deleted when that backup is restored. The list for this is in the database
+and in every newer backup. If the database itself is lost, always restore the newest backup; accounts deleted after it was
+made (at most one day) come back, and nothing shows which ones: tell your users about it.
 
 **Restore drill, before the launch and then every few months**, on your PC with the development database:
 

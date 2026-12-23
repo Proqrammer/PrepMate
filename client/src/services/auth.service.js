@@ -1,7 +1,7 @@
 import api, { hasSessionHint, refreshSession, setAccessToken, setSessionHint } from './api';
 
-export async function register({ name, email, password, preferredLanguage, uiLanguage, acceptTerms }) {
-  const body = { name, email, password, acceptTerms }; // R3-B: acceptTerms is required by the API
+export async function register({ name, email, password, preferredLanguage, uiLanguage, acceptTerms, confirmAge }) {
+  const body = { name, email, password, acceptTerms, confirmAge }; // the API requires both confirmations
   if (preferredLanguage) body.preferredLanguage = preferredLanguage;
   if (uiLanguage) body.uiLanguage = uiLanguage; // R3-D: also the language of the confirmation email
   const { data } = await api.post('/auth/register', body);
@@ -48,6 +48,14 @@ export async function getMe() {
 
 export async function updateMe(changes) {
   const { data } = await api.patch('/auth/me', changes);
+  return data.user;
+}
+
+/** Logs every other device out; this one goes on with a new session. */
+export async function changePassword({ currentPassword, newPassword }) {
+  const { data } = await api.post('/auth/me/password', { currentPassword, newPassword });
+  setAccessToken(data.accessToken);
+  setSessionHint(true);
   return data.user;
 }
 

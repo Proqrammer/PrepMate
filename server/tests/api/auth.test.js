@@ -25,7 +25,7 @@ describe('auth API', { skip }, () => {
   it('registers a user, sets a secure refresh cookie, never leaks secrets', async () => {
     const res = await request(app)
       .post('/api/v1/auth/register')
-      .send({ name: '  Alice  ', email: 'Alice.Student@Example.com', password: 'Motivation1', acceptTerms: true })
+      .send({ name: '  Alice  ', email: 'Alice.Student@Example.com', password: 'Motivation1', acceptTerms: true, confirmAge: true })
       .expect(201);
     assert.equal(res.body.user.name, 'Alice');
     assert.equal(res.body.user.email, 'alice.student@example.com');
@@ -52,7 +52,7 @@ describe('auth API', { skip }, () => {
   });
 
   it('rejects duplicate emails with 409 EMAIL_TAKEN', async () => {
-    const body = { name: 'Dup User', email: 'dup@example.com', password: 'Abcdefg1', acceptTerms: true };
+    const body = { name: 'Dup User', email: 'dup@example.com', password: 'Abcdefg1', acceptTerms: true, confirmAge: true };
     await request(app).post('/api/v1/auth/register').send(body).expect(201);
     const res = await request(app).post('/api/v1/auth/register').send({ ...body, email: 'DUP@example.com' }).expect(409);
     assert.equal(res.body.error.code, 'EMAIL_TAKEN');
@@ -71,7 +71,7 @@ describe('auth API', { skip }, () => {
     for (const [password, message] of Object.entries(cases)) {
       const refused = await request(app)
         .post('/api/v1/auth/register')
-        .send({ name: 'Abc', email: 'x@example.com', password, acceptTerms: true })
+        .send({ name: 'Abc', email: 'x@example.com', password, acceptTerms: true, confirmAge: true })
         .expect(400);
       assert.match(refused.body.error.message, message, password);
     }

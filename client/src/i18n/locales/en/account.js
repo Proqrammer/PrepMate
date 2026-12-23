@@ -19,6 +19,13 @@ export default {
   dangerZone: 'Danger zone',
   dangerText: 'Delete your account and all data linked to it.',
   dangerFinal: 'This action is permanent and cannot be undone.',
+  password: {
+    change: 'Change password',
+    hint: 'Changing it logs you out on all other devices.',
+    current: 'Current password',
+    enterCurrent: 'Enter your current password.',
+    changed: 'Your password was changed. Other devices were logged out.',
+  },
   sections: {
     study: 'Goal and reminders',
     look: 'Language and look',

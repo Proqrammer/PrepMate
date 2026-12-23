@@ -19,6 +19,13 @@ export default {
   dangerZone: 'Təhlükəli əməliyyatlar',
   dangerText: 'Hesabınızı və onunla bağlı bütün məlumatları silin.',
   dangerFinal: 'Bu əməliyyat qətidir və geri qaytarıla bilməz.',
+  password: {
+    change: 'Parolu dəyişin',
+    hint: 'Dəyişəndə bütün digər cihazlarda hesabdan çıxırsınız.',
+    current: 'Hazırkı parol',
+    enterCurrent: 'Hazırkı parolunuzu yazın.',
+    changed: 'Parolunuz dəyişdirildi. Digər cihazlarda hesabdan çıxıldı.',
+  },
   sections: {
     study: 'Hədəf və xatırlatma',
     look: 'Dil və görünüş',

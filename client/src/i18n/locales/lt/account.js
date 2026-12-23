@@ -19,6 +19,13 @@ export default {
   dangerZone: 'Pavojinga zona',
   dangerText: 'Ištrinkite paskyrą ir visus su ja susijusius duomenis.',
   dangerFinal: 'Šis veiksmas galutinis ir jo atšaukti negalima.',
+  password: {
+    change: 'Keisti slaptažodį',
+    hint: 'Pakeitus slaptažodį, būsite atjungti visuose kituose įrenginiuose.',
+    current: 'Dabartinis slaptažodis',
+    enterCurrent: 'Įveskite dabartinį slaptažodį.',
+    changed: 'Slaptažodis pakeistas. Kituose įrenginiuose esate atjungti.',
+  },
   sections: {
     study: 'Tikslas ir priminimai',
     look: 'Kalba ir išvaizda',

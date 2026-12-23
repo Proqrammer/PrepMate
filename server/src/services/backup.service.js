@@ -9,10 +9,11 @@ import { promisify } from 'node:util';
 import { gunzip, gzip } from 'node:zlib';
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
-import { ACTIVE_ENHANCEMENT_STATUSES } from '../models/index.js';
+import { ACTIVE_ENHANCEMENT_STATUSES, DeletedAccount } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 import { clearAccessRevocations, syncAdminRoles } from './access.service.js';
+import { deleteAccount } from './account.service.js';
 import { hasPendingOcr } from './ocr.service.js';
 
 const { EJSON } = mongoose.mongo.BSON;
@@ -139,6 +140,13 @@ export const restoreBackup = (name) =>
     for (const collection of collections()) {
       let docs = data.collections[collection.collectionName];
       if (!docs) continue; // a newer kind of data, unknown to this backup: keep it
+      if (collection.collectionName === DeletedAccount.collection.collectionName) {
+        // The present list stays; what only the backup knows is added (the database may be a new, empty one).
+        const known = new Set((await collection.find({}).toArray()).map(({ _id }) => String(_id)));
+        const missing = docs.filter(({ _id }) => !known.has(String(_id)));
+        if (missing.length) await collection.insertMany(missing, { ordered: false });
+        continue;
+      }
       if (collection.collectionName === 'jobs') docs = docs.filter((job) => !ACTIVE_JOBS.includes(job.status));
       if (collection.collectionName === 'aienhancements') {
         docs = docs.map((run) =>
@@ -163,6 +171,11 @@ export const restoreBackup = (name) =>
     }
     if (mongoose.connection.readyState === 1) await syncAdminRoles();
     clearAccessRevocations();
+    // Who deleted the account after this backup was made stays deleted.
+    const restored = new Set((data.collections.users ?? []).map((user) => String(user._id)));
+    for (const { _id } of await DeletedAccount.collection.find({}).toArray()) {
+      if (restored.has(String(_id))) await deleteAccount(_id);
+    }
     logger.warn('Data restored from a backup', { name, savedAs: saved.name });
     return { restored: name, savedAs: saved.name };
   });
