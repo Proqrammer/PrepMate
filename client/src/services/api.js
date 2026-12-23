@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getLanguage } from '@/i18n/core.js';
 import { readJSON, removeKey, writeJSON } from '@/utils/storage';
 
 export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
@@ -49,6 +50,12 @@ export function setSessionListeners({ onRefresh, onExpired }) {
   sessionListeners.onExpired = onExpired ?? null;
 }
 
+/** The server says its own sentences (explanations, feedback) in this language. */
+const inInterfaceLanguage = (config) => {
+  config.headers['Accept-Language'] = getLanguage();
+  return config;
+};
+
 const api = axios.create({
   baseURL: API_BASE_URL,
   withCredentials: true,
@@ -88,6 +95,7 @@ export function refreshSession() {
 
 const AUTH_PATHS_WITHOUT_RETRY = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
 
+api.interceptors.request.use(inInterfaceLanguage);
 api.interceptors.request.use((config) => {
   if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;

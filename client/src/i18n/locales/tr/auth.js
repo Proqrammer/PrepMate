@@ -35,7 +35,7 @@ export default {
     fullName: 'Ad soyad',
     emailHint: 'Üniversite e-postanız da olur.',
     passwordHint: 'En az 8 karakter; bir harf ve bir rakam içermeli.',
-    languageHint: 'Bölüm başlıkları, çalışma ipuçları ve deneme sınavı geri bildirimleri için kullanılır. Notlar materyallerinizin dilinde kalır.',
+    languageHint: 'Notlarınız bu dile çevrilebilir. Başlıklar, açıklamalar ve geri bildirimler arayüz dilindedir.',
     agree: '<terms>Kullanım Koşullarını</terms> ve <privacy>Gizlilik Politikasını</privacy> kabul ediyorum.',
     age: 'En az 16 yaşında olmanız ya da bir ebeveyn veya vasinin izni gerekir.',
     submit: 'Hesap oluştur',

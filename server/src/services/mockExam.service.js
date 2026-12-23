@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import mongoose from 'mongoose';
 import { gradeOpenAnswer, gradeOpenAnswerFree } from './generation/grading.js';
 import { t } from './local/i18n.js';
+import { feedbackLanguage } from './local/translateFixed.js';
 import { MockExam, Question, Topic } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getSubjectMastery } from './mastery.service.js';
@@ -253,7 +254,7 @@ export async function finalizeExpiredExams(userId, subjectId = null) {
   return expired.length;
 }
 
-/** MCQ feedback in the subject's explanation language (all 13 languages, see local/i18n.js). */
+/** MCQ feedback in the language of the interface, or of the subject (all 13 languages, see local/i18n.js). */
 export const mcqFeedback = (item, selectedOptionIndex, language = 'en') => {
   if (selectedOptionIndex === item.correctOptionIndex) return t(language, 'mcqCorrect');
   const correctText = item.options[item.correctOptionIndex] ?? t(language, 'mcqOption', { n: Number(item.correctOptionIndex) + 1 });
@@ -380,7 +381,7 @@ async function saveExamAnswer(userId, mockExam, { index, answer, selectedOptionI
 }
 
 /** Grades one answer and stores it. Each item can be answered exactly once (practice mode). */
-export async function answerItem(userId, mockExamId, { index, answer, selectedOptionIndex }) {
+export async function answerItem(userId, mockExamId, { index, answer, selectedOptionIndex, language }) {
   const mockExam = await getMockExam(userId, mockExamId);
   if (isExam(mockExam)) return saveExamAnswer(userId, mockExam, { index, answer, selectedOptionIndex });
   if (mockExam.status !== 'in_progress') {
@@ -396,7 +397,7 @@ export async function answerItem(userId, mockExamId, { index, answer, selectedOp
   let claimed = false;
   if (item.type === 'mcq') {
     const subject = await getOwnedSubject(userId, mockExam.subject, { language: 1 });
-    graded = gradeMcq(item, selectedOptionIndex, subject.language);
+    graded = gradeMcq(item, selectedOptionIndex, feedbackLanguage(language, subject.language));
   } else {
     const openAnswer = (answer ?? '').trim();
     if (!openAnswer) throw ApiError.badRequest('answer is required for an open question');
@@ -405,7 +406,7 @@ export async function answerItem(userId, mockExamId, { index, answer, selectedOp
     claimed = true;
     try {
       const subject = await getOwnedSubject(userId, mockExam.subject, { language: 1 });
-      graded = await gradeOpen(userId, item, openAnswer, subject.language);
+      graded = await gradeOpen(userId, item, openAnswer, feedbackLanguage(language, subject.language));
     } catch (err) {
       await releaseGradingClaim(userId, mockExam._id, index);
       throw err;
@@ -450,11 +451,11 @@ const MAX_FINISH_ATTEMPTS = 5;
  * `localAi`: the student submits a timed exam and waits, so the local AI may grade the open answers. Attempts
  * whose time ran out unseen are submitted while another page loads: those are graded by words, at once.
  */
-export async function finishMockExam(userId, mockExamId, { localAi = false } = {}) {
+export async function finishMockExam(userId, mockExamId, { localAi = false, language: wanted } = {}) {
   for (let attempt = 0; attempt < MAX_FINISH_ATTEMPTS; attempt += 1) {
     const mockExam = await getMockExam(userId, mockExamId);
     if (mockExam.status === 'completed') return mockExam;
-    if (isExam(mockExam)) return finishExamAttempt(userId, mockExam, { localAi });
+    if (isExam(mockExam)) return finishExamAttempt(userId, mockExam, { localAi, language: wanted });
 
     const sum = mockExam.items.reduce((acc, item) => acc + (isAnswered(item) ? item.score ?? 0 : 0), 0);
     const totalScore = mockExam.items.length ? roundOne(sum / mockExam.items.length) : 0;
@@ -483,7 +484,7 @@ const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  * unanswered and count as 0. Submitted at or after the deadline = auto-submitted; the finish time
  * is then the deadline, so the time used never exceeds the limit.
  */
-async function finishExamAttempt(userId, mockExam, { localAi = false } = {}) {
+async function finishExamAttempt(userId, mockExam, { localAi = false, language: wanted } = {}) {
   const claimAt = new Date();
   const staleBefore = new Date(claimAt.getTime() - FINISH_CLAIM_TTL_MS);
   const claimed = await MockExam.findOneAndUpdate(
@@ -510,7 +511,7 @@ async function finishExamAttempt(userId, mockExam, { localAi = false } = {}) {
   }
 
   const subject = await getOwnedSubject(userId, claimed.subject, { language: 1 }).catch(() => null);
-  const language = subject?.language || 'en';
+  const language = feedbackLanguage(wanted, subject?.language);
   const deadline = claimed.deadline ? new Date(claimed.deadline) : null;
   const autoSubmitted = Boolean(deadline && claimAt.getTime() >= deadline.getTime() - 2000);
   const completedAt = autoSubmitted && deadline && deadline < claimAt ? deadline : claimAt;

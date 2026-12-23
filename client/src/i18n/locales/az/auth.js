@@ -35,7 +35,7 @@ export default {
     fullName: 'Ad və soyad',
     emailHint: 'Universitet e-poçtunuz da uyğundur.',
     passwordHint: 'Ən azı 8 simvol, o cümlədən bir hərf və bir rəqəm.',
-    languageHint: 'Bölmə başlıqları, məsləhətlər və sınaq imtahanı rəyləri üçün istifadə olunur. Qeydlər materiallarınızın dilində qalır.',
+    languageHint: 'Qeydləriniz bu dilə tərcümə oluna bilər. Başlıqlar, izahlar və rəylər interfeysin dilindədir.',
     agree: '<terms>İstifadə Şərtləri</terms> və <privacy>Məxfilik Siyasəti</privacy> ilə razıyam.',
     age: 'Ən azı 16 yaşınız olmalıdır və ya valideyninizin, yaxud qəyyumunuzun icazəsi olmalıdır.',
     submit: 'Hesab yaradın',

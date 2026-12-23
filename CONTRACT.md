@@ -199,8 +199,10 @@ extraction; English only; word list from the `wordsninja` package), `titles.js` 
 scoring, casing and choice), `analyze.js`, `notes.js`, `questions.js`,
 `grading.js`, `i18n.js` (fixed texts in all 13 languages), `engine.js` + `worker.js`.
 Limitation: notes are extractive — sentences stay in the language of the materials; headings, tips,
-question explanations and grading feedback are in the subject's explanation language; question
-templates follow the language of the materials.
+question explanations and grading feedback are shown in the language of the interface; question
+templates follow the language of the materials. The client sends `Accept-Language`; `middlewares/interfaceLanguage.js` +
+`local/translateFixed.js` translate the engine's own stored sentences in every JSON answer (the database keeps them as they
+were written). A subject language that the interface does not have (de, ru, …) is left as it is.
 
 ## Data models (already implemented in server/src/models — read them)
 
@@ -213,8 +215,8 @@ fields. All have `owner` (ref User) except User itself; all have timestamps.
 - axios instance `withCredentials: true`, attaches access token from memory (not localStorage),
   on 401 calls `/auth/refresh` once (single in-flight promise), then retries; on refresh failure
   logs out. On app load, call `/auth/refresh` to restore the session.
-- UI language: English. Explanation language per subject (`subject.language`, default
-  `user.preferredLanguage`).
+- UI language: English. Translation language per subject (`subject.language`, default
+  `user.preferredLanguage`): the target of the local AI translation of the notes.
 - Topic `explanation` is Markdown.
 
 ## Feature: Exam questions (#1) and Search (#7) — agent W1-A
@@ -749,7 +751,8 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
 
 ### Data and API
 - `User.preferences.uiLanguage: 'en' | 'az' | 'tr' | 'lt' | null` (null = never chosen). Accepted by `PATCH` preferences and, optional,
-  by `POST /auth/register`. It is separate from `preferredLanguage` (headings and feedback of the study pack).
+  by `POST /auth/register`. It is separate from `preferredLanguage` (translation of the notes);
+  headings, explanations and feedback follow `uiLanguage`.
 - Emails are written in the recipient's `uiLanguage` (`services/mail/templates.js`).
 
 ## Round 3 server review (R3-E) — additions to the sections above

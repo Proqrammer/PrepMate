@@ -44,7 +44,7 @@ export default {
   printSavePdf: 'Yazdır / PDF olarak kaydet',
   backToSubjects: 'Derslerinize dönün',
   goToSubjects: 'Derslerinize gidin',
-  languageForHeadings: 'Başlıkların ve geri bildirimin dili',
+  languageForHeadings: 'Çeviri dili',
   questionNumber: 'Soru {number}',
   questionOf: 'Soru {number} / {total}',
   answeredOf: 'Cevaplanan: {done} / {total}',

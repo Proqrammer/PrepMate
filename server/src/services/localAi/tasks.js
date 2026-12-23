@@ -3,6 +3,7 @@ import { logger } from '../../utils/logger.js';
 import { generateJSON, normalizeLanguage } from '../ai/index.js';
 import { AIOutputError } from '../ai/json.js';
 import { modelFor } from '../ai/providers/ollama.js';
+import { gradeText } from './gradeTexts.js';
 import { buildLocalGradePrompt, buildMatchPrompt, buildTestPrompt, TEST_SENTENCE, validateTranslateMarkdown } from './prompts.js';
 import { getLocalAiStatus, invalidateLocalAiStatus, isLocalAiGradingEnabled } from './status.js';
 import { findSwap } from './swapCheck.js';
@@ -24,26 +25,12 @@ export const isUnavailableError = (err) => {
   return Boolean(cause?.modelMissing || NETWORK_CODES.has(cause?.code) || NETWORK_CODES.has(cause?.cause?.code));
 };
 
-const GRADED_BY = {
-  en: (m) => `Graded by the local AI on this computer (${m}). Check it against the model answer.`,
-  az: (m) => `Bu kompüterdəki lokal süni intellekt (${m}) tərəfindən qiymətləndirildi. Nümunə cavabla müqayisə edin.`,
-  tr: (m) => `Bu bilgisayardaki yerel yapay zekâ (${m}) tarafından puanlandı. Örnek cevapla karşılaştırın.`,
-  lt: (m) => `Įvertino vietinis DI šiame kompiuteryje (${m}). Palyginkite su pavyzdiniu atsakymu.`,
-  ru: (m) => `Оценено локальным ИИ на этом компьютере (${m}). Сверьте с образцовым ответом.`,
-};
-const MIXED_UP = {
-  en: (names) => `It looks like you mixed up ${names}: what you write about one belongs to the other. Compare your answer with the model answer.`,
-  az: (names) => `Görünür, bunları qarışdırmısınız: ${names}. Biri haqqında yazdığınız digərinə aiddir. Cavabınızı nümunə cavabla müqayisə edin.`,
-  tr: (names) => `Görünüşe göre şunları karıştırdınız: ${names}. Biri hakkında yazdığınız diğerine ait. Cevabınızı örnek cevapla karşılaştırın.`,
-  lt: (names) => `Atrodo, kad supainiojote: ${names}. Tai, ką rašote apie vieną, tinka kitam. Palyginkite savo atsakymą su pavyzdiniu.`,
-  ru: (names) => `Похоже, вы перепутали: ${names}. То, что вы пишете об одном, относится к другому. Сравните ответ с образцовым.`,
-};
 /** The most points for an answer that says of one thing what belongs to the other. */
 const MIXED_UP_MAX = 3;
 /** Only an answer with more points than that has something to lose, and the check needs this much time. */
 const SWAP_CHECK_MIN_MS = 1000;
 
-export const gradedByLine = (language, model) => (GRADED_BY[normalizeLanguage(language)] ?? GRADED_BY.en)(model);
+const gradedByLine = (language, model) => gradeText(language, 'gradedBy', { model });
 
 /** The names the answer mixes up, or null. The grade does not depend on it: any problem means "no". */
 const swappedNames = async ({ question, answer, deadline }) => {
@@ -99,7 +86,7 @@ export async function gradeWithLocalAi({ question, answer, language = 'en', time
       const mixedUp = score > MIXED_UP_MAX ? await swappedNames({ question, answer, deadline }) : null;
       if (mixedUp) {
         const names = mixedUp.map((name) => `“${name}”`).join(', ');
-        const line = (MIXED_UP[normalizeLanguage(language)] ?? MIXED_UP.en)(names);
+        const line = gradeText(language, 'mixedUp', { names });
         return { score: MIXED_UP_MAX, feedback: `${line}\n${gradedByLine(language, model)}`, gradedBy: 'local_ai', model };
       }
       const feedback = String(result.feedback || '').trim();

@@ -3,7 +3,7 @@ export default {
   namePlaceholder: 'məs. Strateji menecment',
   examDate: 'İmtahan tarixi',
   examDateHint: 'Geri sayım və hazırlıq planınız üçün istifadə olunur.',
-  languageHint: 'Qeydlər və suallar materiallarınızın dilində qalır.',
+  languageHint: 'Qeydləriniz bu dilə tərcümə oluna bilər. Başlıqlar, izahlar və rəylər interfeysin dilindədir.',
   descriptionPlaceholder: 'İstəyə bağlı — müəllim, imtahanın forması, yadda saxlamaq istədiyiniz hər şey.',
   regenerateHint: 'Başlıqları və məsləhətləri yeni dildə görmək üçün hazırlıq paketini yenidən yaradın.',
   create: 'Fənni yaradın',

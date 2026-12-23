@@ -15,6 +15,7 @@ import {
   previewAnswers,
   resolveSettings,
 } from './flashcards/scheduler.js';
+import { translateFixed } from './local/translateFixed.js';
 import { buildCardDrafts, customKey, normalizeKey, packFingerprint } from './flashcards/sources.js';
 import { fileStem, toAnkiText, toCsvText } from './flashcards/export.js';
 import { assertSubjectOwned, getOwnedSubject } from './subject.service.js';
@@ -683,7 +684,7 @@ export async function getOverview(userId, { tzOffset = 0 } = {}, { now = new Dat
  * Anki (tab-separated, HTML fields) or CSV export of one subject (subjectId) or all subjects (null).
  * @returns {Promise<{ filename: string, contentType: string, body: string, count: number }>}
  */
-export async function exportCards(userId, subjectId, { format = 'anki', includeSuspended = true } = {}) {
+export async function exportCards(userId, subjectId, { format = 'anki', includeSuspended = true, language } = {}) {
   let subjects;
   if (subjectId) {
     const subject = await getOwnedSubject(userId, subjectId, { name: 1 });
@@ -696,7 +697,7 @@ export async function exportCards(userId, subjectId, { format = 'anki', includeS
   const filter = { owner: userId, orphaned: false, subject: trusted({ $in: subjects.map((s) => oid(s._id)) }) };
   if (!includeSuspended) filter.suspended = false;
   const cards = (await Flashcard.find(filter).sort({ position: 1, _id: 1 }).lean())
-    .map((card) => ({ ...card, subjectName: names.get(String(card.subject)) ?? '' }))
+    .map((card) => ({ ...card, back: translateFixed('back', card.back, language), subjectName: names.get(String(card.subject)) ?? '' }))
     .sort((a, b) => a.subjectName.localeCompare(b.subjectName) || a.position - b.position);
 
   const stem = subjectId ? fileStem(subjects[0].name) : 'all-subjects';

@@ -9,6 +9,7 @@ import { planList } from './examQuestions/relist.js';
 import { runExamMatching, semanticReady } from './examQuestions/runner.js';
 import { loadMaterialTexts } from './generation/pipeline.js';
 import { gradeOpenAnswerFree } from './generation/grading.js';
+import { feedbackLanguage } from './local/translateFixed.js';
 import { wordCount } from './local/text.js';
 import { createMaterialsFromUploads } from './material.service.js';
 import { assertSubjectOwned } from './subject.service.js';
@@ -363,7 +364,7 @@ export async function deleteExamQuestions(userId, subjectId, { source } = {}) {
  * Self-test: grades the student's answer against the answer outline for free: by the local AI when it runs, else by words.
  * @returns {{ result: { score, feedback, modelAnswer }, examQuestion }}
  */
-export async function gradeExamAnswer(userId, examQuestionId, { answer, saveAnswer = false }) {
+export async function gradeExamAnswer(userId, examQuestionId, { answer, saveAnswer = false, language }) {
   let question = await getExamQuestion(userId, examQuestionId);
   await refreshQuietly(userId, question.subject);
   question = await getExamQuestion(userId, examQuestionId);
@@ -380,7 +381,7 @@ export async function gradeExamAnswer(userId, examQuestionId, { answer, saveAnsw
   const graded = await gradeOpenAnswerFree({
     question: { prompt: fullQuestionText(question), modelAnswer },
     answer,
-    language: subject?.language || 'en',
+    language: feedbackLanguage(language, subject?.language),
   });
   // Grading can take some seconds: go on with the question as it is now.
   question = await getExamQuestion(userId, examQuestionId);

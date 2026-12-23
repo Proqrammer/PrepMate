@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { requireAuth } from '../middlewares/auth.js';
+import { interfaceLanguage } from '../middlewares/interfaceLanguage.js';
 import authRoutes from './auth.routes.js';
 import flashcardRoutes from './flashcard.routes.js';
 import progressRoutes from './progress.routes.js';
@@ -22,6 +23,8 @@ import shareRoutes from './share.routes.js';
 import pushRoutes from './push.routes.js';
 
 const router = Router();
+
+router.use(interfaceLanguage); // the app's own sentences in the language of the interface
 
 router.get('/health', (_req, res) => {
   res.json({ status: 'ok' });

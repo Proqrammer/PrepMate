@@ -2,7 +2,7 @@ export default {
   settings: 'Parametrlər',
   title: 'Hesabınız',
   profileUpdated: 'Profiliniz yeniləndi.',
-  languageHint: 'Yeni fənlər üçün standart dil; hər fənnin öz dili ola bilər. Qeydlər materiallarınızın dilində qalır.',
+  languageHint: 'Yeni fənlər üçün standart dil: qeydləriniz bu dilə tərcümə oluna bilər. Başlıqlar, izahlar və rəylər interfeysin dilindədir.',
   deletedToast: 'Hesabınız və bütün məlumatlarınız silindi.',
   deleteTitle: 'Hesabınız silinsin?',
   deleteText: 'Hesabınız, bütün fənləriniz, materiallarınızın çıxarılmış mətni, qeydlər, suallar, hazırlıq planları və sınaq imtahanları həmişəlik silinəcək. Bunu geri qaytarmaq mümkün deyil.',

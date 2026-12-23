@@ -35,7 +35,7 @@ export default {
     fullName: 'Full name',
     emailHint: 'Your university email works well.',
     passwordHint: 'At least 8 characters, including a letter and a digit.',
-    languageHint: 'Used for section headings, study tips and mock exam feedback. Notes stay in the language of your materials.',
+    languageHint: 'Your notes can be translated into this language. Headings, explanations and feedback follow the interface language.',
     agree: 'I agree to the <terms>Terms of use</terms> and the <privacy>Privacy Policy</privacy>.',
     age: 'You need to be at least 16, or have permission from a parent or guardian.',
     submit: 'Create account',

@@ -5,7 +5,7 @@ Turn your lecture slides and course materials into an exam plan.
 Students create a subject per exam, upload their materials (PDF, DOCX, PPTX, TXT, MD) and press
 **Generate**. PrepMate builds:
 
-- topic-by-topic study notes in simple language, in the student's chosen explanation language,
+- topic-by-topic study notes in simple language, with headings and explanations in the language of the interface,
   with the English academic terms kept in parentheses
 - a clear warning wherever content is **not** in the uploaded materials
 - a glossary of key terms
@@ -131,7 +131,7 @@ on the owner's account with that company. Check their documentation for current 
 - **Grading:** open answers are scored 0–10 by concept coverage, similarity to the model answer,
   length and structure; feedback lists what was covered and what is missing.
 - **Limits:** nothing is translated — the extracted sentences stay in the language of the
-  materials, while headings, tips and feedback appear in the chosen explanation language. Notes
+  materials, while headings, tips and feedback appear in the language of the interface (stored texts are translated when they are read). Notes
   only contain what is in the materials (no extra explanations), and automatic grading may give
   fewer points to a correct answer written in very different words.
 - Generation runs in a worker thread limited by `LOCAL_ENGINE_TIMEOUT_MS` (120 s) and

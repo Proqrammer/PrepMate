@@ -2,7 +2,7 @@ export default {
   settings: 'Nustatymai',
   title: 'Jūsų paskyra',
   profileUpdated: 'Jūsų profilis atnaujintas.',
-  languageHint: 'Numatytoji naujiems dalykams; kiekvienas dalykas gali turėti savo kalbą. Konspektai lieka jūsų medžiagos kalba.',
+  languageHint: 'Numatytoji naujiems dalykams: konspektus galima išversti į šią kalbą. Antraštės, paaiškinimai ir atsiliepimai rodomi sąsajos kalba.',
   deletedToast: 'Jūsų paskyra ir visi duomenys ištrinti.',
   deleteTitle: 'Ištrinti paskyrą?',
   deleteText: 'Visam laikui bus ištrinta paskyra, visi dalykai, iš medžiagos išgautas tekstas, konspektai, klausimai, mokymosi planai ir bandomieji egzaminai. Šio veiksmo atšaukti negalima.',

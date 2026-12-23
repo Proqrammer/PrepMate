@@ -3,7 +3,7 @@ export default {
   namePlaceholder: 'pvz., Strateginis valdymas',
   examDate: 'Egzamino data',
   examDateHint: 'Naudojama atgalinei atskaitai ir mokymosi planui.',
-  languageHint: 'Konspektai ir klausimai lieka jūsų medžiagos kalba.',
+  languageHint: 'Konspektus galima išversti į šią kalbą. Antraštės, paaiškinimai ir atsiliepimai rodomi sąsajos kalba.',
   descriptionPlaceholder: 'Neprivaloma — dėstytojas, egzamino forma, viskas, ką norite prisiminti.',
   regenerateHint: 'Kad antraštes ir patarimus matytumėte nauja kalba, sugeneruokite mokymosi rinkinį iš naujo.',
   create: 'Sukurti dalyką',

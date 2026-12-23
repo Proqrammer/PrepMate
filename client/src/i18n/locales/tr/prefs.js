@@ -3,7 +3,7 @@ export default {
   minutesSuffix: 'dk',
   sections: {
     language: 'Arayüz dili',
-    languageText: 'Menüler, mesajlar, tarihler ve e-postalar. Notlarınız materyallerinizin dilinde kalır; başlıkların ve geri bildirimin dili “Profil” bölümünde seçilir.',
+    languageText: 'Menüler, mesajlar, açıklamalar, geri bildirimler, tarihler ve e-postalar. Notlarınız materyallerinizin dilinde kalır.',
     appearance: 'Görünüm',
     appearanceText: 'Açık, koyu veya cihazınıza uygun. Yazdırılan notlar her zaman açık renklidir.',
     goal: 'Günlük hedef',

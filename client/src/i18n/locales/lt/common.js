@@ -44,7 +44,7 @@ export default {
   printSavePdf: 'Spausdinti / išsaugoti PDF',
   backToSubjects: 'Grįžti prie dalykų',
   goToSubjects: 'Eiti prie savo dalykų',
-  languageForHeadings: 'Antraščių ir atsiliepimų kalba',
+  languageForHeadings: 'Vertimo kalba',
   questionNumber: '{number} klausimas',
   questionOf: '{number} klausimas iš {total}',
   answeredOf: 'Atsakyta: {done} iš {total}',

@@ -35,7 +35,7 @@ export default {
     fullName: 'Vardas ir pavardė',
     emailHint: 'Tinka ir jūsų universiteto el. paštas.',
     passwordHint: 'Bent 8 simboliai, iš jų bent viena raidė ir vienas skaitmuo.',
-    languageHint: 'Naudojama skyrių antraštėms, mokymosi patarimams ir bandomųjų egzaminų atsiliepimams. Konspektai lieka jūsų medžiagos kalba.',
+    languageHint: 'Konspektus galima išversti į šią kalbą. Antraštės, paaiškinimai ir atsiliepimai rodomi sąsajos kalba.',
     agree: 'Sutinku su <terms>Naudojimo sąlygomis</terms> ir <privacy>Privatumo politika</privacy>.',
     age: 'Turite būti ne jaunesni nei 16 metų arba turėti tėvų ar globėjų sutikimą.',
     submit: 'Sukurti paskyrą',

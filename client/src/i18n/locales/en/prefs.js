@@ -3,7 +3,7 @@ export default {
   minutesSuffix: 'min',
   sections: {
     language: 'Interface language',
-    languageText: 'Menus, messages, dates and emails. Your notes stay in the language of your materials; the language for headings and feedback is set in Profile.',
+    languageText: 'Menus, messages, explanations, feedback, dates and emails. Your notes stay in the language of your materials.',
     appearance: 'Appearance',
     appearanceText: 'Light, dark, or follow your device. Printed notes are always light.',
     goal: 'Daily goal',

@@ -57,7 +57,7 @@ export const updateSettings = async (req, res) => {
 };
 
 export const exportCards = async (req, res) => {
-  const file = await flashcards.exportCards(req.user.id, subjectIdOf(req), req.validated.query);
+  const file = await flashcards.exportCards(req.user.id, subjectIdOf(req), { ...req.validated.query, language: req.interfaceLanguage });
   res.set({
     'Content-Type': file.contentType,
     'Content-Disposition': `attachment; filename="${file.filename}"`,

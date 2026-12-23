@@ -6,11 +6,12 @@ import { registerUser, skip, startTestApp, stopTestApp } from '../helpers/setup.
 describe('interface language', { skip }, () => {
   let app;
   let request;
+  let models;
   let mail;
   let sent;
 
   before(async () => {
-    ({ app, request } = await startTestApp());
+    ({ app, request, models } = await startTestApp());
     mail = await import('../../src/services/mail/index.js');
   });
   beforeEach(() => {
@@ -45,6 +46,39 @@ describe('interface language', { skip }, () => {
       assert.equal(refused.body.error.code, 'VALIDATION_ERROR');
     }
     assert.equal((await get(user)).body.preferences.uiLanguage, 'lt');
+  });
+
+  it('stored explanations, cards and feedback are answered in the language of the interface', async () => {
+    const user = await registerUser(request, app);
+    const api = (method, path, language) => {
+      const call = request(app)[method](`/api/v1${path}`).set(auth(user));
+      return language ? call.set('Accept-Language', language) : call;
+    };
+    const { subject } = (await api('post', '/subjects').send({ name: 'Biology', language: 'az' }).expect(201)).body;
+    const stored = 'Materiallarınızda (cells.pptx, slayd 7) bu təsvir “Osmosis” üçün verilib.';
+    const options = ['Movement of water.', 'Movement of heat.', 'Growth of cells.'];
+    const question = { owner: user.user.id, subject: subject.id, type: 'mcq', options, correctOptionIndex: 0, explanation: stored };
+    await models.Question.insertMany([1, 2, 3].map((n) => ({ ...question, prompt: `${n}. Which description fits “Osmosis”?` })));
+
+    const english = 'In your materials (cells.pptx, slide 7), this description is given for “Osmosis”.';
+    const read = async (language) => (await api('get', `/subjects/${subject.id}/questions`, language).expect(200)).body.questions[0].explanation;
+    assert.equal(await read('en'), english);
+    assert.equal(await read('az'), stored);
+    assert.equal(await read(), stored, 'without a language nothing changes');
+    const { cards } = (await api('get', `/subjects/${subject.id}/flashcards`, 'en').expect(200)).body;
+    assert.equal(cards[0].back, `A) Movement of water\n\n${english}`);
+    assert.equal((await models.Question.findOne({ subject: subject.id }).lean()).explanation, stored, 'the stored text stays');
+
+    const start = async (mode) => (await api('post', `/subjects/${subject.id}/mock-exams`, 'en').send({ questionCount: 3, mode }).expect(201)).body.mockExam;
+    const mockExam = await start('practice');
+    const { item } = (await api('post', `/mock-exams/${mockExam.id}/answers`, 'en').send({ index: 0, selectedOptionIndex: 1 }).expect(200)).body;
+    assert.equal(item.feedback, 'Not quite. The correct answer is: Movement of water.');
+    assert.equal(item.explanation, english);
+
+    const timed = await start('exam');
+    await api('post', `/mock-exams/${timed.id}/answers`, 'en').send({ index: 0, selectedOptionIndex: 1 }).expect(200);
+    const finished = (await api('post', `/mock-exams/${timed.id}/finish`, 'en').send({}).expect(200)).body.mockExam;
+    assert.equal(finished.items[0].feedback, item.feedback, 'a timed exam too');
   });
 
   it('registration stores it and the confirmation email uses it; the language of headings is separate', async () => {

@@ -3,7 +3,7 @@ export default {
   minutesSuffix: 'min.',
   sections: {
     language: 'Sąsajos kalba',
-    languageText: 'Meniu, pranešimai, datos ir el. laiškai. Konspektai lieka jūsų medžiagos kalba; antraščių ir atsiliepimų kalba nustatoma skiltyje „Profilis“.',
+    languageText: 'Meniu, pranešimai, paaiškinimai, atsiliepimai, datos ir el. laiškai. Konspektai lieka jūsų medžiagos kalba.',
     appearance: 'Išvaizda',
     appearanceText: 'Šviesi, tamsi arba pagal jūsų įrenginį. Spausdinami konspektai visada šviesūs.',
     goal: 'Dienos tikslas',

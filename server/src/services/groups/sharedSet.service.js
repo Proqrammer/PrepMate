@@ -21,6 +21,7 @@ import {
 } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { gradeOpenAnswer } from '../generation/grading.js';
+import { feedbackLanguage } from '../local/translateFixed.js';
 import { mcqFeedback } from '../mockExam.service.js';
 import { consumeQuota, releaseQuota } from '../usage.service.js';
 import { assertMember, loadGroupForMember, nameOf, namesOf, sameId } from './access.js';
@@ -349,7 +350,7 @@ export async function listMyAttempts(userId, setId) {
 
 const alreadyAnswered = () => ApiError.conflict('This question has already been answered', 'ALREADY_ANSWERED');
 
-export async function answerAttemptItem(userId, attemptId, { index, selectedOptionIndex, answer, selfAssessment }) {
+export async function answerAttemptItem(userId, attemptId, { index, selectedOptionIndex, answer, selfAssessment, language }) {
   const attempt = await getAttempt(userId, attemptId);
   if (attempt.status !== 'in_progress') throw ApiError.conflict('This practice run is already finished', 'ATTEMPT_COMPLETED');
   if (index >= attempt.items.length) throw ApiError.badRequest(`index must be between 0 and ${attempt.items.length - 1}`);
@@ -366,7 +367,7 @@ export async function answerAttemptItem(userId, attemptId, { index, selectedOpti
     graded = {
       selectedOptionIndex,
       score: selectedOptionIndex === item.correctOptionIndex ? 10 : 0,
-      feedback: mcqFeedback(item, selectedOptionIndex, attempt.language),
+      feedback: mcqFeedback(item, selectedOptionIndex, feedbackLanguage(language, attempt.language)),
     };
   } else if (selfAssessment) {
     // Exam-question outlines (and open questions, if the student prefers) are self-checked.
@@ -380,7 +381,7 @@ export async function answerAttemptItem(userId, attemptId, { index, selectedOpti
       const result = await gradeOpenAnswer({
         question: { prompt: item.prompt, modelAnswer: item.modelAnswer, explanation: item.explanation },
         answer: text,
-        language: attempt.language,
+        language: feedbackLanguage(language, attempt.language),
       });
       graded = { answer: text, score: Math.min(10, Math.max(0, Math.round(Number(result?.score) || 0))), feedback: String(result?.feedback ?? '') };
     } catch (err) {

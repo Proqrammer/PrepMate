@@ -57,7 +57,7 @@ export const remove = async (req, res) => {
 };
 
 export const grade = async (req, res) => {
-  res.json(await service.gradeExamAnswer(req.user.id, req.validated.params.examQuestionId, req.validated.body));
+  res.json(await service.gradeExamAnswer(req.user.id, req.validated.params.examQuestionId, { ...req.validated.body, language: req.interfaceLanguage }));
 };
 
 export const setRole = async (req, res) => {

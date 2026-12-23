@@ -78,7 +78,7 @@ export const getAttempt = async (req, res) => {
   res.json({ attempt: sets.serializeAttempt(await sets.getAttempt(uid(req), req.validated.params.attemptId)) });
 };
 export const answerAttempt = async (req, res) => {
-  res.json({ attempt: await sets.answerAttemptItem(uid(req), req.validated.params.attemptId, req.validated.body) });
+  res.json({ attempt: await sets.answerAttemptItem(uid(req), req.validated.params.attemptId, { ...req.validated.body, language: req.interfaceLanguage }) });
 };
 export const finishAttempt = async (req, res) => {
   res.json({ attempt: await sets.finishAttempt(uid(req), req.validated.params.attemptId) });

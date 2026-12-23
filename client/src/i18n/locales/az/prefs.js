@@ -3,7 +3,7 @@ export default {
   minutesSuffix: 'dəq',
   sections: {
     language: 'İnterfeys dili',
-    languageText: 'Menyular, mesajlar, tarixlər və e-poçtlar. Qeydləriniz materiallarınızın dilində qalır; başlıqların və rəylərin dili “Profil” bölməsində seçilir.',
+    languageText: 'Menyular, mesajlar, izahlar, rəylər, tarixlər və e-məktublar. Qeydləriniz materiallarınızın dilində qalır.',
     appearance: 'Görünüş',
     appearanceText: 'Açıq, tünd və ya cihazınıza uyğun. Çap olunan qeydlər həmişə açıq rəngdədir.',
     goal: 'Gündəlik hədəf',
