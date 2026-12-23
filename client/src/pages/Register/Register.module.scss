@@ -1,5 +1,4 @@
 @use '@/styles/variables' as *;
-@use '@/styles/mixins' as *;
 
 .form {
   display: flex;
@@ -11,10 +10,7 @@
   font-size: $text-sm;
   line-height: $leading-snug;
   color: $text-muted;
-
-  @include down(lg) {
-    text-align: center;
-  }
+  text-align: center;
 }
 
 // R3-B: "I agree to the Terms of use and the Privacy Policy" checkbox.

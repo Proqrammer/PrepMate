@@ -17,7 +17,7 @@
   width: 100%;
   max-width: 480px;
   margin-inline: auto;
-  overflow: hidden;
+  overflow: clip; // not hidden: the panel in the picture is sticky
   border: 1px solid $edge;
   border-radius: $radius-xl;
   background: $surface;
@@ -50,13 +50,10 @@
 .head {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: $space-2;
   margin-bottom: $space-6;
-
-  @include down(lg) {
-    align-items: center;
-    text-align: center;
-  }
+  text-align: center;
 }
 
 .title {
@@ -98,32 +95,41 @@
   padding-top: $space-5;
   border-top: 1px solid $border;
   color: $text-muted;
+  text-align: center;
 
   a {
     font-weight: $weight-semibold;
   }
-
-  @include down(lg) {
-    text-align: center;
-  }
 }
 
-// One short panel at the top of the picture: in sight as soon as the page opens, however long the form is.
+// One short panel in the middle of the picture.
 .cover {
   display: none;
 
   @include up(lg) {
     display: grid;
-    align-items: start;
     margin: $space-3 0 $space-3 $space-3;
     padding: $space-4;
     border-radius: $radius-lg;
     @include water(560px);
+    overflow: clip;
   }
+}
+
+// A long form reaches below the screen. Then the middle is that of the part in sight, also while the page moves:
+// the numbers are the space above the picture before and after the page has moved under the header.
+.view {
+  position: sticky;
+  top: calc(#{$header-height} + 60px);
+  display: grid;
+  align-items: center;
+  min-height: min-content;
+  max-height: calc(100vh - #{$header-height} - 118px);
 }
 
 .panel {
   padding: $space-5 $space-6 $space-3;
+  text-align: center;
   border-radius: $radius-md;
   background: color-mix(in oklab, #{$surface} 94%, transparent);
   box-shadow: $edge-light, $shadow-md;
@@ -139,6 +145,7 @@
   li {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: $space-3;
     padding-block: $space-3;
     border-top: 1px solid $border;

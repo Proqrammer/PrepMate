@@ -20,16 +20,18 @@ export function AuthShell({ title, subtitle, icon: Icon, tone, children, footer 
     <div className={styles.page}>
       <div className={styles.book} data-subject="1">
         <aside className={styles.cover}>
-          <div className={styles.panel}>
-            <p className={styles.panelTitle}>{t('landing.inside.title')}</p>
-            <ul className={styles.points} role="list">
-              {POINTS.map(([PointIcon, key]) => (
-                <li key={key}>
-                  <PointIcon aria-hidden="true" />
-                  {t(key)}
-                </li>
-              ))}
-            </ul>
+          <div className={styles.view}>
+            <div className={styles.panel}>
+              <p className={styles.panelTitle}>{t('landing.inside.title')}</p>
+              <ul className={styles.points} role="list">
+                {POINTS.map(([PointIcon, key]) => (
+                  <li key={key}>
+                    <PointIcon aria-hidden="true" />
+                    {t(key)}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </aside>
 
