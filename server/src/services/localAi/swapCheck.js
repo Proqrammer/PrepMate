@@ -87,12 +87,22 @@ export const saidAbout = (text, names) => {
   return said.map((pieces) => pieces.filter((p) => wordsOf(p).length >= MIN_WORDS).join(' '));
 };
 
+/** A short introduction before the subject: "According to Kotter, management is …". */
+const withoutIntro = (sentence) => {
+  const comma = sentence.indexOf(', ');
+  if (comma < 0 || wordsOf(sentence.slice(0, comma)).length > 5) return sentence;
+  const rest = sentence.slice(comma + 2);
+  // "Interviews, surveys and tests …" is a list, not an introduction.
+  return /^(?:according|in|for|after|before|by|with|at|on|unlike|however|first|second|then|finally|therefore)(?=[\s,])/iu.test(sentence) ? rest : sentence;
+};
+
 /** The name as the model answer writes it, when it opens a sentence with a word before it: "Hygiene factors". */
 const labelOf = (text, name, content) => {
   for (const sentence of splitSentences(text)) {
-    const words = content(sentence);
+    const opening = withoutIntro(sentence);
+    const words = content(opening);
     const at = words.findIndex((w) => w.word === name);
-    if (at === 0 || (at === 1 && sentence.slice(words[0].end, words[1].start) === ' ')) return sentence.slice(words[0].start, words[at].end);
+    if (at === 0 || (at === 1 && opening.slice(words[0].end, words[1].start) === ' ')) return opening.slice(words[0].start, words[at].end);
   }
   return name;
 };
@@ -106,7 +116,7 @@ export const thingsOf = ({ prompt, modelAnswer }) => {
   const stop = stopwordsFor(detectLanguage(`${modelAnswer} ${prompt}`).lang ?? 'en');
   const content = (text) => wordsOf(text).filter((w) => w.word.length >= 4 && !stop.has(w.word));
   const asked = content(prompt ?? '').map((w) => w.word);
-  const openings = splitSentences(String(modelAnswer ?? '')).map((s) => content(s).slice(0, 3).map((w) => w.word));
+  const openings = splitSentences(String(modelAnswer ?? '')).map((s) => content(withoutIntro(s)).slice(0, 3).map((w) => w.word));
   const count = (word) => openings.filter((o) => o.some((w) => likeness(w, word) >= 0.9)).length;
   const named = openings.map((o) => o.find((w) => count(w) < openings.length && asked.some((a) => likeness(a, w) >= LIKE)));
   const pick = (list) => list.filter(Boolean).filter((w, i, all) => all.findIndex((x) => likeness(x, w) >= 0.9) === i);
@@ -141,5 +151,7 @@ export async function findSwap({ question, answer, choose }) {
     else if (first >= 0 && (await ask([...order].reverse())) === first) wrong.push([i, first]);
   }
   if (!wrong.length || wrong.length <= right) return null;
-  return [...new Set(wrong.flat())].map((i) => things[i].label);
+  // Parts of one story (causes, steps) overlap: among more than two things only a real exchange counts.
+  const exchanged = things.length === 2 ? wrong : wrong.filter(([a, b]) => wrong.some(([c, d]) => c === b && d === a));
+  return exchanged.length ? [...new Set(exchanged.flat())].map((i) => things[i].label) : null;
 }

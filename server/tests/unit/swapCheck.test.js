@@ -24,6 +24,7 @@ test('the same name in another form or language', () => {
 test('finds the things a model answer describes, and leaves one-topic answers alone', () => {
   assert.deepEqual(thingsOf(mitosis).map((t) => t.label), ['Mitosis', 'Meiosis']);
   assert.deepEqual(thingsOf(question('What does the two-factor')).map((t) => t.label), ['Hygiene factors', 'Motivators']);
+  assert.deepEqual(thingsOf(question('Describe the difference between a leader')).map((t) => t.label.toLowerCase()), ['management', 'leadership'], 'not the introduction "According to Kotter"');
   assert.deepEqual(thingsOf({ prompt: 'What is inflation?', modelAnswer: 'Inflation is a general rise of prices.' }), []);
   assert.deepEqual(thingsOf({ prompt: '', modelAnswer: '' }), []);
 });
@@ -35,6 +36,12 @@ test('a sentence about two things is cut between them, also when the name comes 
     'Four different cells come out of …',
   ]);
   assert.equal(saidAbout('Mitosis makes an exact copy. It serves growth and repair.', names)[0], '… makes an exact copy. It serves growth and repair.');
+});
+
+test('among several things only an exchange counts', async () => {
+  const rome = question('Why did the Roman');
+  assert.ok(thingsOf(rome).length > 2);
+  assert.equal(await findSwap({ question: rome, answer: rome.partial[0], choose: async () => 0 }), null);
 });
 
 test('reports swapped things and keeps quiet about right answers', async () => {
