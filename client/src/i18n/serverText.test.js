@@ -42,6 +42,16 @@ describe('server texts', () => {
   });
 });
 
+describe('percentages in server texts', () => {
+  it('are written the way of the language', async () => {
+    const text = '22% mastery from 2 answers. Re-read the notes, then answer its questions.';
+    await loadLanguage('tr');
+    assert.match(serverText(text), /%22/);
+    await loadLanguage('en');
+    assert.equal(serverText(text), text);
+  });
+});
+
 describe('server texts in other languages', () => {
   before(() => loadLanguage('tr'));
 

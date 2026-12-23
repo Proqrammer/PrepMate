@@ -52,6 +52,24 @@ export const loggableUrl = (url = '') =>
     .replace(/(\/shared-lists\/)[^/?#]+/i, '$1[token]')
     .replace(/([?&]token=)[^&#]*/gi, '$1[token]');
 
+const MAX_BODY_WAIT_MS = 60_000;
+
+/**
+ * Resolves when the rest of the request body has arrived (and was thrown away). An answer sent in the middle
+ * of an upload closes the connection behind a proxy, and the browser then reports a network error instead of
+ * the reason (a full subject, an expired session it would have renewed by itself).
+ */
+const bodyReceived = (req) =>
+  new Promise((resolve) => {
+    const timer = setTimeout(resolve, MAX_BODY_WAIT_MS);
+    const done = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    for (const event of ['end', 'close', 'error']) req.once(event, done);
+    req.resume();
+  });
+
 // Express recognises error middleware by its four-argument signature.
 export const errorHandler = (err, req, res, next) => {
   const apiError = normalizeError(err);
@@ -74,5 +92,6 @@ export const errorHandler = (err, req, res, next) => {
   const body = { error: { message, code: apiError?.code ?? 'INTERNAL_ERROR' } };
   if (apiError?.details !== undefined) body.error.details = apiError.details;
 
-  return res.status(statusCode).json(body);
+  const send = () => res.status(statusCode).json(body);
+  return req.complete === false && !req.destroyed ? bodyReceived(req).then(send) : send();
 };

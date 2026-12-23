@@ -92,6 +92,7 @@ describe('cascade on subject and account deletion (every collection)', { skip },
     await request(app).patch(`/api/v1/subjects/${subject.id}/local-ai`).set('Authorization', user.auth).send({ translate: false }).expect(200);
     await models.TopicTranslation.create({ owner: user.user.id, subject: subject.id, topic: topic.id, language: 'az', title: 'Tərcümə' });
     await models.AiEnhancement.create({ owner: user.user.id, subject: subject.id, status: 'completed' });
+    await models.PushSubscription.create({ owner: user.user.id, endpoint: `https://push.example.com/${name.replace(/\W/g, '')}`, keys: { p256dh: 'key', auth: 'auth' } });
     return { subject, questions };
   };
 

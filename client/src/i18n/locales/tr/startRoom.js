@@ -7,6 +7,6 @@ export default {
   setOption: '{title} ({count} çoktan seçmeli)',
   timeLimit: 'Süre sınırı',
   questionCount: 'Soru sayısı',
-  allAvailable: '{label} (tümü: {count})',
+  allQuestions: 'Tüm sorular ({count})',
   open: 'Yarışma odasını aç',
 };

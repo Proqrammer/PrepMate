@@ -16,6 +16,7 @@ export default {
   notFoundTitle: 'Viktorina nerasta',
   notFoundText: 'Ji ištrinta arba jūs nesate tos grupės narys.',
   failed: 'Viktorinos įkelti nepavyko',
+  youStart: 'Kai visi prisijungs, viktoriną pradėsite jūs',
   waitingFor: 'Laukiama, kol pradės vedėjas: {name}',
   lobbyMeta: { one: '{count} klausimas su pasirinkimais · kiekvienam po {seconds} s. Už teisingą atsakymą skiriama 500 taškų ir dar iki 500 už greitį.', few: '{count} klausimai su pasirinkimais · kiekvienam po {seconds} s. Už teisingą atsakymą skiriama 500 taškų ir dar iki 500 už greitį.', many: '{count} klausimo su pasirinkimais · kiekvienam po {seconds} s. Už teisingą atsakymą skiriama 500 taškų ir dar iki 500 už greitį.', other: '{count} klausimų su pasirinkimais · kiekvienam po {seconds} s. Už teisingą atsakymą skiriama 500 taškų ir dar iki 500 už greitį.' },
   takingPart: 'Dalyviai',

@@ -517,7 +517,10 @@
 
 .podium {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  // One column for each player on it, so two players stand in the middle as well.
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 180px);
+  justify-content: center;
   align-items: end;
   gap: $space-2;
   width: 100%;

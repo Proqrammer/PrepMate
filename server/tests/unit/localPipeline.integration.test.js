@@ -7,10 +7,12 @@ import { Job, Material, Question, StudyPlan, Subject, Topic, User } from '../../
 import { __setProviderForTests } from '../../src/services/ai/index.js';
 import { enqueueGenerationJob, initQueue, stopQueue } from '../../src/jobs/queue.js';
 import { env } from '../../src/config/env.js';
+import { useMemoryDatabase } from '../helpers/memoryDb.js';
 
-// Runs only with a test database, e.g. MONGODB_URI_TEST=mongodb://127.0.0.1:27017/prepmate_test
+// Uses the test database of MONGODB_URI_TEST (mongodb://127.0.0.1:27017/prepmate_test), or one in memory.
 const base = process.env.MONGODB_URI_TEST;
-const uri = base ? base.replace(/\/([^/?]*)(\?|$)/, (_, db, q) => `/${db || 'prepmate_test'}_local_${process.pid}${q}`) : null;
+const uri = base ? base.replace(/\/([^/?]*)(\?|$)/, (_, db, q) => `/${db || 'prepmate_test'}_local_${process.pid}${q}`) : 'mongodb://127.0.0.1:1/memory';
+if (!base) useMemoryDatabase();
 const read = (name) => fs.readFileSync(new URL(`../fixtures/local/${name}`, import.meta.url), 'utf8');
 
 const waitForJob = async (jobId, timeoutMs = 30_000) => {
@@ -23,7 +25,7 @@ const waitForJob = async (jobId, timeoutMs = 30_000) => {
   }
 };
 
-describe('generation pipeline with the free local engine (MongoDB)', { skip: !uri && 'MONGODB_URI_TEST not set' }, () => {
+describe('generation pipeline with the free local engine (MongoDB)', () => {
   let user;
   let subject;
   let aiCalls = 0;
@@ -62,7 +64,9 @@ describe('generation pipeline with the free local engine (MongoDB)', { skip: !ur
     const plan = await StudyPlan.findOne({ subject: subject._id }).lean();
     assert.ok(topics.length >= 6);
     assert.ok(topics.every((t) => t.explanation.startsWith('## ') && t.sourceMaterials.length >= 1 && t.isSupplementary === false));
-    assert.match(topics[0].explanation, /İmtahanda/, 'headings in the subject language (az)');
+    // The notes stay in the language of the materials; the explanations of the questions use the subject's (az).
+    assert.doesNotMatch(topics.map((t) => t.explanation).join(), /[əƏ]/);
+    assert.ok(questions.some((q) => /[əƏ]/.test(q.explanation ?? '')), 'question explanations in the subject language');
     assert.ok(questions.length >= topics.length * 2);
     assert.ok(questions.every((q) => topics.some((t) => String(t._id) === String(q.topic))));
     assert.ok(questions.some((q) => q.type === 'mcq') && questions.some((q) => q.type === 'open'));

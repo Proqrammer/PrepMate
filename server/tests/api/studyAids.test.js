@@ -76,7 +76,11 @@ describe('cheat sheet and concept map', { skip }, () => {
     const topicNodes = conceptMap.nodes.filter((n) => n.type === 'topic');
     const termNodes = conceptMap.nodes.filter((n) => n.type === 'term');
     assert.equal(topicNodes.length, topics.length);
-    assert.ok(termNodes.length >= 2, `${termNodes.length} term nodes`);
+    // The key terms that are still on the topics: the hidden one is not on the map.
+    const current = (await api(alice).get(`/subjects/${subject.id}/topics`).expect(200)).body.topics;
+    const terms = new Set(current.flatMap((t) => t.keyTerms.map((k) => k.term)));
+    assert.ok(terms.size >= 1);
+    assert.deepEqual(new Set(termNodes.map((n) => n.label)), terms);
     assert.ok(conceptMap.nodes.length <= 300);
     assert.ok(topicNodes.some((n) => n.label === 'Renamed by me'));
     const ids = new Set(conceptMap.nodes.map((n) => n.id));

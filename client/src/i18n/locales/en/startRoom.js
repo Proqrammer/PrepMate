@@ -7,6 +7,6 @@ export default {
   setOption: '{title} ({count} multiple choice)',
   timeLimit: 'Time limit',
   questionCount: 'Number of questions',
-  allAvailable: '{label} (all {count})',
+  allQuestions: 'All questions ({count})',
   open: 'Open quiz room',
 };

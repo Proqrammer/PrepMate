@@ -28,8 +28,11 @@ const perProcessUri = (uri) => {
 
 export const DB_URI = perProcessUri(process.env.MONGODB_URI_TEST);
 if (DB_URI) process.env.MONGODB_URI = DB_URI;
-/** Pass as `{ skip }` to describe(): false when a test database is configured. */
-export const skip = DB_URI ? false : 'MONGODB_URI_TEST not set';
+/** Without MONGODB_URI_TEST the tests use a database in memory (memoryDb.js), so they run on every computer. */
+const IN_MEMORY = !DB_URI;
+if (IN_MEMORY) process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/memory'; // never a real database
+/** Pass as `{ skip }` to describe(). */
+export const skip = false;
 
 export const FIXTURES_DIR = fileURLToPath(new URL('../fixtures/', import.meta.url));
 
@@ -48,12 +51,13 @@ export const startTestApp = async ({ withQueue = false } = {}) => {
     import('../../src/models/index.js'),
   ]);
   const mongoose = mongooseModule.default;
+  if (IN_MEMORY) (await import('./memoryDb.js')).useMemoryDatabase();
   await connectDB(DB_URI);
   await mongoose.connection.dropDatabase();
   // Recreate the indexes removed by dropDatabase (init() alone is cached per model and would not).
   // MongoDB-compatible servers without some index options (FerretDB 1.x: partialFilterExpression,
   // error 238 NotImplemented) only lose that index; the app has service-level fallbacks for it.
-  await Promise.all(
+  if (!IN_MEMORY) await Promise.all(
     Object.values(models)
       .filter((m) => typeof m?.createIndexes === 'function')
       .map((m) =>

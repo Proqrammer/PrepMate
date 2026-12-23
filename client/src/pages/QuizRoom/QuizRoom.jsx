@@ -127,7 +127,7 @@ export default function QuizRoom() {
     body = (
       <section className={cx(styles.panel, styles.centred)} aria-labelledby="lobby-title">
         <h2 id="lobby-title" className={styles.panelTitle}>
-          {t('quiz.waitingFor', { name: room.host.name })}
+          {you.isHost ? t('quiz.youStart') : t('quiz.waitingFor', { name: room.host.name })}
         </h2>
         <p className={styles.muted}>
           {t('quiz.lobbyMeta', { count: room.questionCount, seconds: room.timePerQuestionSec })}

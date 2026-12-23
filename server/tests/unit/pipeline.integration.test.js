@@ -6,10 +6,12 @@ import { Job, Material, Question, StudyPlan, Subject, Topic, User } from '../../
 import { __setProviderForTests } from '../../src/services/ai/index.js';
 import * as mock from '../../src/services/ai/providers/mock.js';
 import { enqueueGenerationJob, initQueue, RESTART_MESSAGE, stopQueue } from '../../src/jobs/queue.js';
+import { useMemoryDatabase } from '../helpers/memoryDb.js';
 
-// Runs only when a test database is provided, e.g.
+// Uses a database in memory, or the test database that is provided:
 //   MONGODB_URI_TEST=mongodb://127.0.0.1:27017/prepmate_unit_test node --test tests/unit/pipeline.integration.test.js
-const uri = process.env.MONGODB_URI_TEST;
+const uri = process.env.MONGODB_URI_TEST || 'mongodb://127.0.0.1:1/memory';
+if (!process.env.MONGODB_URI_TEST) useMemoryDatabase();
 
 const LECTURE_1 = `Resource-Based View
 The Resource-Based View (RBV) explains how firms gain Competitive Advantage from internal resources. This is important for the exam.
@@ -37,7 +39,7 @@ const waitForJob = async (jobId, timeoutMs = 20_000) => {
   }
 };
 
-describe('generation queue + pipeline (MongoDB)', { skip: !uri && 'MONGODB_URI_TEST not set' }, () => {
+describe('generation queue + pipeline (MongoDB)', () => {
   let user;
   let subject;
 

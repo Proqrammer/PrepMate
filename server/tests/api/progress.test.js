@@ -389,8 +389,14 @@ describe('weak-topic tracking, timed exams and progress API', { skip }, () => {
       assert.ok(p.mocks.completed >= 4);
       assert.ok(p.mocks.points.every((point) => typeof point.score === 'number'));
       assert.ok(p.mocks.points.some((point) => point.mode === 'exam'));
-      assert.equal(p.plan.total, 6);
+      // The open tasks of the two past days were moved to new days; what is done stays done.
       assert.equal(p.plan.completed, 1);
+      const moved = await models.StudyPlan.findOne({ subject: subject.id }).lean();
+      const today = new Date().toISOString().slice(0, 10);
+      const past = moved.days.filter((day) => day.date.toISOString().slice(0, 10) < today);
+      assert.deepEqual(past.map((day) => day.tasks), [['Read notes']]);
+      assert.equal(moved.movedTasks, 2);
+      assert.equal(p.plan.total, moved.days.reduce((sum, day) => sum + day.tasks.length, 0));
       assert.equal(p.activity.days.length, 30);
       assert.ok(p.activity.days.at(-1).total > 0);
       assert.ok(p.activity.streak >= 1);

@@ -88,13 +88,14 @@ To *use* the app rather than develop it, run `npm run local`: it uses the databa
 
 ```bash
 npm run lint                                   # server + client ESLint
-npm test                                       # server tests (DB tests are skipped without a DB)
-MONGODB_URI_TEST=mongodb://127.0.0.1:27017/prepmate_test npm test   # full suite incl. API tests
+npm test                                       # server tests incl. API tests, on a small database in memory
+MONGODB_URI_TEST=mongodb://127.0.0.1:27017/prepmate_test npm test   # the same tests on a real MongoDB
 npm run build                                  # production build of the client
 ```
 
-Each DB-backed test file uses its own temporary database and drops it at the end. Never point
-`MONGODB_URI_TEST` at your real database.
+The database in memory (`server/tests/helpers/memoryDb.js`) knows the calls and operators the app uses and refuses the others.
+With `MONGODB_URI_TEST`, each DB-backed test file uses its own temporary database and drops it at the end. Never point it at your
+real database.
 
 ## Choosing the engine
 

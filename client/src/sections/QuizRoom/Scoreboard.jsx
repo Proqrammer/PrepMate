@@ -1,6 +1,6 @@
 import { Check, X } from 'lucide-react';
 import { cx } from '@/utils/cx';
-import { t, useT } from '@/i18n';
+import { formatNumber, t, useT } from '@/i18n';
 import styles from './QuizRoom.module.scss';
 
 /** Ranked scoreboard. `showLast` adds the points of the question just revealed. */
@@ -19,12 +19,12 @@ export function Scoreboard({ rows, youId, showLast = false, limit, title = t('qu
       {showLast && r.lastCorrect !== null && (
         <span className={cx(styles.lastPoints, r.lastCorrect ? styles.gain : styles.miss)}>
           {r.lastCorrect ? <Check aria-hidden="true" /> : <X aria-hidden="true" />}
-          {r.lastCorrect ? `+${r.lastPoints}` : '0'}
+          {r.lastCorrect ? `+${formatNumber(r.lastPoints)}` : '0'}
           <span className="visually-hidden">{' '}{r.lastCorrect ? t('quiz.wasCorrect') : t('quiz.wasWrong')}</span>
         </span>
       )}
       {showLast && r.lastCorrect === null && <span className={cx(styles.lastPoints, styles.miss)}>{t('quiz.noAnswer')}</span>}
-      <span className={styles.scoreValue}>{r.score}</span>
+      <span className={styles.scoreValue}>{formatNumber(r.score)}</span>
     </li>
   );
   return (

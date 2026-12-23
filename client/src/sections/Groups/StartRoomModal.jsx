@@ -10,7 +10,14 @@ import { t, useT } from '@/i18n';
 import styles from './Groups.module.scss';
 
 const TIMES = [10, 15, 20, 30, 45, 60].map((s) => ({ value: String(s), get label() { return t('startRoom.perQuestion', { count: s }); } }));
-const COUNTS = [5, 10, 15, 20, 30].map((n) => ({ value: String(n), get label() { return t('units.questions', { count: n }); } }));
+const COUNTS = [5, 10, 15, 20, 30];
+const MAX_COUNT = COUNTS.at(-1);
+
+/** Lengths a set of `available` questions can have; the last one is the whole set when it fits in a quiz. */
+const countOptions = (available) => {
+  const shorter = COUNTS.filter((n) => n < available || (n === MAX_COUNT && n <= available)).map((n) => ({ value: String(n), label: t('units.questions', { count: n }) }));
+  return available < MAX_COUNT ? [...shorter, { value: String(available), label: t('startRoom.allQuestions', { count: available }) }] : shorter;
+};
 
 /** Opens a live quiz room over the multiple-choice questions of a shared set. */
 export function StartRoomModal({ open, groupId, sets, initialSetId, onClose }) {
@@ -19,10 +26,12 @@ export function StartRoomModal({ open, groupId, sets, initialSetId, onClose }) {
   const usable = sets.filter((s) => s.counts?.mcq > 0);
   const [setId, setSetId] = useState(initialSetId && usable.some((s) => s.id === initialSetId) ? initialSetId : usable[0]?.id ?? '');
   const [time, setTime] = useState('20');
-  const [count, setCount] = useState('10');
+  const [wantedCount, setCount] = useState('10');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const chosen = usable.find((s) => s.id === setId);
+  const counts = countOptions(chosen?.counts.mcq ?? 0);
+  const count = counts.some((c) => c.value === wantedCount) ? wantedCount : counts.at(-1).value;
 
   const submit = async (event) => {
     event.preventDefault();
@@ -57,7 +66,7 @@ export function StartRoomModal({ open, groupId, sets, initialSetId, onClose }) {
             <Select label={t('startRoom.timeLimit')} options={TIMES} value={time} onChange={(e) => setTime(e.target.value)} />
             <Select
               label={t('startRoom.questionCount')}
-              options={COUNTS.map((c) => ({ ...c, label: Number(c.value) > (chosen?.counts.mcq ?? 0) ? t('startRoom.allAvailable', { label: c.label, count: chosen?.counts.mcq ?? 0 }) : c.label }))}
+              options={counts}
               value={count}
               onChange={(e) => setCount(e.target.value)}
             />

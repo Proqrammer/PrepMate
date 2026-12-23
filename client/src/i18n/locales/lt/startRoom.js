@@ -7,6 +7,6 @@ export default {
   setOption: '{title} ({count} su pasirinkimais)',
   timeLimit: 'Laiko riba',
   questionCount: 'Klausimų skaičius',
-  allAvailable: '{label} (visi {count})',
+  allQuestions: 'Visi klausimai ({count})',
   open: 'Atidaryti viktorinos kambarį',
 };

@@ -1,5 +1,5 @@
 import { getLanguage, languageTag, t } from './core.js';
-import { formatList } from './format.js';
+import { formatList, formatPercent } from './format.js';
 import { LANGUAGE_CODES_BY_NAME } from './languageNames.js';
 import { SERVER_RULES } from './serverRules.js';
 
@@ -61,6 +61,7 @@ export function translateServerText(text) {
           if (name === 'language') return [name, languageFromEnglish(value)];
           if (name === 'title') return [name, topicTitles(value)];
           if (name === 'titles') return [name, quotedTitles(value)];
+          if (/^\d+%$/.test(value)) return [name, formatPercent(Number.parseInt(value, 10) / 100)];
           return [name, /^\d+$/.test(value) ? Number(value) : value];
         }),
       );

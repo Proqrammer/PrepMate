@@ -91,8 +91,11 @@ export function CheatSheetPaper({ subject, topics, prefs, onFit }) {
   const list = useMemo(() => candidates(topics, prefs), [topics, prefs]);
   const [fontsReady, setFontsReady] = useState(() => typeof document === 'undefined' || document.fonts?.status === 'loaded');
   const inputsKey = `${list.map((i) => i.id).join(',')}|${prefs.pages}|${prefs.size}|${prefs.order}|${fontsReady}`;
-  const [fit, setFit] = useState(() => ({ key: inputsKey, ...startFit(list.length) }));
-  if (fit.key !== inputsKey) setFit({ key: inputsKey, ...startFit(list.length) });
+  const [savedFit, setFit] = useState(() => ({ key: inputsKey, ...startFit(list.length) }));
+  // React finishes this render before it repeats it, so the old search must not be used on a new (shorter) list.
+  const freshFit = useMemo(() => ({ key: inputsKey, ...startFit(list.length) }), [inputsKey, list.length]);
+  const fit = savedFit.key === inputsKey ? savedFit : freshFit;
+  if (fit !== savedFit) setFit(fit);
 
   const included = useMemo(() => new Set(trialIndexes(fit).map((i) => list[i].id)), [list, fit]);
   const blocks = useMemo(() => arrange(topics, included, prefs.order), [topics, included, prefs.order]);

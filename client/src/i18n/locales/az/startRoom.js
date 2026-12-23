@@ -7,6 +7,6 @@ export default {
   setOption: '{title} ({count} test sualı)',
   timeLimit: 'Vaxt limiti',
   questionCount: 'Sualların sayı',
-  allAvailable: '{label} (hamısı: {count})',
+  allQuestions: 'Bütün suallar ({count})',
   open: 'Viktorina otağını açın',
 };

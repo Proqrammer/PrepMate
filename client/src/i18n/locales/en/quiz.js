@@ -16,6 +16,7 @@ export default {
   notFoundTitle: 'Quiz not found',
   notFoundText: 'It was deleted, or you are not a member of its group.',
   failed: 'We could not load the quiz',
+  youStart: 'You start the quiz when everyone is here',
   waitingFor: 'Waiting for {name} to start',
   lobbyMeta: { one: '{count} multiple-choice question · {seconds} seconds each. Correct answers earn 500 points plus up to 500 for speed.', other: '{count} multiple-choice questions · {seconds} seconds each. Correct answers earn 500 points plus up to 500 for speed.' },
   takingPart: 'Taking part',
