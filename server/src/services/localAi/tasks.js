@@ -35,15 +35,15 @@ export const gradedByLine = (language, model) => (GRADED_BY[normalizeLanguage(la
 /**
  * Grades an open answer with the local AI (model answer + rubric). Returns null — so the caller
  * uses the free local grader — when local-AI grading is off, Ollama is not ready, busy for too
- * long, too slow (OLLAMA_GRADING_TIMEOUT_MS in total) or gives unusable output twice.
+ * long, too slow (OLLAMA_GRADING_TIMEOUT_MS in total, or `timeoutMs` when that is less) or gives unusable output twice.
  * @returns {Promise<{ score: number, feedback: string, gradedBy: 'local_ai', model: string } | null>}
  */
-export async function gradeWithLocalAi({ question, answer, language = 'en' }) {
+export async function gradeWithLocalAi({ question, answer, language = 'en', timeoutMs = Infinity }) {
   if (!isLocalAiGradingEnabled()) return null;
   const status = await getLocalAiStatus({ timeoutMs: 1500 });
   if (!status.ready) return null;
   const model = modelFor('fast');
-  const deadline = Date.now() + env.OLLAMA_GRADING_TIMEOUT_MS;
+  const deadline = Date.now() + Math.min(env.OLLAMA_GRADING_TIMEOUT_MS, timeoutMs);
   const request = buildLocalGradePrompt({ question, answer, language });
   for (let attempt = 0; attempt < 2; attempt += 1) {
     const remaining = deadline - Date.now();

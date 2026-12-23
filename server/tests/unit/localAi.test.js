@@ -19,7 +19,7 @@ const ollama = await import('../../src/services/ai/providers/ollama.js');
 const { getLocalAiStatus } = await import('../../src/services/localAi/status.js');
 const prompts = await import('../../src/services/localAi/prompts.js');
 const { gradeWithLocalAi, runLocalAiTest } = await import('../../src/services/localAi/tasks.js');
-const { gradeOpenAnswer } = await import('../../src/services/generation/grading.js');
+const { gradeOpenAnswer, gradeOpenAnswerFree } = await import('../../src/services/generation/grading.js');
 const { topicHashes } = await import('../../src/services/localAi/enhancement.service.js');
 
 const reset = () => {
@@ -230,6 +230,17 @@ describe('grading with the local AI', () => {
     assert.ok(Date.now() - started < 2400, 'does not wait for the slow model');
     assert.ok(result.score >= 0 && result.score <= 10);
     assert.doesNotMatch(result.feedback, /Fake local AI/);
+  });
+
+  it('keeps to the time the caller has: a shorter wait, or none at all', async () => {
+    fake.behavior.delayMs = 1000;
+    const started = Date.now();
+    const short = await gradeOpenAnswerFree({ question, answer: goodAnswer, timeoutMs: 600 });
+    assert.equal(short.gradedBy, 'local');
+    assert.ok(Date.now() - started < 950);
+    const calls = fake.chats().length;
+    assert.equal((await gradeOpenAnswerFree({ question, answer: goodAnswer, timeoutMs: 0 })).gradedBy, 'local');
+    assert.equal(fake.chats().length, calls, 'no call to the model');
   });
 
   it('falls back on HTTP errors and when Ollama is unreachable', async () => {

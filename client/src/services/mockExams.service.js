@@ -48,6 +48,7 @@ export async function saveExamAnswer(mockExamId, { index, answer, selectedOption
 }
 
 export async function finishMockExam(mockExamId) {
-  const { data } = await api.post(`/mock-exams/${mockExamId}/finish`);
+  // A timed exam: the local AI may grade the open answers for up to 40 s.
+  const { data } = await api.post(`/mock-exams/${mockExamId}/finish`, null, { timeout: 90_000 });
   return data.mockExam;
 }

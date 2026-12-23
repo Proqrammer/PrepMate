@@ -50,7 +50,7 @@ export async function deleteExamQuestion(examQuestionId) {
 
 /** Self-test: resolves to `{ result: { score, feedback, modelAnswer }, examQuestion }`. */
 export async function gradeExamAnswer(examQuestionId, answer, { saveAnswer = false } = {}) {
-  const { data } = await api.post(`/exam-questions/${examQuestionId}/grade`, { answer, saveAnswer });
+  const { data } = await api.post(`/exam-questions/${examQuestionId}/grade`, { answer, saveAnswer }, { timeout: 150_000 });
   return data;
 }
 

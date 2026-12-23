@@ -246,7 +246,7 @@ fields. All have `owner` (ref User) except User itself; all have timestamps.
 | POST | /subjects/:subjectId/exam-questions/rematch | — | 200 same as GET (forced recompute) |
 | DELETE | /subjects/:subjectId/exam-questions | `?source=<materialId>|pasted` (optional) | 204 |
 | GET / PATCH / DELETE | /exam-questions/:examQuestionId | PATCH `{ userAnswer?, confidence?, text?, parts?, group? }` (strict) | 200 `{ examQuestion }` / 204 |
-| POST | /exam-questions/:examQuestionId/grade | `{ answer, saveAnswer? }` | 200 `{ result: { score, feedback, modelAnswer }, examQuestion }` — local grader against the outline, consumes a `gradings` quota; 422 `NO_OUTLINE` when the materials do not cover the question |
+| POST | /exam-questions/:examQuestionId/grade | `{ answer, saveAnswer? }` | 200 `{ result: { score, feedback, modelAnswer }, examQuestion }` — graded for free against the outline (local AI when it runs, else by words), consumes a `gradings` quota; 422 `NO_OUTLINE` when the materials do not cover the question |
 | PATCH | /materials/:materialId/role | `{ role }` | 200 `{ material, examQuestionCount }` — to `exam_questions` parses the file (422 `NO_QUESTIONS_FOUND` / `MATERIAL_NOT_READY`; answers survive a re-parse); back to `material` deletes its exam questions |
 | GET | /search | `?q=` (2..100 chars) `&subjectId=&limit=` (≤50, default 30) | 200 `{ query, total, groups: [{ subject: { id, name }, results: [{ type: topic|question|exam_question, id, subjectId, title, titleHighlights, snippet, snippetHighlights, field, score, topicId?, questionType?, order? }] }] }` — highlights are `[start, end]` character ranges |
 
@@ -336,7 +336,7 @@ service `services/flashcards.service.js`.
 |---|---|---|---|
 | POST | /subjects/:subjectId/mock-exams | + `mode?: 'practice'|'exam'`, `timeLimitMinutes?: 1..300` (exam only; default ceil(1.5·MCQ + 6·open)), `focus?: 'all'|'weak'` (not with `topicIds`) | 201 `{ mockExam }` (+ `mode, focus, focusTopics, timeLimitSec, deadline, serverNow, timeUsedSec`) |
 | POST | /mock-exams/:id/answers | exam mode: saves/replaces the response, no grading (`answer: ''` clears); 409 `TIME_UP` after deadline + 10 s grace (the attempt is then submitted); 409 `MOCK_EXAM_COMPLETED` | 200 `{ item, mockExam }` |
-| POST | /mock-exams/:id/finish | exam mode: grades every saved response (MCQ exact, open answers with the local grader, no quota); `autoSubmitted` when at/after the deadline | 200 `{ mockExam }` |
+| POST | /mock-exams/:id/finish | exam mode: grades every saved response (MCQ exact, open answers for free: by the local AI when it runs, at most 40 s together, else by words; no quota); `autoSubmitted` when at/after the deadline | 200 `{ mockExam }` |
 | GET | /mock-exams/:id, /subjects/:id/mock-exams | expired timed attempts are submitted lazily first; list items gain `mode, focus, timeLimitSec, deadline, timeUsedSec, autoSubmitted` | 200 |
 | GET | /subjects/:subjectId/mastery | — | 200 `{ topics: [{ topicId, title, order, level, mastery 0..1|null, confidence 0..1, answered, averageScore, lastPracticedAt }], summary }` (course order) |
 | GET | /subjects/:subjectId/progress | `?tz=<IANA>` (invalid → UTC) | 200 `{ progress: { daysToExam, readiness: { score, components, pace }, mastery (weakest first), mocks: { points, direction, completed, best }, plan, activity: { days[30], activeDays, streak, total }, recommendations[≤5] } }` |
@@ -696,7 +696,7 @@ local engine; `AI_PROVIDER=ollama` makes the local model write the whole pack th
   source numbers → `grounded: false`; engine-written texts (i18n headings/tips) are never treated as material),
   `tasks.js` (`gradeWithLocalAi` → result or null, `runLocalAiTest`), `enhancement.service.js` (worker + API services).
 - Grading: `gradeOpenAnswer` with `AI_PROVIDER=local|ollama` tries the local AI when enabled (not for answers that copy the
-  question) and falls back to the local grader; returns `gradedBy: 'local_ai'|'local'` only when the local AI is enabled
+  question) and falls back to the local grader (`gradeOpenAnswerFree`, also used by the self-test and by timed exams); returns `gradedBy: 'local_ai'|'local'` only when the local AI is enabled
   (default response shape unchanged). Feedback ends with "Graded by the local AI on this computer (model)…" (en/az/tr/lt/ru).
 - Pipeline: after a generation that produced topics, `scheduleEnhancementAfterGeneration` (never throws, ≤ 2 s health check)
   sets `Job.result.enhancement` (`queued|skipped`; absent when off) + `enhancementNote`; when skipped the note is also a job warning.

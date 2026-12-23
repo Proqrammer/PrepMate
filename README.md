@@ -200,7 +200,7 @@ shares them.
   is matched to up to 3 topics and gets an answer outline (key terms, 4–8 points ordered definition →
   explanation → example → list, with file/slide sources), all from your own materials, free and
   offline. "No strong match in your materials" marks questions your files do not cover. Write and
-  save your answer, mark how ready you are, and use **Self-test** (graded by the local grader).
+  save your answer, mark how ready you are, and use **Self-test** (graded by the local AI model when it runs, otherwise by comparing words).
   Exam-question lists are never turned into study topics. Matches refresh automatically after a new
   generation.
 - **Search** (header box and `/search`): your topics, notes, key terms, practice questions and exam

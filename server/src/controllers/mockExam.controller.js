@@ -28,6 +28,6 @@ export const answer = async (req, res) => {
 };
 
 export const finish = async (req, res) => {
-  const mockExam = await mockExamService.finishMockExam(req.user.id, req.validated.params.mockExamId);
+  const mockExam = await mockExamService.finishMockExam(req.user.id, req.validated.params.mockExamId, { localAi: true });
   res.json({ mockExam: serializeMockExam(mockExam) });
 };

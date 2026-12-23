@@ -208,6 +208,52 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
     assert.ok(second.score >= 0 && second.score <= 10);
   });
 
+  it('a timed exam: submitted by the student the local AI grades it, one whose time ran out is graded by words', async () => {
+    await sleep(4100); // let the slow fake answer of the previous test finish
+    const answer = 'Organisational behaviour studies how people act in organisations, for example motivation and teams.';
+    const start = async () => {
+      const { mockExam } = (await api(alice).post(`/subjects/${subject.id}/mock-exams`).send({ questionCount: 12, mode: 'exam' }).expect(201)).body;
+      const index = mockExam.items.findIndex((item) => item.type === 'open');
+      await api(alice).post(`/mock-exams/${mockExam.id}/answers`).send({ index, answer }).expect(200);
+      return { id: mockExam.id, index };
+    };
+
+    const submitted = await start();
+    fake.behavior.delayMs = 400;
+    const both = await Promise.all([1, 2].map(() => api(alice).post(`/mock-exams/${submitted.id}/finish`).expect(200)));
+    fake.behavior.delayMs = 0;
+    for (const { body } of both) {
+      assert.equal(body.mockExam.status, 'completed');
+      assert.equal(body.mockExam.items[submitted.index].score, 7);
+      assert.match(body.mockExam.items[submitted.index].feedback, /Fake local AI feedback/);
+    }
+
+    const late = await start();
+    const past = new Date(Date.now() - 60_000);
+    await models.MockExam.updateOne({ _id: late.id }, { $set: { deadline: past, finishingAt: new Date() } });
+    const list = () => api(alice).get(`/subjects/${subject.id}/mock-exams`).expect(200);
+    const statusOf = async () => (await list()).body.mockExams.find((m) => m.id === late.id).status;
+    assert.equal(await statusOf(), 'in_progress', 'an exam that is being graded is left alone, the page does not wait for it');
+    await models.MockExam.updateOne({ _id: late.id }, { $set: { finishingAt: null } });
+    const chats = fake.chats().length;
+    assert.equal(await statusOf(), 'completed');
+    assert.equal(fake.chats().length, chats, 'no call to the model');
+  });
+
+  it('a self-test answer is graded by the local AI against the outline', async () => {
+    const text = '1. Herzberg two-factor theory: hygiene factors and motivators';
+    await api(alice).post(`/subjects/${subject.id}/exam-questions`).send({ text }).expect(201);
+    const [question] = (await api(alice).get(`/subjects/${subject.id}/exam-questions`).expect(200)).body.examQuestions;
+    const { body } = await api(alice)
+      .post(`/exam-questions/${question.id}/grade`)
+      .send({ answer: 'Pay and rules only stop people from being unhappy; success and praise really drive them.' })
+      .expect(200);
+    assert.equal(body.result.score, 7);
+    assert.match(body.result.feedback, /Fake local AI feedback/);
+    assert.equal(body.examQuestion.practice.attempts, 1);
+    assert.equal(body.examQuestion.practice.lastScore, 7);
+  });
+
   it('skips the enhancement (pack still delivered) when Ollama is not running, with a clear note', async () => {
     await sleep(4100); // let the slow fake answer of the previous test finish
     await fake.close();

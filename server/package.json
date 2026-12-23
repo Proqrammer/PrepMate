@@ -13,6 +13,7 @@
     "start": "node --env-file-if-exists=.env src/server.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\"",
     "lint": "eslint src tests",
+    "grading:check": "node tests/helpers/checkGrading.js",
     "voices": "node --env-file-if-exists=.env src/services/speech/install.js",
     "voices:native": "powershell -NoProfile -ExecutionPolicy Bypass -File src/services/speech/omnivoice/install.ps1",
     "lectures": "powershell -NoProfile -ExecutionPolicy Bypass -File src/services/lecture/install.ps1",

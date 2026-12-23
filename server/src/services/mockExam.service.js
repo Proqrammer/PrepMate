@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
-import { gradeOpenAnswer } from './generation/grading.js';
-import { gradeOpenAnswerLocal } from './local/index.js';
+import { gradeOpenAnswer, gradeOpenAnswerFree } from './generation/grading.js';
 import { t } from './local/i18n.js';
 import { MockExam, Question, Topic } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
@@ -34,6 +33,10 @@ export const EXAM_MINUTES_PER_OPEN = 6;
 export const EXAM_GRACE_MS = 10_000;
 /** A finishing claim older than this is treated as abandoned. */
 const FINISH_CLAIM_TTL_MS = 60_000;
+/** The longest time the local AI may take for the open answers of one timed exam; the rest are graded by words. */
+const FINISH_AI_BUDGET_MS = 40_000;
+/** How long another request waits for an exam that is being graded. */
+const FINISH_WAIT_MS = 50_000;
 /** Questions answered correctly this recently go to the back of a weak-topic mock's queue. */
 const RECENTLY_CORRECT_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -241,6 +244,8 @@ export async function finalizeExpiredExams(userId, subjectId = null) {
     mode: 'exam',
     status: 'in_progress',
     deadline: mongoose.trusted({ $lt: new Date(Date.now() - EXAM_GRACE_MS) }),
+    // One that is being graded right now is left to the request that grades it.
+    $or: [{ finishingAt: null }, { finishingAt: mongoose.trusted({ $lt: new Date(Date.now() - FINISH_CLAIM_TTL_MS) }) }],
   };
   if (subjectId) filter.subject = subjectId;
   const expired = await MockExam.find(filter, { _id: 1 }).lean();
@@ -442,12 +447,14 @@ const MAX_FINISH_ATTEMPTS = 5;
  * The score is computed from a fresh read, and the update only applies if every item that was
  * unanswered in that read is still unanswered (so an answer landing in between is never left out
  * of the total; on conflict the exam is re-read and the score recomputed).
+ * `localAi`: the student submits a timed exam and waits, so the local AI may grade the open answers. Attempts
+ * whose time ran out unseen are submitted while another page loads: those are graded by words, at once.
  */
-export async function finishMockExam(userId, mockExamId) {
+export async function finishMockExam(userId, mockExamId, { localAi = false } = {}) {
   for (let attempt = 0; attempt < MAX_FINISH_ATTEMPTS; attempt += 1) {
     const mockExam = await getMockExam(userId, mockExamId);
     if (mockExam.status === 'completed') return mockExam;
-    if (isExam(mockExam)) return finishExamAttempt(userId, mockExam);
+    if (isExam(mockExam)) return finishExamAttempt(userId, mockExam, { localAi });
 
     const sum = mockExam.items.reduce((acc, item) => acc + (isAnswered(item) ? item.score ?? 0 : 0), 0);
     const totalScore = mockExam.items.length ? roundOne(sum / mockExam.items.length) : 0;
@@ -472,11 +479,11 @@ const sleepMs = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Exam mode: claims the attempt (no more saves), grades every saved response — MCQ exactly, open
- * answers with the free local grader (instant, no quota) — and completes it. Unanswered items stay
+ * answers for free and without quota (local AI within FINISH_AI_BUDGET_MS, else by words) — and completes it. Unanswered items stay
  * unanswered and count as 0. Submitted at or after the deadline = auto-submitted; the finish time
  * is then the deadline, so the time used never exceeds the limit.
  */
-async function finishExamAttempt(userId, mockExam) {
+async function finishExamAttempt(userId, mockExam, { localAi = false } = {}) {
   const claimAt = new Date();
   const staleBefore = new Date(claimAt.getTime() - FINISH_CLAIM_TTL_MS);
   const claimed = await MockExam.findOneAndUpdate(
@@ -491,10 +498,11 @@ async function finishExamAttempt(userId, mockExam) {
   );
   if (!claimed) {
     // Another request is submitting it: wait for that to finish.
-    for (let i = 0; i < 50; i += 1) {
+    const waitUntil = Date.now() + FINISH_WAIT_MS;
+    for (let pause = 100; Date.now() < waitUntil; pause = Math.min(1000, pause * 1.5)) {
       const latest = await getMockExam(userId, mockExam._id);
       if (latest.status === 'completed') return latest;
-      await sleepMs(100);
+      await sleepMs(pause);
     }
     const latest = await getMockExam(userId, mockExam._id);
     if (latest.status === 'completed') return latest;
@@ -509,21 +517,23 @@ async function finishExamAttempt(userId, mockExam) {
 
   const set = {};
   let sum = 0;
-  claimed.items.forEach((item, i) => {
+  const aiUntil = localAi ? claimAt.getTime() + FINISH_AI_BUDGET_MS : 0;
+  for (const [i, item] of claimed.items.entries()) {
     const prefix = `items.${i}`;
-    if (!isSaved(item)) return;
+    if (!isSaved(item)) continue;
     let score;
     let feedback;
     if (item.type === 'mcq') {
-      if (typeof item.selectedOptionIndex !== 'number') return;
+      if (typeof item.selectedOptionIndex !== 'number') continue;
       score = item.selectedOptionIndex === item.correctOptionIndex ? 10 : 0;
       feedback = mcqFeedback(item, item.selectedOptionIndex, language);
     } else {
-      if (!item.answer?.trim()) return;
-      const graded = gradeOpenAnswerLocal({
+      if (!item.answer?.trim()) continue;
+      const graded = await gradeOpenAnswerFree({
         question: { prompt: item.prompt, modelAnswer: item.modelAnswer, explanation: item.explanation },
         answer: item.answer,
         language,
+        timeoutMs: Math.max(0, aiUntil - Date.now()),
       });
       score = Math.min(10, Math.max(0, Math.round(Number(graded?.score) || 0)));
       feedback = String(graded?.feedback ?? '');
@@ -532,7 +542,7 @@ async function finishExamAttempt(userId, mockExam) {
     set[`${prefix}.score`] = score;
     set[`${prefix}.feedback`] = feedback;
     set[`${prefix}.answeredAt`] = completedAt;
-  });
+  }
   const totalScore = claimed.items.length ? roundOne(sum / claimed.items.length) : 0;
 
   const done = await MockExam.findOneAndUpdate(
