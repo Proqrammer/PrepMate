@@ -1,13 +1,6 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// A clear sheet lying on the water.
-@mixin sheet {
-  border-radius: $radius-md;
-  background: color-mix(in oklab, #{$surface} 94%, transparent);
-  box-shadow: $edge-light, $shadow-md;
-}
-
 .page {
   display: grid;
   flex: 1;
@@ -19,7 +12,7 @@
   }
 }
 
-// From lg up the water stands beside the form.
+// From lg up a picture stands beside the form.
 .book {
   width: 100%;
   max-width: 480px;
@@ -32,8 +25,8 @@
 
   @include up(lg) {
     display: grid;
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
-    max-width: 1080px;
+    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
+    max-width: 960px;
   }
 }
 
@@ -115,111 +108,49 @@
   }
 }
 
-// The sheets stand beside the whole form, from its top to its end: the gaps between them are equal and grow with it.
+// One short panel at the top of the picture: in sight as soon as the page opens, however long the form is.
 .cover {
   display: none;
 
   @include up(lg) {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    align-items: start;
     margin: $space-3 0 $space-3 $space-3;
     padding: $space-4;
     border-radius: $radius-lg;
-    color: $text-muted;
-    font-size: $text-sm;
     @include water(560px);
   }
 }
 
-.intro {
-  @include sheet;
-  padding: $space-5 $space-6;
+.panel {
+  padding: $space-5 $space-6 $space-3;
+  border-radius: $radius-md;
+  background: color-mix(in oklab, #{$surface} 94%, transparent);
+  box-shadow: $edge-light, $shadow-md;
 }
 
-.coverTitle {
+.panelTitle {
   @include display-heading($text-2xl);
 }
 
-.coverText {
-  margin-top: $space-2;
-}
-
-// Three of the four gaps are in the list, the fourth is above the last sheet.
 .points {
-  display: flex;
-  flex: 3 0 auto;
-  flex-direction: column;
+  margin-top: $space-4;
 
   li {
     display: flex;
-    flex: 1 0 auto;
-    flex-direction: column;
-
-    // The dotted way to the next sheet, on the line of the icons.
-    &::before {
-      flex: 1 0 $space-4;
-      width: 4px;
-      margin-left: 36px;
-      background: radial-gradient(circle, $on-brand 1.6px, transparent 2px) 0 0 / 4px 12px no-repeat round;
-      content: '';
-    }
-  }
-}
-
-.point {
-  @include sheet;
-  display: flex;
-  align-items: center;
-  gap: $space-4;
-  padding: $space-3 $space-4;
-}
-
-.pointIcon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: $primary-100;
-  color: $primary-700;
-
-  svg {
-    width: 22px;
-    height: 22px;
-  }
-}
-
-.pointTitle {
-  color: $ink-800;
-  font-size: $text-base;
-  font-weight: $weight-medium;
-  line-height: $leading-snug;
-}
-
-.private {
-  display: flex;
-  flex: 1 0 auto;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding-top: $space-4;
-
-  p {
-    @include sheet;
-    display: grid;
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: $space-4;
     align-items: center;
-    padding: $space-3 $space-4;
+    gap: $space-3;
+    padding-block: $space-3;
+    border-top: 1px solid $border;
     color: $ink-800;
     font-weight: $weight-medium;
     line-height: $leading-snug;
   }
 
   svg {
-    justify-self: center;
-    width: 20px;
-    height: 20px;
-    color: $success-500;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    color: $primary-600;
   }
 }

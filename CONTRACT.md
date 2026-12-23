@@ -820,7 +820,7 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Pictures of subjects** (`components/SubjectCover`, 18 drawings in `Motif.jsx`): on the card and in the head of a subject. Without a choice a subject gets one
   that fits its name, and no two the same (`utils/subjectCovers.js`). The button on the card opens `sections/SubjectCoverModal`: another drawing or an own photo.
 - **Light on water** (`@include water`, `components/WaterLight`) only on public pages: home page (moving, with a pause button; still with reduced motion), login, 404.
-- **Login and sign-up** (`sections/AuthShell`): clear sheets on the water, spread over the whole height of the form with equal gaps, joined by a dotted way. Never one block at the lower edge: beside a long form it slips out of sight.
+- **Login and sign-up** (`sections/AuthShell`): the form, and from lg up a picture beside it with one short panel at its top: a title and three words with icons, no sentences. What PrepMate does is told on the home page.
   It must not look like a swimming pool: no tiles.
 - **Logo**: round notebook, cobalt with a yellow mark (`components/Logo`, `public/favicon.svg`, `public/icons`).
 - **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option: `$pick`.
