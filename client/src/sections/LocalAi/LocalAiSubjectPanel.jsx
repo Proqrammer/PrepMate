@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { ChevronDown, Cpu, Languages, Pause, RefreshCw } from 'lucide-react';
+import { ChevronDown, Cpu, Pause, RefreshCw, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { useToast } from '@/hooks/useToast';
 import { getErrorMessage } from '@/utils/errors';
-import { languageLabel } from '@/utils/languages';
 import { runPercent, stateText } from '@/utils/localAi';
 import { cx } from '@/utils/cx';
 import { t, Trans, useT } from '@/i18n';
@@ -25,9 +24,9 @@ const RUN_TITLE = {
 };
 
 /**
- * R3-C: a subject's local-AI card — status, progress ("Translating with local AI (3/15)"), Skip,
- * "Translate now" and the per-subject switches. `compact` (next to the study pack panel) hides the
- * switches; `collapsible` (above the notes) is one line that opens, so the text comes first.
+ * R3-C: a subject's local-AI card — status, progress, Skip, "Explain now" and the per-subject
+ * simple-explanation switch. `compact` (next to the study pack panel) hides the switches;
+ * `collapsible` (above the notes) is one line that opens, so the text comes first.
  * Renders nothing when the local AI is not used on this server and never was.
  */
 export function LocalAiSubjectPanel({ localAi, compact = false, collapsible = false, className }) {
@@ -38,7 +37,6 @@ export function LocalAiSubjectPanel({ localAi, compact = false, collapsible = fa
   const { info, active } = localAi;
   if (!localAi.visible || !info) return null;
   const { run, settings, state, enabled } = info;
-  const language = languageLabel(info.language);
 
   const act = (name, action, success) => async () => {
     setBusy(name);
@@ -56,7 +54,7 @@ export function LocalAiSubjectPanel({ localAi, compact = false, collapsible = fa
     act(key, () => localAi.updateSettings({ [key]: event.target.checked }), null)();
 
   const ready = state === 'ready';
-  const nothingOn = !settings.translate && !settings.simple;
+  const nothingOn = !settings.simple;
   const runLabel = run?.status === 'queued' ? t('localAi.panel.waiting') : serverText(run?.step) || t('generate.working');
 
   const badge = (
@@ -104,12 +102,6 @@ export function LocalAiSubjectPanel({ localAi, compact = false, collapsible = fa
         <fieldset className={styles.switches} disabled={active}>
           <legend className="visually-hidden">{t('localAi.panel.forSubject')}</legend>
           <label className={styles.check}>
-            <input type="checkbox" checked={settings.translate} onChange={toggle('translate')} disabled={busy === 'translate'} />
-            <span>
-              <Trans k="localAi.panel.translate" values={{ language }} components={{ muted: <span className={styles.muted} /> }} />
-            </span>
-          </label>
-          <label className={styles.check}>
             <input type="checkbox" checked={settings.simple} onChange={toggle('simple')} disabled={busy === 'simple'} />
             <span>{t('localAi.panel.simple')}</span>
           </label>
@@ -121,13 +113,13 @@ export function LocalAiSubjectPanel({ localAi, compact = false, collapsible = fa
           <Button
             variant={run && ['interrupted', 'cancelled', 'partial', 'skipped'].includes(run.status) ? 'primary' : 'secondary'}
             size="sm"
-            icon={run && ['interrupted', 'cancelled', 'partial'].includes(run.status) ? RefreshCw : Languages}
+            icon={run && ['interrupted', 'cancelled', 'partial'].includes(run.status) ? RefreshCw : Sparkles}
             loading={busy === 'start'}
             disabled={!ready || nothingOn}
             onClick={act('start', localAi.start, t('localAi.panel.started'))}
             title={!ready ? t('localAi.panel.startOllama') : nothingOn ? t('localAi.panel.turnOn') : undefined}
           >
-            {run && ['interrupted', 'cancelled', 'partial'].includes(run.status) ? t('localAi.panel.continue') : t('localAi.panel.translateNow')}
+            {run && ['interrupted', 'cancelled', 'partial'].includes(run.status) ? t('localAi.panel.continue') : t('localAi.panel.explainNow')}
           </Button>
         </div>
       )}

@@ -10,26 +10,15 @@ import { isRunActive, translationMap } from '@/utils/localAi';
 import { isCancelError } from '@/utils/errors';
 
 const POLL_MS = 3000;
-const viewKey = (subjectId) => `prepmate:notes-view:${subjectId}`;
-
-const readView = (subjectId) => {
-  try {
-    return window.localStorage.getItem(viewKey(subjectId)) === 'translated' ? 'translated' : 'original';
-  } catch {
-    return 'original';
-  }
-};
 
 /**
  * R3-C: a subject's optional local-AI state — settings, the latest run (polled while it works),
- * translations / simple explanations, and the notes view ("original" | "translated", remembered
- * per subject in this browser). `refreshKey` (e.g. the generation job status) reloads the state.
+ * and simple explanations per topic. `refreshKey` (e.g. the generation job status) reloads the state.
  */
 export function useLocalAi(subjectId, { refreshKey } = {}) {
   const [info, setInfo] = useState(null);
   const [data, setData] = useState(null); // { language, languageName, translations }
   const [error, setError] = useState(null);
-  const [view, setViewState] = useState(() => readView(subjectId));
 
   const loadTranslations = useCallback(
     (signal) =>
@@ -93,18 +82,6 @@ export function useLocalAi(subjectId, { refreshKey } = {}) {
     return () => window.clearInterval(timer);
   }, [active, subjectId]);
 
-  const setView = useCallback(
-    (next) => {
-      setViewState(next);
-      try {
-        window.localStorage.setItem(viewKey(subjectId), next);
-      } catch {
-        // private mode: not remembered
-      }
-    },
-    [subjectId],
-  );
-
   const start = useCallback(async () => {
     const run = await startLocalAiRun(subjectId);
     setInfo((current) => (current ? { ...current, run } : current));
@@ -128,19 +105,15 @@ export function useLocalAi(subjectId, { refreshKey } = {}) {
   );
 
   const byTopic = useMemo(() => translationMap(data?.translations), [data]);
-  const hasTranslations = useMemo(() => (data?.translations ?? []).some((t) => t.has?.text || t.has?.terms), [data]);
   const hasSimple = useMemo(() => (data?.translations ?? []).some((t) => t.has?.simple && t.simple?.length), [data]);
-  const visible = Boolean(info && (info.enabled || info.run || hasTranslations || hasSimple));
+  const visible = Boolean(info && (info.enabled || info.run || hasSimple));
 
   return {
     info,
     error,
     visible,
     active,
-    view: hasTranslations ? view : 'original',
-    setView,
     byTopic,
-    hasTranslations,
     hasSimple,
     language: data?.language ?? info?.language ?? 'en',
     start,

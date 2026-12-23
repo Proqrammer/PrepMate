@@ -82,7 +82,7 @@ export const topicLanguage = (topic, fallback = null) => {
 export const subjectLanguage = (topics) => detectLanguage(topics.map(topicMaterialText).join('\n')).lang;
 
 const settingsOf = (subject) => ({
-  translate: subject?.localAi?.translate !== false,
+  translate: false,
   simple: subject?.localAi?.simple !== false,
 });
 
@@ -426,7 +426,7 @@ async function processRun(run) {
     const { settings, items, fallback } = await planWork(subject, topics, language);
     const total = items.translate.length + items.glossary.length + items.simple.length;
     await updateRun(run, { total, done: 0, failed: 0, language });
-    if (!settings.translate && !settings.simple) {
+    if (!settings.simple) {
       await finish('completed', 'Local AI is turned off for this subject.');
       return;
     }
@@ -507,7 +507,7 @@ export async function scheduleEnhancementAfterGeneration({ ownerId, subjectId, j
     const subject = await Subject.findOne({ _id: subjectId, owner: ownerId }).lean();
     if (!subject) return { enhancement: 'off' };
     const settings = settingsOf(subject);
-    if (!settings.translate && !settings.simple) return { enhancement: 'off' };
+    if (!settings.simple) return { enhancement: 'off' };
     const language = normalizeLanguage(subject.language);
     const status = await getLocalAiStatus({ timeoutMs: 2000 });
     if (!status.ready) {

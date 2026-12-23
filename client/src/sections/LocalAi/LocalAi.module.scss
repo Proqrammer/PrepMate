@@ -188,24 +188,6 @@
   }
 }
 
-.viewSwitch {
-  display: flex;
-  flex: 1 1 320px;
-  flex-direction: column;
-  gap: $space-2;
-  min-width: 0;
-  max-width: 420px;
-
-  // "Original | Translated" says it already.
-  legend {
-    @include visually-hidden;
-  }
-
-  @include down(md) {
-    max-width: none;
-  }
-}
-
 .notesPage {
   display: flex;
   flex-direction: column;
@@ -225,11 +207,6 @@
       flex: none;
       order: 1;
     }
-
-    .viewSwitch {
-      flex: none;
-      max-width: none;
-    }
   }
 }
 
@@ -246,20 +223,6 @@
   display: flex;
   flex-direction: column;
   gap: $space-3;
-}
-
-.translatedNote {
-  display: flex;
-  gap: $space-2;
-  font-size: $text-sm;
-  color: $text-muted;
-
-  svg {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
-  }
 }
 
 .stale {
