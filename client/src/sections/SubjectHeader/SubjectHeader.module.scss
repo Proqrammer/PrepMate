@@ -10,6 +10,10 @@
   @include subject-head;
   text-align: center;
 
+  @include down(sm) {
+    padding: 76px $space-4 $space-4;
+  }
+
   @include up(md) {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
@@ -34,9 +38,9 @@
 }
 
 .title {
-  @include display-heading(clamp(2rem, 1.4rem + 2.1vw, 3.125rem));
+  @include display-heading(clamp(1.625rem, 1.15rem + 2.2vw, 3.125rem));
   max-width: 18ch;
-  line-height: 1.05;
+  line-height: 1.08;
   overflow-wrap: anywhere;
 }
 
@@ -170,7 +174,8 @@
 
   @include down(sm) {
     flex-direction: column;
-    gap: 0;
+    gap: 2px;
+    width: 100%;
     text-align: center;
   }
 }
@@ -183,6 +188,13 @@
   line-height: $leading-snug;
   overflow-wrap: anywhere;
   @include line-clamp(2);
+
+  @include down(sm) {
+    flex: none;
+    width: 100%;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
 }
 
 .countdown {

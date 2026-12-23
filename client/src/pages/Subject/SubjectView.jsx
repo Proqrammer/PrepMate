@@ -369,7 +369,7 @@ export function SubjectView({ data, reload, setData }) {
             })}
           </nav>
           {activeGroup.tabs.length > 1 && (
-            <Tabs variant="pills" wrap className={styles.subTabs} tabs={tabsOf(activeGroup)} activeId={tab} onChange={selectTab} idPrefix={ID_PREFIX} label={activeGroup.title} />
+            <Tabs variant="pills" className={styles.subTabs} tabs={tabsOf(activeGroup)} activeId={tab} onChange={selectTab} idPrefix={ID_PREFIX} label={activeGroup.title} />
           )}
         </div>
         <TabPanel className={styles.panel} idPrefix={ID_PREFIX} id={tab} key={`${tab}-${contentVersion}`}>

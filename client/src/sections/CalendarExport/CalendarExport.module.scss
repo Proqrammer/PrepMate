@@ -5,7 +5,12 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: $space-2;
+
+  @include up(md) {
+    justify-content: flex-end;
+  }
 }
 
 .dialogBody {

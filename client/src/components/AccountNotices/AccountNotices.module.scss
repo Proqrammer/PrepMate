@@ -28,7 +28,8 @@
 
   @include down(md) {
     grid-template-columns: auto minmax(0, 1fr);
-    padding: $space-2 $space-3 $space-1;
+    padding: $space-2 $space-3;
+    row-gap: $space-2;
   }
 }
 
@@ -66,7 +67,13 @@
 
   @include down(md) {
     grid-column: 1 / -1;
+    flex-wrap: wrap;
     justify-content: flex-end;
+    gap: $space-2;
+
+    > button {
+      white-space: nowrap;
+    }
   }
 }
 
