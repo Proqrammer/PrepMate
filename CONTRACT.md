@@ -696,7 +696,8 @@ local engine; `AI_PROVIDER=ollama` makes the local model write the whole pack th
   source numbers → `grounded: false`; engine-written texts (i18n headings/tips) are never treated as material),
   `tasks.js` (`gradeWithLocalAi` → result or null, `runLocalAiTest`), `enhancement.service.js` (worker + API services).
 - Grading: `gradeOpenAnswer` with `AI_PROVIDER=local|ollama` tries the local AI when enabled (not for answers that copy the
-  question) and falls back to the local grader (`gradeOpenAnswerFree`, also used by the self-test and by timed exams); returns `gradedBy: 'local_ai'|'local'` only when the local AI is enabled
+  question) and falls back to the local grader (`gradeOpenAnswerFree`, also used by the self-test and by timed exams); `localAi/swapCheck.js` then looks for two things that
+  changed places (names blanked, the model only matches descriptions): at most 3 points; returns `gradedBy: 'local_ai'|'local'` only when the local AI is enabled
   (default response shape unchanged). Feedback ends with "Graded by the local AI on this computer (model)…" (en/az/tr/lt/ru).
 - Pipeline: after a generation that produced topics, `scheduleEnhancementAfterGeneration` (never throws, ≤ 2 s health check)
   sets `Job.result.enhancement` (`queued|skipped`; absent when off) + `enhancementNote`; when skipped the note is also a job warning.

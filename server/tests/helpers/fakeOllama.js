@@ -22,6 +22,7 @@ export const answerFor = (body, behavior = {}) => {
   if (/fair university examiner/.test(system)) {
     return { score: behavior.gradeScore ?? 7, feedback: 'Fake local AI feedback: the main ideas are there; add an example.' };
   }
+  if (/means the same as the statement/.test(system)) return { choice: behavior.choose?.(prompt) ?? 0 };
   if (/explain one university topic/.test(system)) {
     const sources = [...prompt.matchAll(/^\[(\d+)\] (.*)$/gm)].map((m) => ({ n: Number(m[1]), text: m[2] }));
     return {

@@ -23,7 +23,7 @@ const { gradeOpenAnswer, gradeOpenAnswerFree } = await import('../../src/service
 const { topicHashes } = await import('../../src/services/localAi/enhancement.service.js');
 
 const reset = () => {
-  Object.assign(fake.behavior, { malformedTimes: 0, chatStatus: null, delayMs: 0, gradeScore: 7, rejectSchema: false });
+  Object.assign(fake.behavior, { malformedTimes: 0, chatStatus: null, delayMs: 0, gradeScore: 7, rejectSchema: false, choose: undefined });
   fake.state.models = ['gemma3:4b'];
   ollama.__resetForTests();
 };
@@ -217,9 +217,31 @@ describe('grading with the local AI', () => {
     assert.equal(result.score, 8);
     assert.match(result.feedback, /Fake local AI feedback/);
     assert.match(result.feedback, /lokal süni intellekt/);
-    const sent = fake.chats().at(-1).body;
+    const sent = fake.chats().findLast(({ body }) => /fair university examiner/.test(body.messages[0].content)).body;
     assert.match(sent.messages[1].content, /<model_answer>/);
     assert.match(sent.messages[1].content, /Key ideas to check/);
+  });
+
+  it('an answer that mixes two things up gets at most 3 points and is told so', async () => {
+    const pair = {
+      prompt: 'What are the roles of insulin and glucagon?',
+      modelAnswer: 'Insulin lowers the blood sugar level and lets cells store glucose. Glucagon raises the blood sugar level and makes the liver release glucose.',
+    };
+    // The fake model reads: "lowers" belongs to the description with "lowers", and so on.
+    fake.behavior.choose = (prompt) => {
+      const [, statement] = prompt.match(/<statement>(.*)<\/statement>/);
+      const verb = /lowers|raises/.exec(statement)[0];
+      return [...prompt.matchAll(/^(\d)\. (.*)$/gm)].find((m) => m[2].includes(verb))?.[1] * 1;
+    };
+    fake.behavior.gradeScore = 8;
+    const swapped = await gradeOpenAnswer({ question: pair, answer: 'Glucagon lowers the sugar in the blood. Insulin raises the sugar in the blood.', language: 'az' });
+    assert.equal(swapped.score, 3);
+    assert.match(swapped.feedback, /qarışdırmısınız: .*“Glucagon”/);
+    assert.match(swapped.feedback, /lokal süni intellekt/);
+    const right = await gradeOpenAnswer({ question: pair, answer: 'Insulin lowers the sugar in the blood. Glucagon raises the sugar in the blood.', language: 'az' });
+    assert.equal(right.score, 8);
+    fake.behavior.choose = () => 99; // nonsense: the grade stays
+    assert.equal((await gradeOpenAnswer({ question: pair, answer: 'Glucagon lowers the sugar in the blood.' })).score, 8);
   });
 
   it('falls back to the local grader on timeout', async () => {

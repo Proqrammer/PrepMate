@@ -434,6 +434,32 @@ export const buildLocalGradePrompt = ({ question, answer, language }) => {
 };
 
 // ---------------------------------------------------------------------------
+// match_statement (local AI): which description means the same as the student's words (swapCheck.js)
+// ---------------------------------------------------------------------------
+
+export const buildMatchPrompt = ({ statement, descriptions }) => ({
+  task: 'match_statement',
+  tier: 'fast',
+  maxTokens: 256,
+  schema: {
+    type: 'object',
+    properties: { choice: { type: 'integer', minimum: 0, maximum: descriptions.length } },
+    required: ['choice'],
+  },
+  system: [
+    'Choose the description that means the same as the statement. The name of the thing is replaced by "…".',
+    'Other words and another language are fine. Choose 0 when none of them means the same.',
+    DATA_GUARD('<statement>'),
+    JSON_ONLY,
+  ].join('\n'),
+  prompt: [
+    `<statement>${sanitizeUntrusted(statement)}</statement>`,
+    ...descriptions.map((d, i) => `${i + 1}. ${sanitizeUntrusted(d)}`),
+    'Return {"choice": <number>}.',
+  ].join('\n'),
+});
+
+// ---------------------------------------------------------------------------
 // test translation (Account → Local AI → Test)
 // ---------------------------------------------------------------------------
 

@@ -1,8 +1,9 @@
 /**
  * Made-up questions with answers a teacher would find good (7-10 points), partial (3-7), wrong (0-4: the right words
- * with the meaning turned round, or another concept) and vague (0-3). `held` questions were not used for tuning.
+ * with the meaning turned round, or another concept), swapped (0-4: two things of the model answer changed places) and
+ * vague (0-3). `held` questions were not used for tuning.
  */
-export const RANGES = { good: [7, 10], partial: [3, 7], wrong: [0, 4], vague: [0, 3] };
+export const RANGES = { good: [7, 10], partial: [3, 7], wrong: [0, 4], swapped: [0, 4], vague: [0, 3] };
 
 export const QUESTIONS = [
   {
@@ -16,9 +17,10 @@ export const QUESTIONS = [
   {
     prompt: 'What does the two-factor theory of Herzberg say?',
     modelAnswer: 'Herzberg separates hygiene factors from motivators. Hygiene factors such as salary, company policy and working conditions prevent dissatisfaction but do not motivate. Motivators such as achievement, recognition, responsibility and the work itself create satisfaction and motivation.',
-    good: ['Pay, rules and the workplace only stop people from being unhappy; fixing them does not make anybody work harder. What really drives people is success in the job, being appreciated and having something to be responsible for.', 'There are two groups. Things around the job, like wages and conditions, cause unhappiness when they are bad but no motivation when they are good. Things in the job itself, like praise and achievement, motivate.'],
+    good: ['Motivators, for example recognition and responsibility, make people satisfied and eager to work. Hygiene factors, for example pay and rules, only keep them from being dissatisfied.', 'Pay, rules and the workplace only stop people from being unhappy; fixing them does not make anybody work harder. What really drives people is success in the job, being appreciated and having something to be responsible for.', 'There are two groups. Things around the job, like wages and conditions, cause unhappiness when they are bad but no motivation when they are good. Things in the job itself, like praise and achievement, motivate.'],
     partial: ['Herzberg says that salary and working conditions are hygiene factors.'],
-    wrong: ['Herzberg says salary is the strongest motivator, and recognition and achievement only prevent dissatisfaction.', 'People first satisfy basic needs such as food, then safety, then social needs, then esteem and at last self-actualisation.'],
+    swapped: ['Herzberg says salary is the strongest motivator, and recognition and achievement only prevent dissatisfaction.'],
+    wrong: ['People first satisfy basic needs such as food, then safety, then social needs, then esteem and at last self-actualisation.'],
     vague: ['The theory is about motivation of people at work and has two different factors.'],
   },
   {
@@ -67,9 +69,10 @@ export const QUESTIONS = [
     held: true,
     prompt: 'Describe the difference between a leader and a manager according to Kotter.',
     modelAnswer: 'According to Kotter, management is about coping with complexity: planning, budgeting, organising and controlling. Leadership is about coping with change: setting a direction, aligning people and motivating them. Organisations need both.',
-    good: ['Running things in an orderly way, with plans, budgets and checks, is the job of the first role. The other gives people a vision, gets them behind it and inspires them when things have to become different. A company cannot do without either of them.', 'Managers keep a complicated organisation under control with plans and budgets. Leaders show where to go in times of change and win people for it. Both are necessary.'],
+    good: ['Leadership gives direction in times of change and motivates people. Management handles complexity with plans, budgets and control. An organisation needs both.', 'Running things in an orderly way, with plans, budgets and checks, is the job of the first role. The other gives people a vision, gets them behind it and inspires them when things have to become different. A company cannot do without either of them.', 'Managers keep a complicated organisation under control with plans and budgets. Leaders show where to go in times of change and win people for it. Both are necessary.'],
     partial: ['Managers plan and control, leaders motivate.'],
-    wrong: ['Leaders make the budgets and control the work, while managers create the vision and motivate people for change.', 'There is no difference, because management and leadership are the same and a company needs only one of them.'],
+    swapped: ['Leaders make the budgets and control the work, while managers create the vision and motivate people for change.'],
+    wrong: ['There is no difference, because management and leadership are the same and a company needs only one of them.'],
     vague: ['A leader and a manager are different and both work with people in a company.'],
   },
   {
@@ -90,6 +93,58 @@ export const QUESTIONS = [
     wrong: ['The Senate became so strong that it forbade the generals to have armies, and the people chose an emperor in free elections.', 'The empire fell because barbarian tribes crossed the borders and the last emperor was removed.'],
     vague: ['It was a long historical process with many reasons and many important people.'],
   },
+  {
+    prompt: 'What is the difference between mitosis and meiosis?',
+    modelAnswer: 'Mitosis produces two genetically identical cells and serves growth and repair. Meiosis produces four genetically different cells with half the number of chromosomes and serves sexual reproduction.',
+    good: ['Four different cells with half the chromosomes come out of meiosis, and two identical cells come out of mitosis. The first is for reproduction, the second for growth.', 'Unlike mitosis, which copies a cell exactly so that the body can grow, meiosis makes four different sex cells with half the chromosomes.', 'In the first kind of division one cell becomes two exact copies, which the body needs to grow and to heal. In the second, four different cells with half of the chromosomes come out, the egg and sperm cells.'],
+    swapped: ['Meiosis gives two identical cells and is used for growth and healing. Mitosis gives four different cells with half the chromosomes and is used for reproduction.'],
+  },
+  {
+    prompt: 'Compare debt financing and equity financing.',
+    modelAnswer: 'With debt financing a company borrows money that must be paid back with interest, but the owners keep full control. With equity financing it sells shares: nothing has to be paid back, but the new shareholders receive a part of the profits and of the control.',
+    good: ['With equity the firm gives away shares, so investors get profits and votes but nothing is repaid. With debt it must repay the money plus interest and keeps its independence.', 'A loan has to be returned together with interest, yet nobody else gets a say in the firm. If you give out shares instead, you never return the money, but you share decisions and earnings with the investors.'],
+    swapped: ['When a company takes a loan it does not have to return the money but it loses part of the control. When it sells shares it has to pay the money back with interest, and the owners keep all the control.'],
+  },
+  {
+    prompt: 'Explain the difference between qualitative and quantitative research.',
+    modelAnswer: 'Quantitative research measures variables in numbers and tests hypotheses on large samples with statistics. Qualitative research explores meanings and experiences through interviews and observation of small samples.',
+    good: ['Interviews and observation of a few people belong to qualitative research, which looks for meaning, while quantitative research uses numbers, large samples and statistics to test hypotheses.', 'Kantitatif araştırma sayılarla ölçer ve büyük örneklemlerde istatistikle hipotezleri test eder. Kalitatif araştırma ise az sayıda kişiyle görüşme ve gözlem yaparak anlamları inceler.', 'One of them counts and calculates: many people are asked and theories are checked with statistics. The other wants to understand how a few people see things, so it uses conversations and watching. The first is quantitative, the second is qualitative.'],
+    swapped: ['Qualitative research works with numbers, big samples and statistics to test hypotheses, and quantitative research uses interviews with a few people to understand their experiences.'],
+  },
+  {
+    prompt: 'What are the roles of insulin and glucagon?',
+    modelAnswer: 'Insulin lowers the blood sugar level: it lets cells take up glucose and store it as glycogen. Glucagon raises the blood sugar level: it makes the liver break down glycogen and release glucose.',
+    good: ['Glucagon is needed when blood sugar is low: the liver breaks down its glycogen and gives glucose to the blood. Insulin does the reverse, it helps cells to take in glucose, so blood sugar falls.', 'After a meal the first hormone brings sugar from the blood into the cells, so its level drops. When there is too little sugar, the second one tells the liver to give back what it has stored, and the level goes up.'],
+    swapped: ['Glucagon lowers the blood sugar because it lets the cells store glucose. Insulin raises it because it makes the liver release glucose.'],
+  },
+  {
+    held: true,
+    prompt: 'Compare a stack with a queue.',
+    modelAnswer: 'A stack works by last in, first out: the element added last is removed first, for example the undo function. A queue works by first in, first out: the element that was added first is removed first, for example print jobs.',
+    good: ['A queue serves the oldest element first, as at a printer, whereas a stack returns the newest element first, as with undo.', 'The last element that went in comes out first in a stack; the first one that went in comes out first in a queue.', 'With the first structure you always take the newest thing, like the top plate of a pile or the undo button. With the second the oldest one goes first, like people waiting at a shop or documents at a printer.'],
+    swapped: ['A queue removes the element that was added last, like the undo function, and a stack removes the element that was added first, like print jobs.'],
+  },
+  {
+    held: true,
+    prompt: 'Explain the difference between fiscal policy and monetary policy.',
+    modelAnswer: 'Fiscal policy is decided by the government and works through taxes and public spending. Monetary policy is decided by the central bank and works through interest rates and the money supply.',
+    good: ['Interest rates and the amount of money are the tools of monetary policy, and the central bank uses them. Taxes and state spending are the tools of fiscal policy, which the government decides.', 'The state itself steers the economy with what it collects in taxes and what it spends: that is fiscal policy. The other one belongs to the central bank, which makes borrowing cheaper or dearer and controls how much money there is.', 'Fiskal siyasəti hökumət vergilər və dövlət xərcləri ilə aparır. Monetar siyasəti isə mərkəzi bank faiz dərəcələri və pul kütləsi ilə aparır.'],
+    swapped: ['Fiscal policy is made by the central bank, which changes interest rates and the money supply. Monetary policy is made by the government with taxes and public spending.', 'Monetar siyasəti hökumət vergilər və dövlət xərcləri ilə aparır. Fiskal siyasəti isə mərkəzi bank faiz dərəcələri və pul kütləsi ilə aparır.'],
+  },
+  {
+    held: true,
+    prompt: 'What is the difference between transactional and transformational leadership?',
+    modelAnswer: 'Transactional leaders steer by exchange: they set clear tasks, reward good results and correct mistakes. Transformational leaders inspire with a vision, encourage new ideas and develop each person, so that people do more than expected.',
+    good: ['Transformational leaders motivate with a vision and help people to grow and to think in new ways. Transactional leaders give rewards for good work and correct errors.', 'The first type makes a deal with the staff: do this and you get that, and errors are corrected. The second gives people a picture of the future they believe in, supports their growth and creativity, and they go beyond their duties.'],
+    swapped: ['Transformational leaders reward good results, set tasks and correct mistakes, while transactional leaders inspire people with a vision and help everybody to develop.'],
+  },
+  {
+    held: true,
+    prompt: 'What do arteries and veins do?',
+    modelAnswer: 'Arteries carry blood away from the heart under high pressure and have thick, elastic walls. Veins bring blood back to the heart under low pressure; they have thinner walls and valves that stop the blood from flowing back.',
+    good: ['Veins return the blood to the heart; they have valves and thin walls because the pressure is low. Arteries have thick walls because the heart pumps blood into them with high pressure.', 'The vessels with strong stretchy walls take the blood that the heart pumps out with force. The others return it slowly; they are thinner and have little doors so that nothing runs backwards.'],
+    swapped: ['Veins carry blood away from the heart under high pressure and have thick walls. Arteries bring it back under low pressure and have valves.'],
+  },
 ];
 
-export const cases = QUESTIONS.flatMap((q) => Object.keys(RANGES).flatMap((kind) => q[kind].map((answer) => ({ question: q, kind, answer, held: Boolean(q.held) }))));
+export const cases = QUESTIONS.flatMap((q) => Object.keys(RANGES).flatMap((kind) => (q[kind] ?? []).map((answer) => ({ question: q, kind, answer, held: Boolean(q.held) }))));
