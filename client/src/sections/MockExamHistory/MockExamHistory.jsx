@@ -1,4 +1,5 @@
-import { ArrowRight, GraduationCap, Hourglass, Target, Timer } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronDown, GraduationCap, Hourglass, Target, Timer } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -11,8 +12,11 @@ import { scoreTone } from '@/utils/score';
 import { formatDecimal, useT } from '@/i18n';
 import styles from './MockExamHistory.module.scss';
 
+const FIRST_ROWS = 5;
+
 export function MockExamHistory({ mockExams, loading, error, onRetry }) {
   const t = useT();
+  const [all, setAll] = useState(false);
   if (loading) return <PageLoader label={t('mock.history.loading')} />;
   if (error && !mockExams) return <ErrorState title={t('mock.history.failed')} error={error} onRetry={onRetry} />;
   if (!mockExams?.length) {
@@ -32,7 +36,7 @@ export function MockExamHistory({ mockExams, loading, error, onRetry }) {
         {t('mock.history.title')}
       </h3>
       <ul role="list">
-        {mockExams.map((mock) => {
+        {(all ? mockExams : mockExams.slice(0, FIRST_ROWS)).map((mock) => {
           const completed = mock.status === 'completed';
           const tone = scoreTone(mock.totalScore);
           return (
@@ -81,8 +85,7 @@ export function MockExamHistory({ mockExams, loading, error, onRetry }) {
               <Button
                 to={`/mock-exams/${mock.id}`}
                 size="sm"
-                variant={completed ? 'secondary' : 'primary'}
-                iconRight={ArrowRight}
+                variant="secondary"
                 className={styles.action}
               >
                 {completed ? t('mock.history.review') : t('localAi.panel.continue')}
@@ -91,6 +94,11 @@ export function MockExamHistory({ mockExams, loading, error, onRetry }) {
           );
         })}
       </ul>
+      {!all && mockExams.length > FIRST_ROWS && (
+        <Button variant="ghost" iconRight={ChevronDown} className={styles.showAll} onClick={() => setAll(true)}>
+          {t('mock.history.showAll', { count: mockExams.length })}
+        </Button>
+      )}
     </section>
   );
 }

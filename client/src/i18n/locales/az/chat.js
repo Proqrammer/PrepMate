@@ -1,6 +1,5 @@
 export default {
   title: 'Bu fənn haqqında soruşun',
-  intro: 'Cavab yalnız öz materiallarınızdan hazırlanır və hansı slayda əsaslandığı göstərilir.',
   examples: 'Məsələn:',
   explain: '“{title}” mövzusunu izah et',
   question: 'Sualınız',

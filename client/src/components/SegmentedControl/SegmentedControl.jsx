@@ -9,7 +9,7 @@ import styles from './SegmentedControl.module.scss';
  * Radio group styled as segmented buttons. options: [{ value, label }]
  * `swaps`: name of the `data-swap-area` that shows the choice; it changes with a movement to the same side.
  */
-export function SegmentedControl({ legend, options, value, onChange, name, className, swaps }) {
+export function SegmentedControl({ legend, hideLegend = false, options, value, onChange, name, className, swaps }) {
   const generatedName = useId();
   const groupName = name ?? generatedName;
   const swap = useViewSwap(swaps, value);
@@ -18,8 +18,8 @@ export function SegmentedControl({ legend, options, value, onChange, name, class
     else onChange(next);
   };
   return (
-    <fieldset className={cx(styles.fieldset, className)}>
-      <legend className={styles.legend}>{legend}</legend>
+    <fieldset className={cx(styles.fieldset, hideLegend && styles.short, className)}>
+      <legend className={hideLegend ? 'visually-hidden' : styles.legend}>{legend}</legend>
       <div className={styles.group}>
         <Glider on="input:checked + label" watch={value} />
         {options.map((option) => {

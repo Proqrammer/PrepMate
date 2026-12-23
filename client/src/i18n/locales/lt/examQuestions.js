@@ -1,7 +1,7 @@
 export default {
   add: {
     placeholder: '1. Verslo dizaino samprata\n   Apibrėžkite verslo dizainą.\n   Paaiškinkite, kuo jis skiriasi nuo strategijos formavimo.\n2. Kas yra dizaino mąstymas ir kokie jo etapai?',
-    alreadyUploaded: 'Sąrašą jau įkėlėte su medžiaga? <link>Pažymėkite jį kaip egzamino klausimų sąrašą skiltyje „Medžiaga“</link>.',
+    alreadyUploaded: 'Sąrašą jau įkėlėte su medžiaga? <link>Pažymėkite jį kaip egzamino klausimų sąrašą skiltyje „Failai“</link>.',
     paste: 'Įklijuoti tekstą',
     upload: 'Įkelti failą',
     addedToast: { one: 'Pridėta ir su jūsų konspektais susieta: {count} klausimas.', few: 'Pridėta ir su jūsų konspektais susieta: {count} klausimai.', many: 'Pridėta ir su jūsų konspektais susieta: {count} klausimo.', other: 'Pridėta ir su jūsų konspektais susieta: {count} klausimų.' },
@@ -26,7 +26,6 @@ export default {
     uploadAndRead: 'Įkelti ir nuskaityti klausimus',
   },
   selfTestScore: 'Pasitikrinimas {score}/10',
-  wellCovered: 'Gerai aprėpti konspektuose',
   outline: {
     slides: 'skaidrės {numbers}',
     slide: '{numbers} skaidrė',
@@ -59,12 +58,7 @@ export default {
   failed: 'Egzamino klausimų įkelti nepavyko',
   emptyTitle: 'Pridėkite dėstytojo pateiktus egzamino klausimus',
   emptyText: 'Turite oficialų egzamino ar testo klausimų sąrašą? Įklijuokite jį arba įkelkite failą. Kiekvienas klausimas susiejamas su jūsų temomis, o atsakymo planas sudaromas iš jūsų medžiagos.',
-  useUploaded: 'Naudoti įkeltą failą',
   selfTest: 'Pasitikrinimas',
-  generateTitle: 'Kad atitikmenys būtų tikslesni, sugeneruokite mokymosi rinkinį',
-  generateText: 'Kol kas klausimai siejami tik su jūsų medžiaga. Sugeneruokite mokymosi rinkinį, kad kiekvienas klausimas būtų susietas su konspektų tema.',
-  notCovered: { one: 'Jūsų medžiaga neaprėpia: {count} klausimas', few: 'Jūsų medžiaga neaprėpia: {count} klausimai', many: 'Jūsų medžiaga neaprėpia: {count} klausimo', other: 'Jūsų medžiaga neaprėpia: {count} klausimų' },
-  notCoveredText: 'Šie klausimai pažymėti „Jūsų medžiagoje nėra stiprios atitikties“. Įkelkite juos aprėpiančias paskaitas ir sugeneruokite rinkinį iš naujo arba ruoškitės iš kitų šaltinių.',
   show: 'Rodyti',
   refreshMatches: 'Atnaujinti atitikmenis',
   lists: 'Klausimų sąrašai',
@@ -73,10 +67,10 @@ export default {
   showAll: 'Rodyti visus',
   removeListTitle: 'Pašalinti šį klausimų sąrašą?',
   deleteTitle: 'Ištrinti šį klausimą?',
-  removeListText: { one: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimas. Pats failas lieka skiltyje „Medžiaga“.', few: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimai. Pats failas lieka skiltyje „Medžiaga“.', many: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimo. Pats failas lieka skiltyje „Medžiaga“.', other: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimų. Pats failas lieka skiltyje „Medžiaga“.' },
+  removeListText: { one: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimas. Pats failas lieka skiltyje „Failai“.', few: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimai. Pats failas lieka skiltyje „Failai“.', many: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimo. Pats failas lieka skiltyje „Failai“.', other: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimų. Pats failas lieka skiltyje „Failai“.' },
   deleteText: 'Klausimas ir jūsų atsakymas bus ištrinti.',
   role: {
-    foundToast: { one: 'Rasta: {count} egzamino klausimas. Žr. skiltį „Egzamino klausimai“.', few: 'Rasta: {count} egzamino klausimai. Žr. skiltį „Egzamino klausimai“.', many: 'Rasta: {count} egzamino klausimo. Žr. skiltį „Egzamino klausimai“.', other: 'Rasta: {count} egzamino klausimų. Žr. skiltį „Egzamino klausimai“.' },
+    foundToast: { one: 'Rasta: {count} egzamino klausimas. Žr. skiltį „Dėstytojo klausimai“.', few: 'Rasta: {count} egzamino klausimai. Žr. skiltį „Dėstytojo klausimai“.', many: 'Rasta: {count} egzamino klausimo. Žr. skiltį „Dėstytojo klausimai“.', other: 'Rasta: {count} egzamino klausimų. Žr. skiltį „Dėstytojo klausimai“.' },
     materialAgain: '„{name}“ vėl naudojamas kaip mokymosi medžiaga.',
     isList: 'Egzamino klausimų sąrašas · konspektams nenaudojamas',
     useAsMaterial: 'Naudoti kaip medžiagą',
@@ -115,4 +109,6 @@ export default {
     definition: 'Apibrėžimas',
     example: 'Pavyzdys',
   },
+  answerOne: 'Atsakyti į šį klausimą',
+  manage: 'Daugiau galimybių',
 };

@@ -1,0 +1,95 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.fold {
+  min-width: 0;
+  @include surface;
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: $space-3;
+  min-height: 56px;
+  padding: $space-2 $space-5;
+  border-radius: $radius-lg;
+  color: $ink-800;
+  list-style: none;
+  cursor: pointer;
+  @include transition(background-color);
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    background: $overlay-hover;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  color: $subject-ink;
+}
+
+.title {
+  min-width: 0;
+  font-size: $text-base;
+  font-weight: $weight-semibold;
+  line-height: $leading-snug;
+  overflow-wrap: anywhere;
+}
+
+.hint {
+  min-width: 0;
+  margin-left: auto;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.arrow {
+  flex-shrink: 0;
+  width: 19px;
+  height: 19px;
+  color: $text-muted;
+  @include transition(transform);
+
+  .title + & {
+    margin-left: auto;
+  }
+
+  [open] > .summary > & {
+    transform: rotate(180deg);
+  }
+}
+
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5;
+  padding: $space-3 $space-5 $space-5;
+  container-type: inline-size;
+}
+
+// No surface of its own: what is inside brings its cards.
+.plain {
+  border: 0;
+  background: none;
+  box-shadow: none;
+
+  > .summary {
+    @include surface;
+  }
+
+  > .body {
+    padding: $space-5 0 0;
+  }
+}

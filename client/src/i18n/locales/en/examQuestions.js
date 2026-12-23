@@ -1,7 +1,7 @@
 export default {
   add: {
     placeholder: '1. Concept of business design\n   Define business design.\n   Discuss how it differs from strategy formulation.\n2. What is design thinking, and what are its phases?',
-    alreadyUploaded: 'Already uploaded the list with your materials? <link>Mark it as an exam-question list in Materials</link>.',
+    alreadyUploaded: 'Already uploaded the list with your materials? <link>Mark it as an exam-question list in Files</link>.',
     paste: 'Paste text',
     upload: 'Upload a file',
     addedToast: { one: '{count} question added and matched to your notes.', other: '{count} questions added and matched to your notes.' },
@@ -26,7 +26,6 @@ export default {
     uploadAndRead: 'Upload and read questions',
   },
   selfTestScore: 'Self-test {score}/10',
-  wellCovered: 'Well covered by your notes',
   outline: {
     slides: 'slides {numbers}',
     slide: 'slide {numbers}',
@@ -59,12 +58,7 @@ export default {
   failed: 'We could not load your exam questions',
   emptyTitle: 'Add your lecturer’s exam questions',
   emptyText: 'Got an official list of exam or test questions? Paste it or upload the file. Each question is matched to your topics, with an answer outline built from your own materials.',
-  useUploaded: 'Use an uploaded file',
   selfTest: 'Self-test',
-  generateTitle: 'Generate your study pack for better matches',
-  generateText: 'Your questions are matched against your materials only. Generate your study pack so each question is linked to a topic of your notes.',
-  notCovered: { one: '{count} question not covered by your materials', other: '{count} questions not covered by your materials' },
-  notCoveredText: 'These questions are marked “No strong match in your materials”. Upload the lectures that cover them and generate your study pack again, or prepare them from other sources.',
   show: 'Show',
   refreshMatches: 'Refresh matches',
   lists: 'Question lists',
@@ -73,10 +67,10 @@ export default {
   showAll: 'Show all',
   removeListTitle: 'Remove this question list?',
   deleteTitle: 'Delete this question?',
-  removeListText: { one: '{count} question from “{name}”, with your answers to them, will be deleted. The file itself stays in Materials.', other: '{count} questions from “{name}”, with your answers to them, will be deleted. The file itself stays in Materials.' },
+  removeListText: { one: '{count} question from “{name}”, with your answers to them, will be deleted. The file itself stays in Files.', other: '{count} questions from “{name}”, with your answers to them, will be deleted. The file itself stays in Files.' },
   deleteText: 'The question and your answer to it will be deleted.',
   role: {
-    foundToast: { one: '{count} exam question found. See the “Exam questions” tab.', other: '{count} exam questions found. See the “Exam questions” tab.' },
+    foundToast: { one: '{count} exam question found. See the “Lecturer’s questions” tab.', other: '{count} exam questions found. See the “Lecturer’s questions” tab.' },
     materialAgain: '“{name}” is study material again.',
     isList: 'Exam-question list · not used for notes',
     useAsMaterial: 'Use as study material',
@@ -115,4 +109,6 @@ export default {
     definition: 'Definition',
     example: 'Example',
   },
+  answerOne: 'Answer this question',
+  manage: 'More options',
 };

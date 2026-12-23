@@ -13,8 +13,8 @@ export default {
   tabs: {
     materials: 'Materiallar',
     notes: 'Qeydlər',
-    examQuestions: 'İmtahan sualları',
-    flashcards: 'Fləşkartlar',
+    examQuestions: 'Müəllimin sualları',
+    flashcards: 'Kartlar',
     mockExams: 'Sınaq imtahanları',
     progress: 'İrəliləyiş',
     plan: 'Hazırlıq planı',
@@ -23,9 +23,10 @@ export default {
     chat: 'Sual ver',
   },
   groups: {
-    learn: 'Öyrənmə',
-    practise: 'Məşq',
-    track: 'Plan və irəliləyiş',
+    learn: 'Oxu',
+    practise: 'Yoxla',
+    plan: 'Plan',
+    files: 'Fayllar',
   },
   loadingNotes: 'Qeydləriniz yüklənir…',
   notesFailed: 'Qeydlərinizi yükləyə bilmədik',
@@ -48,4 +49,7 @@ export default {
   archivedSection: 'Arxivdəkilər ({count})',
   allArchivedTitle: 'Aktiv fənn yoxdur',
   allArchivedText: 'Fənləriniz aşağıda arxivdə saxlanır. Gündəlik təkrara qaytarmaq üçün istədiyinizi bərpa edin.',
+  actions: 'Fənnin əməliyyatları',
+  editDetails: 'Ad və tarix',
+  parts: { today: 'Bu günün planı', map: 'Xəritə' },
 };

@@ -1,11 +1,9 @@
 export default {
-  builtFrom: 'Hazır olan {count} dosyanızın metninden oluşturulur. Notlar ve sorular materyallerinizin dilinde kalır.',
   regenerateNote: 'Yeniden oluşturma mevcut notların, soruların ve planın yerini alır; deneme sınavı geçmişiniz korunur.',
   parts: {
     notes: 'Çalışma notları ve sözlük',
     questions: 'Alıştırma soruları',
   },
-  planDays: '{count} günlük plan',
   alreadyRunning: 'Bu ders için oluşturma zaten sürüyor; ilerlemesi gösteriliyor.',
   limitReached: 'Bugünkü oluşturma sınırına ulaştınız. Yarın yeniden oluşturabilirsiniz.',
   title: 'Çalışma paketi',
@@ -18,8 +16,6 @@ export default {
   pausedTitle: 'İlerleme güncellemeleri durdu',
   pausedText: 'Bir süre sunucuya ulaşamadık.',
   checkAgain: 'Tekrar kontrol et',
-  readyTitle: 'Çalışma paketiniz hazır',
-  generated: 'Oluşturulan: {summary}.',
   failedTitle: 'Oluşturma başarısız oldu',
   failedText: 'Çalışma paketiniz oluşturulurken bir sorun oluştu.',
   retry: 'Yeniden dene',

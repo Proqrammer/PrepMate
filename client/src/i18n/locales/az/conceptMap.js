@@ -43,4 +43,6 @@ export default {
     sameExam: 'Eyni imtahan suallarında',
     sharesTerms: 'Ortaq terminləri olanlar',
   },
+  onlyStrong: 'Yalnız əsas əlaqələr',
+  showAll: 'Bütün əlaqələr',
 };

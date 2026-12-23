@@ -41,19 +41,15 @@
   @include line-clamp(2);
 }
 
-.heading {
-  padding: $space-1 $space-4;
-  color: $text-subtle;
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
+.places {
+  display: grid;
+  gap: 2px;
 }
 
-.item {
+.place,
+.part {
   display: flex;
   align-items: center;
-  gap: $space-3;
-  min-height: 38px;
-  padding: $space-1 $space-4;
   border-radius: $radius-pill;
   color: $text-muted;
   font-size: $text-sm;
@@ -62,39 +58,66 @@
   text-decoration: none;
   @include transition(background-color, color);
 
-  svg {
-    flex-shrink: 0;
-    width: 17px;
-    height: 17px;
-  }
-
   &:hover {
     background: $overlay-hover;
     color: $ink-800;
   }
 }
 
-.label {
-  flex: 1;
-  min-width: 0;
+.place {
+  gap: $space-3;
+  min-height: 44px;
+  padding: $space-1 $space-4;
+
+  svg {
+    flex-shrink: 0;
+    width: 19px;
+    height: 19px;
+  }
 }
 
-.count {
-  color: $text-subtle;
-  font-size: $text-xs;
-  font-variant-numeric: tabular-nums;
+// The open place: its parts stand below it.
+.open {
+  color: $ink-800;
+  font-weight: $weight-semibold;
+
+  svg {
+    color: $subject-ink;
+  }
+
+  &[aria-current],
+  &[aria-current]:hover {
+    background: none;
+  }
+}
+
+.parts {
+  display: grid;
+  gap: 1px;
+  padding-bottom: $space-2;
+  animation: unfold 0.24s $ease-out;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+.part {
+  min-height: 38px;
+  margin-left: 35px;
+  padding: $space-1 $space-4;
 }
 
 .active,
 .active:hover {
   background: none;
   color: $ink-800;
+  font-weight: $weight-semibold;
+}
 
-  svg {
-    color: $subject-ink;
-  }
-
-  .count {
-    color: inherit;
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }

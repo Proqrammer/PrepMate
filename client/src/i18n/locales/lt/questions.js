@@ -27,7 +27,6 @@ export default {
   failed: 'Klausimų įkelti nepavyko',
   emptyTitle: 'Egzamino klausimų dar nėra',
   emptyText: 'Sugeneruokite mokymosi rinkinį ir gaukite tikėtinus egzamino klausimus su pavyzdiniais atsakymais.',
-  showing: { one: 'Rodoma {shown} iš {count} klausimo · tikėtiniausi pirmi', few: 'Rodoma {shown} iš {count} klausimų · tikėtiniausi pirmi', many: 'Rodoma {shown} iš {count} klausimo · tikėtiniausi pirmi', other: 'Rodoma {shown} iš {count} klausimų · tikėtiniausi pirmi' },
   noneMatch: 'Šių filtrų neatitinka joks klausimas',
   correct: 'Teisingai!',
   notQuite: 'Ne visai. Teisingas atsakymas: {letter}.',
@@ -36,4 +35,8 @@ export default {
   compareLabel: 'Koks buvo jūsų atsakymas, palyginti su pavyzdiniu?',
   compare: 'Koks buvo jūsų atsakymas?',
   saveFailed: 'Išsaugoti nepavyko. Bandykite dar kartą.',
+  all: 'Visi',
+  mistakes: 'Mano klaidos ({count})',
+  moreFilters: 'Daugiau filtrų',
+  showAll: 'Rodyti visus ({count})',
 };

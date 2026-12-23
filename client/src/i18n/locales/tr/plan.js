@@ -1,6 +1,4 @@
 export default {
-  title: '{count} günlük plan',
-  titleUntil: '{count} günlük plan (sınav: {date})',
   tickNotSaved: 'İşaretiniz kaydedilemedi. Lütfen tekrar deneyin.',
   kinds: {
     learn: 'Öğrenme',
@@ -9,7 +7,6 @@ export default {
     rest: 'Dinlenme',
   },
   tasksDone: 'Tamamlanan görevler: {done} / {total}',
-  jumpToToday: 'Bugüne git',
   staleTitle: 'Bu çalışma planı yeniden oluşturuldu',
   stale: 'İşaretleriniz önceki plana ait.',
   loadNew: 'Yeni planı yükle',
@@ -17,7 +14,6 @@ export default {
   examDay: 'Sınav günü: başarılar!',
   tips: 'Çalışma ipuçları',
   ticksLocal: 'İşaretleriniz hesabınızdan yüklenemedi; bu tarayıcıda kayıtlı kopya gösteriliyor.',
-  ticksSaved: 'İşaretleriniz hesabınıza kaydedilir ve ilerlemenize sayılır.',
   loading: 'Çalışma planınız yükleniyor…',
   failed: 'Çalışma planınızı yükleyemedik',
   emptyTitle: 'Henüz çalışma planı yok',
@@ -25,4 +21,9 @@ export default {
   emptyNoDate: 'Bu ders için bir sınav tarihi belirleyin, sonra gün gün bir plan almak için çalışma paketinizi oluşturun.',
   movedTitle: 'Plan güncellendi',
   moved: 'Zamanında yapılmayan {count} görev sonraki günlere dağıtıldı ({date}).',
+  now: 'Şimdi',
+  start: 'Başla',
+  allDone: 'Plandaki her şey tamam',
+  allDays: 'Tüm günler ({count})',
+  nextDay: 'Sonraki gün: {date}',
 };

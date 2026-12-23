@@ -43,4 +43,6 @@ export default {
     sameExam: 'Same exam questions as',
     sharesTerms: 'Shares terms with',
   },
+  onlyStrong: 'Main links only',
+  showAll: 'All links',
 };

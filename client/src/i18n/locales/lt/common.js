@@ -15,7 +15,7 @@ export default {
   stop: 'Sustabdyti',
   include: 'Įtraukti',
   exit: 'Išeiti',
-  goToMaterials: 'Eiti į medžiagą',
+  goToMaterials: 'Eiti į failus',
   clearFilters: 'Išvalyti filtrus',
   allTopics: 'Visos temos',
   topics: 'Temos',
@@ -67,4 +67,5 @@ export default {
   skipToContent: 'Pereiti prie turinio',
   pauseMotion: 'Sustabdyti judantį vaizdą',
   playMotion: 'Vėl paleisti vaizdą',
+  moreActions: 'Kiti veiksmai',
 };

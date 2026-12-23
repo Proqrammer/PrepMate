@@ -1,6 +1,4 @@
 export default {
-  title: '{count} günlük plan',
-  titleUntil: '{count} günlük plan (imtahan: {date})',
   tickNotSaved: 'İşarəniz yadda saxlanmadı. Yenidən cəhd edin.',
   kinds: {
     learn: 'Öyrənmə',
@@ -9,7 +7,6 @@ export default {
     rest: 'İstirahət',
   },
   tasksDone: 'Yerinə yetirilən tapşırıqlar: {done} / {total}',
-  jumpToToday: 'Bu günə keçin',
   staleTitle: 'Bu hazırlıq planı yenidən yaradılıb',
   stale: 'İşarələriniz əvvəlki plana aiddir.',
   loadNew: 'Yeni planı yükləyin',
@@ -17,7 +14,6 @@ export default {
   examDay: 'İmtahan günü — uğurlar!',
   tips: 'Hazırlıq məsləhətləri',
   ticksLocal: 'İşarələriniz hesabınızdan yüklənmədi; bu brauzerdə saxlanmış nüsxə göstərilir.',
-  ticksSaved: 'İşarələriniz hesabınızda saxlanılır və irəliləyişinizə hesablanır.',
   loading: 'Hazırlıq planınız yüklənir…',
   failed: 'Hazırlıq planınızı yükləyə bilmədik',
   emptyTitle: 'Hələ hazırlıq planı yoxdur',
@@ -25,4 +21,9 @@ export default {
   emptyNoDate: 'Bu fənnə imtahan tarixi təyin edin, sonra günbəgün plan almaq üçün hazırlıq paketinizi yaradın.',
   movedTitle: 'Plan yeniləndi',
   moved: 'Vaxtında edilməyən {count} tapşırıq növbəti günlərə paylaşdırıldı ({date}).',
+  now: 'İndi',
+  start: 'Başla',
+  allDone: 'Plandakı hər şey hazırdır',
+  allDays: 'Bütün günlər ({count})',
+  nextDay: 'Növbəti gün: {date}',
 };

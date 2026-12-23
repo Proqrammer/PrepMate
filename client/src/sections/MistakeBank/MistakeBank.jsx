@@ -1,12 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronDown, ChevronUp, Layers, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { CardFormModal } from '@/sections/Flashcards/CardFormModal';
-import { useFetch } from '@/hooks/useAsync';
 import { useToast } from '@/hooks/useToast';
 import { createMockExam } from '@/services/mockExams.service';
-import { getSubjectMistakes } from '@/services/progress.service';
 import { getErrorMessage } from '@/utils/errors';
 import { formatScore, scoreTone } from '@/utils/score';
 import { cx } from '@/utils/cx';
@@ -15,18 +13,14 @@ import styles from './MistakeBank.module.scss';
 
 const INITIAL_SHOWN = 5;
 
-/** Unresolved mistakes of one subject, with one-click mistakes drill and turn-into-flashcard bridge. */
-export function MistakeBank({ subjectId }) {
+/** Unresolved mistakes of one subject, with one-click mistakes drill and turn-into-flashcard bridge. `data`: see getSubjectMistakes. */
+export function MistakeBank({ subjectId, data }) {
   const t = useT();
   const toast = useToast();
   const navigate = useNavigate();
-  const fetcher = useCallback((signal) => getSubjectMistakes(subjectId, { signal }), [subjectId]);
-  const { data } = useFetch(fetcher);
   const [expanded, setExpanded] = useState(false);
   const [starting, setStarting] = useState(false);
   const [cardDraft, setCardDraft] = useState(null);
-
-  if (!data?.mistakes?.length) return null;
 
   const { mistakes, total, inBankCount } = data;
   const shown = expanded ? mistakes : mistakes.slice(0, INITIAL_SHOWN);

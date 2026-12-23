@@ -19,4 +19,6 @@ export default {
   moveUp: 'Perkelti „{title}“ aukštyn',
   moveDown: 'Perkelti „{title}“ žemyn',
   hasMissing: 'Yra turinio, kurio nerasta jūsų medžiagoje',
+  testMe: 'Patikrink mane',
+  actions: 'Temos veiksmai',
 };

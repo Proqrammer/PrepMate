@@ -43,4 +43,6 @@ export default {
     sameExam: 'Tuose pačiuose egzamino klausimuose',
     sharesTerms: 'Turi bendrų sąvokų su',
   },
+  onlyStrong: 'Tik pagrindiniai ryšiai',
+  showAll: 'Visi ryšiai',
 };

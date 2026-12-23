@@ -1,9 +1,10 @@
-import { Play } from 'lucide-react';
+import { ChartNoAxesColumn, Play } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { Fold } from '@/components/Fold/Fold';
 import { formatWith, Trans, useT } from '@/i18n';
 import styles from './Flashcards.module.scss';
 
-/** Top of the Flashcards tab: the deck with today's cards, the key numbers and the next 7 days. */
+/** Top of the Flashcards tab: the deck with today's cards; the numbers and the next 7 days in a closed row. */
 export function FlashcardOverview({ stats, onStudy }) {
   const t = useT();
   const { counts, due, retention, today, streak, forecast, overLimit } = stats;
@@ -31,63 +32,67 @@ export function FlashcardOverview({ stats, onStudy }) {
   ];
 
   return (
-    <section className={styles.overview} aria-labelledby="flashcards-overview-title">
-      <div className={styles.deck}>
-        <div className={styles.deckCard}>
-          <p className={styles.deckHead}>{t('flashcards.dueToday')}</p>
-          <h3 id="flashcards-overview-title" className={styles.dueTotal}>
-            {dueTotal}
-            <span className="visually-hidden"> {t('flashcards.cardsDueToday')}</span>
-          </h3>
-          <ul className={styles.dueBreakdown} role="list" aria-label={t('flashcards.dueByType')}>
-            <li>
-              <Trans k="flashcards.dueNew" values={{ count: due.new }} />
-            </li>
-            <li>
-              <Trans k="flashcards.dueLearning" values={{ count: due.learning }} />
-            </li>
-            <li>
-              <Trans k="flashcards.dueReview" values={{ count: due.review }} />
-            </li>
-          </ul>
-          <Button variant={dueTotal ? 'accent' : 'secondary'} size="lg" icon={dueTotal ? Play : undefined} onClick={onStudy} disabled={!dueTotal} fullWidth>
-            {dueTotal ? t('flashcards.studyNow') : t('flashcards.nothingDue')}
-          </Button>
-          {waiting > 0 && <p className={styles.dueNote}>{t('flashcards.waitingBeyond', { count: waiting })}</p>}
-        </div>
-      </div>
-
-      <div className={styles.statsPanel}>
-        <dl className={styles.statGrid}>
-          {figures.map((figure) => (
-            <div key={figure.label}>
-              <dt>{figure.label}</dt>
-              <dd>
-                {figure.value}
-                {figure.unit && <span>{figure.unit}</span>}
-              </dd>
-              <dd className={styles.statNote}>{figure.note}</dd>
-            </div>
-          ))}
-        </dl>
-
-        <figure className={styles.forecast}>
-          <figcaption>{t('flashcards.forecast')}</figcaption>
-          <ol className={styles.forecastBars} role="list">
-            {forecast.map((day, index) => (
-              <li key={day.date} aria-label={t('common.readAs', { label: dayName(day, index), value: t('units.cards', { count: day.count }) })}>
-                <span className={styles.forecastTrack} aria-hidden="true">
-                  <span className={styles.forecastCount}>{day.count}</span>
-                  <span className={styles.forecastFill} style={{ height: `${(day.count / maxForecast) * 72}%` }} />
-                </span>
-                <span className={styles.forecastDay} aria-hidden="true">
-                  {dayName(day, index)}
-                </span>
+    <>
+      <section aria-labelledby="flashcards-overview-title">
+        <div className={styles.deck}>
+          <div className={styles.deckCard}>
+            <h2 className={styles.deckHead}>{t('flashcards.todayCards')}</h2>
+            <p id="flashcards-overview-title" className={styles.dueTotal}>
+              {dueTotal}
+              <span className="visually-hidden"> {t('flashcards.cardsDueToday')}</span>
+            </p>
+            <ul className={styles.dueBreakdown} role="list" aria-label={t('flashcards.dueByType')}>
+              <li>
+                <Trans k="flashcards.dueNew" values={{ count: due.new }} />
               </li>
+              <li>
+                <Trans k="flashcards.dueLearning" values={{ count: due.learning }} />
+              </li>
+              <li>
+                <Trans k="flashcards.dueReview" values={{ count: due.review }} />
+              </li>
+            </ul>
+            <Button variant={dueTotal ? 'accent' : 'secondary'} size="lg" icon={dueTotal ? Play : undefined} onClick={onStudy} disabled={!dueTotal} fullWidth>
+              {dueTotal ? t('flashcards.studyNow') : t('flashcards.nothingDue')}
+            </Button>
+            {waiting > 0 && <p className={styles.dueNote}>{t('flashcards.waitingBeyond', { count: waiting })}</p>}
+          </div>
+        </div>
+
+      </section>
+      <Fold title={t('flashcards.stats')} icon={ChartNoAxesColumn}>
+        <div className={styles.statsPanel}>
+          <dl className={styles.statGrid}>
+            {figures.map((figure) => (
+              <div key={figure.label}>
+                <dt>{figure.label}</dt>
+                <dd>
+                  {figure.value}
+                  {figure.unit && <span>{figure.unit}</span>}
+                </dd>
+                <dd className={styles.statNote}>{figure.note}</dd>
+              </div>
             ))}
-          </ol>
-        </figure>
-      </div>
-    </section>
+          </dl>
+
+          <figure className={styles.forecast}>
+            <figcaption>{t('flashcards.forecast')}</figcaption>
+            <ol className={styles.forecastBars} role="list">
+              {forecast.map((day, index) => (
+                <li key={day.date} aria-label={t('common.readAs', { label: dayName(day, index), value: t('units.cards', { count: day.count }) })}>
+                  <span className={styles.forecastTrack} aria-hidden="true">
+                    <span className={styles.forecastCount}>{day.count}</span>
+                    <span className={styles.forecastFill} style={{ height: `${(day.count / maxForecast) * 72}%` }} />
+                  </span>
+                  <span className={styles.forecastDay} aria-hidden="true">
+                    {dayName(day, index)}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </figure>
+        </div>
+      </Fold>
+    </>
   );
 }

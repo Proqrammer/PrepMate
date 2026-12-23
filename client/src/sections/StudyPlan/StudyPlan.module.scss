@@ -9,67 +9,79 @@
   container-type: inline-size;
 }
 
-// ---- How far the plan is --------------------------------------------------
+// ---- The next step --------------------------------------------------------
 
-.summary {
+.now {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: $space-4 $space-6;
-  align-items: center;
+  gap: $space-5;
   padding: $space-6 $space-5;
   @include surface;
 
   @include up(md) {
-    grid-template-columns: auto minmax(0, 1fr);
     padding: $space-6;
   }
-}
 
-.count {
-  text-align: center;
-  color: $success-700;
-  font-size: $text-4xl;
-  font-weight: $weight-bold;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-
-  span {
-    color: $text-subtle;
-    font-size: $text-2xl;
-  }
-}
-
-.summaryText {
-  display: grid;
-  gap: $space-2;
-  min-width: 0;
-  text-align: center;
-
-  @include up(md) {
-    text-align: left;
-  }
-}
-
-.summaryTitle {
-  @include display-heading($text-xl);
-}
-
-.summaryActions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
-
-  > * {
-    justify-content: inherit;
-  }
-
-  @include up(md) {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-    padding-top: $space-4;
+  .tasks {
+    padding-top: $space-2;
     border-top: 1px solid $border;
+  }
+
+  .task {
+    font-size: $text-base;
+  }
+}
+
+.nowHead {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-5;
+  text-align: center;
+
+  @include up(md) {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: $space-8;
+    text-align: left;
+
+    > :last-child:not(.nowText) {
+      flex-shrink: 0;
+    }
+  }
+}
+
+.nowText {
+  min-width: 0;
+}
+
+.nowLabel {
+  margin-bottom: $space-1;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+}
+
+.nowTask {
+  display: flex;
+  align-items: flex-start;
+  gap: $space-3;
+  text-align: left;
+
+  input {
+    @include tick-box(26px, $success-500);
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+}
+
+.nowTitle {
+  @include display-heading($text-xl);
+  line-height: $leading-tight;
+  overflow-wrap: anywhere;
+
+  @include up(md) {
+    font-size: $text-2xl;
   }
 }
 
@@ -320,6 +332,12 @@ $tile: 60px;
       color: $text-on-dark;
     }
   }
+}
+
+.lastDay {
+  color: $text-on-dark;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
 }
 
 // ---- Tips -----------------------------------------------------------------

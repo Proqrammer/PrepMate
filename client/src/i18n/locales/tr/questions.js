@@ -27,7 +27,6 @@ export default {
   failed: 'Soruları yükleyemedik',
   emptyTitle: 'Henüz sınav sorusu yok',
   emptyText: 'Örnek cevaplarıyla olası sınav sorularını almak için çalışma paketinizi oluşturun.',
-  showing: 'Gösterilen: {shown} / {count} soru · en olası olanlar önce',
   noneMatch: 'Bu filtrelere uyan soru yok',
   correct: 'Doğru!',
   notQuite: 'Tam değil. Doğru cevap: {letter}.',
@@ -36,4 +35,8 @@ export default {
   compareLabel: 'Cevabınız örnek cevaba göre nasıldı?',
   compare: 'Cevabınız nasıldı?',
   saveFailed: 'Kaydedilemedi. Tekrar deneyin.',
+  all: 'Tümü',
+  mistakes: 'Yanlışlarım ({count})',
+  moreFilters: 'Daha fazla filtre',
+  showAll: 'Tümünü göster ({count})',
 };

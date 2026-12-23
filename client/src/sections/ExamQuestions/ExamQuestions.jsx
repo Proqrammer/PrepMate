@@ -1,10 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ClipboardList, GraduationCap, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import { ChevronDown, ClipboardList, GraduationCap, PenLine, Plus, Presentation, RefreshCw, Settings2, Trash2 } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
+import { Fold } from '@/components/Fold/Fold';
 import { Select } from '@/components/Select/Select';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { useFetch } from '@/hooks/useAsync';
@@ -16,7 +18,11 @@ import {
   listExamQuestions,
   rematchExamQuestions,
 } from '@/services/examQuestions.service';
+import { getCourseQuestions } from '@/services/recall.service';
 import { getErrorMessage } from '@/utils/errors';
+import { Suggestions } from '@/sections/Course/Suggestions';
+import { CourseScore } from '@/sections/Recall/QuestionStrip';
+import { ShareList } from '@/sections/ShareList/ShareList';
 import { ToolHead } from '@/sections/QuestionBank/ToolHead';
 import { AddExamQuestions } from './AddExamQuestions';
 import { ExamQuestionCard } from './ExamQuestionCard';
@@ -32,6 +38,20 @@ const FILTERS = [
   { value: 'weak', get label() { return t('examQuestions.filters.partial'); } },
 ];
 
+const FIRST_ROWS = 5;
+
+/** The list itself, then how well each question is known (the second call uses the matches of the first). */
+async function fetchQuestions(subjectId, signal) {
+  const list = await listExamQuestions(subjectId, { signal });
+  if (!list.examQuestions.length) return list;
+  return { ...list, ...(await fetchStates(subjectId, signal)) };
+}
+
+async function fetchStates(subjectId, signal) {
+  const { course, questions } = await getCourseQuestions(subjectId, { signal });
+  return { course, known: questions };
+}
+
 const matchesFilter = (question, filter) => {
   if (filter === 'not_ready') return question.confidence !== 'ready';
   if (filter === 'unanswered') return !question.userAnswer?.trim();
@@ -39,15 +59,18 @@ const matchesFilter = (question, filter) => {
   return true;
 };
 
-/** "Exam questions" tab: the lecturer's official questions mapped to topics, with outlines and self-test. */
-export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials, onMaterialsAdded }) {
+/** "Lecturer's questions": how many are known, one button to answer them from memory, the list with the points of each answer. */
+export function ExamQuestions({ subjectId, topics, focusId, preparing = false, onGoToMaterials, onMaterialsAdded }) {
   const t = useT();
   const toast = useToast();
-  const fetcher = useCallback((signal) => listExamQuestions(subjectId, { signal }), [subjectId]);
+  const [params, setParams] = useSearchParams();
+  const suggesting = params.get('suggest') === '1';
+  const fetcher = useCallback((signal) => fetchQuestions(subjectId, signal), [subjectId]);
   const { data, error, initialLoading, reload, setData } = useFetch(fetcher);
   const [adding, setAdding] = useState(false);
   const [selfTest, setSelfTest] = useState(false);
   const [filter, setFilter] = useState('');
+  const [expanded, setExpanded] = useState(Boolean(focusId));
   const [toDelete, setToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [rematching, setRematching] = useState(false);
@@ -57,15 +80,25 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
   const questions = useMemo(() => data?.examQuestions ?? [], [data]);
   const visible = useMemo(() => questions.filter((q) => matchesFilter(q, filter)), [questions, filter]);
   const numbers = useMemo(() => new Map(questions.map((q, i) => [q.id, i + 1])), [questions]);
-  const stats = useMemo(
-    () => ({
-      ready: questions.filter((q) => q.confidence === 'ready').length,
-      answered: questions.filter((q) => q.userAnswer?.trim()).length,
-      strong: questions.filter((q) => q.matchStrength === 'strong').length,
-      none: questions.filter((q) => q.matchStrength === 'none').length,
-    }),
-    [questions],
-  );
+  const shown = expanded ? visible : visible.slice(0, FIRST_ROWS);
+  const known = useMemo(() => new Map((data?.known ?? []).map((q) => [q.id, q])), [data]);
+  const canPractise = (data?.known ?? []).some((q) => q.state !== 'gap');
+
+  const setSuggesting = (on) =>
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (on) next.set('suggest', '1');
+        else next.delete('suggest');
+        return next;
+      },
+      { replace: true },
+    );
+  const handleSuggested = (added) => {
+    toast.success(t('courses.added', { count: added.length }));
+    setSuggesting(false);
+    reload();
+  };
 
   const replaceQuestion = useCallback(
     (updated) =>
@@ -83,7 +116,7 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
     try {
       if (toDelete.kind === 'question') {
         await deleteExamQuestion(toDelete.question.id);
-        setData((current) => ({ ...current, examQuestions: current.examQuestions.filter((q) => q.id !== toDelete.question.id) }));
+        reload();
         toast.success(t('examQuestions.deleted'));
       } else {
         await deleteExamQuestionList(subjectId, toDelete.source.material ?? 'pasted');
@@ -103,7 +136,9 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
   const rematch = async () => {
     setRematching(true);
     try {
-      setData(await rematchExamQuestions(subjectId));
+      const list = await rematchExamQuestions(subjectId);
+      const states = await fetchStates(subjectId);
+      setData({ ...list, ...states });
       toast.success(t('examQuestions.matchesUpdated'));
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -125,26 +160,32 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
   if (initialLoading) return <PageLoader label={t('examQuestions.matching')} />;
   if (error && !data) return <ErrorState title={t('examQuestions.failed')} error={error} onRetry={reload} />;
 
+  const suggestions = suggesting && (
+    <Suggestions subjectId={subjectId} hasMaterials={topics.length > 0} preparing={preparing} onAdded={handleSuggested} onClose={() => setSuggesting(false)} />
+  );
+
   if (!questions.length) {
     return (
-      <>
-        <EmptyState
-          icon={ClipboardList}
-          title={t('examQuestions.emptyTitle')}
-          description={t('examQuestions.emptyText')}
-          action={
-            <div className={styles.emptyActions}>
-              <Button icon={Plus} onClick={() => setAdding(true)}>
-                {t('examQuestions.add.title')}
-              </Button>
-              <Button variant="secondary" onClick={onGoToMaterials}>
-                {t('examQuestions.useUploaded')}
-              </Button>
-            </div>
-          }
-        />
+      <div className={styles.wrap}>
+        {suggestions || (
+          <EmptyState
+            icon={ClipboardList}
+            title={t('examQuestions.emptyTitle')}
+            description={t('examQuestions.emptyText')}
+            action={
+              <div className={styles.emptyActions}>
+                <Button icon={Plus} onClick={() => setAdding(true)}>
+                  {t('examQuestions.add.title')}
+                </Button>
+                <Button variant="secondary" icon={Presentation} onClick={() => setSuggesting(true)}>
+                  {t('courses.suggest.title')}
+                </Button>
+              </div>
+            }
+          />
+        )}
         {addModal}
-      </>
+      </div>
     );
   }
 
@@ -152,61 +193,51 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
     return <SelfTest subjectId={subjectId} questions={questions} onChange={replaceQuestion} onExit={() => setSelfTest(false)} />;
   }
 
-  const groups = groupQuestions(visible);
-  const figures = [
-    { label: t('header.questions'), value: questions.length },
-    { label: t('examQuestions.wellCovered'), value: stats.strong },
-    { label: t('mock.results.answered'), value: stats.answered },
-    { label: t('examQuestions.confidence.ready'), value: stats.ready },
-  ];
-
+  const groups = groupQuestions(shown);
   return (
     <div className={styles.wrap}>
       <ToolHead
         title={t('subject.tabs.examQuestions')}
-        text={t('examQuestions.add.text')}
         actions={
           <>
             <Button variant="secondary" icon={Plus} onClick={() => setAdding(true)}>
               {t('examQuestions.addQuestions')}
             </Button>
-            <Button variant="accent" icon={GraduationCap} onClick={() => setSelfTest(true)}>
-              {t('examQuestions.selfTest')}
-            </Button>
+            {canPractise && (
+              <Button to={`/today?subject=${subjectId}`} variant="accent" icon={PenLine}>
+                {t('subject.answerQuestions')}
+              </Button>
+            )}
           </>
         }
       />
 
-      <dl className={styles.figures}>
-        {figures.map((figure) => (
-          <div key={figure.label}>
-            <dt>{figure.label}</dt>
-            <dd>{figure.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {suggestions}
 
-      {topicCount === 0 && (
-        <Callout tone="info" title={t('examQuestions.generateTitle')}>
-          {t('examQuestions.generateText')}
-        </Callout>
+      {data.course && (
+        <section className={styles.score} aria-label={t('common.progress')}>
+          <CourseScore course={data.course} questions={data.known} />
+        </section>
       )}
-      {stats.none > 0 && (
-        <Callout tone="warning" title={t('examQuestions.notCovered', { count: stats.none })}>
-          {t('examQuestions.notCoveredText')}
+
+      {data.course && !canPractise && !preparing && (
+        <Callout tone="info">
+          {data.course.hasMaterials ? t('courses.nothingCovered') : t('courses.noSlides')}{' '}
+          <Button variant="ghost" size="sm" onClick={onGoToMaterials}>
+            {t('common.goToMaterials')}
+          </Button>
         </Callout>
       )}
 
       <div className={styles.listCard}>
-        <div className={styles.filterRow}>
-          <Select label={t('examQuestions.show')} hideLabel size="sm" options={FILTERS} value={filter} onChange={(event) => setFilter(event.target.value)} />
-          <span className={styles.muted} aria-live="polite">
-            {t('common.showingOf', { shown: visible.length, total: questions.length })}
-          </span>
-          <Button variant="ghost" size="sm" icon={RefreshCw} onClick={rematch} loading={rematching}>
-            {t('examQuestions.refreshMatches')}
-          </Button>
-        </div>
+        {expanded && questions.length > FIRST_ROWS && (
+          <div className={styles.filterRow}>
+            <Select label={t('examQuestions.show')} hideLabel size="sm" options={FILTERS} value={filter} onChange={(event) => setFilter(event.target.value)} />
+            <span className={styles.muted} aria-live="polite">
+              {t('common.showingOf', { shown: visible.length, total: questions.length })}
+            </span>
+          </div>
+        )}
 
         {visible.length === 0 ? (
           <EmptyState
@@ -231,6 +262,8 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
                     subjectId={subjectId}
                     question={question}
                     number={numbers.get(question.id)}
+                    state={known.get(question.id)?.state}
+                    origin={known.get(question.id)?.origin}
                     defaultOpen={question.id === focusId}
                     onChange={replaceQuestion}
                     onDelete={handleDeleteQuestion}
@@ -240,14 +273,29 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
             </section>
           ))
         )}
+        {visible.length > shown.length && (
+          <Button variant="ghost" iconRight={ChevronDown} className={styles.showAll} onClick={() => setExpanded(true)}>
+            {t('questions.showAll', { count: visible.length })}
+          </Button>
+        )}
       </div>
 
-      {data.sources?.length > 0 && (
-        <section className={styles.sources} aria-labelledby="exam-question-lists">
-          <h3 id="exam-question-lists" className={styles.sourcesTitle}>
-            {t('examQuestions.lists')}
-          </h3>
-          <ul className={styles.sourceList} role="list">
+      <Fold title={t('examQuestions.manage')} icon={Settings2}>
+        <div className={styles.manage}>
+          <Button variant="secondary" size="sm" icon={GraduationCap} onClick={() => setSelfTest(true)}>
+            {t('examQuestions.selfTest')}
+          </Button>
+          {!suggesting && (
+            <Button variant="secondary" size="sm" icon={Presentation} onClick={() => setSuggesting(true)}>
+              {t('courses.suggest.title')}
+            </Button>
+          )}
+          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={rematch} loading={rematching}>
+            {t('examQuestions.refreshMatches')}
+          </Button>
+        </div>
+        {data.sources?.length > 0 && (
+          <ul className={styles.sourceList} role="list" aria-label={t('examQuestions.lists')}>
             {data.sources.map((source) => (
               <li key={source.material ?? 'pasted'}>
                 <ClipboardList aria-hidden="true" />
@@ -259,8 +307,9 @@ export function ExamQuestions({ subjectId, topicCount, focusId, onGoToMaterials,
               </li>
             ))}
           </ul>
-        </section>
-      )}
+        )}
+        <ShareList subjectId={subjectId} />
+      </Fold>
 
       {addModal}
       <ConfirmDialog

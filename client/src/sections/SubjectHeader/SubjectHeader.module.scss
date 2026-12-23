@@ -5,8 +5,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: $space-5;
-  padding: 100px $space-5 $space-6;
+  gap: $space-3;
+  padding: 92px $space-5 $space-5;
   @include subject-head;
   text-align: center;
 
@@ -46,7 +46,7 @@
 }
 
 .facts {
-  display: flex;
+  display: none; // phones: the plan below comes first
   flex-wrap: wrap;
   justify-content: center;
   gap: 0 $space-5;
@@ -55,6 +55,7 @@
   font-variant-numeric: tabular-nums;
 
   @include up(md) {
+    display: flex;
     justify-content: flex-start;
   }
 }
@@ -83,8 +84,17 @@
   }
 
   @include down(md) {
+    flex-flow: row wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0 $space-3;
+    padding: $space-2 $space-4;
     background: $subject-tint;
     box-shadow: none;
+
+    strong {
+      font-size: $text-md;
+    }
   }
 
   strong + span {
@@ -96,116 +106,92 @@
   }
 }
 
-.noDate {
-  padding-block: $space-2;
+// "⋯" in the corner, on a clear round ground: it may lie on the picture.
+.cover .more {
+  position: absolute;
+  top: $space-3;
+  right: $space-3;
+  background: color-mix(in oklab, #{$surface} 94%, transparent);
+  box-shadow: $edge-light, $shadow-sm;
+  color: $ink-800;
+
+  &:hover {
+    background: $surface;
+  }
 }
 
-.setDate {
-  display: inline-flex;
+// ---- Above the tools: one line in the colour of the subject ----------------
+
+.band {
+  display: flex;
   align-items: center;
-  gap: $space-2;
-  min-height: 36px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: $primary-600;
-  font-weight: $weight-semibold;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  gap: $space-3;
+  min-height: 56px;
+  padding: $space-2 $space-2 $space-2 $space-5;
+  border-radius: $radius-lg;
+  background: $subject-tint;
+  color: $ink-800;
+
+  @include down(xl) {
+    padding-left: $space-2;
+  }
+}
+
+.backIcon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: $text-muted;
 
   svg {
-    width: 18px;
-    height: 18px;
-  }
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: $space-2;
-  width: 100%;
-
-  @include up(md) {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-  }
-}
-
-.manage {
-  display: contents;
-
-  @include up(md) {
-    display: inline-flex;
-    gap: $space-2;
-    margin-left: auto;
-  }
-}
-
-.compact {
-  gap: $space-4 $space-6;
-
-  @include up(md) {
-    padding: $space-5 $space-6;
+    width: 19px;
+    height: 19px;
   }
 
-  .title {
-    max-width: none;
-    font-size: clamp(1.5rem, 1.2rem + 1vw, 2.125rem);
+  &:hover {
+    background: $overlay-hover;
+    color: $ink-800;
   }
 
-  .description {
+  @include up(xl) {
     display: none;
   }
+}
 
-  .facts {
-    margin-top: $space-1;
-  }
+.bandText {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: $space-3;
+  min-width: 0;
 
-  .label {
-    margin-top: 0;
-    padding: $space-3 $space-5;
-
-    strong {
-      font-size: $text-lg;
-    }
+  @include down(sm) {
+    flex-direction: column;
+    gap: 0;
+    text-align: center;
   }
 }
 
-// Phones, above a study tool: as low as possible, the exam in one line.
-@include down(md) {
-  .compact {
-    gap: $space-2;
-    padding: $space-3 $space-4 $space-4;
-    background: $subject-tint;
+.bandTitle {
+  flex: 1;
+  min-width: 0;
+  font-size: $text-md;
+  font-weight: $weight-bold;
+  line-height: $leading-snug;
+  overflow-wrap: anywhere;
+  @include line-clamp(2);
+}
 
-    > [aria-hidden] {
-      display: none;
-    }
+.countdown {
+  flex-shrink: 0;
+  font-size: $text-sm;
+  font-weight: $weight-semibold;
+  font-variant-numeric: tabular-nums;
 
-    .back {
-      margin-bottom: 0;
-    }
-
-    .label {
-      min-width: 0;
-      padding: $space-1 $space-3;
-      background: $surface;
-      box-shadow: none;
-
-      strong {
-        font-size: $text-sm;
-      }
-
-      span {
-        display: none;
-      }
-    }
-
-    // Only the main action, which comes first; the others are on the first page of the subject.
-    .actions > :not(:first-child) {
-      display: none;
-    }
+  &.soon {
+    color: $danger-700;
   }
 }

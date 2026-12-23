@@ -1,7 +1,7 @@
 export default {
   add: {
     placeholder: '1. İş tasarımı kavramı\n   İş tasarımını tanımlayın.\n   Strateji oluşturmadan farkını tartışın.\n2. Tasarım odaklı düşünme nedir, aşamaları nelerdir?',
-    alreadyUploaded: 'Listeyi zaten materyallerinizle birlikte mi yüklediniz? <link>Materyaller sekmesinde sınav soruları listesi olarak işaretleyin</link>.',
+    alreadyUploaded: 'Listeyi zaten materyallerinizle birlikte mi yüklediniz? <link>Dosyalar sekmesinde sınav soruları listesi olarak işaretleyin</link>.',
     paste: 'Metin yapıştır',
     upload: 'Dosya yükle',
     addedToast: '{count} soru eklendi ve notlarınızla eşleştirildi.',
@@ -26,7 +26,6 @@ export default {
     uploadAndRead: 'Yükle ve soruları oku',
   },
   selfTestScore: 'Öz sınama {score}/10',
-  wellCovered: 'Notlarınızda iyi işlenen',
   outline: {
     slides: 'slayt {numbers}',
     slide: 'slayt {numbers}',
@@ -59,12 +58,7 @@ export default {
   failed: 'Sınav sorularınızı yükleyemedik',
   emptyTitle: 'Öğretim üyenizin sınav sorularını ekleyin',
   emptyText: 'Resmî bir sınav veya test soruları listeniz mi var? Yapıştırın ya da dosyayı yükleyin. Her soru konularınızla eşleştirilir ve kendi materyallerinizden bir cevap taslağı hazırlanır.',
-  useUploaded: 'Yüklenmiş bir dosyayı kullan',
   selfTest: 'Öz sınama',
-  generateTitle: 'Daha iyi eşleşmeler için çalışma paketinizi oluşturun',
-  generateText: 'Sorularınız yalnızca materyallerinizle eşleştiriliyor. Her sorunun notlarınızdaki bir konuya bağlanması için çalışma paketinizi oluşturun.',
-  notCovered: 'Materyallerinizin kapsamadığı {count} soru var',
-  notCoveredText: 'Bu sorular “Materyallerinizde güçlü eşleşme yok” olarak işaretlendi. Bunları kapsayan dersleri yükleyip çalışma paketinizi yeniden oluşturun ya da başka kaynaklardan hazırlanın.',
   show: 'Göster',
   refreshMatches: 'Eşleşmeleri yenile',
   lists: 'Soru listeleri',
@@ -73,10 +67,10 @@ export default {
   showAll: 'Tümünü göster',
   removeListTitle: 'Bu soru listesi kaldırılsın mı?',
   deleteTitle: 'Bu soru silinsin mi?',
-  removeListText: '“{name}” listesindeki {count} soru, verdiğiniz cevaplarla birlikte silinecek. Dosyanın kendisi Materyaller’de kalır.',
+  removeListText: '“{name}” listesindeki {count} soru, verdiğiniz cevaplarla birlikte silinecek. Dosyanın kendisi Dosyalar’da kalır.',
   deleteText: 'Soru ve ona verdiğiniz cevap silinecek.',
   role: {
-    foundToast: '{count} sınav sorusu bulundu. “Sınav soruları” sekmesine bakın.',
+    foundToast: '{count} sınav sorusu bulundu. “Hocanın soruları” sekmesine bakın.',
     materialAgain: '“{name}” yeniden çalışma materyali.',
     isList: 'Sınav soruları listesi · notlar için kullanılmıyor',
     useAsMaterial: 'Çalışma materyali olarak kullan',
@@ -115,4 +109,6 @@ export default {
     definition: 'Tanım',
     example: 'Örnek',
   },
+  answerOne: 'Bu soruyu cevaplayın',
+  manage: 'Diğer seçenekler',
 };

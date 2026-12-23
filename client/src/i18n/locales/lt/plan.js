@@ -1,6 +1,4 @@
 export default {
-  title: { one: '{count} dienos planas', few: '{count} dienų planas', many: '{count} dienos planas', other: '{count} dienų planas' },
-  titleUntil: { one: '{count} dienos planas iki egzamino ({date})', few: '{count} dienų planas iki egzamino ({date})', many: '{count} dienos planas iki egzamino ({date})', other: '{count} dienų planas iki egzamino ({date})' },
   tickNotSaved: 'Pažymėjimo išsaugoti nepavyko. Bandykite dar kartą.',
   kinds: {
     learn: 'Mokymasis',
@@ -9,7 +7,6 @@ export default {
     rest: 'Poilsis',
   },
   tasksDone: 'Atlikta užduočių: {done} iš {total}',
-  jumpToToday: 'Pereiti prie šiandienos',
   staleTitle: 'Šis mokymosi planas sugeneruotas iš naujo',
   stale: 'Jūsų žymos priklauso ankstesniam planui.',
   loadNew: 'Įkelti naują planą',
@@ -17,7 +14,6 @@ export default {
   examDay: 'Egzamino diena — sėkmės!',
   tips: 'Mokymosi patarimai',
   ticksLocal: 'Žymų iš paskyros įkelti nepavyko; rodoma šioje naršyklėje išsaugota kopija.',
-  ticksSaved: 'Žymos išsaugomos jūsų paskyroje ir įskaitomos į pažangą.',
   loading: 'Įkeliamas mokymosi planas…',
   failed: 'Mokymosi plano įkelti nepavyko',
   emptyTitle: 'Mokymosi plano dar nėra',
@@ -25,4 +21,9 @@ export default {
   emptyNoDate: 'Nurodykite šio dalyko egzamino datą, tada sugeneruokite mokymosi rinkinį ir gaukite kiekvienos dienos planą.',
   movedTitle: 'Planas atnaujintas',
   moved: { one: '{count} neatlikta užduotis perkelta į kitas dienas ({date}).', few: '{count} neatliktos užduotys perkeltos į kitas dienas ({date}).', many: '{count} neatliktos užduoties perkelta į kitas dienas ({date}).', other: '{count} neatliktų užduočių perkelta į kitas dienas ({date}).' },
+  now: 'Dabar',
+  start: 'Pradėti',
+  allDone: 'Visas planas įvykdytas',
+  allDays: 'Visos dienos ({count})',
+  nextDay: 'Kita diena: {date}',
 };

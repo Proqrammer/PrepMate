@@ -1,11 +1,9 @@
 export default {
-  builtFrom: '{count} hazır faylınızın mətni əsasında qurulur. Qeydlər və suallar materiallarınızın dilində qalır.',
   regenerateNote: 'Yenidən yaratma hazırkı qeydləri, sualları və planı əvəz edir; sınaq imtahanlarınızın tarixçəsi qalır.',
   parts: {
     notes: 'Qeydlər və lüğət',
     questions: 'Məşq sualları',
   },
-  planDays: '{count} günlük plan',
   alreadyRunning: 'Bu fənn üçün yaratma artıq gedir — gedişat göstərilir.',
   limitReached: 'Bugünkü yaratma limitinə çatmısınız. Sabah yenidən yarada bilərsiniz.',
   title: 'Hazırlıq paketi',
@@ -18,8 +16,6 @@ export default {
   pausedTitle: 'Gedişat məlumatları dayandı',
   pausedText: 'Bir müddət serverlə əlaqə qura bilmədik.',
   checkAgain: 'Yenidən yoxlayın',
-  readyTitle: 'Hazırlıq paketiniz hazırdır',
-  generated: 'Yaradıldı: {summary}.',
   failedTitle: 'Yaratmaq alınmadı',
   failedText: 'Hazırlıq paketiniz yaradılarkən xəta baş verdi.',
   retry: 'Təkrar cəhd edin',

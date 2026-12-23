@@ -1,5 +1,4 @@
 export default {
-  intro: 'Sınav koşullarında alıştırma yapın ve hangi konularda puan kaybettiğinizi görün.',
   dotAnswered: 'Soru {number}, cevaplandı',
   dotNotAnswered: 'Soru {number}, cevaplanmadı',
   skip: 'Şimdilik atla',
@@ -15,6 +14,7 @@ export default {
     finished: 'Bitiş: {date}',
     started: 'Başlangıç: {date}',
     review: 'İncele',
+    showAll: 'Tümünü göster ({count})',
   },
   timed: 'Süreli',
   timedMinutes: 'Süreli · {count} dk',
@@ -95,5 +95,6 @@ export default {
     selectTopic: 'En az bir konu seçin.',
     startTimed: 'Süreli sınavı başlat ({minutes} dk)',
     needQuestions: 'Deneme sınavı başlatmak için önce sınav soruları oluşturun.',
+    options: 'Süreli mod ve soru sayısı',
   },
 };

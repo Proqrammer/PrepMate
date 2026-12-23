@@ -1,17 +1,14 @@
 import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, ListPlus, PartyPopper, PenLine } from 'lucide-react';
+import { ArrowLeft, PenLine } from 'lucide-react';
 import { SubjectCover } from '@/components/SubjectCover/SubjectCover';
 import { Button } from '@/components/Button/Button';
-import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { useFetch } from '@/hooks/useAsync';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useSubjectColour } from '@/hooks/useSubjects';
-import { OpenQuestions } from '@/sections/LastDay/OpenQuestions';
-import { ShortSummary } from '@/sections/LastDay/ShortSummary';
-import { WeakTopics } from '@/sections/LastDay/WeakTopics';
+import { LastDayBody } from '@/sections/LastDay/LastDayBody';
 import { getLastDay } from '@/services/recall.service';
 import { formatLongDate } from '@/utils/formatDate';
 import { useT } from '@/i18n';
@@ -29,7 +26,7 @@ export default function LastDay() {
   if (initialLoading) return <PageLoader label={t('lastDay.loading')} />;
   if (!data) return <ErrorState title={t('lastDay.failed')} error={error} onRetry={reload} />;
 
-  const { course, open, gaps, weakTopics, topicCount } = data;
+  const { course, open } = data;
   let exam = t('lastDay.noDate');
   if (course.daysLeft === 0) exam = t('recall.context.examToday');
   else if (course.daysLeft === 1) exam = t('lastDay.tomorrow');
@@ -56,40 +53,7 @@ export default function LastDay() {
         )}
       </header>
 
-      <div className={styles.layout}>
-        <div className={styles.column}>
-          {open.length > 0 && <OpenQuestions subjectId={course.id} questions={open} />}
-          {!open.length && course.total > gaps.length && <EmptyState icon={PartyPopper} title={t('lastDay.allKnown')} description={t('lastDay.allKnownText')} />}
-          {!course.total && (
-            <EmptyState
-              icon={ListPlus}
-              title={t('lastDay.noQuestions')}
-              description={t('lastDay.noQuestionsText')}
-              action={<Button to={`/subjects/${course.id}/questions`}>{t('recall.first.choose')}</Button>}
-            />
-          )}
-          {gaps.length > 0 && (
-            <section className={styles.card} aria-labelledby="last-day-gaps">
-              <h2 id="last-day-gaps" className={styles.heading}>
-                {t('lastDay.gaps')}
-              </h2>
-              <p className={styles.soft}>{t('lastDay.gapsText')}</p>
-              <ul className={styles.gaps}>
-                {gaps.map((question) => (
-                  <li key={question.id}>{question.text}</li>
-                ))}
-              </ul>
-              <Button to={`/subjects/${course.id}?tab=chat`} variant="ghost" size="sm" iconRight={ArrowRight}>
-                {t('subject.tabs.chat')}
-              </Button>
-            </section>
-          )}
-        </div>
-        <div className={styles.column}>
-          <WeakTopics subjectId={course.id} topics={weakTopics} />
-          {topicCount > 0 && <ShortSummary subjectId={course.id} />}
-        </div>
-      </div>
+      <LastDayBody data={data} />
     </div>
   );
 }

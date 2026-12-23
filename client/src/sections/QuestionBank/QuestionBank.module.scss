@@ -29,17 +29,21 @@
     grid-column: 1 / -1;
   }
 
-  // Clear filters
+  // More filters, clear filters
   > button {
     grid-column: 1 / -1;
   }
 
   @include up(md) {
-    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
+    display: flex;
 
-    &:has(> button) {
-      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    > :not(button) {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    > :first-child {
+      flex-grow: 1.7;
     }
 
     > :first-child,
@@ -273,4 +277,12 @@
   color: $ink-800;
   font-size: $text-sm;
   font-weight: $weight-bold;
+}
+
+// The way to the whole list, at its end.
+.showAll {
+  width: 100%;
+  min-height: 52px;
+  border-top: 1px solid $border;
+  border-radius: 0 0 $radius-lg $radius-lg;
 }

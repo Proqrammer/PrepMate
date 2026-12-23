@@ -13,7 +13,7 @@ export default {
   tabs: {
     materials: 'Materyaller',
     notes: 'Notlar',
-    examQuestions: 'Sınav soruları',
+    examQuestions: 'Hocanın soruları',
     flashcards: 'Bilgi kartları',
     mockExams: 'Deneme sınavları',
     progress: 'İlerleme',
@@ -23,9 +23,10 @@ export default {
     chat: 'Soru sor',
   },
   groups: {
-    learn: 'Öğrenme',
-    practise: 'Alıştırma',
-    track: 'Plan ve ilerleme',
+    learn: 'Oku',
+    practise: 'Çalış',
+    plan: 'Plan',
+    files: 'Dosyalar',
   },
   loadingNotes: 'Çalışma notlarınız yükleniyor…',
   notesFailed: 'Çalışma notlarınızı yükleyemedik',
@@ -48,4 +49,7 @@ export default {
   archivedSection: 'Arşivlenenler ({count})',
   allArchivedTitle: 'Aktif ders yok',
   allArchivedText: 'Dersleriniz aşağıda arşivde duruyor. Günlük çalışma akışına döndürmek için istediğinizi geri yükleyin.',
+  actions: 'Ders işlemleri',
+  editDetails: 'Ad ve tarih',
+  parts: { today: 'Bugünün planı', map: 'Harita' },
 };

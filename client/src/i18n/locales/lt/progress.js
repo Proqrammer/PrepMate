@@ -1,6 +1,5 @@
 export default {
   readiness: {
-    weight: 'svoris {percent}',
     label: 'Pasirengimas',
     ring: '{label}: {score} iš 100',
     title: 'Pasirengimas egzaminui',
@@ -43,4 +42,7 @@ export default {
     yourAnswer: 'Jūsų atsakymas:',
     expected: 'Tikėtinas atsakymas:',
   },
+  details: 'Statistika',
+  practiseWeak: 'Treniruoti silpnas temas',
+  weakest: 'Silpniausios temos',
 };

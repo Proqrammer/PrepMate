@@ -1,5 +1,4 @@
 export default {
-  intro: 'Practise under exam conditions and see which topics still cost you points.',
   dotAnswered: 'Question {number}, answered',
   dotNotAnswered: 'Question {number}, not answered',
   skip: 'Skip for now',
@@ -15,6 +14,7 @@ export default {
     finished: 'Finished {date}',
     started: 'Started {date}',
     review: 'Review',
+    showAll: 'Show all ({count})',
   },
   timed: 'Timed',
   timedMinutes: 'Timed · {count} min',
@@ -95,5 +95,6 @@ export default {
     selectTopic: 'Select at least one topic.',
     startTimed: 'Start timed exam ({minutes} min)',
     needQuestions: 'Generate exam questions first to start a mock exam.',
+    options: 'Timed mode and number of questions',
   },
 };

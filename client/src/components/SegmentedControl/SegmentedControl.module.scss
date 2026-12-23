@@ -15,6 +15,12 @@
   color: $ink-800;
 }
 
+// In a heading line: as wide as its words.
+.short .label {
+  padding-inline: $space-4;
+  white-space: nowrap;
+}
+
 .group {
   @include glider-host;
   display: flex;
@@ -28,6 +34,10 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
+
+  .short & {
+    flex: 1 1 auto;
+  }
 }
 
 .input {

@@ -9,6 +9,9 @@ import { TopicLocalAi } from '@/sections/LocalAi/TopicLocalAi';
 import { applyTranslation } from '@/utils/localAi';
 import localAiStyles from '@/sections/LocalAi/LocalAi.module.scss';
 
+// Then the way to continue stands here too; its settings are with the files.
+const UNFINISHED = ['interrupted', 'partial'];
+
 /**
  * Notes tab: topic notes with editing, highlights, personal notes, reordering and print/export (#5, #9a).
  * R3-C: optional local AI — "Original / Translated" view (translated view is read-only), simple
@@ -29,7 +32,7 @@ export function NotesTab({ subjectId, topics, selectedId, onSelect, onTopicsChan
       {localAi.visible && (
         <div className={localAiStyles.notesTop}>
           <NotesViewSwitch localAi={localAi} />
-          <LocalAiSubjectPanel localAi={localAi} collapsible />
+          {(localAi.active || UNFINISHED.includes(localAi.info?.run?.status)) && <LocalAiSubjectPanel localAi={localAi} collapsible />}
         </div>
       )}
       <TopicNotes

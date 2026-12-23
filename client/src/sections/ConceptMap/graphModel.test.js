@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { boundsOf, computeLayout, filterByTopic, fitTransform, fold, prepareGraph, relationsOf, searchNodes, wrapLabel, zoomAt } from './graphModel.js';
+import { boundsOf, computeLayout, filterByTopic, fitTransform, fold, prepareGraph, relationsOf, searchNodes, strongest, wrapLabel, zoomAt } from './graphModel.js';
 import { loadLanguage } from '../../i18n/core.js';
 
 await loadLanguage('en'); // the texts checked below
@@ -31,6 +31,14 @@ describe('concept map model', () => {
     assert.ok(!sub.byId.has('term:2-0'));
     const rel = relationsOf(graph, 'term:0-0');
     assert.deepEqual(rel.map((r) => r.label).sort(), ['Defined using', 'Key term of', 'Often together with']);
+  });
+
+  it('shows the strongest links first', () => {
+    const calm = strongest(prepareGraph(makeMap(3, 10)));
+    assert.equal(calm.nodes.length, 3 + 3 * 6);
+    assert.ok(calm.byId.has('term:0-9') && !calm.byId.has('term:0-0'), 'the heaviest terms stay');
+    assert.deepEqual([...new Set(calm.edges.map((e) => e.kind))], ['contains']);
+    assert.ok(calm.nodes.every((n) => calm.adjacency.get(n.id).length), 'no point without a link');
   });
 
   it('searches labels ignoring case and diacritics', () => {

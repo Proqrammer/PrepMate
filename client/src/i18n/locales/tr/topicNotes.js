@@ -19,4 +19,6 @@ export default {
   moveUp: '“{title}” konusunu yukarı taşı',
   moveDown: '“{title}” konusunu aşağı taşı',
   hasMissing: 'Materyallerinizde bulunmayan içerik var',
+  testMe: 'Beni sına',
+  actions: 'Konu işlemleri',
 };

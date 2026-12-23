@@ -1,6 +1,5 @@
 export default {
   readiness: {
-    weight: 'ağırlık {percent}',
     label: 'Hazırlık düzeyi',
     ring: '{label}: {score} / 100',
     title: 'Sınava hazırlık düzeyi',
@@ -43,4 +42,7 @@ export default {
     yourAnswer: 'Cevabınız:',
     expected: 'Beklenen:',
   },
+  details: 'İstatistikler',
+  practiseWeak: 'Zayıf konuları çalışın',
+  weakest: 'En zayıf konular',
 };

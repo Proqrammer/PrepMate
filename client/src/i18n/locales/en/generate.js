@@ -1,11 +1,9 @@
 export default {
-  builtFrom: { one: 'Built from the text of your {count} ready file. Notes and questions stay in the language of your materials.', other: 'Built from the text of your {count} ready files. Notes and questions stay in the language of your materials.' },
   regenerateNote: 'Regenerating replaces the current notes, questions and plan; your mock exam history is kept.',
   parts: {
     notes: 'Study notes & glossary',
     questions: 'Practice questions',
   },
-  planDays: '{count}-day plan',
   alreadyRunning: 'Generation is already running for this subject — showing its progress.',
   limitReached: 'You have reached today’s generation limit. You can generate again tomorrow.',
   title: 'Study pack',
@@ -18,8 +16,6 @@ export default {
   pausedTitle: 'Progress updates paused',
   pausedText: 'We could not reach the server for a while.',
   checkAgain: 'Check again',
-  readyTitle: 'Your study pack is ready',
-  generated: 'Generated {summary}.',
   failedTitle: 'Generation failed',
   failedText: 'Something went wrong while generating your study pack.',
   retry: 'Retry',

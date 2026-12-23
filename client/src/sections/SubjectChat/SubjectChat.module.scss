@@ -114,6 +114,10 @@
 // ---- The conversation ------------------------------------------------------------------------------
 
 .turns {
+  &[hidden] {
+    display: none;
+  }
+
   display: flex;
   flex-direction: column;
   gap: $space-8;

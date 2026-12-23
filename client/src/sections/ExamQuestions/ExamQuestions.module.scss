@@ -19,40 +19,40 @@
   font-size: $text-sm;
 }
 
-// ---- Where the student stands ------------------------------------------------
-.figures {
+// ---- How many are known ----------------------------------------------------
+.score {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  overflow: hidden;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5 $space-8;
+  align-items: center;
+  padding: $space-5;
   @include surface;
-  background: $border;
+  text-align: center;
 
   @include up(md) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: 190px minmax(0, 1fr);
+    padding: $space-5 $space-6;
+    text-align: left;
   }
+}
 
-  div {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    padding: $space-4 $space-5;
-    background: $surface;
-  }
+.manage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $space-2;
+}
 
-  dt {
-    color: $text-muted;
-    font-size: $text-sm;
-    line-height: $leading-snug;
-  }
+.state {
+  color: $text-muted;
+  font-weight: $weight-semibold;
+}
 
-  dd {
-    color: $ink-800;
-    font-size: $text-2xl;
-    font-weight: $weight-bold;
-    line-height: $leading-tight;
-    font-variant-numeric: tabular-nums;
-  }
+.knows {
+  color: $success-700;
+}
+
+.problem {
+  color: $danger-700;
 }
 
 // ---- List ----------------------------------------------------------------------
@@ -79,17 +79,9 @@
     flex: 0 1 260px;
   }
 
-  > :last-child {
-    margin-left: auto;
-  }
-
   @include down(sm) {
     > :first-child {
       flex-basis: 100%;
-    }
-
-    > :last-child {
-      min-height: 44px;
     }
   }
 }
@@ -407,22 +399,9 @@
 }
 
 // ---- Files the questions came from ------------------------------------------------
-.sources {
-  margin-top: $space-3;
-}
-
-.sourcesTitle {
-  margin-bottom: $space-3;
-  font-size: $text-lg;
-  font-weight: $weight-bold;
-
-  @include down(md) {
-    text-align: center;
-  }
-}
-
 .sourceList {
-  @include surface;
+  border: 1px solid $border;
+  border-radius: $radius-md;
 
   li {
     display: flex;
@@ -604,4 +583,12 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
+}
+
+// The way to the whole list, at its end.
+.showAll {
+  width: 100%;
+  min-height: 52px;
+  border-top: 1px solid $border;
+  border-radius: 0 0 $radius-lg $radius-lg;
 }

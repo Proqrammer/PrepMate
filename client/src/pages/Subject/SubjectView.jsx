@@ -1,6 +1,6 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { BookOpen, CalendarClock, PenLine, ScrollText } from 'lucide-react';
+import { Archive, ArchiveRestore, BookOpen, CalendarPlus, Pencil, ScrollText, Trash2 } from 'lucide-react';
 import { Glider } from '@/components/Glider/Glider';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
@@ -8,7 +8,9 @@ import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { Button } from '@/components/Button/Button';
-import { GROUPS, SECTIONS, SUBJECT_AREA, TAB_IDS } from '@/sections/SubjectNav/subjectSections';
+import { CalendarDialog } from '@/sections/CalendarExport/CalendarExport';
+import { LastDayPanel } from '@/sections/LastDay/LastDayPanel';
+import { GROUPS, SECTIONS, SUBJECT_AREA, TAB_IDS, firstTab, groupOf } from '@/sections/SubjectNav/subjectSections';
 import { SubjectHeader } from '@/sections/SubjectHeader/SubjectHeader';
 import { SubjectFormModal } from '@/sections/SubjectFormModal/SubjectFormModal';
 import { MaterialsPanel } from '@/sections/MaterialsPanel/MaterialsPanel';
@@ -25,6 +27,7 @@ import { useJobPolling } from '@/hooks/useJobPolling';
 import { useToast } from '@/hooks/useToast';
 import { useSubjectColour, useSubjects } from '@/hooks/useSubjects';
 import { useViewSwap } from '@/hooks/useViewSwap';
+import { startGeneration } from '@/services/generation.service';
 import { deleteSubject, updateSubject } from '@/services/subjects.service';
 import { listTopics } from '@/services/content.service';
 import { daysUntil } from '@/utils/formatDate';
@@ -56,19 +59,21 @@ export function SubjectView({ data, reload, setData }) {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const [editing, setEditing] = useState(false);
-  const [archiving, setArchiving] = useState(false);
+  const [addingToCalendar, setAddingToCalendar] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   // Bumped after a generation finishes so content tabs remount and refetch.
   const [contentVersion, setContentVersion] = useState(0);
 
-  const requestedTab = searchParams.get('tab');
-  const tab = TAB_IDS.includes(requestedTab) ? requestedTab : 'materials';
-
   const topicsFetcher = useCallback((signal) => listTopics(subject.id, { signal }), [subject.id]);
   const topicsState = useFetch(topicsFetcher);
   const topics = useMemo(() => topicsState.data ?? [], [topicsState.data]);
   const reloadTopics = topicsState.reload;
+  const topicCount = topicsState.data?.length ?? stats?.topicCount ?? 0;
+
+  const requestedTab = searchParams.get('tab');
+  const tab = TAB_IDS.includes(requestedTab) ? requestedTab : firstTab(topicCount > 0);
+  const reloadSubjects = subjectsCtx?.reload;
 
   const handleJobComplete = useCallback(
     (job) => {
@@ -80,9 +85,10 @@ export function SubjectView({ data, reload, setData }) {
       );
       reload();
       reloadTopics();
+      reloadSubjects?.(); // the side menu opens another part once there are notes
       setContentVersion((version) => version + 1);
     },
-    [toast, reload, reloadTopics, t],
+    [toast, reload, reloadTopics, reloadSubjects, t],
   );
 
   const handleJobFailed = useCallback(
@@ -102,8 +108,8 @@ export function SubjectView({ data, reload, setData }) {
           const next = new URLSearchParams(params);
           next.set('tab', nextTab);
           if (nextTab !== 'notes') next.delete('topic');
-          if (nextTab !== 'exam-questions') next.delete('q');
-          if (nextTab !== 'questions') next.delete('question');
+          if (nextTab !== 'exam-questions') for (const key of ['q', 'suggest']) next.delete(key);
+          if (nextTab !== 'questions') for (const key of ['question', 'view']) next.delete(key);
           return next;
         },
         { replace: true },
@@ -153,8 +159,21 @@ export function SubjectView({ data, reload, setData }) {
   // Deep link from search: ?tab=questions&question=<id> scrolls to that practice question.
   useFocusElement(tab === 'questions' && searchParams.get('question') ? `question-${searchParams.get('question')}` : null);
 
+  // The first pack is made by itself as soon as the first files are read. Later only on request: it replaces the notes.
+  const firstUpload = useRef(false);
+  const reading = materials.some((material) => material.status === 'processing');
+  const { job, track } = polling;
+  useEffect(() => {
+    if (!firstUpload.current || reading || !readyCount || job || subject.lastGeneratedAt) return;
+    firstUpload.current = false;
+    startGeneration(subject.id).then(track, () => {}); // the button of GeneratePanel is still there
+  }, [reading, readyCount, job, track, subject.id, subject.lastGeneratedAt]);
+
   const handleUploaded = useCallback(
-    (created) => setData((current) => ({ ...current, materials: [...(current.materials ?? []), ...created] })),
+    (created) => {
+      firstUpload.current = true;
+      setData((current) => ({ ...current, materials: [...(current.materials ?? []), ...created] }));
+    },
     [setData],
   );
 
@@ -173,7 +192,6 @@ export function SubjectView({ data, reload, setData }) {
   const handleDateSaved = ([saved]) => setData((current) => ({ ...current, subject: { ...current.subject, ...saved } }));
 
   const handleArchiveToggle = async () => {
-    setArchiving(true);
     try {
       const nextArchived = !subject.archived;
       const saved = await updateSubject(subject.id, { archived: nextArchived });
@@ -184,8 +202,6 @@ export function SubjectView({ data, reload, setData }) {
       toast.success(nextArchived ? t('subject.archivedToast', { name: subject.name }) : t('subject.restored', { name: subject.name }));
     } catch (error) {
       toast.error(getErrorMessage(error));
-    } finally {
-      setArchiving(false);
     }
   };
 
@@ -201,19 +217,23 @@ export function SubjectView({ data, reload, setData }) {
     }
   };
 
-  const topicCount = topicsState.data?.length ?? stats?.topicCount ?? 0;
-  const counts = { materials: materials.length, notes: topicCount, questions: stats?.questionCount, mocks: stats?.mockExamCount };
-
   const daysLeft = subject.examDate ? daysUntil(subject.examDate) : null;
   const examNear = topicCount > 0 && (daysLeft === 0 || daysLeft === 1);
-  const lastDayButton = topicCount > 0 && (
-    <Button to={`/subjects/${subject.id}/last-day`} variant={examNear ? 'accent' : 'secondary'} size="sm" icon={CalendarClock}>
-      {t('lastDay.title')}
-    </Button>
-  );
+  const actions = [
+    { label: t('subject.editDetails'), icon: Pencil, onSelect: () => setEditing(true) },
+    topicCount > 0 && { label: t('subject.cheatSheet'), icon: ScrollText, to: `/subjects/${subject.id}/cheatsheet` },
+    { label: t('calendar.addToCalendar'), icon: CalendarPlus, onSelect: () => setAddingToCalendar(true) },
+    {
+      label: subject.archived ? t('subject.restore') : t('subject.archive'),
+      icon: subject.archived ? ArchiveRestore : Archive,
+      onSelect: handleArchiveToggle,
+      apart: true,
+    },
+    { label: t('subject.deleteSubject'), icon: Trash2, onSelect: () => setConfirmDelete(true), danger: true },
+  ];
 
-  const activeGroup = GROUPS.find((group) => group.tabs.includes(tab));
-  const tabsOf = (group) => group.tabs.map((id) => ({ id, label: SECTIONS[id].label, icon: SECTIONS[id].icon, count: counts[id] }));
+  const activeGroup = groupOf(tab);
+  const tabsOf = (group) => group.tabs.map((id) => ({ id, label: SECTIONS[id].label }));
 
   const renderTopicsGate = (render) => {
     if (topicsState.initialLoading) return <PageLoader label={t('subject.loadingNotes')} />;
@@ -259,8 +279,9 @@ export function SubjectView({ data, reload, setData }) {
       panel = (
         <ExamQuestionsTab
           subjectId={subject.id}
-          topicCount={topicCount}
+          topics={topics}
           focusId={searchParams.get('q')}
+          preparing={reading || polling.active}
           onGoToMaterials={goToMaterials}
           onMaterialsAdded={handleUploaded}
         />
@@ -274,9 +295,10 @@ export function SubjectView({ data, reload, setData }) {
       break;
     case 'plan':
       panel = renderTopicsGate(() => (
-        <div>
+        <div className={styles.plan}>
           <ExamDatePrompt subjects={[subject]} onSaved={handleDateSaved} />
-          <StudyPlan subjectId={subject.id} subject={subject} topics={topics} onGoToMaterials={goToMaterials} />
+          {examNear && <LastDayPanel subjectId={subject.id} />}
+          <StudyPlan subjectId={subject.id} subject={subject} topics={topics} onGoToMaterials={goToMaterials} lastDay={examNear} />
         </div>
       ));
       break;
@@ -305,10 +327,8 @@ export function SubjectView({ data, reload, setData }) {
             onDeleted={handleMaterialDeleted}
             onRoleChanged={handleMaterialChanged}
           />
-          <aside className={styles.generateAside}>
-            <GeneratePanel subject={subject} readyCount={readyCount} polling={polling} />
-            <LocalAiAside subjectId={subject.id} jobStatus={polling.job?.status} />
-          </aside>
+          <GeneratePanel subject={subject} readyCount={readyCount} polling={polling} />
+          <LocalAiAside subjectId={subject.id} jobStatus={polling.job?.status} />
         </div>
       );
   }
@@ -319,25 +339,8 @@ export function SubjectView({ data, reload, setData }) {
         subject={subject}
         stats={stats}
         topicCount={topicCount}
-        compact={tab !== 'materials'}
-        onEdit={() => setEditing(true)}
-        onArchive={handleArchiveToggle}
-        archiving={archiving}
-        onDelete={() => setConfirmDelete(true)}
-        extraActions={
-          <>
-            {examNear && lastDayButton}
-            <Button to={`/subjects/${subject.id}/questions`} variant={examNear ? 'secondary' : 'accent'} size="sm" icon={PenLine}>
-              {t('subject.answerQuestions')}
-            </Button>
-            {topicCount > 0 && (
-              <Button to={`/subjects/${subject.id}/cheatsheet`} variant="secondary" size="sm" icon={ScrollText}>
-                {t('subject.cheatSheet')}
-              </Button>
-            )}
-            {!examNear && lastDayButton}
-          </>
-        }
+        compact={tab !== 'plan'}
+        actions={actions}
       />
 
       {polling.active && tab !== 'materials' && <JobProgressBanner job={polling.job} onOpen={goToMaterials} />}
@@ -354,7 +357,7 @@ export function SubjectView({ data, reload, setData }) {
                 <button
                   key={group.id}
                   type="button"
-                  id={group.id === 'materials' ? `${ID_PREFIX}-tab-materials` : undefined}
+                  id={group.tabs.length === 1 ? `${ID_PREFIX}-tab-${group.tabs[0]}` : undefined}
                   className={cx(styles.group, active && styles.groupActive)}
                   aria-current={active ? 'true' : undefined}
                   onClick={() => !active && openGroup(group)}
@@ -374,6 +377,7 @@ export function SubjectView({ data, reload, setData }) {
         </TabPanel>
       </div>
 
+      <CalendarDialog open={addingToCalendar} onClose={() => setAddingToCalendar(false)} subjectId={subject.id} subjectName={subject.name} />
       <SubjectFormModal open={editing} onClose={() => setEditing(false)} subject={subject} onSaved={handleSaved} />
 
       <ConfirmDialog

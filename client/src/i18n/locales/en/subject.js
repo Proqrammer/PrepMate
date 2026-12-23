@@ -13,7 +13,7 @@ export default {
   tabs: {
     materials: 'Materials',
     notes: 'Notes',
-    examQuestions: 'Exam questions',
+    examQuestions: 'Lecturer’s questions',
     flashcards: 'Flashcards',
     mockExams: 'Mock exams',
     progress: 'Progress',
@@ -23,9 +23,10 @@ export default {
     chat: 'Ask',
   },
   groups: {
-    learn: 'Learn',
+    learn: 'Read',
     practise: 'Practise',
-    track: 'Plan and progress',
+    plan: 'Plan',
+    files: 'Files',
   },
   loadingNotes: 'Loading your study notes…',
   notesFailed: 'We could not load your study notes',
@@ -48,4 +49,7 @@ export default {
   archivedSection: 'Archived ({count})',
   allArchivedTitle: 'No active subjects',
   allArchivedText: 'Your subjects are archived below. Restore one whenever you want it back in your daily study flow.',
+  actions: 'Subject actions',
+  editDetails: 'Name and date',
+  parts: { today: 'Today’s plan', map: 'Map' },
 };

@@ -9,24 +9,12 @@
 }
 
 // ---- Overview ----------------------------------------------------------------
-.overview {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-6;
-
-  @container (min-width: 680px) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  }
-
-  @container (min-width: 880px) {
-    grid-template-columns: 340px minmax(0, 1fr);
-  }
-}
-
 // A pile of index cards: the top one tells how many are waiting today.
 .deck {
   position: relative;
   display: flex;
+  max-width: 420px;
+  margin-inline: auto;
   padding-bottom: 16px;
 
   &::before,
@@ -111,7 +99,20 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  @include surface;
+  border: 1px solid $border;
+  border-radius: $radius-md;
+}
+
+// New card, import, options.
+.manage {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-2;
+
+  @include up(md) {
+    justify-content: flex-start;
+  }
 }
 
 .statGrid {

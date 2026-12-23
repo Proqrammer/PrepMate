@@ -27,7 +27,6 @@ export default {
   failed: 'Sualları yükləyə bilmədik',
   emptyTitle: 'Hələ imtahan sualı yoxdur',
   emptyText: 'Nümunə cavabları olan ehtimal olunan imtahan suallarını almaq üçün hazırlıq paketinizi yaradın.',
-  showing: 'Göstərilir: {shown} / {count} sual · əvvəlcə ən ehtimallılar',
   noneMatch: 'Bu filtrlərə uyğun sual yoxdur',
   correct: 'Düzdür!',
   notQuite: 'Tam deyil. Düzgün cavab: {letter}.',
@@ -36,4 +35,8 @@ export default {
   compareLabel: 'Cavabınız nümunə cavabla müqayisədə necə idi?',
   compare: 'Cavabınız necə idi?',
   saveFailed: 'Yadda saxlanmadı. Yenidən cəhd edin.',
+  all: 'Hamısı',
+  mistakes: 'Səhvlərim ({count})',
+  moreFilters: 'Daha çox filtr',
+  showAll: 'Hamısını göstərin ({count})',
 };

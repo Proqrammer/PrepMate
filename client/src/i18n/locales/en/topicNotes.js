@@ -19,4 +19,6 @@ export default {
   moveUp: 'Move “{title}” up',
   moveDown: 'Move “{title}” down',
   hasMissing: 'Contains content not found in your materials',
+  testMe: 'Test me',
+  actions: 'Topic actions',
 };

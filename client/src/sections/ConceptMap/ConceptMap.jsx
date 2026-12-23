@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { List, Maximize2, Search, ZoomIn, ZoomOut } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { Fold } from '@/components/Fold/Fold';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { Select } from '@/components/Select/Select';
 import { Spinner } from '@/components/Spinner/Spinner';
 import { ConceptGraph } from './ConceptGraph';
 import { ConceptList } from './ConceptList';
 import { ConceptPanel } from './ConceptPanel';
-import { boundsOf, computeLayout, filterByTopic, fitTransform, prepareGraph, searchNodes, zoomAt } from './graphModel';
+import { boundsOf, computeLayout, filterByTopic, fitTransform, prepareGraph, searchNodes, strongest, zoomAt } from './graphModel';
 import { useT } from '@/i18n';
 import styles from './ConceptMap.module.scss';
 
@@ -41,13 +42,17 @@ export function ConceptMap({ map }) {
   );
   const topicsById = useMemo(() => new Map(topics.map((t) => [t.id, t])), [topics]);
   const [topicFilter, setTopicFilter] = useState('');
+  const [everything, setEverything] = useState(false);
   const [view, setView] = useState('graph');
   const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const [transform, setTransform] = useState({ k: 1, x: 0, y: 0 });
   const [canvasRef, size] = useSize();
 
-  const visible = useMemo(() => filterByTopic(graph, topicFilter || null), [graph, topicFilter]);
+  // One topic, the list and a search show everything; the first look only the strongest links.
+  const calm = useMemo(() => strongest(graph), [graph]);
+  const reduced = !everything && !topicFilter && view === 'graph' && calm.nodes.length < graph.nodes.length;
+  const visible = useMemo(() => (reduced ? calm : filterByTopic(graph, topicFilter || null)), [reduced, calm, graph, topicFilter]);
 
   // Layout after the first paint (shows "Arranging…" instead of blocking the tab switch).
   const [layout, setLayout] = useState({ graph: null, positions: new Map() });
@@ -71,8 +76,9 @@ export function ConceptMap({ map }) {
     fit();
   }, [ready, size.width, layout, fit]);
 
-  const matches = useMemo(() => new Set(searchNodes(visible.nodes, query)), [visible.nodes, query]);
-  const matchList = useMemo(() => [...matches].slice(0, 8).map((id) => visible.byId.get(id)), [matches, visible]);
+  const searched = topicFilter ? visible : graph;
+  const matches = useMemo(() => new Set(searchNodes(searched.nodes, query)), [searched, query]);
+  const matchList = useMemo(() => [...matches].slice(0, 8).map((id) => searched.byId.get(id)), [matches, searched]);
   const selected = selectedId ? graph.byId.get(selectedId) : null;
   const related = useMemo(() => {
     if (!selectedId) return EMPTY;
@@ -100,7 +106,10 @@ export function ConceptMap({ map }) {
   const select = useCallback(
     (id) => {
       setSelectedId(id);
-      if (id && !visible.byId.has(id)) setTopicFilter('');
+      if (id && !visible.byId.has(id)) {
+        setTopicFilter('');
+        setEverything(true);
+      }
     },
     [visible],
   );
@@ -129,7 +138,6 @@ export function ConceptMap({ map }) {
     <div className={styles.wrap}>
       <header className={styles.head}>
         <h2 className={styles.title}>{t('subject.tabs.conceptMap')}</h2>
-        <p className={styles.intro}>{t('conceptMap.stats', { topics: t('units.topics', { count: stats.topicCount }), terms: t('units.keyTerms', { count: stats.termCount }), count: stats.edgeCount })}{stats.truncated && ` ${t('conceptMap.truncated')}`}</p>
       </header>
 
       <div className={styles.toolbar}>
@@ -220,6 +228,11 @@ export function ConceptMap({ map }) {
                   <Spinner label={t('conceptMap.arranging')} showLabel />
                 </div>
               )}
+              {(reduced || everything) && !topicFilter && (
+                <Button variant="secondary" size="sm" className={styles.allLinks} onClick={() => setEverything((on) => !on)}>
+                  {everything ? t('conceptMap.onlyStrong') : t('conceptMap.showAll')}
+                </Button>
+              )}
               <div className={styles.zoomControls}>
                 <Button variant="secondary" size="sm" iconOnly icon={ZoomIn} onClick={() => zoom(1.3)}>
                   {t('conceptMap.zoomIn')}
@@ -232,23 +245,6 @@ export function ConceptMap({ map }) {
                 </Button>
               </div>
             </div>
-            <ul className={styles.legend} aria-label={t('conceptMap.legend')}>
-              <li>
-                <span className={`${styles.legendDot} ${styles.legendTopic}`} aria-hidden="true" /> {t('common.topic')}
-              </li>
-              <li>
-                <span className={styles.legendDot} aria-hidden="true" /> {t('conceptMap.legendTerm')}
-              </li>
-              <li>
-                <span className={`${styles.legendLine} ${styles.legendDefinition}`} aria-hidden="true" /> {t('conceptMap.legendDefinition')}
-              </li>
-              <li>
-                <span className={`${styles.legendLine} ${styles.legendCooccurs}`} aria-hidden="true" /> {t('conceptMap.legendTogether')}
-              </li>
-              <li>
-                <span className={`${styles.legendLine} ${styles.legendExam}`} aria-hidden="true" /> {t('conceptMap.legendExam')}
-              </li>
-            </ul>
           </div>
         ) : (
           <ConceptList graph={visible} topics={topics} selectedId={selectedId} matches={matches} onSelect={select} />
@@ -259,9 +255,32 @@ export function ConceptMap({ map }) {
       </div>
 
       {view === 'graph' && (
-        <p className={styles.footnote}>
-          <List aria-hidden="true" /> {t('conceptMap.keyboardHint')}
-        </p>
+        <Fold title={t('conceptMap.legend')}>
+          <p className={styles.intro}>
+            {t('conceptMap.stats', { topics: t('units.topics', { count: stats.topicCount }), terms: t('units.keyTerms', { count: stats.termCount }), count: stats.edgeCount })}
+            {stats.truncated && ` ${t('conceptMap.truncated')}`}
+          </p>
+          <ul className={styles.legend} aria-label={t('conceptMap.legend')}>
+            <li>
+              <span className={`${styles.legendDot} ${styles.legendTopic}`} aria-hidden="true" /> {t('common.topic')}
+            </li>
+            <li>
+              <span className={styles.legendDot} aria-hidden="true" /> {t('conceptMap.legendTerm')}
+            </li>
+            <li>
+              <span className={`${styles.legendLine} ${styles.legendDefinition}`} aria-hidden="true" /> {t('conceptMap.legendDefinition')}
+            </li>
+            <li>
+              <span className={`${styles.legendLine} ${styles.legendCooccurs}`} aria-hidden="true" /> {t('conceptMap.legendTogether')}
+            </li>
+            <li>
+              <span className={`${styles.legendLine} ${styles.legendExam}`} aria-hidden="true" /> {t('conceptMap.legendExam')}
+            </li>
+          </ul>
+          <p className={styles.footnote}>
+            <List aria-hidden="true" /> {t('conceptMap.keyboardHint')}
+          </p>
+        </Fold>
       )}
     </div>
   );

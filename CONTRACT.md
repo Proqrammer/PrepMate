@@ -783,11 +783,11 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
 - **Shared lists** (`share.*`, model `SharedList`): a public link `/lists/<token>` to the questions of a subject. Tokens are masked in the logs.
 - **Usage events** (model `UsageEvent`): counts only, no texts.
 - `npm run dev` uses the database `prepmate_dev` (`server/dev.env`); `npm run local` uses the real one.
-- **Client pages**: `/today`, `/setup`, `/subjects/:id/questions`, `/subjects/:id/questions/:questionId`, `/lists/:token`.
+- **Client pages**: `/today`, `/setup`, `/subjects/:id/questions` (now opens the part "Lecturer's questions"), `/subjects/:id/questions/:questionId`, `/lists/:token`.
 - **Frame** (`layouts/AppLayout`): `Sidebar` (full from 1280 px, icons from 1024 px), `TopBar`, `BottomNav` (below 1024 px). `Header` is for public pages only.
   `SubjectsProvider` holds the list of subjects; `useSubjects()`, `useSubjectColour(id)`. The services send `SUBJECTS_CHANGED` after a change.
 - **Look**: every subject is a notebook: `data-subject="1…8"` on a parent gives `$subject-cover`, `$subject-ink`, `$subject-tint`. Yellow `$mark` = where the
-  student is. Every page starts with `components/PageHeader`; the parts of a subject are listed once, in `sections/SubjectNav/subjectSections.js`.
+  student is. Every page starts with `components/PageHeader`; the parts of a subject are listed once, in `sections/SubjectNav/subjectSections.js` (see "Calm subject pages" in Design v4).
 
 ## Round 6 (23 Dec 2026): voice and handwriting answers, last day, notifications
 - **Answer without typing** (`services/recall/answerInput.js`, client `sections/Recall/{AnswerTools,useRecorder,answerFiles}`): `GET /recall/tools` → `{ voice, photo }`
@@ -797,7 +797,7 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
   A small model invents text for an empty page, so `recall/ink.js` counts the pen strokes first, and the model says what it sees before it copies. Codes:
   `NO_SPEECH`, `NO_WRITING`, `NOT_A_RECORDING`, `NOT_A_PICTURE`, `VOICE_UNAVAILABLE`, `PHOTO_UNAVAILABLE`.
 - **Last day** (`/subjects/:id/last-day`, `GET /subjects/:id/recall/last-day`): open questions with their ideas, gaps, weak topics, the top of the cheat sheet.
-  `?from=last-day` on a question brings the student back there. The button is yellow on the subject page when the exam is today or tomorrow.
+  `?from=last-day` on a question brings the student back there. Its content (`sections/LastDay`) stands above the plan of the subject when the exam is today or tomorrow.
 - **Notifications while PrepMate is closed** (`services/push*`, model `PushSubscription`, `/push/{key,subscription,test}`; client `pwa/push.js`, `public/push-sw.js` with
   scope `/push/`, apart from the offline worker): switched on per browser in Account. `push/reminders.js` looks every minute, uses `preferences.reminder` and the
   time zone of the browser, sends once a day (up to 90 minutes late) and only when something is left. Keys: `PUSH_KEYS_FILE` (made on first use). Only the push
@@ -838,6 +838,12 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Opening scene** (23 Dec 2026): `#splash` in `client/index.html`, with its CSS, so that it is the first thing painted: three slides become the logo, and the logo flies to its place on the page (`data-logo-mark`).
   `utils/splash.js` ends it when the page is there (`main` or `h1`, no `data-page-loader`), after 4 s at the latest; a click or a key skips it. Not with reduced motion, in print, on `/print` and `/cheatsheet`.
   `splash.test.js` compares its logo and its ground with `Logo.jsx` and the theme colours of the page.
+- **Calm subject pages** (23 Dec 2026, chosen by the owner: nothing lost, but only what is needed now is in sight). Four places instead of fourteen parts (`subjectSections.js`): Plan (today, progress), Read (notes, ask,
+  glossary, map), Practise (cards, questions, lecturer's questions, mock exams), Files. Only the open place shows its parts. The addresses `?tab=…` are the old ones. A subject with notes opens with the plan.
+  Rules for each part: one ink button (`accent`) for the next step, about five buttons in sight, no sentences that explain what can be seen, lists begin with five rows and "Show all". Statistics, settings and rare tools
+  are in closed rows (`components/Fold`) or in "⋯" (`components/MoreMenu`: subject, topic, file). A tool is never taken out, only put one touch away.
+  `StudyPlan` begins with the one next task (`planTask.js`: which part of the subject belongs to a task). The mistakes are a view of the questions (`?view=mistakes`). `ExamQuestions` has the list and how well each
+  question is known. The map begins with the strongest links (`strongest` in `graphModel.js`). The first files of a new subject start the study pack by themselves.
 - **Admin overview** (23 Dec 2026): `sections/Admin/Overview.jsx` asks again every 20 s while somebody looks at the tab. A `MetricTile` counts to its new value, shows two weeks as bars and opens its 30 days in
   `DailyBarChart`; rings and meters below. Bars are cut to their height with `clip-path` and move when the number changes. Colour: the hue of `data-subject` with `$chart-l`; `$chart-fail` only for what failed.
 - **Theme** is set before the first paint by the script in `client/index.html`. When that script changes, put its new hash in `server/src/config/inlineScripts.js`.

@@ -26,6 +26,16 @@ export const fold = (text) =>
     .replace(/ı/g, 'i')
     .toLowerCase();
 
+/** The graph of these nodes and edges, with its index and adjacency list. */
+function withEdges(nodes, edges) {
+  const adjacency = new Map(nodes.map((n) => [n.id, []]));
+  for (const e of edges) {
+    adjacency.get(e.source).push({ id: e.target, kind: e.kind, dir: 'out', weight: e.weight });
+    adjacency.get(e.target).push({ id: e.source, kind: e.kind, dir: 'in', weight: e.weight });
+  }
+  return { nodes, edges, byId: new Map(nodes.map((n) => [n.id, n])), adjacency };
+}
+
 /** Adds radius, colour index and degree; builds the adjacency list. */
 export function prepareGraph(map) {
   const colorOf = new Map(map.topics.map((t, i) => [t.id, (t.colorIndex ?? i) % PALETTE_SIZE]));
@@ -39,12 +49,24 @@ export function prepareGraph(map) {
   }));
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const edges = map.edges.filter((e) => byId.has(e.source) && byId.has(e.target));
-  const adjacency = new Map(nodes.map((n) => [n.id, []]));
-  for (const e of edges) {
-    adjacency.get(e.source).push({ id: e.target, kind: e.kind, dir: 'out', weight: e.weight });
-    adjacency.get(e.target).push({ id: e.source, kind: e.kind, dir: 'in', weight: e.weight });
+  return withEdges(nodes, edges);
+}
+
+const STRONG_LINKS = new Set(['contains', 'definition', 'narrower', 'shared']);
+const TERMS_PER_TOPIC = 6;
+
+/** The map at the start: every topic with its most important terms, and only the links that say something by themselves. */
+export function strongest(graph) {
+  const taken = new Map();
+  const keep = new Set();
+  for (const n of [...graph.nodes].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0))) {
+    const count = taken.get(n.topicId) ?? 0;
+    if (n.type === 'term' && count >= TERMS_PER_TOPIC) continue;
+    if (n.type === 'term') taken.set(n.topicId, count + 1);
+    keep.add(n.id);
   }
-  return { nodes, edges, byId, adjacency };
+  const edges = graph.edges.filter((e) => STRONG_LINKS.has(e.kind) && keep.has(e.source) && keep.has(e.target));
+  return withEdges(graph.nodes.filter((n) => keep.has(n.id)), edges);
 }
 
 /** Nodes of one topic (the topic, its terms) plus their direct neighbours; null = everything. */
@@ -56,12 +78,7 @@ export function filterByTopic(graph, topicId) {
   for (const id of core) for (const link of graph.adjacency.get(id) ?? []) keep.add(link.id);
   const nodes = graph.nodes.filter((n) => keep.has(n.id));
   const edges = graph.edges.filter((e) => keep.has(e.source) && keep.has(e.target) && (core.has(e.source) || core.has(e.target)));
-  const adjacency = new Map(nodes.map((n) => [n.id, []]));
-  for (const e of edges) {
-    adjacency.get(e.source).push({ id: e.target, kind: e.kind, dir: 'out', weight: e.weight });
-    adjacency.get(e.target).push({ id: e.source, kind: e.kind, dir: 'in', weight: e.weight });
-  }
-  return { nodes, edges, byId: new Map(nodes.map((n) => [n.id, n])), adjacency, core };
+  return { ...withEdges(nodes, edges), core };
 }
 
 /** Ids of nodes whose label (or definition, for longer queries) contains the query. */

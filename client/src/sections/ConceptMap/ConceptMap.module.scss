@@ -303,14 +303,20 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
   gap: $space-1;
 }
 
-// Under the map, so it covers no point of it and is there on phones too.
+// The way to all links and back.
+.allLinks {
+  position: absolute;
+  bottom: $space-3;
+  left: $space-3;
+}
+
+// In the closed row below the map.
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: $space-1 $space-5;
   margin: 0;
-  padding: $space-3 $space-5;
-  border-top: 1px solid $border;
+  padding: 0;
   list-style: none;
   font-size: $text-sm;
   color: $text-muted;
@@ -319,10 +325,6 @@ $topic-colors: ($primary-500, $accent-600, $teal-700, $success-500, $danger-500,
     display: inline-flex;
     align-items: center;
     gap: $space-2;
-  }
-
-  @include down(sm) {
-    padding-inline: $space-4;
   }
 }
 

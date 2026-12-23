@@ -1,6 +1,4 @@
 export default {
-  title: '{count}-day plan',
-  titleUntil: '{count}-day plan until {date}',
   tickNotSaved: 'Your tick could not be saved. Please try again.',
   kinds: {
     learn: 'Learn',
@@ -9,7 +7,6 @@ export default {
     rest: 'Rest',
   },
   tasksDone: '{done} of {total} tasks done',
-  jumpToToday: 'Jump to today',
   staleTitle: 'This study plan was regenerated',
   stale: 'Your ticks belong to the previous plan.',
   loadNew: 'Load the new plan',
@@ -17,7 +14,6 @@ export default {
   examDay: 'Exam day — good luck!',
   tips: 'Study tips',
   ticksLocal: 'Your ticks could not be loaded from your account; showing the copy saved in this browser.',
-  ticksSaved: 'Your ticks are saved to your account and count towards your progress.',
   loading: 'Loading your study plan…',
   failed: 'We could not load your study plan',
   emptyTitle: 'No study plan yet',
@@ -25,4 +21,9 @@ export default {
   emptyNoDate: 'Set an exam date for this subject, then generate your study pack to get a day-by-day plan.',
   movedTitle: 'The plan was brought up to date',
   moved: { one: '{count} task that was not done got a new day ({date}).', other: '{count} tasks that were not done got new days ({date}).' },
+  now: 'Now',
+  start: 'Start',
+  allDone: 'Everything in the plan is done',
+  allDays: 'All days ({count})',
+  nextDay: 'Next day: {date}',
 };

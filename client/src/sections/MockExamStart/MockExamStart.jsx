@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Play, SquareCheckBig, Timer } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
+import { Fold } from '@/components/Fold/Fold';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { useToast } from '@/hooks/useToast';
 import { createMockExam } from '@/services/mockExams.service';
@@ -43,6 +44,7 @@ export function MockExamStart({ subjectId, topics, questionCount, mastery }) {
   const [focus, setFocus] = useState(() => (searchParams.get('focus') === 'weak' ? 'weak' : 'all'));
   const [topicIds, setTopicIds] = useState([]);
   const [customMinutes, setCustomMinutes] = useState('');
+  const [chosen] = useState(() => searchParams.has('focus') || searchParams.has('mode')); // came from a link that says how
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
 
@@ -108,68 +110,89 @@ export function MockExamStart({ subjectId, topics, questionCount, mastery }) {
 
   return (
     <section className={styles.card} aria-labelledby="mock-start-title">
-      <h3 id="mock-start-title" className={styles.title}>
-        {t('mock.start.title')}
-      </h3>
+      <h2 id="mock-start-title" className={styles.title}>
+        {t('mock.title')}
+      </h2>
+      <p className={styles.sum}>{[t('units.questions', { count: Math.min(count, questionCount || count) }), mode === 'exam' && !minutesInvalid && t('mock.timedMinutes', { count: minutes }), focus === 'weak' && t('mock.weakTopics')].filter(Boolean).join(', ')}</p>
 
-      <fieldset className={styles.modes}>
-        <legend>{t('mock.start.mode')}</legend>
-        {MODE_OPTIONS.map(({ value, label, text, icon: Icon }) => (
-          <label key={value} className={cx(styles.mode, mode === value && styles.modeOn)}>
-            <input type="radio" name="mock-mode" value={value} checked={mode === value} onChange={() => setMode(value)} />
-            <Icon aria-hidden="true" />
-            <span className={styles.modeText}>
-              <strong>{label}</strong>
-              <span>{text}</span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <SegmentedControl legend={t('startRoom.questionCount')} options={COUNT_OPTIONS} value={count} onChange={setCount} />
-      {questionCount > 0 && questionCount < count && (
-        <p className={styles.note}>{t('mock.start.onlyAvailable', { count: questionCount })}</p>
+      {error && (
+        <Callout tone="danger" role="alert">
+          {error}
+        </Callout>
       )}
 
-      {mode === 'exam' && (
-        <div className={styles.timeField}>
-          <label htmlFor="mock-time-limit" className={styles.timeLabel}>
-            {t('mock.start.timeLimit')}
-          </label>
-          <input
-            id="mock-time-limit"
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={300}
-            step={1}
-            value={minutesValue}
-            onChange={(event) => setCustomMinutes(event.target.value)}
-            className={styles.timeInput}
-            aria-describedby="mock-time-hint"
-            aria-invalid={minutesInvalid || undefined}
-          />
-          <p id="mock-time-hint" className={styles.hint}>
-            {minutesInvalid
+      <Button
+        size="lg"
+        variant="accent"
+        icon={mode === 'exam' ? Timer : Play}
+        onClick={start}
+        loading={starting}
+        disabled={disabled || minutesInvalid}
+        fullWidth
+      >
+        {mode === 'exam' ? t('mock.start.startTimed', { minutes: minutesInvalid ? '–' : minutes }) : t('mock.start.title')}
+      </Button>
+      {!questionCount && <p className={styles.note}>{t('mock.start.needQuestions')}</p>}
+
+      <Fold title={t('mock.start.options')} defaultOpen={chosen} className={styles.options}>
+        <fieldset className={styles.modes}>
+          <legend>{t('mock.start.mode')}</legend>
+          {MODE_OPTIONS.map(({ value, label, text, icon: Icon }) => (
+            <label key={value} className={cx(styles.mode, mode === value && styles.modeOn)}>
+              <input type="radio" name="mock-mode" value={value} checked={mode === value} onChange={() => setMode(value)} />
+              <Icon aria-hidden="true" />
+              <span className={styles.modeText}>
+                <strong>{label}</strong>
+                <span>{text}</span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <SegmentedControl legend={t('startRoom.questionCount')} options={COUNT_OPTIONS} value={count} onChange={setCount} />
+        {questionCount > 0 && questionCount < count && (
+          <p className={styles.note}>{t('mock.start.onlyAvailable', { count: questionCount })}</p>
+        )}
+
+        {mode === 'exam' && (
+          <div className={styles.timeField}>
+            <label htmlFor="mock-time-limit" className={styles.timeLabel}>
+              {t('mock.start.timeLimit')}
+            </label>
+            <input
+              id="mock-time-limit"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={300}
+              step={1}
+              value={minutesValue}
+              onChange={(event) => setCustomMinutes(event.target.value)}
+              className={styles.timeInput}
+              aria-describedby="mock-time-hint"
+              aria-invalid={minutesInvalid || undefined}
+            />
+            <p id="mock-time-hint" className={styles.hint}>
+              {minutesInvalid
               ? t('mock.start.minutesInvalid')
               : t('mock.start.suggested', { count: suggested })}
-            {customMinutes !== '' && !minutesInvalid && Number(customMinutes) !== suggested && (
-              <>
-                {' '}
-                <button type="button" className={styles.linkButton} onClick={() => setCustomMinutes('')}>
-                  {t('mock.start.useSuggestion')}
-                </button>
-              </>
-            )}
-          </p>
-        </div>
-      )}
+              {customMinutes !== '' && !minutesInvalid && Number(customMinutes) !== suggested && (
+                <>
+                  {' '}
+                  <button type="button" className={styles.linkButton} onClick={() => setCustomMinutes('')}>
+                    {t('mock.start.useSuggestion')}
+                  </button>
+                </>
+              )}
+            </p>
+          </div>
+        )}
 
-      <SegmentedControl legend={t('mock.start.from')} options={focusOptions} value={focus} onChange={setFocus} />
+        <SegmentedControl legend={t('mock.start.from')} options={focusOptions} value={focus} onChange={setFocus} />
 
-      {focus === 'weak' && (
-        <div className={styles.weakBox}>
-          {weakPreview.length ? (
+        {focus === 'weak' && (
+          <div className={styles.weakBox}>
+            {weakPreview.length ? (
             <>
               <p className={styles.weakIntro}>{t('mock.start.weakIntro')}</p>
               <ul className={styles.weakList} role="list">
@@ -192,40 +215,23 @@ export function MockExamStart({ subjectId, topics, questionCount, mastery }) {
                 : t('mock.start.notPractised')}
             </p>
           )}
-        </div>
-      )}
+          </div>
+        )}
 
-      {focus === 'choose' && (
-        <fieldset className={styles.topicList}>
-          <legend className="visually-hidden">{t('mock.start.limitTopics')}</legend>
-          {topics.map((topic) => (
-            <label key={topic.id} className={styles.topic}>
-              <input type="checkbox" checked={topicIds.includes(topic.id)} onChange={() => toggleTopic(topic.id)} />
-              <span>{topic.title}</span>
-            </label>
-          ))}
-          <p className={styles.hint}>{topicIds.length ? t('mock.start.topicsSelected', { count: topicIds.length }) : t('mock.start.selectTopic')}</p>
-        </fieldset>
-      )}
+        {focus === 'choose' && (
+          <fieldset className={styles.topicList}>
+            <legend className="visually-hidden">{t('mock.start.limitTopics')}</legend>
+            {topics.map((topic) => (
+              <label key={topic.id} className={styles.topic}>
+                <input type="checkbox" checked={topicIds.includes(topic.id)} onChange={() => toggleTopic(topic.id)} />
+                <span>{topic.title}</span>
+              </label>
+            ))}
+            <p className={styles.hint}>{topicIds.length ? t('mock.start.topicsSelected', { count: topicIds.length }) : t('mock.start.selectTopic')}</p>
+          </fieldset>
+        )}
 
-      {error && (
-        <Callout tone="danger" role="alert">
-          {error}
-        </Callout>
-      )}
-
-      <Button
-        size="lg"
-        variant="accent"
-        icon={mode === 'exam' ? Timer : Play}
-        onClick={start}
-        loading={starting}
-        disabled={disabled || minutesInvalid}
-        fullWidth
-      >
-        {mode === 'exam' ? t('mock.start.startTimed', { minutes: minutesInvalid ? '–' : minutes }) : t('mock.start.title')}
-      </Button>
-      {!questionCount && <p className={styles.note}>{t('mock.start.needQuestions')}</p>}
+      </Fold>
     </section>
   );
 }

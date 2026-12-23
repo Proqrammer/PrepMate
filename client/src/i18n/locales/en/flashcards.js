@@ -192,4 +192,7 @@ export default {
     submit: { one: 'Import {formatted} card', other: 'Import {formatted} cards' },
     done: { one: 'Imported {count} card.', other: 'Imported {count} cards.' },
   },
+  manage: 'Manage cards',
+  stats: 'Statistics',
+  todayCards: 'Today’s cards',
 };

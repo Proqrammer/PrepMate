@@ -15,7 +15,7 @@ export default {
   stop: 'Stop',
   include: 'Include',
   exit: 'Exit',
-  goToMaterials: 'Go to materials',
+  goToMaterials: 'Go to files',
   clearFilters: 'Clear filters',
   allTopics: 'All topics',
   topics: 'Topics',
@@ -67,4 +67,5 @@ export default {
   skipToContent: 'Skip to content',
   pauseMotion: 'Stop the moving picture',
   playMotion: 'Move the picture again',
+  moreActions: 'More actions',
 };

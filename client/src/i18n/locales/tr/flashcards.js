@@ -192,4 +192,7 @@ export default {
     submit: '{formatted} kartı içe aktar',
     done: '{count} kart içe aktarıldı.',
   },
+  manage: 'Kartları yönetin',
+  stats: 'İstatistikler',
+  todayCards: 'Bugünün kartları',
 };

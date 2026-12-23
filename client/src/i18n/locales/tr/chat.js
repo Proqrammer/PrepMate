@@ -1,6 +1,5 @@
 export default {
   title: 'Bu ders hakkında sorun',
-  intro: 'Cevap yalnızca kendi materyallerinizden hazırlanır ve hangi slayta dayandığı gösterilir.',
   examples: 'Örneğin:',
   explain: '“{title}” konusunu açıkla',
   question: 'Sorunuz',

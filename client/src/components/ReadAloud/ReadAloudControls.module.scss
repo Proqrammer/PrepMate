@@ -6,6 +6,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: inherit; // in the middle where its row is centred
   gap: $space-2 $space-3;
 }
 

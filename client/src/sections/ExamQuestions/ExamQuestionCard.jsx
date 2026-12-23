@@ -1,6 +1,6 @@
 import { memo, useEffect, useId, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ListChecks, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, ListChecks, PenLine, Save, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
 import { Input } from '@/components/Input/Input';
@@ -11,14 +11,15 @@ import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/errors';
 import { formatScore, scoreTone } from '@/utils/score';
 import { AnswerOutline } from './AnswerOutline';
+import { stateTone } from '@/sections/Course/courseList';
 import { CONFIDENCE_LABELS, CONFIDENCE_OPTIONS, CONFIDENCE_TONES, MATCH_META, notesLink, questionLink } from './examQuestionUtils';
 import { useT } from '@/i18n';
 import styles from './ExamQuestions.module.scss';
 
 const MAX_ANSWER = 20_000;
 
-/** One exam question: matched topics, answer outline, the student's own answer and confidence. */
-export const ExamQuestionCard = memo(function ExamQuestionCard({ subjectId, question, number, defaultOpen = false, onChange, onDelete }) {
+/** One exam question and how well it is known (`state`). Open: answer it from memory, its topics, the points, the own notes. */
+export const ExamQuestionCard = memo(function ExamQuestionCard({ subjectId, question, number, state, origin, defaultOpen = false, onChange, onDelete }) {
   const t = useT();
   const toast = useToast();
   const outlineId = useId();
@@ -72,26 +73,36 @@ export const ExamQuestionCard = memo(function ExamQuestionCard({ subjectId, ques
             ))}
           </ul>
         )}
-        <div className={styles.meta}>
-          <span className={cx(styles.match, styles[`match-${match.tone}`])} title={match.hint}>
-            <MatchIcon aria-hidden="true" />
-            {match.label}
-          </span>
-          {question.matchedTopics?.map((m) => (
-            <Link key={m.topic} to={notesLink(subjectId, m.topic)} className={styles.topicLink}>
-              {m.title}
-            </Link>
-          ))}
-          {typeof practice.lastScore === 'number' && (
-            <Badge tone={scoreTone(practice.lastScore)}>{t('examQuestions.selfTestScore', { score: formatScore(practice.lastScore) })}</Badge>
-          )}
-          {question.confidence && <Badge tone={CONFIDENCE_TONES[question.confidence]}>{CONFIDENCE_LABELS[question.confidence]}</Badge>}
-        </div>
-        {question.matchStrength === 'none' && <p className={styles.noMatch}>{match.hint}</p>}
+        <p className={styles.meta}>
+          {state && <span className={cx(styles.state, styles[stateTone(state)])}>{t(`courses.states.${state}`)}</span>}
+          {origin === 'suggested' && <span>{t('courses.fromSlides')}</span>}
+          {origin === 'own' && <span>{t('courses.own')}</span>}
+        </p>
       </div>
 
       {open && (
         <div id={outlineId} className={styles.body}>
+          {state && state !== 'gap' && (
+            <Button to={`/subjects/${subjectId}/questions/${question.id}`} variant="secondary" icon={PenLine}>
+              {t('examQuestions.answerOne')}
+            </Button>
+          )}
+          <div className={styles.meta}>
+            <span className={cx(styles.match, styles[`match-${match.tone}`])}>
+              <MatchIcon aria-hidden="true" />
+              {match.label}
+            </span>
+            {question.matchedTopics?.map((m) => (
+              <Link key={m.topic} to={notesLink(subjectId, m.topic)} className={styles.topicLink}>
+                {m.title}
+              </Link>
+            ))}
+            {typeof practice.lastScore === 'number' && (
+              <Badge tone={scoreTone(practice.lastScore)}>{t('examQuestions.selfTestScore', { score: formatScore(practice.lastScore) })}</Badge>
+            )}
+            {question.confidence && <Badge tone={CONFIDENCE_TONES[question.confidence]}>{CONFIDENCE_LABELS[question.confidence]}</Badge>}
+          </div>
+          {question.matchStrength === 'none' && <p className={styles.noMatch}>{match.hint}</p>}
           <AnswerOutline subjectId={subjectId} question={question} />
 
           {question.relatedQuestions?.length > 0 && (

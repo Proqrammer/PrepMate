@@ -318,6 +318,7 @@
 }
 
 .articleHead {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -329,6 +330,17 @@
     align-items: flex-start;
     gap: $space-4;
     text-align: start;
+  }
+
+  // "⋯" at the end of the line; on phones in the corner.
+  > button {
+    margin-left: auto;
+
+    @include down(md) {
+      position: absolute;
+      top: -$space-2;
+      right: -$space-2;
+    }
   }
 }
 
@@ -353,6 +365,10 @@
 
 .headText {
   min-width: 0;
+
+  @include down(md) {
+    padding-inline: 40px; // the corner belongs to "⋯"
+  }
 }
 
 .articleTitle {
@@ -371,14 +387,6 @@
     margin-top: $space-1;
   }
 
-  // The picker above says it already.
-  > .position {
-    display: none;
-
-    @include wide {
-      display: inline;
-    }
-  }
   font-size: $text-sm;
   color: $text-muted;
   font-variant-numeric: tabular-nums;
@@ -409,13 +417,6 @@
   @media print {
     display: none;
   }
-}
-
-.toolActions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: $space-1;
 }
 
 .summary {

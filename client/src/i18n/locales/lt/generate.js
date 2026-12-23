@@ -1,11 +1,9 @@
 export default {
-  builtFrom: { one: 'Sudaroma iš {count} paruošto failo teksto. Konspektai ir klausimai lieka jūsų medžiagos kalba.', few: 'Sudaroma iš {count} paruoštų failų teksto. Konspektai ir klausimai lieka jūsų medžiagos kalba.', many: 'Sudaroma iš {count} paruošto failo teksto. Konspektai ir klausimai lieka jūsų medžiagos kalba.', other: 'Sudaroma iš {count} paruoštų failų teksto. Konspektai ir klausimai lieka jūsų medžiagos kalba.' },
   regenerateNote: 'Sugeneravus iš naujo pakeičiami dabartiniai konspektai, klausimai ir planas; bandomųjų egzaminų istorija lieka.',
   parts: {
     notes: 'Konspektai ir žodynėlis',
     questions: 'Praktikos klausimai',
   },
-  planDays: { one: '{count} dienos planas', few: '{count} dienų planas', many: '{count} dienos planas', other: '{count} dienų planas' },
   alreadyRunning: 'Šio dalyko rinkinys jau generuojamas — rodoma eiga.',
   limitReached: 'Pasiekėte šiandienos generavimo ribą. Vėl galėsite generuoti rytoj.',
   title: 'Mokymosi rinkinys',
@@ -18,8 +16,6 @@ export default {
   pausedTitle: 'Eigos atnaujinimai sustojo',
   pausedText: 'Kurį laiką nepavyko susisiekti su serveriu.',
   checkAgain: 'Tikrinti dar kartą',
-  readyTitle: 'Jūsų mokymosi rinkinys paruoštas',
-  generated: 'Sugeneruota: {summary}.',
   failedTitle: 'Sugeneruoti nepavyko',
   failedText: 'Generuojant mokymosi rinkinį įvyko klaida.',
   retry: 'Kartoti',

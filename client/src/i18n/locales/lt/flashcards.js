@@ -192,4 +192,7 @@ export default {
     submit: { one: 'Importuoti {formatted} kortelę', few: 'Importuoti {formatted} korteles', many: 'Importuoti {formatted} kortelės', other: 'Importuoti {formatted} kortelių' },
     done: { one: 'Importuota {count} kortelė.', few: 'Importuotos {count} kortelės.', many: 'Importuota {count} kortelės.', other: 'Importuota {count} kortelių.' },
   },
+  manage: 'Tvarkyti korteles',
+  stats: 'Statistika',
+  todayCards: 'Šios dienos kortelės',
 };

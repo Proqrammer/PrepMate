@@ -15,7 +15,7 @@ export default {
   stop: 'Durdur',
   include: 'Dâhil edilecekler',
   exit: 'Çık',
-  goToMaterials: 'Materyallere git',
+  goToMaterials: 'Dosyalara git',
   clearFilters: 'Filtreleri temizle',
   allTopics: 'Tüm konular',
   topics: 'Konular',
@@ -67,4 +67,5 @@ export default {
   skipToContent: 'İçeriğe geç',
   pauseMotion: 'Hareketli resmi durdur',
   playMotion: 'Resmi yeniden hareket ettir',
+  moreActions: 'Diğer işlemler',
 };

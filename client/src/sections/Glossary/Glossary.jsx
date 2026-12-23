@@ -46,8 +46,8 @@ export function Glossary({ topics }) {
     const needle = deferredQuery.trim().toLocaleLowerCase();
     const filtered = needle
       ? glossary.filter(
-          (entry) => entry.key.includes(needle) || entry.definition.toLocaleLowerCase().includes(needle),
-        )
+        (entry) => entry.key.includes(needle) || entry.definition.toLocaleLowerCase().includes(needle),
+      )
       : glossary;
     return groupByLetter(filtered);
   }, [glossary, deferredQuery]);
@@ -71,10 +71,7 @@ export function Glossary({ topics }) {
   return (
     <div className={styles.wrap}>
       <header className={styles.head}>
-        <div>
-          <h2 className={styles.title}>{t('subject.tabs.glossary')}</h2>
-          <p className={styles.intro}>{t('glossary.intro')}</p>
-        </div>
+        <h2 className={styles.title}>{t('subject.tabs.glossary')}</h2>
         <ReadAloudControls
           id={`glossary:${deferredQuery.trim().toLocaleLowerCase()}`}
           segments={speechSegments}
@@ -99,16 +96,6 @@ export function Glossary({ topics }) {
           {t('units.terms', { count: resultCount })}
         </p>
       </div>
-
-      {groups.length > 0 && (
-        <nav className={styles.letters} aria-label={t('glossary.jumpToLetter')}>
-          {groups.map(([letter]) => (
-            <a key={letter} href={`#glossary-${letter}`} className={styles.letterLink}>
-              {letter}
-            </a>
-          ))}
-        </nav>
-      )}
 
       {groups.length === 0 ? (
         <EmptyState compact icon={Search} title={t('glossary.noneTitle')} description={t('glossary.noneText', { query: deferredQuery })} />

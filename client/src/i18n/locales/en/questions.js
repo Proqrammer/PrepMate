@@ -27,7 +27,6 @@ export default {
   failed: 'We could not load the questions',
   emptyTitle: 'No exam questions yet',
   emptyText: 'Generate your study pack to get likely exam questions with model answers.',
-  showing: { one: 'Showing {shown} of {count} question · most likely first', other: 'Showing {shown} of {count} questions · most likely first' },
   noneMatch: 'No questions match these filters',
   correct: 'Correct!',
   notQuite: 'Not quite. The correct answer is {letter}.',
@@ -36,4 +35,8 @@ export default {
   compareLabel: 'How did your answer compare with the model answer?',
   compare: 'How did your answer compare?',
   saveFailed: 'Could not save. Try again.',
+  all: 'All',
+  mistakes: 'My mistakes ({count})',
+  moreFilters: 'More filters',
+  showAll: 'Show all ({count})',
 };

@@ -1,13 +1,16 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ListChecks, ListFilter, X } from 'lucide-react';
+import { ChevronDown, ListChecks, ListFilter, X } from 'lucide-react';
 import { Select } from '@/components/Select/Select';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
+import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { useFetch } from '@/hooks/useAsync';
+import { MistakeBank } from '@/sections/MistakeBank/MistakeBank';
 import { listQuestions } from '@/services/content.service';
+import { getSubjectMistakes } from '@/services/progress.service';
 import { cx } from '@/utils/cx';
 import { refId } from '@/utils/ids';
 import { QuestionCard } from './QuestionCard';
@@ -30,13 +33,19 @@ const LIKELIHOOD_OPTIONS = [
 
 const LIKELIHOOD_ORDER = { high: 0, medium: 1, low: 2 };
 const EMPTY_FILTERS = { topicId: '', type: '', likelihood: '' };
+const FIRST_ROWS = 5;
 
+/** The questions made from the slides, the likely ones first, and the ones that went wrong (`?view=mistakes`, `?topic=…`). */
 export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
   const t = useT();
   const fetcher = useCallback((signal) => listQuestions(subjectId, {}, { signal }), [subjectId]);
   const { data: questions, error, initialLoading, reload } = useFetch(fetcher);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const mistakesFetcher = useCallback((signal) => getSubjectMistakes(subjectId, { signal }), [subjectId]);
+  const { data: mistakes } = useFetch(mistakesFetcher);
   const [searchParams] = useSearchParams();
+  const [filters, setFilters] = useState(() => ({ ...EMPTY_FILTERS, topicId: topics.some((topic) => topic.id === searchParams.get('topic')) ? searchParams.get('topic') : '' }));
+  const [view, setView] = useState(() => (searchParams.get('view') === 'mistakes' ? 'mistakes' : 'all'));
+  const [moreFilters, setMoreFilters] = useState(false);
   const linkedId = searchParams.get('question'); // from the search: this question is open at the start
 
   const topicTitles = useMemo(() => Object.fromEntries(topics.map((topic) => [topic.id, topic.title])), [topics]);
@@ -62,16 +71,19 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
       );
   }, [questions, filters, topicOrder]);
 
+  const [expanded, setExpanded] = useState(Boolean(linkedId));
+  const shown = useMemo(() => (expanded ? visible : visible.slice(0, FIRST_ROWS)), [expanded, visible]);
+
   // One part of the list for each likelihood; the numbers run through the whole list.
   const groups = useMemo(() => {
     const parts = new Map();
-    visible.forEach((question, index) => {
+    shown.forEach((question, index) => {
       const likelihood = question.likelihood in LIKELIHOOD_ORDER ? question.likelihood : 'medium';
       if (!parts.has(likelihood)) parts.set(likelihood, []);
       parts.get(likelihood).push({ question, number: index + 1 });
     });
     return [...parts];
-  }, [visible]);
+  }, [shown]);
 
   const update = (field) => (event) => setFilters((current) => ({ ...current, [field]: event.target.value }));
   const filtered = filters.topicId || filters.type || filters.likelihood;
@@ -89,23 +101,58 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
     );
   }
 
+  const mistakeCount = mistakes?.mistakes?.length ?? 0;
+  const showMistakes = view === 'mistakes' && mistakeCount > 0;
+
   return (
     <div className={styles.wrap}>
-      <ToolHead title={t('header.questions')} text={t('questions.showing', { shown: visible.length, count: questions.length })} live />
+      <ToolHead
+        title={t('header.questions')}
+        text={showMistakes ? null : t('units.questions', { count: visible.length })}
+        live
+        actions={
+          mistakeCount > 0 && (
+            <SegmentedControl
+              legend={t('questions.filters.label')}
+              hideLegend
+              name="question-view"
+              value={showMistakes ? 'mistakes' : 'all'}
+              onChange={setView}
+              options={[
+                { value: 'all', label: t('questions.all') },
+                { value: 'mistakes', label: t('questions.mistakes', { count: mistakes.total }) },
+              ]}
+            />
+          )
+        }
+      />
+
+      {showMistakes ? (
+        <MistakeBank subjectId={subjectId} data={mistakes} />
+      ) : (
 
       <div className={styles.listCard}>
         <div className={styles.filters} role="group" aria-label={t('questions.filters.label')}>
           <Select label={t('common.topic')} hideLabel size="sm" options={topicOptions} value={filters.topicId} onChange={update('topicId')} />
-          <Select label={t('questions.filters.type')} hideLabel size="sm" options={TYPE_OPTIONS} value={filters.type} onChange={update('type')} />
-          <Select
-            label={t('questions.filters.likelihood')}
-            hideLabel
-            size="sm"
-            options={LIKELIHOOD_OPTIONS}
-            value={filters.likelihood}
-            onChange={update('likelihood')}
-          />
-          {filtered && (
+          {moreFilters && (
+            <>
+              <Select label={t('questions.filters.type')} hideLabel size="sm" options={TYPE_OPTIONS} value={filters.type} onChange={update('type')} />
+              <Select
+                label={t('questions.filters.likelihood')}
+                hideLabel
+                size="sm"
+                options={LIKELIHOOD_OPTIONS}
+                value={filters.likelihood}
+                onChange={update('likelihood')}
+              />
+            </>
+          )}
+          {!moreFilters && (
+            <Button variant="ghost" size="sm" icon={ListFilter} onClick={() => setMoreFilters(true)}>
+              {t('questions.moreFilters')}
+            </Button>
+          )}
+          {moreFilters && filtered && (
             <Button variant="ghost" size="sm" icon={X} onClick={() => setFilters(EMPTY_FILTERS)}>
               {t('common.clearFilters')}
             </Button>
@@ -129,7 +176,6 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
             <section key={likelihood} aria-labelledby={`questions-${likelihood}`}>
               <h3 id={`questions-${likelihood}`} className={cx(styles.groupTitle, styles[`group-${likelihood}`])}>
                 {t(`questions.likelihood.${likelihood}`)}
-                <span>{t('units.questions', { count: items.length })}</span>
               </h3>
               <ol role="list">
                 {items.map(({ question, number }) => (
@@ -145,7 +191,13 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
             </section>
           ))
         )}
+        {visible.length > shown.length && (
+          <Button variant="ghost" iconRight={ChevronDown} className={styles.showAll} onClick={() => setExpanded(true)}>
+            {t('questions.showAll', { count: visible.length })}
+          </Button>
+        )}
       </div>
+      )}
     </div>
   );
 }

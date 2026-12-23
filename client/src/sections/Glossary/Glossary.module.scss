@@ -32,11 +32,6 @@
   @include display-heading($text-xl);
 }
 
-.intro {
-  margin-top: $space-1;
-  color: $text-muted;
-}
-
 .listen {
   flex-shrink: 0;
 }
@@ -68,41 +63,6 @@
   @include down(sm) {
     flex-basis: 100%;
     text-align: center;
-  }
-}
-
-.letters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: $space-1;
-
-  @include down(md) {
-    justify-content: center;
-  }
-}
-
-.letterLink {
-  display: grid;
-  place-items: center;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 $space-2;
-  border-radius: $radius-pill;
-  background: $subject-tint;
-  font-size: $text-sm;
-  font-weight: $weight-bold;
-  color: $subject-ink;
-  text-decoration: none;
-  @include transition(background-color, color);
-
-  &:hover {
-    background: $subject-ink;
-    color: $surface;
-  }
-
-  @include down(md) {
-    min-width: 44px;
-    height: 44px;
   }
 }
 

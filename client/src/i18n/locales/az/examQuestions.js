@@ -1,7 +1,7 @@
 export default {
   add: {
     placeholder: '1. Biznes dizaynı anlayışı\n   Biznes dizaynına tərif verin.\n   Strategiyanın hazırlanmasından fərqini izah edin.\n2. Dizayn təfəkkürü nədir və hansı mərhələləri var?',
-    alreadyUploaded: 'Siyahını artıq materiallarla birlikdə yükləmisiniz? <link>Materiallar bölməsində onu imtahan sualları siyahısı kimi qeyd edin</link>.',
+    alreadyUploaded: 'Siyahını artıq materiallarla birlikdə yükləmisiniz? <link>Fayllar bölməsində onu imtahan sualları siyahısı kimi qeyd edin</link>.',
     paste: 'Mətni yapışdırın',
     upload: 'Fayl yükləyin',
     addedToast: '{count} sual əlavə edildi və qeydlərinizlə uyğunlaşdırıldı.',
@@ -26,7 +26,6 @@ export default {
     uploadAndRead: 'Yükləyin və sualları oxudun',
   },
   selfTestScore: 'Özünüyoxlama {score}/10',
-  wellCovered: 'Qeydlərinizdə yaxşı əhatə olunan',
   outline: {
     slides: 'slayd {numbers}',
     slide: 'slayd {numbers}',
@@ -59,12 +58,7 @@ export default {
   failed: 'İmtahan suallarınızı yükləyə bilmədik',
   emptyTitle: 'Müəlliminizin imtahan suallarını əlavə edin',
   emptyText: 'Rəsmi imtahan və ya test sualları siyahınız var? Mətni yapışdırın və ya faylı yükləyin. Hər sual mövzularınızla uyğunlaşdırılır, cavab planı isə öz materiallarınızdan qurulur.',
-  useUploaded: 'Yüklənmiş fayldan istifadə edin',
   selfTest: 'Özünüyoxlama',
-  generateTitle: 'Daha dəqiq uyğunluq üçün hazırlıq paketinizi yaradın',
-  generateText: 'Suallarınız hələlik yalnız materiallarınızla tutuşdurulur. Hər sualın qeydlərinizdəki mövzuya bağlanması üçün hazırlıq paketinizi yaradın.',
-  notCovered: 'Materiallarınızın əhatə etmədiyi {count} sual var',
-  notCoveredText: 'Bu suallar “Materiallarınızda güclü uyğunluq yoxdur” kimi qeyd olunub. Onları əhatə edən mühazirələri yükləyib hazırlıq paketini yenidən yaradın və ya başqa mənbələrdən hazırlaşın.',
   show: 'Göstərin',
   refreshMatches: 'Uyğunluqları yeniləyin',
   lists: 'Sual siyahıları',
@@ -73,10 +67,10 @@ export default {
   showAll: 'Hamısını göstərin',
   removeListTitle: 'Bu sual siyahısı silinsin?',
   deleteTitle: 'Bu sual silinsin?',
-  removeListText: '“{name}” siyahısındakı {count} sual, onlara verdiyiniz cavablarla birlikdə silinəcək. Faylın özü Materiallar bölməsində qalır.',
+  removeListText: '“{name}” siyahısındakı {count} sual, onlara verdiyiniz cavablarla birlikdə silinəcək. Faylın özü Fayllar bölməsində qalır.',
   deleteText: 'Sual və ona verdiyiniz cavab silinəcək.',
   role: {
-    foundToast: '{count} imtahan sualı tapıldı. “İmtahan sualları” bölməsinə baxın.',
+    foundToast: '{count} imtahan sualı tapıldı. “Müəllimin sualları” bölməsinə baxın.',
     materialAgain: '“{name}” yenidən dərs materialı kimi istifadə olunur.',
     isList: 'İmtahan sualları siyahısı · qeydlər üçün istifadə olunmur',
     useAsMaterial: 'Dərs materialı kimi istifadə edin',
@@ -115,4 +109,6 @@ export default {
     definition: 'Tərif',
     example: 'Nümunə',
   },
+  answerOne: 'Bu suala cavab verin',
+  manage: 'Digər imkanlar',
 };

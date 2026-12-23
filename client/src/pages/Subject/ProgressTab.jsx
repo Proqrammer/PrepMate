@@ -61,5 +61,5 @@ export function ProgressTab({ subjectId, onOpenTopic, onEditSubject }) {
 
   if (initialLoading) return <PageLoader label={t('progress.loading')} />;
   if (error && !data) return <ErrorState title={t('progress.failed')} error={error} onRetry={reload} />;
-  return <ProgressDashboard subjectId={subjectId} progress={data} onAction={handleAction} onOpenTopic={onOpenTopic} />;
+  return <ProgressDashboard progress={data} onAction={handleAction} onOpenTopic={onOpenTopic} />;
 }

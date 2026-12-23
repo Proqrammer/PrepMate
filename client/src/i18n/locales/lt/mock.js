@@ -1,5 +1,4 @@
 export default {
-  intro: 'Treniruokitės egzamino sąlygomis ir pamatykite, kuriose temose prarandate balus.',
   dotAnswered: '{number} klausimas, atsakytas',
   dotNotAnswered: '{number} klausimas, neatsakytas',
   skip: 'Kol kas praleisti',
@@ -15,6 +14,7 @@ export default {
     finished: 'Baigta {date}',
     started: 'Pradėta {date}',
     review: 'Peržiūrėti',
+    showAll: 'Rodyti visus ({count})',
   },
   timed: 'Su laiku',
   timedMinutes: 'Su laiku · {count} min.',
@@ -95,5 +95,6 @@ export default {
     selectTopic: 'Pasirinkite bent vieną temą.',
     startTimed: 'Pradėti egzaminą su laiko limitu ({minutes} min.)',
     needQuestions: 'Kad pradėtumėte bandomąjį egzaminą, pirmiausia sugeneruokite klausimus.',
+    options: 'Laikas ir klausimų skaičius',
   },
 };

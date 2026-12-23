@@ -15,8 +15,33 @@
 }
 
 .title {
-  font-size: $text-lg;
-  font-weight: $weight-bold;
+  @include display-heading($text-xl);
+
+  &,
+  + .sum {
+    @include down(md) {
+      text-align: center;
+    }
+  }
+}
+
+// "10 questions": what the button starts.
+.title + .sum {
+  margin-top: -$space-5;
+  color: $text-muted;
+}
+
+// Inside the card: a row, not a second card.
+.card .options {
+  margin: 0 (-$space-3) (-$space-3);
+  border: 0;
+  background: none;
+  box-shadow: none;
+
+  > summary,
+  > div {
+    padding-inline: $space-3;
+  }
 }
 
 // ---- Practice or exam: two large choices ------------------------------------------

@@ -1,20 +1,9 @@
 import { useId } from 'react';
-import { BookOpen, CalendarCheck, CalendarDays, Layers, ListChecks, Target, Timer, Upload } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
-import { t, useT } from '@/i18n';
+import { useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
+import { ACTIONS } from './actions';
 import styles from './NextSteps.module.scss';
-
-const ACTIONS = {
-  generate: { icon: Upload, get label() { return t('common.goToMaterials'); } },
-  setExamDate: { icon: CalendarDays, get label() { return t('progress.actions.setExamDate'); } },
-  practiseTopic: { icon: BookOpen, get label() { return t('conceptMap.openNotes'); } },
-  startTopics: { icon: Layers, get label() { return t('conceptMap.openNotes'); } },
-  weakMock: { icon: Target, get label() { return t('progress.actions.weakMock'); } },
-  timedMock: { icon: Timer, get label() { return t('progress.actions.timedMock'); } },
-  plan: { icon: CalendarCheck, get label() { return t('progress.actions.openPlan'); } },
-  mock: { icon: ListChecks, get label() { return t('mock.start.title'); } },
-};
 
 /** "What to do next": ordered recommendations, each with one action. */
 export function NextSteps({ recommendations, onAction }) {
@@ -39,7 +28,7 @@ export function NextSteps({ recommendations, onAction }) {
               </div>
               <Button
                 size="sm"
-                variant={index === 0 ? 'primary' : 'secondary'}
+                variant="secondary"
                 icon={action.icon}
                 onClick={() => onAction(rec)}
                 className={styles.action}

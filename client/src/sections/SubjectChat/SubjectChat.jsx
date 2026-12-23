@@ -110,7 +110,6 @@ export function SubjectChat({ subjectId, topics }) {
       <header className={styles.head}>
         <div>
           <h2>{t('chat.title')}</h2>
-          <p>{t('chat.intro')}</p>
         </div>
         {turns.length > 0 && (
           <Button variant="ghost" size="sm" icon={Trash2} className={styles.clear} onClick={() => store([])} disabled={Boolean(asking)}>
@@ -119,23 +118,7 @@ export function SubjectChat({ subjectId, topics }) {
         )}
       </header>
 
-      {!turns.length && !asking && topics.length > 0 && (
-        <div className={styles.examples}>
-          <h3>{t('chat.examples')}</h3>
-          <ul role="list">
-            {topics.slice(0, 4).map((topic) => (
-              <li key={topic.id}>
-                <button type="button" onClick={() => ask(t('chat.explain', { title: topic.title }))}>
-                  <span>{t('chat.explain', { title: topic.title })}</span>
-                  <ArrowRight aria-hidden="true" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      <ol className={styles.turns} role="list" aria-live="polite">
+      <ol className={styles.turns} role="list" aria-live="polite" hidden={!turns.length && !asking}>
         {turns.map((turn, index) => (
           <li key={`${index}-${turn.question}`}>
             <p className={styles.question}>{turn.question}</p>
@@ -208,10 +191,28 @@ export function SubjectChat({ subjectId, topics }) {
         </div>
       </form>
 
-      <p className={styles.small}>
-        <Info aria-hidden="true" />
-        {answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
-      </p>
+      {turns.length > 0 && (
+        <p className={styles.small}>
+          <Info aria-hidden="true" />
+          {answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
+        </p>
+      )}
+
+      {!turns.length && !asking && topics.length > 0 && (
+        <div className={styles.examples}>
+          <h3>{t('chat.examples')}</h3>
+          <ul role="list">
+            {topics.slice(0, 3).map((topic) => (
+              <li key={topic.id}>
+                <button type="button" onClick={() => ask(t('chat.explain', { title: topic.title }))}>
+                  <span>{t('chat.explain', { title: topic.title })}</span>
+                  <ArrowRight aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <CardFormModal
         open={Boolean(cardDraft)}

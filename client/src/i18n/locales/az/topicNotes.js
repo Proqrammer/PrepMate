@@ -19,4 +19,6 @@ export default {
   moveUp: '“{title}” yuxarı qaldırın',
   moveDown: '“{title}” aşağı endirin',
   hasMissing: 'Materiallarınızda tapılmayan məzmun var',
+  testMe: 'Məni yoxla',
+  actions: 'Mövzunun əməliyyatları',
 };

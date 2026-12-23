@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Layers, Plus, Settings2, Upload } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
+import { Fold } from '@/components/Fold/Fold';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { CardBrowser } from '@/sections/Flashcards/CardBrowser';
@@ -10,7 +11,6 @@ import { DeckImportModal } from '@/sections/Flashcards/DeckImportModal';
 import { DeckSettingsModal } from '@/sections/Flashcards/DeckSettingsModal';
 import { FlashcardOverview } from '@/sections/Flashcards/FlashcardOverview';
 import { ReviewSession } from '@/sections/Flashcards/ReviewSession';
-import { ToolHead } from '@/sections/QuestionBank/ToolHead';
 import { useFetch } from '@/hooks/useAsync';
 import { useToast } from '@/hooks/useToast';
 import { getFlashcardStats, listFlashcards } from '@/services/flashcards.service';
@@ -100,33 +100,29 @@ export function FlashcardsTab({ subjectId, topics, onGoToMaterials }) {
   } else {
     content = (
       <>
-        <ToolHead
-          title={t('subject.tabs.flashcards')}
-          text={`${t('units.cards', { count: stats.counts.total })} · ${t('flashcards.notStudied', { count: stats.counts.new })}`}
-          actions={
-            <>
-              <Button variant="ghost" icon={Settings2} onClick={() => setOptionsOpen(true)}>
-                {t('flashcards.options')}
-              </Button>
-              <Button variant="secondary" icon={Upload} onClick={() => setImporting(true)}>
-                {t('flashcards.import.button')}
-              </Button>
-              <Button variant="secondary" icon={Plus} onClick={() => setEditing('new')}>
-                {t('flashcards.newCard')}
-              </Button>
-            </>
-          }
-        />
         <FlashcardOverview stats={stats} onStudy={() => setStudying(true)} />
-        <CardBrowser
-          subjectId={subjectId}
-          cards={cards}
-          topics={topics}
-          onEdit={setEditing}
-          onCardChanged={handleCardChanged}
-          onCardDeleted={handleCardDeleted}
-          onAddCard={() => setEditing('new')}
-        />
+        <Fold title={t('flashcards.manage')} icon={Layers} hint={t('units.cards', { count: stats.counts.total })} plain>
+          <div className={styles.manage}>
+            <Button variant="ghost" icon={Settings2} onClick={() => setOptionsOpen(true)}>
+              {t('flashcards.options')}
+            </Button>
+            <Button variant="secondary" icon={Upload} onClick={() => setImporting(true)}>
+              {t('flashcards.import.button')}
+            </Button>
+            <Button variant="secondary" icon={Plus} onClick={() => setEditing('new')}>
+              {t('flashcards.newCard')}
+            </Button>
+          </div>
+          <CardBrowser
+            subjectId={subjectId}
+            cards={cards}
+            topics={topics}
+            onEdit={setEditing}
+            onCardChanged={handleCardChanged}
+            onCardDeleted={handleCardDeleted}
+            onAddCard={() => setEditing('new')}
+          />
+        </Fold>
       </>
     );
   }

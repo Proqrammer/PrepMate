@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AudioLines, CircleAlert, CircleCheck, ClipboardPaste, File, FileText, Presentation, ScanText, ShieldCheck, Trash2, Upload, X } from 'lucide-react';
+import { AudioLines, CircleAlert, CircleCheck, ClipboardList, ClipboardPaste, File, FileText, Presentation, ScanText, Upload, X } from 'lucide-react';
 import { FileDropzone } from '@/components/FileDropzone/FileDropzone';
 import { Button } from '@/components/Button/Button';
 import { Badge } from '@/components/Badge/Badge';
@@ -11,8 +11,8 @@ import { deleteMaterial, uploadMaterials } from '@/services/materials.service';
 import { MATERIAL_ACCEPT_ATTRIBUTE, MAX_AUDIO_SIZE_MB, MAX_FILE_SIZE_MB, MAX_FILES_PER_UPLOAD, formatBytes, screenFiles } from '@/utils/files';
 import { formatDateTime } from '@/utils/formatDate';
 import { getErrorMessage } from '@/utils/errors';
-import { MaterialRoleToggle } from '@/sections/ExamQuestions/MaterialRoleToggle';
 import { MaterialOcrStatus } from '@/sections/OcrStatus/MaterialOcrStatus';
+import { MaterialMenu } from './MaterialMenu';
 import { PasteMaterialModal } from './PasteMaterialModal';
 import { t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
@@ -99,9 +99,8 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
       <div className={styles.headRow}>
         <div className={styles.head}>
           <h2 id="materials-title" className={styles.title}>
-            {t('materials.title')}
+            {t('subject.groups.files')}
           </h2>
-          <p className={styles.subtitle}>{t('materials.intro')}</p>
         </div>
         <Button variant="secondary" size="sm" icon={ClipboardPaste} onClick={() => setPasting(true)} disabled={uploading}>
           {t('materials.paste.button')}
@@ -176,7 +175,6 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
         </Callout>
       )}
 
-
       {materials.length > 0 ? (
         <ul className={styles.list} role="list" aria-label={t('materials.uploaded')}>
           {materials.map((material) => {
@@ -196,7 +194,11 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
                   </p>
                   {failed && material.error && <p className={styles.itemError}>{serverText(material.error)}</p>}
                   <MaterialOcrStatus material={material} />
-                  {material.status !== 'processing' && <MaterialRoleToggle material={material} onChanged={onRoleChanged} />}
+                  {material.role === 'exam_questions' && (
+                    <p className={styles.itemRole}>
+                      <ClipboardList aria-hidden="true" /> {t('examQuestions.role.isList')}
+                    </p>
+                  )}
                 </div>
                 {material.status === 'processing' ? (
                   <Badge tone="info" icon={ScanText}>
@@ -211,9 +213,7 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
                     {t('materials.status.ready')}
                   </Badge>
                 )}
-                <Button variant="dangerGhost" size="sm" iconOnly icon={Trash2} onClick={() => setToDelete(material)}>
-                  {t('materials.delete', { name: material.originalName })}
-                </Button>
+                <MaterialMenu material={material} onRoleChanged={onRoleChanged} onDelete={() => setToDelete(material)} />
               </li>
             );
           })}
@@ -221,11 +221,6 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
       ) : (
         !staged.length && <p className={styles.emptyList}>{t('materials.empty')}</p>
       )}
-
-      <p className={styles.privacy}>
-        <ShieldCheck aria-hidden="true" />
-        {t('footer.privacyNote')}
-      </p>
 
       <PasteMaterialModal
         open={pasting}

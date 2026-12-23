@@ -1,6 +1,5 @@
 export default {
   title: 'Klauskite apie šį dalyką',
-  intro: 'Atsakymas parengiamas tik iš jūsų medžiagos ir parodoma, kuria skaidre jis remiasi.',
   examples: 'Pavyzdžiui:',
   explain: 'Paaiškink temą „{title}“',
   question: 'Jūsų klausimas',

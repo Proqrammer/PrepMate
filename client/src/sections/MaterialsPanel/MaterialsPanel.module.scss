@@ -203,6 +203,22 @@
   color: $text-muted;
 }
 
+.itemRole {
+  display: flex;
+  align-items: center;
+  gap: $space-1;
+  margin-top: $space-1;
+  color: $accent-700;
+  font-size: $text-xs;
+  font-weight: $weight-semibold;
+
+  svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+}
+
 .itemError {
   margin-top: $space-1;
   font-size: $text-sm;
@@ -214,18 +230,3 @@
   text-align: center;
 }
 
-.privacy {
-  display: flex;
-  align-items: flex-start;
-  gap: $space-2;
-  font-size: $text-sm;
-  color: $text-muted;
-
-  svg {
-    flex-shrink: 0;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
-    color: $success-700;
-  }
-}

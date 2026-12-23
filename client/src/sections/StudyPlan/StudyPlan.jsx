@@ -1,20 +1,21 @@
 import { Fragment, useCallback, useMemo } from 'react';
-import { BookOpen, CalendarDays, CircleCheck, Clock, Coffee, Flag, GraduationCap, Lightbulb, RotateCcw } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { BookOpen, CalendarDays, CircleCheck, Clock, Coffee, Flag, GraduationCap, Lightbulb, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Badge } from '@/components/Badge/Badge';
 import { Callout } from '@/components/Callout/Callout';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
-import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
+import { Fold } from '@/components/Fold/Fold';
 import { PageLoader } from '@/components/Spinner/Spinner';
 import { useFetch } from '@/hooks/useAsync';
 import { usePlanProgress } from '@/hooks/usePlanProgress';
 import { useToast } from '@/hooks/useToast';
 import { getStudyPlan } from '@/services/content.service';
-import { daysUntil, formatDate, formatLongDate, formatShortDay, todayInputValue } from '@/utils/formatDate';
+import { daysUntil, formatDate, formatShortDay, todayInputValue } from '@/utils/formatDate';
 import { refId } from '@/utils/ids';
 import { cx } from '@/utils/cx';
-import { CalendarExport } from '@/sections/CalendarExport/CalendarExport'; // R3-A
+import { nextTask, taskPlace } from './planTask';
 import styles from './StudyPlan.module.scss';
 import { formatWith, t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
@@ -66,6 +67,61 @@ function FreeToday() {
   );
 }
 
+/** The tasks of a day with their boxes. */
+function TaskList({ day, dayIndex, done, toggle, disabled, skip = null }) {
+  return (
+    <ul className={styles.tasks} role="list">
+      {day.tasks.map((task, taskIndex) => {
+        const taskKey = `${dayIndex}:${taskIndex}`;
+        if (taskKey === skip) return null;
+        return (
+          <li key={taskKey}>
+            <label className={cx(styles.task, done.has(taskKey) && styles.taskDone)}>
+              <input type="checkbox" checked={done.has(taskKey)} onChange={() => toggle(taskKey)} disabled={disabled} />
+              <span>{serverText(task)}</span>
+            </label>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The one next step, with the button that opens its place, and what else today has. */
+function Now({ subjectId, plan, topics, done, toggle, disabled }) {
+  const t = useT();
+  const offsets = plan.days.map((day) => daysUntil(day.date));
+  const next = nextTask(plan.days, offsets, done);
+  const todayIndex = offsets.indexOf(0);
+  const today = plan.days[todayIndex];
+  const day = next && plan.days[next.dayIndex];
+  const later = day && next.dayIndex !== todayIndex;
+  const nextKey = day && `${next.dayIndex}:${next.taskIndex}`;
+  const place = day && taskPlace(day.tasks[next.taskIndex], day, topics);
+
+  return (
+    <section className={styles.now} aria-labelledby="plan-now">
+      <div className={styles.nowHead}>
+        <div className={styles.nowText}>
+          <p className={styles.nowLabel}>{later ? t('plan.nextDay', { date: formatShortDay(day.date) }) : t('plan.now')}</p>
+          <div className={styles.nowTask}>
+            {day && !later && <input key={nextKey} type="checkbox" checked={false} onChange={() => toggle(nextKey)} disabled={disabled} aria-labelledby="plan-now" />}
+            <h2 id="plan-now" className={styles.nowTitle}>
+              {day ? serverText(day.tasks[next.taskIndex]) : t('plan.allDone')}
+            </h2>
+          </div>
+        </div>
+        {day && (
+          <Button to={`/subjects/${subjectId}?tab=${place.tab}${place.topicId ? `&topic=${place.topicId}` : ''}`} size="lg" variant={later ? 'secondary' : 'accent'} icon={Play}>
+            {t('plan.start')}
+          </Button>
+        )}
+      </div>
+      {today?.tasks?.length > (later || !day ? 0 : 1) && <TaskList skip={nextKey} day={today} dayIndex={todayIndex} done={done} toggle={toggle} disabled={disabled} />}
+    </section>
+  );
+}
+
 function PlanDay({ day, dayIndex, topicTitles, done, toggle, disabled }) {
   const t = useT();
   const kind = KINDS[day.kind] ?? KINDS.learn;
@@ -111,19 +167,7 @@ function PlanDay({ day, dayIndex, topicTitles, done, toggle, disabled }) {
           )}
         </div>
         {tasks.length > 0 ? (
-          <ul className={styles.tasks} role="list">
-            {tasks.map((task, taskIndex) => {
-              const taskKey = `${dayIndex}:${taskIndex}`;
-              return (
-                <li key={taskKey}>
-                  <label className={cx(styles.task, done.has(taskKey) && styles.taskDone)}>
-                    <input type="checkbox" checked={done.has(taskKey)} onChange={() => toggle(taskKey)} disabled={disabled} />
-                    <span>{serverText(task)}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
+          <TaskList day={day} dayIndex={dayIndex} done={done} toggle={toggle} disabled={disabled} />
         ) : (
           day.kind === 'rest' && <p className={styles.rest}>{t('plan.restText')}</p>
         )}
@@ -132,9 +176,10 @@ function PlanDay({ day, dayIndex, topicTitles, done, toggle, disabled }) {
   );
 }
 
-function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
+function PlanTimeline({ subjectId, plan, topics, onReload, lastDay }) {
   const t = useT();
   const toast = useToast();
+  const topicTitles = useMemo(() => Object.fromEntries(topics.map((topic) => [topic.id, topic.title])), [topics]);
   // Ticks are stored on the server (same on every device); older browser ticks are imported once.
   const { done, toggle, loading: ticksLoading, error: ticksError, stale } = usePlanProgress(subjectId, plan, {
     onError: toast.error,
@@ -150,37 +195,9 @@ function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
   const freeAt = hasToday || daysUntil(plan.examDate) === 0 ? -1 : firstAhead === -1 ? plan.days.length : firstAhead;
   const examPassed = daysUntil(plan.examDate) < 0;
 
-  const jumpToToday = () => {
-    document.getElementById('plan-today')?.scrollIntoView({ block: 'center' });
-  };
-
   return (
     <div className={styles.wrap}>
-      <section className={styles.summary} aria-labelledby="plan-title">
-        <p className={styles.count} aria-hidden="true">
-          {completedTasks}
-          <span>/{totalTasks}</span>
-        </p>
-        <div className={styles.summaryText}>
-          <h2 id="plan-title" className={styles.summaryTitle}>
-            {plan.examDate ? t('plan.titleUntil', { count: plan.days.length, date: formatLongDate(plan.examDate) }) : t('plan.title', { count: plan.days.length })}
-          </h2>
-          <ProgressBar
-            value={completedTasks}
-            max={Math.max(totalTasks, 1)}
-            label={t('plan.tasksDone', { done: completedTasks, total: totalTasks })}
-            tone="success"
-            valueText={t('plan.tasksDone', { done: completedTasks, total: totalTasks })}
-          />
-        </div>
-        <div className={styles.summaryActions}>
-          <Button variant="secondary" size="sm" icon={CalendarDays} onClick={jumpToToday}>
-            {t('plan.jumpToToday')}
-          </Button>
-          {/* R3-A: export the plan and exam date to Google / Outlook / Apple Calendar. */}
-          <CalendarExport subjectId={subjectId} subjectName={subjectName} />
-        </div>
-      </section>
+      {!lastDay && <Now subjectId={subjectId} plan={plan} topics={topics} done={done} toggle={toggle} disabled={ticksLoading} />}
 
       {stale && (
         <Callout tone="warning" title={t('plan.staleTitle')}>
@@ -191,60 +208,65 @@ function PlanTimeline({ subjectId, subjectName, plan, topicTitles, onReload }) {
         </Callout>
       )}
 
-      {plan.movedTasks > 0 && daysUntil(plan.rescheduledAt) >= -2 && (
-        <Callout tone="info" title={t('plan.movedTitle')}>
-          {t('plan.moved', { count: plan.movedTasks, date: formatDate(plan.rescheduledAt) })}
-        </Callout>
-      )}
-
-      <ol className={styles.timeline} role="list">
-        {plan.days.map((day, dayIndex) => (
-          <Fragment key={`${dayIndex}-${day.date}`}>
-            {dayIndex === freeAt && <FreeToday />}
-            <PlanDay day={day} dayIndex={dayIndex} topicTitles={topicTitles} done={done} toggle={toggle} disabled={ticksLoading} />
-          </Fragment>
-        ))}
-        {freeAt === plan.days.length && !examPassed && <FreeToday />}
-        {plan.examDate && (
-          <li className={cx(styles.day, styles.exam)}>
-            <DateTile date={plan.examDate} />
-            <div className={styles.dayCard}>
-              <p className="visually-hidden">{formatShortDay(plan.examDate)}</p>
-              <h3 className={styles.dayTitle}>
-                <Flag aria-hidden="true" />
-                {t('plan.examDay')}
-              </h3>
-            </div>
-          </li>
+      <Fold plain icon={CalendarDays} title={t('plan.allDays', { count: plan.days.length })} hint={t('plan.tasksDone', { done: completedTasks, total: totalTasks })}>
+        {plan.movedTasks > 0 && daysUntil(plan.rescheduledAt) >= -2 && (
+          <Callout tone="info" title={t('plan.movedTitle')}>
+            {t('plan.moved', { count: plan.movedTasks, date: formatDate(plan.rescheduledAt) })}
+          </Callout>
         )}
-        {freeAt === plan.days.length && examPassed && <FreeToday />}
-      </ol>
 
-      {plan.tips?.length > 0 && (
-        <section className={styles.tips} aria-labelledby="plan-tips">
-          <h2 id="plan-tips" className={styles.tipsTitle}>
-            <Lightbulb aria-hidden="true" /> {t('plan.tips')}
-          </h2>
-          <ul>
-            {plan.tips.map((tip, index) => (
-              <li key={`${index}-${tip}`}>{serverText(tip)}</li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <p className={styles.storageNote}>{ticksError ? t('plan.ticksLocal') : t('plan.ticksSaved')}</p>
+        <ol className={styles.timeline} role="list">
+          {plan.days.map((day, dayIndex) => (
+            <Fragment key={`${dayIndex}-${day.date}`}>
+              {dayIndex === freeAt && <FreeToday />}
+              <PlanDay day={day} dayIndex={dayIndex} topicTitles={topicTitles} done={done} toggle={toggle} disabled={ticksLoading} />
+            </Fragment>
+          ))}
+          {freeAt === plan.days.length && !examPassed && <FreeToday />}
+          {plan.examDate && (
+            <li className={cx(styles.day, styles.exam)}>
+              <DateTile date={plan.examDate} />
+              <div className={styles.dayCard}>
+                <p className="visually-hidden">{formatShortDay(plan.examDate)}</p>
+                <h3 className={styles.dayTitle}>
+                  <Flag aria-hidden="true" />
+                  {t('plan.examDay')}
+                </h3>
+                <Link to={`/subjects/${subjectId}/last-day`} className={styles.lastDay}>
+                  {t('lastDay.title')}
+                </Link>
+              </div>
+            </li>
+          )}
+          {freeAt === plan.days.length && examPassed && <FreeToday />}
+        </ol>
+
+        {plan.tips?.length > 0 && (
+          <section className={styles.tips} aria-labelledby="plan-tips">
+            <h2 id="plan-tips" className={styles.tipsTitle}>
+              <Lightbulb aria-hidden="true" /> {t('plan.tips')}
+            </h2>
+            <ul>
+              {plan.tips.map((tip, index) => (
+                <li key={`${index}-${tip}`}>{serverText(tip)}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </Fold>
+      {ticksError && <p className={styles.storageNote}>{t('plan.ticksLocal')}</p>}
     </div>
   );
 }
 
-export function StudyPlan({ subjectId, subject, topics, onGoToMaterials }) {
+/** `lastDay`: the last day before the exam stands above the plan, so only the days follow. */
+export function StudyPlan({ subjectId, subject, topics, onGoToMaterials, lastDay = false }) {
   const t = useT();
   const { examDate } = subject;
   // The server adapts the plan to a new exam date, so it is loaded again when the date changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const fetcher = useCallback((signal) => getStudyPlan(subjectId, { signal }), [subjectId, examDate]);
   const { data: plan, error, initialLoading, reload } = useFetch(fetcher);
-  const topicTitles = useMemo(() => Object.fromEntries(topics.map((topic) => [topic.id, topic.title])), [topics]);
 
   if (initialLoading) return <PageLoader label={t('plan.loading')} />;
   if (error && plan === undefined) return <ErrorState title={t('plan.failed')} error={error} onRetry={reload} />;
@@ -267,10 +289,10 @@ export function StudyPlan({ subjectId, subject, topics, onGoToMaterials }) {
     <PlanTimeline
       key={`${plan.id}-${plan.generatedAt}`}
       subjectId={subjectId}
-      subjectName={subject.name}
       onReload={reload}
       plan={plan}
-      topicTitles={topicTitles}
+      topics={topics}
+      lastDay={lastDay}
     />
   );
 }

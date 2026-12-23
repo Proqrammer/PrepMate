@@ -71,10 +71,7 @@ export function ReadinessCard({ progress }) {
             <div className={styles.bar} aria-hidden="true">
               <span style={{ width: `${component.included ? Math.round(component.value * 100) : 0}%` }} />
             </div>
-            <p className={styles.componentDetail}>
-              {serverText(component.detail)}
-              {component.included && ` · ${t('progress.readiness.weight', { percent: formatPercent(component.share) })}`}
-            </p>
+            <p className={styles.componentDetail}>{serverText(component.detail)}</p>
           </li>
         ))}
       </ul>

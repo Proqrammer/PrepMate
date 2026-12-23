@@ -1,6 +1,5 @@
 export default {
   title: 'Ask about this subject',
-  intro: 'The answer comes only from your own materials, with the slide it is based on.',
   examples: 'For example:',
   explain: 'Explain “{title}”',
   question: 'Your question',

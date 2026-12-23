@@ -192,4 +192,7 @@ export default {
     submit: '{formatted} kartı idxal et',
     done: '{count} kart idxal olundu.',
   },
+  manage: 'Kartları idarə edin',
+  stats: 'Statistika',
+  todayCards: 'Bugünkü kartlar',
 };

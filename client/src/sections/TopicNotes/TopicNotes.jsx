@@ -10,6 +10,7 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CircleCheckBig,
   GripVertical,
   History,
   Lightbulb,
@@ -24,6 +25,7 @@ import { Callout } from '@/components/Callout/Callout';
 import { Glider } from '@/components/Glider/Glider';
 import { Badge } from '@/components/Badge/Badge';
 import { Button } from '@/components/Button/Button';
+import { MoreMenu } from '@/components/MoreMenu/MoreMenu';
 import { useToast } from '@/hooks/useToast';
 import { useViewSwap } from '@/hooks/useViewSwap';
 import { reorderTopics } from '@/services/notes.service';
@@ -47,8 +49,13 @@ import styles from './TopicNotes.module.scss';
 const NOTES_AREA = 'notes-text'; // also changed by sections/LocalAi/NotesViewSwitch
 const SIDEWAYS = ['forward', 'back'];
 
-function TopicContent({ topic, index, total, notes, onEdit, onExport, extras }) {
+function TopicContent({ topic, index, notes, onEdit, onExport, onReorder, testMe, extras }) {
   const t = useT();
+  const actions = [
+    onEdit && { label: t('notesEditor.editTopic'), icon: Pencil, onSelect: onEdit },
+    onReorder && { label: t('topicNotes.reorder'), icon: ArrowUpDown, onSelect: onReorder },
+    onExport && { label: t('topicNotes.printExport'), icon: Printer, onSelect: onExport },
+  ];
   const toast = useToast();
   const note = notes?.noteFor(topic.id);
   // R3-B: read-aloud (summary → explanation → key points → key terms), sentence highlighted in the article.
@@ -95,38 +102,31 @@ function TopicContent({ topic, index, total, notes, onEdit, onExport, extras }) 
             <h2 id={`topic-title-${topic.id}`} className={styles.articleTitle}>
               {topic.title}
             </h2>
-            <div className={styles.meta}>
-              <span className={styles.position}>{t('topicNotes.topicOf', { number: index + 1, total })}</span>
-              {topic.editedByUser && (
-                <Badge tone="teal" icon={UserPen}>
-                  {t('topicNotes.editedByYou')}
-                </Badge>
-              )}
-              {topic.keptFromPrevious && (
-                <Badge tone="warning" icon={History} title={t('topicNotes.keptTitle')}>
-                  {t('topicNotes.kept')}
-                </Badge>
-              )}
-            </div>
+            {(topic.editedByUser || topic.keptFromPrevious) && (
+              <div className={styles.meta}>
+                {topic.editedByUser && (
+                  <Badge tone="teal" icon={UserPen}>
+                    {t('topicNotes.editedByYou')}
+                  </Badge>
+                )}
+                {topic.keptFromPrevious && (
+                  <Badge tone="warning" icon={History} title={t('topicNotes.keptTitle')}>
+                    {t('topicNotes.kept')}
+                  </Badge>
+                )}
+              </div>
+            )}
           </div>
+          {actions.some(Boolean) && <MoreMenu items={actions} label={t('topicNotes.actions')} />}
         </header>
 
         {/* While reading aloud the player takes the full width and stays in view (see the styles). */}
         <div className={styles.tools}>
           <ReadAloudControls id={`topic:${topic.id}`} segments={speechSegments} containerRef={articleRef} label={t('topicNotes.listen')} mp3Title={topic.title} />
-          {(onEdit || onExport) && (
-            <div className={styles.toolActions}>
-              {onExport && (
-                <Button variant="ghost" size="sm" icon={Printer} onClick={onExport}>
-                  {t('topicNotes.printExport')}
-                </Button>
-              )}
-              {onEdit && (
-                <Button variant="ghost" size="sm" icon={Pencil} onClick={onEdit}>
-                  {t('notesEditor.editTopic')}
-                </Button>
-              )}
-            </div>
+          {testMe && (
+            <Button to={testMe} variant="accent" icon={CircleCheckBig}>
+              {t('topicNotes.testMe')}
+            </Button>
           )}
         </div>
 
@@ -152,7 +152,7 @@ function TopicContent({ topic, index, total, notes, onEdit, onExport, extras }) 
         {/* The marks inside are buttons, so the keyboard reaches them too. */}
         {topic.explanation && (
           <div onClick={openSource}>
-          {notes ? (
+            {notes ? (
             <HighlightedExplanation
               markdown={topic.explanation}
               extraPlugins={sourcePlugins}
@@ -301,6 +301,11 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
       });
   };
 
+  const startReorder = () => {
+    setReordering(true);
+    setListOpen(true); // narrow windows: the list is closed until now
+  };
+
   const handleSaved = (saved) => {
     onTopicsChange((current) => current.map((t) => (t.id === saved.id ? saved : t)));
     setEditingId(null);
@@ -337,15 +342,9 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
           <div className={cx(styles.listWrap, listOpen && styles.listOpen)}>
             <div className={styles.listHead}>
               <p className={styles.listTitle}>{t('common.topics')}</p>
-              {editable && topics.length > 1 && (
-                <Button
-                  variant={reordering ? 'primary' : 'ghost'}
-                  size="sm"
-                  icon={reordering ? Check : ArrowUpDown}
-                  onClick={() => setReordering((on) => !on)}
-                  aria-pressed={reordering}
-                >
-                  {reordering ? t('common.done') : t('topicNotes.reorder')}
+              {reordering && (
+                <Button size="sm" icon={Check} onClick={() => setReordering(false)}>
+                  {t('common.done')}
                 </Button>
               )}
             </div>
@@ -458,10 +457,11 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
               key={topic.id}
               topic={topic}
               index={index}
-              total={topics.length}
               notes={editable ? notes : null}
               onEdit={editable ? () => setEditingId(topic.id) : null}
               onExport={editable ? onExport : null}
+              onReorder={editable && topics.length > 1 ? startReorder : null}
+              testMe={subjectId ? `/subjects/${subjectId}?tab=questions&topic=${topic.id}` : null}
               extras={renderTopicExtras?.(topic)}
             />
           )}

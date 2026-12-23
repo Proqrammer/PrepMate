@@ -1,5 +1,4 @@
 export default {
-  intro: 'İmtahan şəraitində məşq edin və hansı mövzularda bal itirdiyinizi görün.',
   dotAnswered: 'Sual {number}, cavablandırılıb',
   dotNotAnswered: 'Sual {number}, cavablandırılmayıb',
   skip: 'Hələlik keçin',
@@ -15,6 +14,7 @@ export default {
     finished: 'Bitib: {date}',
     started: 'Başlayıb: {date}',
     review: 'Baxın',
+    showAll: 'Hamısını göstərin ({count})',
   },
   timed: 'Vaxtlı',
   timedMinutes: 'Vaxtlı · {count} dəq',
@@ -95,5 +95,6 @@ export default {
     selectTopic: 'Ən azı bir mövzu seçin.',
     startTimed: 'Vaxtlı imtahana başlayın ({minutes} dəq)',
     needQuestions: 'Sınaq imtahanına başlamaq üçün əvvəlcə imtahan sualları yaradın.',
+    options: 'Vaxtlı rejim və sual sayı',
   },
 };

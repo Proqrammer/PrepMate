@@ -15,7 +15,7 @@ export default {
   stop: 'Dayandırın',
   include: 'Daxil ediləcəklər',
   exit: 'Çıxış',
-  goToMaterials: 'Materiallara keçin',
+  goToMaterials: 'Fayllara keçin',
   clearFilters: 'Filtrləri təmizləyin',
   allTopics: 'Bütün mövzular',
   topics: 'Mövzular',
@@ -67,4 +67,5 @@ export default {
   skipToContent: 'Məzmuna keçin',
   pauseMotion: 'Hərəkətli şəkli dayandır',
   playMotion: 'Şəkli yenidən hərəkətə gətir',
+  moreActions: 'Digər əməliyyatlar',
 };

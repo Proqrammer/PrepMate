@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { BookOpenCheck, CircleCheck, RefreshCw, RotateCcw, WifiOff } from 'lucide-react';
+import { BookOpenCheck, RefreshCw, RotateCcw, WifiOff } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
+import { Fold } from '@/components/Fold/Fold';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
@@ -20,13 +21,21 @@ const PARTS = [
   { id: 'plan', get label() { return t('subject.tabs.plan'); } },
 ];
 
-function resultSummary(result) {
-  if (!result) return '';
-  const pieces = [];
-  if (result.topics) pieces.push(t('units.topics', { count: result.topics }));
-  if (result.questions) pieces.push(t('units.questions', { count: result.questions }));
-  if (result.planDays) pieces.push(t('generate.planDays', { count: result.planDays }));
-  return pieces.join(', ');
+/** Once there is a pack, a closed row that says how old it is; before that and while something happens, a card. */
+function Panel({ quiet, date, active, children }) {
+  const t = useT();
+  if (quiet) {
+    return (
+      <Fold icon={BookOpenCheck} title={t('generate.regenerate')} hint={t('generate.lastGenerated', { date: formatDateTime(date) })}>
+        {children}
+      </Fold>
+    );
+  }
+  return (
+    <section className={styles.panel} aria-labelledby="generate-title" aria-busy={active}>
+      {children}
+    </section>
+  );
 }
 
 /**
@@ -94,23 +103,26 @@ export function GeneratePanel({ subject, readyCount, polling }) {
   };
 
   const failed = job?.status === 'failed' && !active;
-  const completed = job?.status === 'completed' && !active;
+
+  const quiet = generatedBefore && !active && !failed && !limitMessage && !startError;
 
   return (
-    <section className={styles.panel} aria-labelledby="generate-title" aria-busy={active}>
-      <div className={styles.head}>
-        <span className={styles.iconWrap} aria-hidden="true">
-          <BookOpenCheck />
-        </span>
-        <div>
-          <h2 id="generate-title" className={styles.title}>
-            {t('generate.title')}
-          </h2>
-          <p className={styles.subtitle}>
-            {generatedBefore ? t('generate.lastGenerated', { date: formatDateTime(subject.lastGeneratedAt) }) : t('generate.never')}
-          </p>
+    <Panel quiet={quiet} date={subject.lastGeneratedAt} active={active}>
+      {!quiet && (
+        <div className={styles.head}>
+          <span className={styles.iconWrap} aria-hidden="true">
+            <BookOpenCheck />
+          </span>
+          <div>
+            <h2 id="generate-title" className={styles.title}>
+              {t('generate.title')}
+            </h2>
+            <p className={styles.subtitle}>
+              {generatedBefore ? t('generate.lastGenerated', { date: formatDateTime(subject.lastGeneratedAt) }) : t('generate.never')}
+            </p>
+          </div>
         </div>
-      </div>
+      )}
 
       {active ? (
         <div className={styles.progress}>
@@ -137,12 +149,6 @@ export function GeneratePanel({ subject, readyCount, polling }) {
         </div>
       ) : (
         <>
-          {completed && (
-            <Callout tone="success" icon={CircleCheck} title={t('generate.readyTitle')}>
-              {resultSummary(job.result) && <p>{t('generate.generated', { summary: resultSummary(job.result) })}</p>}
-            </Callout>
-          )}
-
           {failed && (
             <Callout tone="danger" title={t('generate.failedTitle')} role="alert">
               <p>{serverText(job.error) || t('generate.failedText')}</p>
@@ -174,31 +180,30 @@ export function GeneratePanel({ subject, readyCount, polling }) {
           {readyCount === 0 ? (
             <p className={styles.hint}>{t('generate.needMaterial')}</p>
           ) : (
-            <p className={styles.hint}>
-              {t('generate.builtFrom', { count: readyCount })}
-              {generatedBefore && ` ${t('generate.regenerateNote')}`}
-            </p>
+            generatedBefore && <p className={styles.hint}>{t('generate.regenerateNote')}</p>
           )}
 
-          <fieldset className={styles.parts} disabled={readyCount === 0}>
-            <legend className={styles.partsLegend}>{t('common.include')}</legend>
-            {PARTS.map((part) => (
-              <label key={part.id} className={styles.part}>
-                <input type="checkbox" checked={parts.includes(part.id)} onChange={() => togglePart(part.id)} />
-                <span>{part.label}</span>
-              </label>
-            ))}
-            {parts.length === 0 && <p className={styles.partsError}>{t('generate.chooseOne')}</p>}
-          </fieldset>
+          {generatedBefore && (
+            <fieldset className={styles.parts} disabled={readyCount === 0}>
+              <legend className={styles.partsLegend}>{t('common.include')}</legend>
+              {PARTS.map((part) => (
+                <label key={part.id} className={styles.part}>
+                  <input type="checkbox" checked={parts.includes(part.id)} onChange={() => togglePart(part.id)} />
+                  <span>{part.label}</span>
+                </label>
+              ))}
+              {parts.length === 0 && <p className={styles.partsError}>{t('generate.chooseOne')}</p>}
+            </fieldset>
+          )}
 
           <Button
             size="lg"
-            fullWidth
+            fullWidth={!generatedBefore}
             icon={generatedBefore ? RefreshCw : BookOpenCheck}
             onClick={handleClick}
             loading={starting}
             disabled={!canGenerate}
-            variant={generatedBefore ? 'secondary' : 'primary'}
+            variant={generatedBefore ? 'secondary' : 'accent'}
           >
             {generatedBefore ? t('generate.regenerate') : t('generate.generate')}
           </Button>
@@ -235,7 +240,7 @@ export function GeneratePanel({ subject, readyCount, polling }) {
           </p>
         )}
       </ConfirmDialog>
-    </section>
+    </Panel>
   );
 }
 

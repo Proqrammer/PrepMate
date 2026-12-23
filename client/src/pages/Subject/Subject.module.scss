@@ -93,33 +93,29 @@
   }
 }
 
+.plan {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6;
+}
+
+// One column in the order of the work: add files, the files, what was made from them.
 .materialsLayout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: $space-8;
-
-  @include up(lg) {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    align-items: start;
-  }
-}
-
-.generateAside {
-  @include up(lg) {
-    position: sticky;
-    top: calc(#{$header-height} + #{$space-6});
-  }
+  gap: $space-6;
+  width: 100%;
+  max-width: 860px;
+  margin-inline: auto;
 }
 
 .mocksLayout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: $space-8;
-  margin-top: $space-5;
+  gap: $space-6;
 
   @include up(xl) {
     grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-    gap: $space-6;
     align-items: start;
   }
 }

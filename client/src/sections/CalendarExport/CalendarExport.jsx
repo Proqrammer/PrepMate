@@ -20,7 +20,7 @@ import { formatDateTime } from '@/utils/formatDate';
 import { Trans, useT } from '@/i18n';
 import styles from './CalendarExport.module.scss';
 
-function SubscribeDialog({ open, onClose, subjectId, subjectName }) {
+function SubscribeDialog({ open, onClose, subjectId, subjectName, children }) {
   const t = useT();
   const toast = useToast();
   const [created, setCreated] = useState(null);
@@ -137,6 +137,7 @@ function SubscribeDialog({ open, onClose, subjectId, subjectName }) {
 
   return (
     <Modal open={open} onClose={close} title={t('calendar.title')} size="md" dismissible={!pending}>
+      {children}
       {body}
       <ModalFooter>
         {feed && (
@@ -159,16 +160,11 @@ function SubscribeDialog({ open, onClose, subjectId, subjectName }) {
   );
 }
 
-/**
- * "Add to calendar" actions (R3-1): download the .ics file of one subject (`subjectId`) or of all
- * subjects, and manage the private subscription link.
- */
-export function CalendarExport({ subjectId = null, subjectName = '', size = 'sm', className }) {
+/** Downloads the .ics file of one subject or of all: [download, downloading]. */
+function useCalendarFile(subjectId) {
   const t = useT();
   const toast = useToast();
   const [downloading, setDownloading] = useState(false);
-  const [subscribing, setSubscribing] = useState(false);
-
   const download = async () => {
     setDownloading(true);
     try {
@@ -184,6 +180,30 @@ export function CalendarExport({ subjectId = null, subjectName = '', size = 'sm'
       setDownloading(false);
     }
   };
+  return [download, downloading];
+}
+
+/** The same two ways in one window: the file, or a link that keeps the calendar up to date. */
+export function CalendarDialog({ subjectId, ...dialog }) {
+  const t = useT();
+  const [download, downloading] = useCalendarFile(subjectId);
+  return (
+    <SubscribeDialog subjectId={subjectId} {...dialog}>
+      <Button variant="secondary" icon={CalendarArrowDown} onClick={download} loading={downloading} className={styles.file}>
+        {t('calendar.download')}
+      </Button>
+    </SubscribeDialog>
+  );
+}
+
+/**
+ * "Add to calendar" actions (R3-1): download the .ics file of one subject (`subjectId`) or of all
+ * subjects, and manage the private subscription link.
+ */
+export function CalendarExport({ subjectId = null, subjectName = '', size = 'sm', className }) {
+  const t = useT();
+  const [download, downloading] = useCalendarFile(subjectId);
+  const [subscribing, setSubscribing] = useState(false);
 
   return (
     <div className={[styles.actions, className].filter(Boolean).join(' ')} role="group" aria-label={t('calendar.addToCalendar')}>

@@ -13,7 +13,7 @@ export default {
   tabs: {
     materials: 'Medžiaga',
     notes: 'Konspektai',
-    examQuestions: 'Egzamino klausimai',
+    examQuestions: 'Dėstytojo klausimai',
     flashcards: 'Kortelės',
     mockExams: 'Bandomieji egzaminai',
     progress: 'Pažanga',
@@ -23,9 +23,10 @@ export default {
     chat: 'Klausti',
   },
   groups: {
-    learn: 'Mokymasis',
-    practise: 'Praktika',
-    track: 'Planas ir pažanga',
+    learn: 'Skaityk',
+    practise: 'Tikrinkis',
+    plan: 'Planas',
+    files: 'Failai',
   },
   loadingNotes: 'Įkeliami jūsų konspektai…',
   notesFailed: 'Jūsų konspektų įkelti nepavyko',
@@ -48,4 +49,7 @@ export default {
   archivedSection: 'Archyve ({count})',
   allArchivedTitle: 'Aktyvių dalykų nėra',
   allArchivedText: 'Jūsų dalykai yra archyve žemiau. Atkurkite bet kurį, kai norėsite grąžinti jį į kasdienį mokymąsi.',
+  actions: 'Dalyko veiksmai',
+  editDetails: 'Pavadinimas ir data',
+  parts: { today: 'Šios dienos planas', map: 'Žemėlapis' },
 };

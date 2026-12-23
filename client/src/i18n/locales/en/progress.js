@@ -1,6 +1,5 @@
 export default {
   readiness: {
-    weight: 'weight {percent}',
     label: 'Readiness',
     ring: '{label}: {score} out of 100',
     title: 'Exam readiness',
@@ -43,4 +42,7 @@ export default {
     yourAnswer: 'Your answer:',
     expected: 'Expected:',
   },
+  details: 'Statistics',
+  practiseWeak: 'Practise weak topics',
+  weakest: 'Weakest topics',
 };
