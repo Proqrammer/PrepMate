@@ -15,6 +15,7 @@ test('read-only pages that the offline banner promises are cached', () => {
   for (const path of [
     'subjects',
     `subjects/${id}`,
+    `subjects/${id}/cover`,
     `subjects/${id}/topics`,
     `subjects/${id}/topic-notes`,
     `subjects/${id}/questions`,

@@ -1,4 +1,5 @@
 import { createContext, useContext } from 'react';
+import { OTHER_COVER } from '@/utils/subjectCovers';
 
 export const SubjectsContext = createContext(null);
 
@@ -10,7 +11,7 @@ export function subjectColours(subjects = []) {
   return new Map(ids.map((id, index) => [id, (index % COLOURS) + 1]));
 }
 
-/** The subjects of the signed-in student: `{ data, error, initialLoading, reload, setData, colourOf }`. */
+/** The subjects of the signed-in student: `{ data, error, initialLoading, reload, setData, colourOf, coverOf }`. */
 export function useSubjects() {
   return useContext(SubjectsContext);
 }
@@ -18,4 +19,9 @@ export function useSubjects() {
 /** Value for `data-subject`: gives everything inside the colour of that subject. */
 export function useSubjectColour(subjectId) {
   return useContext(SubjectsContext)?.colourOf(subjectId) ?? 1;
+}
+
+/** The picture of that subject: a name of utils/subjectCovers.js, or 'own-…' for an uploaded one. */
+export function useSubjectCover(subjectId) {
+  return useContext(SubjectsContext)?.coverOf(subjectId) ?? OTHER_COVER;
 }

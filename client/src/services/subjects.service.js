@@ -31,3 +31,17 @@ export async function deleteSubject(subjectId) {
   await api.delete(`/subjects/${subjectId}`);
   changed();
 }
+
+/** The picture the student uploaded. `cover` changes with every upload, so that no old picture is shown. */
+export async function getSubjectCover(subjectId, cover) {
+  const { data } = await api.get(`/subjects/${subjectId}/cover`, { params: { v: cover }, responseType: 'blob' });
+  return data;
+}
+
+export async function uploadSubjectCover(subjectId, blob) {
+  const form = new FormData();
+  form.append('file', blob, 'cover.jpg');
+  const { data } = await api.post(`/subjects/${subjectId}/cover`, form);
+  changed();
+  return data.subject;
+}

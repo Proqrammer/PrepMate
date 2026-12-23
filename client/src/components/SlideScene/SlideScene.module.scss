@@ -78,42 +78,6 @@
   }
 }
 
-.card .scene {
-  right: $space-3;
-  bottom: -10px;
-  height: 84px;
-}
-
-// Beside the words of a head, above what stands on the right (the heads leave 80px free there); on phones a band above them.
-.head {
-  inset: 0 0 auto;
-  height: 92px;
-  border-radius: 0;
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
-
-  .scene {
-    top: 12px;
-    left: 50%;
-    height: 72px;
-    translate: -50% 0;
-  }
-
-  @include up(md) {
-    inset: 0 0 0 auto;
-    width: 48%;
-    height: auto;
-    mask-image: linear-gradient(to left, #000 72%, transparent);
-
-    .scene {
-      top: $space-5;
-      right: $space-8;
-      left: auto;
-      height: 72px;
-      translate: none;
-    }
-  }
-}
-
 // ---- Motion: once, when the page opens ---------------------------------------
 .moves .item {
   animation: arrive 700ms $ease-out both;

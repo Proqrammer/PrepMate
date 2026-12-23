@@ -1,7 +1,8 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useFetch } from '@/hooks/useAsync';
 import { getProgressOverview } from '@/services/progress.service';
 import { daysUntil } from '@/utils/formatDate';
+import { SubjectCoverModal } from '@/sections/SubjectCoverModal/SubjectCoverModal';
 import { SubjectCard } from './SubjectCard';
 import styles from './SubjectList.module.scss';
 
@@ -25,11 +26,15 @@ export function SubjectList({ subjects }) {
   // Readiness and next step per subject; the cards also work without them.
   const fetcher = useCallback((signal) => getProgressOverview({ signal }), []);
   const { data: overview } = useFetch(fetcher);
+  const [changing, setChanging] = useState(null);
   return (
+    <>
     <ul className={styles.grid} role="list">
       {sorted.map((subject) => (
-        <SubjectCard key={subject.id} subject={subject} progress={overview?.find((row) => row.id === subject.id)} />
+        <SubjectCard key={subject.id} subject={subject} progress={overview?.find((row) => row.id === subject.id)} onChangePicture={setChanging} />
       ))}
     </ul>
+    <SubjectCoverModal subject={changing} onClose={() => setChanging(null)} />
+    </>
   );
 }

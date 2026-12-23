@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CalendarPlus, Pencil, Trash2 } from 'lucide-react';
-import { SlideScene } from '@/components/SlideScene/SlideScene';
+import { CoverPicture, SubjectCover } from '@/components/SubjectCover/SubjectCover';
 import { Button } from '@/components/Button/Button';
 import { useSubjectColour } from '@/hooks/useSubjects';
 import { countdownLabel, countdownTone, formatLongDate } from '@/utils/formatDate';
@@ -21,7 +21,7 @@ export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete
 
   return (
     <header className={cx(styles.cover, compact && styles.compact)} data-subject={colour}>
-      <SlideScene place="head" plain={compact} />
+      {compact ? <CoverPicture place="head" /> : <SubjectCover subjectId={subject.id} place="head" />}
       <div className={styles.titles}>
         <Link to="/dashboard" className={styles.back}>
           <ArrowLeft aria-hidden="true" />

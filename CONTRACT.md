@@ -93,7 +93,9 @@ as stolen: all of the user's refresh tokens are revoked and 401 is returned.
 | GET | /subjects | — | 200 `{ subjects: [Subject & { materialCount, topicCount, questionCount }] }` |
 | POST | /subjects | `{ name, description?, examDate?, language? }` | 201 `{ subject }` |
 | GET | /subjects/:subjectId | — | 200 `{ subject, materials, stats: { topicCount, questionCount, mockExamCount, bestScore } , latestJob }` |
-| PATCH | /subjects/:subjectId | same fields as POST, all optional | 200 `{ subject }` |
+| PATCH | /subjects/:subjectId | same fields as POST and `cover` (name of a ready-made picture), all optional | 200 `{ subject }` |
+| POST | /subjects/:subjectId/cover | multipart `file`: JPEG, longest side ≤ 1600 px, ≤ 2 MB | 200 `{ subject }`, `cover` = `own-…` (model `SubjectCover`, in the backups) |
+| GET | /subjects/:subjectId/cover | — | 200 WebP of the owner |
 | DELETE | /subjects/:subjectId | — | 204 (cascade: materials, topics, questions, mocks, plan, jobs) |
 | GET | /subjects/:subjectId/materials | — | 200 `{ materials }` (never includes `text`) |
 | POST | /subjects/:subjectId/materials | multipart, field `files` (1..MAX_FILES_PER_UPLOAD) | 201 `{ materials }` (each `status: ready|failed`, `error?`; a file whose text cannot be read, e.g. 422 `EMPTY_TEXT`/`PARSE_FAILED`/`FILE_TOO_COMPLEX`, is stored as `failed` with that message and does not fail the batch). 415 `UNSUPPORTED_FILE_TYPE` rejects the WHOLE request (nothing stored) if any file has an unsupported extension; 413 if a file exceeds MAX_FILE_SIZE_MB; 400 if no files; 409 `MATERIAL_LIMIT_REACHED` if the subject would exceed MAX_MATERIALS_PER_SUBJECT (default 50) |
@@ -810,9 +812,10 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
   that both maps match and that the text and field-border pairs reach 4.5:1 and 3:1. No literal colours in components. Exceptions: printed paper, slides (always white),
   the reader's own highlighter colours.
 - **Type.** Funnel Display 400 for headings, Funnel Sans for the rest (`styles/_fonts.scss`). The fonts have no `ə`: `assets/fonts/funnel-schwa` adds it.
-- **Slides become questions** (`components/SlideScene`): the picture inside the app, in the colour of the subject (dashboard, subject cards, heads of a subject,
-  invitation to a group). On the dashboard the pages arrive once when it opens. Small spots of colour: `@include subject-ground`. Never put text straight on it:
+- **Slides become questions** (`components/SlideScene`): the picture inside the app, in the colour of the subject (dashboard, invitation to a group). On the dashboard the pages arrive once when it opens. Small spots of colour: `@include subject-ground`. Never put text straight on it:
   use a clear panel (`color-mix(in oklab, $surface 94%, transparent)`).
+- **Pictures of subjects** (`components/SubjectCover`, 18 drawings in `Motif.jsx`): on the card and in the head of a subject. Without a choice a subject gets one
+  that fits its name, and no two the same (`utils/subjectCovers.js`). The button on the card opens `sections/SubjectCoverModal`: another drawing or an own photo.
 - **Light on water** (`@include water`, `components/WaterLight`) only on public pages: home page (moving, with a pause button; still with reduced motion), login, 404.
   Ali does not want it to look like a swimming pool: no tiles.
 - **Logo**: round notebook, cobalt with a yellow mark (`components/Logo`, `public/favicon.svg`, `public/icons`).

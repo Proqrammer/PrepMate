@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { createCanvas } from '@napi-rs/canvas';
 import { FIXTURES_DIR, registerUser, skip, sleep, startTestApp, stopTestApp } from '../helpers/setup.js';
 
 // Must be set before the app (and config/env.js) is imported by startTestApp.
@@ -74,6 +75,7 @@ describe('cascade on subject and account deletion (every collection)', { skip },
     const [examQuestion] = (await api(user).get(`/subjects/${subject.id}/recall`).expect(200)).body.questions;
     await models.RecallAttempt.create({ owner: user.user.id, subject: subject.id, question: examQuestion.id, day: '2026-01-15', answer: 'From memory', result: 'none' });
     await api(user).post(`/subjects/${subject.id}/share`).send({});
+    await api(user).post(`/subjects/${subject.id}/cover`).attach('file', await createCanvas(20, 8).encode('jpeg'), 'cover.jpg').expect(200);
     const queueRes = (await api(user).get(`/subjects/${subject.id}/flashcards/queue`).expect(200)).body;
     const card = queueRes.cards?.[0] ?? queueRes.queue?.[0];
     await api(user).post(`/flashcards/${card.id}/answer`).send({ rating: 3 }).expect(200);

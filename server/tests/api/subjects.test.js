@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import { createCanvas } from '@napi-rs/canvas';
 import { FIXTURES_DIR, registerUser, skip, startTestApp, stopTestApp } from '../helpers/setup.js';
 import { buildDocx, buildPptx } from '../helpers/documents.js';
 
@@ -254,5 +255,38 @@ describe('subjects and materials API', { skip }, () => {
       assert.equal(await Model.countDocuments({ subject: subject.id }), 0, Model.modelName);
     }
     assert.equal(await models.Material.countDocuments({ subject: keep.id }), 1);
+  });
+
+  it('a subject shows a ready-made picture or an uploaded one', async () => {
+    const subject = await createSubject(alice, { name: 'Picture Subject' });
+    const url = `/subjects/${subject.id}`;
+    const upload = (user, bytes) => api(user).post(`${url}/cover`).attach('file', bytes, 'cover.jpg');
+    const picture = (width, height) => createCanvas(width, height).encode('jpeg');
+    assert.equal(subject.cover, '');
+    await api(alice).get(`${url}/cover`).expect(404);
+
+    const saved = (await upload(alice, await picture(1200, 480)).expect(200)).body.subject;
+    assert.match(saved.cover, /^own-[a-f0-9]{12}$/);
+    const image = await api(alice).get(`${url}/cover?v=${saved.cover}`).expect(200);
+    assert.equal(image.headers['content-type'], 'image/webp');
+    assert.equal(image.body.subarray(8, 12).toString(), 'WEBP');
+    const again = (await upload(alice, await picture(600, 240)).expect(200)).body.subject;
+    assert.notEqual(again.cover, saved.cover, 'a new picture has a new name');
+    assert.equal(await models.SubjectCover.countDocuments({ subject: subject.id }), 1);
+
+    // Another student, other files, a name that only an upload may give.
+    await api(bob).get(`${url}/cover`).expect(404);
+    await upload(bob, await picture(20, 20)).expect(404);
+    await api(bob).patch(url).send({ cover: 'globe' }).expect(404);
+    assert.equal(await models.SubjectCover.countDocuments({ subject: subject.id }), 1);
+    for (const bytes of [Buffer.from('<svg onload="alert(1)"></svg>'), await picture(3000, 20), Buffer.concat([(await picture(20, 20)).subarray(0, 200)])]) {
+      assert.equal((await upload(alice, bytes).expect(415)).body.error.code, 'NOT_A_PICTURE');
+    }
+    await api(alice).post(`${url}/cover`).expect(415);
+    await upload(alice, Buffer.alloc(3 * 1024 * 1024)).expect(413);
+    await api(alice).patch(url).send({ cover: 'own-abcdef123456' }).expect(400);
+
+    assert.equal((await api(alice).patch(url).send({ cover: 'globe' }).expect(200)).body.subject.cover, 'globe');
+    assert.equal(await models.SubjectCover.countDocuments({ subject: subject.id }), 0, 'the uploaded one is not needed any more');
   });
 });

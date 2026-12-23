@@ -1,7 +1,7 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { SlideScene } from '@/components/SlideScene/SlideScene';
+import { ArrowRight, Image as ImageIcon } from 'lucide-react';
+import { SubjectCover } from '@/components/SubjectCover/SubjectCover';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { useSubjectColour } from '@/hooks/useSubjects';
 import { countdownLabel, countdownTone, formatDate } from '@/utils/formatDate';
@@ -17,8 +17,8 @@ function nextStep(subject, progress) {
   return PACE_TEXT[progress?.pace] ?? t('subject.packReadyStatus');
 }
 
-/** One subject: its water with the exam date, below it the name, what is inside, readiness and the next step. */
-export const SubjectCard = memo(function SubjectCard({ subject, progress }) {
+/** One subject: its picture with the exam date, below it the name, what is inside, readiness and the next step. */
+export const SubjectCard = memo(function SubjectCard({ subject, progress, onChangePicture }) {
   const t = useT();
   const colour = useSubjectColour(subject.id);
   const ready = (subject.topicCount ?? 0) > 0;
@@ -26,7 +26,7 @@ export const SubjectCard = memo(function SubjectCard({ subject, progress }) {
   return (
     <li className={styles.card} data-subject={colour}>
       <div className={styles.cover}>
-        <SlideScene place="card" />
+        <SubjectCover subjectId={subject.id} place="card" />
         {subject.examDate && (
           <p className={styles.exam}>
             <strong className={cx(countdownTone(subject.examDate) === 'danger' && styles.soon)}>{countdownLabel(subject.examDate)}</strong>
@@ -68,6 +68,10 @@ export const SubjectCard = memo(function SubjectCard({ subject, progress }) {
           <ArrowRight aria-hidden="true" />
         </p>
       </div>
+
+      <button type="button" className={styles.changePicture} onClick={() => onChangePicture(subject)} aria-label={t('covers.changeOf', { name: subject.name })} title={t('covers.change')}>
+        <ImageIcon aria-hidden="true" />
+      </button>
     </li>
   );
 });

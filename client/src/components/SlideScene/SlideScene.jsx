@@ -29,33 +29,19 @@ function Card({ x, y, turn, step, known = false }) {
 /**
  * What PrepMate does, as a picture in the colour of the subject: slides become questions, questions become known.
  * Only a ground: words stand beside it or on a clear panel. The parent needs `position: relative; isolation: isolate`.
- * place: fill (above a panel) | panel (beside it from lg up) | head (the side of a subject's head) | card (one slide, one question).
- * `plain`: only the colour, where there is no room for the picture. `moves`: the pages arrive one after the other, once.
+ * place: fill (above a panel) | panel (beside it from lg up). `moves`: the pages arrive one after the other, once.
  */
-export function SlideScene({ place = 'fill', moves = false, plain = false }) {
-  const small = place === 'card';
+export function SlideScene({ place = 'fill', moves = false }) {
   return (
     <div className={cx(styles.ground, styles[place], moves && styles.moves)} aria-hidden="true">
-      {!plain && (
-        <svg className={styles.scene} viewBox={small ? '0 0 214 112' : '0 0 474 130'} focusable="false">
-          {small ? (
-            <>
-              <path d="M118 58q16-14 32-4" className={styles.way} />
-              <Slide x={64} y={64} turn={-5} step={0} />
-              <Card x={176} y={58} turn={5} step={1} />
-            </>
-          ) : (
-            <>
-              <path d="M184 66q14-14 30-4M282 66q12-12 24-3M374 66q8-9 16-4" className={styles.way} />
-              <Slide x={66} y={56} turn={-7} step={0} />
-              <Slide x={122} y={74} turn={3} step={1} />
-              <Card x={248} y={64} turn={-4} step={2} />
-              <Card x={340} y={66} turn={4} step={3} />
-              <Card x={432} y={64} turn={-3} step={4} known />
-            </>
-          )}
-        </svg>
-      )}
+      <svg className={styles.scene} viewBox="0 0 474 130" focusable="false">
+        <path d="M184 66q14-14 30-4M282 66q12-12 24-3M374 66q8-9 16-4" className={styles.way} />
+        <Slide x={66} y={56} turn={-7} step={0} />
+        <Slide x={122} y={74} turn={3} step={1} />
+        <Card x={248} y={64} turn={-4} step={2} />
+        <Card x={340} y={66} turn={4} step={3} />
+        <Card x={432} y={64} turn={-3} step={4} known />
+      </svg>
     </div>
   );
 }

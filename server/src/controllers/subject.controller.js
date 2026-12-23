@@ -1,4 +1,5 @@
 import * as subjectService from '../services/subject.service.js';
+import { getCover, saveCover } from '../services/subjectCover.service.js';
 
 export const listSubjects = async (req, res) => {
   res.json({ subjects: await subjectService.listSubjects(req.user.id) });
@@ -21,4 +22,15 @@ export const updateSubject = async (req, res) => {
 export const deleteSubject = async (req, res) => {
   await subjectService.deleteSubject(req.user.id, req.validated.params.subjectId);
   res.status(204).end();
+};
+
+export const uploadCover = async (req, res) => {
+  res.json({ subject: await saveCover(req.user.id, req.validated.params.subjectId, req.file?.buffer) });
+};
+
+/** The page asks with `?v=<subject.cover>`, which changes with the picture: the browser may keep it. */
+export const showCover = async (req, res) => {
+  const image = await getCover(req.user.id, req.validated.params.subjectId);
+  res.set('Cache-Control', 'private, max-age=604800, immutable');
+  res.type('webp').send(image);
 };

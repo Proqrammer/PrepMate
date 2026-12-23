@@ -1,13 +1,15 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
+$cover-height: 136px;
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: $space-6;
 }
 
-// A pool seen from above, and what is known about it.
+// The picture of a subject, and what is known about it.
 .card {
   position: relative;
   display: flex;
@@ -34,10 +36,42 @@
 .cover {
   position: relative;
   isolation: isolate;
-  min-height: 136px;
+  min-height: $cover-height;
   margin: $space-2 $space-2 0;
   padding: $space-3;
   border-radius: $radius-lg;
+}
+
+// In the free corner of the picture, above the link that covers the card.
+.changePicture {
+  position: absolute;
+  top: calc(#{$space-2} + #{$cover-height} - 40px - #{$space-3});
+  left: calc(#{$space-2} + #{$space-3});
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: $radius-pill;
+  background: $surface;
+  box-shadow: $edge-light, $shadow-sm;
+  color: $subject-ink;
+  cursor: pointer;
+  @include transition(background-color, box-shadow);
+
+  &:hover {
+    background: $subject-tint;
+    box-shadow: $edge-light, $shadow-md;
+  }
+
+  &:focus-visible {
+    @include focus-ring(3px);
+  }
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
 }
 
 .cardTitle {

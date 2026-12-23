@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ListPlus, PartyPopper, PenLine } from 'lucide-react';
-import { SlideScene } from '@/components/SlideScene/SlideScene';
+import { SubjectCover } from '@/components/SubjectCover/SubjectCover';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
@@ -38,7 +38,7 @@ export default function LastDay() {
   return (
     <div className={styles.page} data-subject={colour}>
       <header className={styles.cover}>
-        <SlideScene place="head" />
+        <SubjectCover subjectId={subjectId} place="head" />
         <div>
           <Link to={`/subjects/${course.id}`} className={styles.back}>
             <ArrowLeft aria-hidden="true" />

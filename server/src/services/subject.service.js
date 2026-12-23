@@ -8,7 +8,7 @@ import { StudySession } from '../models/index.js';
 import { TopicNote } from '../models/index.js';
 import { CalendarFeed } from '../models/index.js'; // R3-A
 import { AiEnhancement, TopicTranslation } from '../models/index.js'; // R3-C
-import { RecallAttempt, SharedList, UsageEvent } from '../models/index.js';
+import { RecallAttempt, SharedList, SubjectCover, UsageEvent } from '../models/index.js';
 import { detachSubjectFromSets } from './groups/cascade.js';
 import { cancelOcr } from './ocr.service.js';
 import { cancelSubjectEnhancements } from './localAi/enhancement.service.js';
@@ -96,6 +96,7 @@ export async function updateSubject(userId, subjectId, changes) {
     { returnDocument: 'after', runValidators: true },
   );
   if (!subject) throw subjectNotFound();
+  if (changes.cover) await SubjectCover.deleteOne({ subject: subjectId, owner: userId });
   return subject;
 }
 
@@ -122,6 +123,7 @@ export async function deleteSubject(userId, subjectId) {
     ExamQuestion.deleteMany(scope),
     RecallAttempt.deleteMany(scope),
     SharedList.deleteMany(scope),
+    SubjectCover.deleteMany(scope),
     // The counted milestones stay, without the course they belonged to.
     UsageEvent.updateMany({ owner: userId, 'meta.subject': String(subject._id) }, { $unset: { meta: 1 } }),
     StudySession.deleteMany(scope),

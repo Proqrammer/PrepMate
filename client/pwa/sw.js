@@ -20,7 +20,7 @@ const SCOPE_HEADER = 'X-PrepMate-Scope';
 const CACHEABLE_API = [
   /^subjects$/,
   /^subjects\/[a-f\d]{24}$/,
-  /^subjects\/[a-f\d]{24}\/(materials|topics|topic-notes|questions|plan|plan\/progress|flashcards|flashcards\/stats|exam-questions|mock-exams)$/,
+  /^subjects\/[a-f\d]{24}\/(cover|materials|topics|topic-notes|questions|plan|plan\/progress|flashcards|flashcards\/stats|exam-questions|mock-exams)$/,
   /^topics\/[a-f\d]{24}$/,
   // R3-A: cheat sheet and concept map (read-only, computed from the notes).
   /^subjects\/[a-f\d]{24}\/(cheatsheet|concept-map)$/,

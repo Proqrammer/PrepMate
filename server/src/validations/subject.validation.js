@@ -14,6 +14,8 @@ const subjectFields = {
   description: z.string().trim().max(1000),
   examDate,
   language: languageCode,
+  // Only the names of ready-made pictures: 'own-…' comes from an upload.
+  cover: z.string().regex(/^[a-z]{2,20}$/, 'Unknown picture'),
 };
 
 export const subjectIdParams = idParams('subjectId');
@@ -35,6 +37,7 @@ export const updateSubjectSchema = {
       description: subjectFields.description.optional(),
       examDate: subjectFields.examDate.optional(),
       language: subjectFields.language.optional(),
+      cover: subjectFields.cover.optional(),
     })
     .refine((data) => Object.keys(data).length > 0, { message: 'Nothing to update' }),
 };

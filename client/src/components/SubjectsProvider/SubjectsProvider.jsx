@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useFetch } from '@/hooks/useAsync';
 import { SubjectsContext, subjectColours } from '@/hooks/useSubjects';
+import { subjectCovers } from '@/utils/subjectCovers';
 import { SUBJECTS_CHANGED, listSubjects } from '@/services/subjects.service';
 
 const fetchSubjects = (signal) => listSubjects({ signal });
@@ -34,6 +35,7 @@ export function SubjectsProvider({ children }) {
   }, [reload]);
 
   const colours = useMemo(() => subjectColours(data), [data]);
+  const covers = useMemo(() => subjectCovers(data ?? []), [data]);
   const value = useMemo(
     () => ({
       data: state.data,
@@ -43,8 +45,9 @@ export function SubjectsProvider({ children }) {
       reload: state.reload,
       setData: state.setData,
       colourOf: (id) => colours.get(id) ?? 1,
+      coverOf: (id) => covers.get(id),
     }),
-    [state.data, state.error, state.loading, state.initialLoading, state.reload, state.setData, colours],
+    [state.data, state.error, state.loading, state.initialLoading, state.reload, state.setData, colours, covers],
   );
   return <SubjectsContext.Provider value={value}>{children}</SubjectsContext.Provider>;
 }

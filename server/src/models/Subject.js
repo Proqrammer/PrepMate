@@ -9,6 +9,8 @@ const subjectSchema = new mongoose.Schema(
     examDate: { type: Date, default: null },
     // Explanation language code (see LANGUAGES in services/ai). English academic terms are kept.
     language: { type: String, default: 'en', maxlength: 5 },
+    // Picture on its card: '' = one that fits the name, a name of client/src/utils/subjectCovers.js, or 'own-…' (SubjectCover).
+    cover: { type: String, default: '', maxlength: 24 },
     lastGeneratedAt: { type: Date, default: null },
     // R3-C: optional local AI (Ollama, AI_MODE=hybrid) per subject; unset = on.
     localAi: {

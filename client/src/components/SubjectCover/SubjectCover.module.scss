@@ -1,0 +1,134 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.ground {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  @include subject-ground;
+  pointer-events: none;
+}
+
+.picture {
+  position: absolute;
+  overflow: visible;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+// ---- Paper and ink -----------------------------------------------------------
+.sheet {
+  fill: $surface;
+  stroke: $subject-ink;
+  stroke-opacity: 0.35;
+}
+
+.ink {
+  fill: $subject-ink;
+}
+
+.soft {
+  fill: $subject-ink;
+  fill-opacity: 0.28;
+}
+
+.line,
+.thin,
+.fine,
+.way,
+.grid,
+.orbit,
+.handle {
+  fill: none;
+  stroke: $subject-ink;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  stroke-width: 6;
+}
+
+.thin {
+  stroke-opacity: 0.35;
+  stroke-width: 5;
+}
+
+.fine {
+  stroke-opacity: 0.7;
+  stroke-width: 2.5;
+}
+
+.grid {
+  stroke-opacity: 0.25;
+  stroke-width: 1.5;
+}
+
+.way {
+  stroke-width: 3;
+  stroke-dasharray: 1 7;
+}
+
+.orbit {
+  stroke: $surface;
+  stroke-width: 4;
+}
+
+.handle {
+  stroke-width: 12;
+}
+
+// ---- Places --------------------------------------------------------------------
+.card .picture {
+  right: $space-4;
+  bottom: -9px;
+  height: 100px;
+}
+
+// In the choice of pictures.
+.tile .picture {
+  inset: 6px 4px auto;
+  width: calc(100% - 8px);
+  height: calc(100% - 6px);
+}
+
+// Beside the words of a head, above what stands on the right (the heads leave 80px free there); on phones a band above them.
+.head {
+  inset: 0 0 auto;
+  height: 92px;
+  border-radius: 0;
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+
+  .picture {
+    top: 10px;
+    left: 50%;
+    height: 74px;
+    translate: -50% 0;
+  }
+
+  @include up(md) {
+    inset: 0 0 0 auto;
+    width: 48%;
+    height: auto;
+    mask-image: linear-gradient(to left, #000 72%, transparent);
+
+    .picture {
+      top: $space-4;
+      right: $space-8;
+      left: auto;
+      height: 78px;
+      translate: none;
+    }
+
+    // A photo can be dark: it ends before the words begin.
+    &.withPhoto {
+      width: min(36%, 300px);
+    }
+  }
+}

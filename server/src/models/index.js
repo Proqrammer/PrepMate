@@ -27,5 +27,6 @@ export { TopicTranslation } from './TopicTranslation.js'; // R3-C
 export { AiEnhancement, ENHANCEMENT_STATUSES, ACTIVE_ENHANCEMENT_STATUSES } from './AiEnhancement.js'; // R3-C
 export { UsageEvent, USAGE_EVENTS } from './UsageEvent.js';
 export { RecallAttempt } from './RecallAttempt.js';
+export { SubjectCover } from './SubjectCover.js';
 export { SharedList } from './SharedList.js';
 export { PushSubscription } from './PushSubscription.js';

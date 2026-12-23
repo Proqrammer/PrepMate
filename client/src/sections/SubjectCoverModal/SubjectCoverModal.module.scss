@@ -1,0 +1,84 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: $space-5;
+}
+
+// The shape of the photo that is stored (coverPhoto.js).
+.preview {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 400px);
+  aspect-ratio: 5 / 2;
+  margin-inline: auto;
+  border-radius: $radius-lg;
+}
+
+.focus {
+  display: flex;
+  align-items: center;
+  gap: $space-4;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    accent-color: $subject-cover;
+  }
+}
+
+.choice {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: $space-3;
+    padding: 0;
+    color: $ink-800;
+    font-size: $text-sm;
+    font-weight: $weight-medium;
+  }
+}
+
+.motifs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: $space-3;
+}
+
+.motif {
+  position: relative;
+  isolation: isolate;
+  height: 68px;
+  border-radius: $radius-md;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  &:hover {
+    outline: 2px solid $border-strong;
+    outline-offset: 2px;
+  }
+
+  &:has(:checked) {
+    outline: 3px solid $subject-ink;
+    outline-offset: 2px;
+  }
+
+  &:has(:focus-visible) {
+    @include focus-ring(3px);
+  }
+}

@@ -121,9 +121,6 @@ function SubjectForm({ subject, defaultLanguage, onClose, onSaved, onPendingChan
         maxLength={1000}
         showCount
       />
-      {editing && form.language !== subject.language && subject.lastGeneratedAt && (
-        <Callout tone="info">{t('subjectForm.regenerateHint')}</Callout>
-      )}
       <ModalFooter>
         <Button variant="secondary" onClick={onClose} disabled={saving}>
           {t('common.cancel')}

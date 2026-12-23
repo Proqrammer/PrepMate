@@ -3,7 +3,7 @@ import * as content from '../controllers/content.controller.js';
 import * as materials from '../controllers/material.controller.js';
 import * as mockExams from '../controllers/mockExam.controller.js';
 import * as subjects from '../controllers/subject.controller.js';
-import { uploadMaterials } from '../middlewares/upload.js';
+import { uploadCoverFile, uploadMaterials } from '../middlewares/upload.js';
 import { validate } from '../middlewares/validate.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { generateSchema, getPlanSchema, listQuestionsSchema } from '../validations/content.validation.js';
@@ -19,6 +19,9 @@ router.post('/', validate(createSubjectSchema), asyncHandler(subjects.createSubj
 router.get('/:subjectId', withSubject, asyncHandler(subjects.getSubject));
 router.patch('/:subjectId', validate(updateSubjectSchema), asyncHandler(subjects.updateSubject));
 router.delete('/:subjectId', withSubject, asyncHandler(subjects.deleteSubject));
+
+router.get('/:subjectId/cover', withSubject, asyncHandler(subjects.showCover));
+router.post('/:subjectId/cover', withSubject, uploadCoverFile, asyncHandler(subjects.uploadCover));
 
 router.get('/:subjectId/materials', withSubject, asyncHandler(materials.listMaterials));
 router.post(

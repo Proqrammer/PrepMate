@@ -103,11 +103,16 @@ const answerFile = multer({
   storage,
   limits: { fileSize: ANSWER_FILE_MB * 1024 * 1024, files: 1, fields: 2, fieldSize: 1024, parts: 4 },
 }).single('file');
-const answerUploadMessage = (err) => {
-  if (err?.code === 'LIMIT_FILE_SIZE') return new ApiError(413, `File is too large (max ${ANSWER_FILE_MB} MB per file)`, 'FILE_TOO_LARGE');
+const uploadMessage = (err, maxMb) => {
+  if (err?.code === 'LIMIT_FILE_SIZE') return new ApiError(413, `File is too large (max ${maxMb} MB per file)`, 'FILE_TOO_LARGE');
   if (['LIMIT_FILE_COUNT', 'LIMIT_PART_COUNT', 'LIMIT_UNEXPECTED_FILE', 'LIMIT_FIELD_COUNT', 'LIMIT_FIELD_KEY', 'LIMIT_FIELD_VALUE'].includes(err?.code)) {
     return ApiError.badRequest('Upload one recording or picture in the "file" field');
   }
   return err;
 };
-export const uploadAnswerFile = (req, res, next) => answerFile(req, res, (err) => next(answerUploadMessage(err)));
+/** The picture of a subject in the field `file`: already made small by the page, so it stays in memory. */
+const COVER_FILE_MB = 2;
+const coverFile = multer({ storage: multer.memoryStorage(), limits: { fileSize: COVER_FILE_MB * 1024 * 1024, files: 1, fields: 0, parts: 2 } }).single('file');
+export const uploadCoverFile = (req, res, next) => coverFile(req, res, (err) => next(uploadMessage(err, COVER_FILE_MB)));
+
+export const uploadAnswerFile = (req, res, next) => answerFile(req, res, (err) => next(uploadMessage(err, ANSWER_FILE_MB)));
