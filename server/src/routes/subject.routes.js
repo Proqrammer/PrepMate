@@ -21,7 +21,7 @@ router.patch('/:subjectId', validate(updateSubjectSchema), asyncHandler(subjects
 router.delete('/:subjectId', withSubject, asyncHandler(subjects.deleteSubject));
 
 router.get('/:subjectId/cover', withSubject, asyncHandler(subjects.showCover));
-router.post('/:subjectId/cover', withSubject, uploadCoverFile, asyncHandler(subjects.uploadCover));
+router.post('/:subjectId/cover', withSubject, asyncHandler(subjects.ensureSubjectOwned), uploadCoverFile, asyncHandler(subjects.uploadCover));
 
 router.get('/:subjectId/materials', withSubject, asyncHandler(materials.listMaterials));
 router.post(

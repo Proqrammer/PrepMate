@@ -26,6 +26,7 @@ const LEARNING_STATES = ['learning', 'relearning'];
 const UNDO_WINDOW_MS = 60 * 60 * 1000;
 const RETENTION_WINDOW_DAYS = 30;
 const MAX_LIST = 5000;
+export const MAX_CUSTOM_CARDS_PER_SUBJECT = 2000;
 export const SYNC_WRITE_BATCH = 50;
 const cardNotFound = () => ApiError.notFound('Flashcard not found');
 
@@ -488,10 +489,18 @@ export async function createCustomCard(userId, subjectId, { front, back, topicId
   return card;
 }
 
-/** Inserts custom cards for one subject in a single batch (used by shared-set copying). */
+/** Inserts custom cards for one subject in a single batch (used by shared-set copying and bulk import). */
 export async function createCustomCardsBatch(userId, subjectId, items) {
   if (!items.length) return [];
   await assertSubjectOwned(userId, subjectId);
+  const existingCustom = await Flashcard.countDocuments({ owner: userId, subject: subjectId, 'source.kind': 'custom' });
+  if (existingCustom + items.length > MAX_CUSTOM_CARDS_PER_SUBJECT) {
+    const left = Math.max(0, MAX_CUSTOM_CARDS_PER_SUBJECT - existingCustom);
+    throw ApiError.conflict(
+      `A subject can hold up to ${MAX_CUSTOM_CARDS_PER_SUBJECT} custom flashcards. You can add ${left} more.`,
+      'FLASHCARD_LIMIT_REACHED',
+    );
+  }
   const deck = await getDeck(userId, subjectId);
   const settings = plainSettings(deck);
   const topicIds = [...new Set(items.map((i) => i.topicId).filter(Boolean).map(String))];

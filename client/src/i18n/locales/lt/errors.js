@@ -61,6 +61,7 @@ export default {
     LOCAL_AI_OFF: 'Vietinis DI šiame serveryje išjungtas.',
     MATERIALS_TOO_COMPLEX: 'Jūsų medžiaga per didelė išanalizuoti vienu kartu. Bandykite su mažiau arba mažesniais failais.',
     MATERIAL_LIMIT_REACHED: 'Šiame dalyke jau yra didžiausias leistinas medžiagos failų skaičius. Pirmiausia kai kuriuos ištrinkite.',
+    FLASHCARD_LIMIT_REACHED: 'Šiame dalyke jau yra didžiausias leistinas savų kortelių skaičius. Pirmiausia kai kurias ištrinkite.',
     MATERIAL_NOT_READY: 'Šio failo nuskaityti nepavyko, todėl klausimų iš jo paimti negalima.',
     MOCK_EXAM_BUSY: 'Šis bandomasis egzaminas dar išsaugo atsakymus. Bandykite dar kartą po akimirkos.',
     MOCK_EXAM_COMPLETED: 'Šis bandomasis egzaminas jau baigtas.',

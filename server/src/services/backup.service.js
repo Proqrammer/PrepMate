@@ -72,13 +72,15 @@ async function copyPages(materialIds) {
   }
 }
 
+const MAX_BACKUP_UNCOMPRESSED_BYTES = 256 * 1024 * 1024;
+const OBJECT_ID_RE = /^[a-f\d]{24}$/;
 const readBackup = async (name) => {
   if (!NAME_RE.test(name)) throw ApiError.notFound('Backup not found');
   const packed = await fs.readFile(path.join(env.BACKUP_DIR, name)).catch(() => {
     throw ApiError.notFound('Backup not found');
   });
   // Strict: whole numbers, fractions and dates come back as the same database types.
-  const data = EJSON.parse((await promisify(gunzip)(packed)).toString('utf8'), { relaxed: false });
+  const data = EJSON.parse((await promisify(gunzip)(packed, { maxOutputLength: MAX_BACKUP_UNCOMPRESSED_BYTES })).toString('utf8'), { relaxed: false });
   if (Number(data?.format) !== FORMAT || typeof data.collections !== 'object') throw new ApiError(422, 'This backup cannot be read.', 'UNPROCESSABLE');
   return data;
 };
@@ -101,7 +103,7 @@ async function writeBackup(now = new Date()) {
   // A backup that cannot be read is worse than none: verify before moving into place and pruning older ones.
   try {
     await fs.writeFile(part, packed, { mode: 0o600 });
-    const check = EJSON.parse((await promisify(gunzip)(await fs.readFile(part))).toString('utf8'), { relaxed: false });
+    const check = EJSON.parse((await promisify(gunzip)(await fs.readFile(part), { maxOutputLength: MAX_BACKUP_UNCOMPRESSED_BYTES })).toString('utf8'), { relaxed: false });
     if (Number(check?.format) !== FORMAT || typeof check.collections !== 'object') throw new Error('The backup format is invalid');
     for (const [key, docs] of Object.entries(data.collections)) {
       if (check.collections[key]?.length !== docs.length) throw new Error(`The backup is not complete (${key})`);
@@ -154,7 +156,10 @@ export const restoreBackup = (name) =>
     const pages = path.join(env.BACKUP_DIR, 'pages');
     await fs.mkdir(env.PAGES_DIR, { recursive: true });
     for (const { _id, pages: known } of data.collections.materials ?? []) {
-      if (known) await fs.cp(path.join(pages, String(_id)), path.join(env.PAGES_DIR, String(_id)), { recursive: true, force: false }).catch(() => {});
+      const id = String(_id);
+      if (known && OBJECT_ID_RE.test(id)) {
+        await fs.cp(path.join(pages, id), path.join(env.PAGES_DIR, id), { recursive: true, force: false }).catch(() => {});
+      }
     }
     if (mongoose.connection.readyState === 1) await syncAdminRoles();
     clearAccessRevocations();

@@ -4,7 +4,7 @@ import { LEGAL_VERSION } from '../config/legal.js';
 import { User } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
-import { applySessionState, roleForUser } from './access.service.js';
+import { applySessionState, revokeAccessTokens, roleForUser } from './access.service.js';
 import {
   createRefreshToken,
   hashToken,
@@ -172,6 +172,7 @@ export async function refresh(presentedToken, userAgent) {
   );
 
   if (outcome && result === 'reuse') {
+    revokeAccessTokens(outcome.user._id);
     logger.warn('Refresh token reuse detected; all sessions of the user were revoked', { userId: String(outcome.user._id) });
   }
   if (!outcome || outcome.aborted || (result !== 'rotated' && result !== 'grace')) {

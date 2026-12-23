@@ -61,6 +61,7 @@ export default {
     LOCAL_AI_OFF: 'Local AI is off on this server.',
     MATERIALS_TOO_COMPLEX: 'Your materials are too large to analyse in one go. Try fewer or smaller files.',
     MATERIAL_LIMIT_REACHED: 'This subject already holds the maximum number of materials. Delete some first.',
+    FLASHCARD_LIMIT_REACHED: 'This subject already holds the maximum number of custom flashcards. Delete some first.',
     MATERIAL_NOT_READY: 'This file could not be read, so no questions can be taken from it.',
     MOCK_EXAM_BUSY: 'This mock exam is still saving answers. Try again in a moment.',
     MOCK_EXAM_COMPLETED: 'This mock exam is already finished.',

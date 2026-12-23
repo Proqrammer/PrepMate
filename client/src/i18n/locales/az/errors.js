@@ -61,6 +61,7 @@ export default {
     LOCAL_AI_OFF: 'Lokal Sİ bu serverdə söndürülüb.',
     MATERIALS_TOO_COMPLEX: 'Materiallarınız bir dəfəyə təhlil üçün çox böyükdür. Daha az və ya daha kiçik fayllarla cəhd edin.',
     MATERIAL_LIMIT_REACHED: 'Bu fəndə materialların sayı artıq maksimumdur. Əvvəlcə bəzilərini silin.',
+    FLASHCARD_LIMIT_REACHED: 'Bu fəndə öz kartlarınızın sayı artıq maksimumdur. Əvvəlcə bəzilərini silin.',
     MATERIAL_NOT_READY: 'Bu fayl oxunmadı, ona görə ondan sual götürmək olmur.',
     MOCK_EXAM_BUSY: 'Bu sınaq imtahanı hələ cavabları yadda saxlayır. Bir azdan yenidən cəhd edin.',
     MOCK_EXAM_COMPLETED: 'Bu sınaq imtahanı artıq bitib.',

@@ -29,7 +29,7 @@ export const serveClient = (distDir = env.CLIENT_DIST_DIR) => {
         if (filePath.startsWith(path.join(distDir, 'assets') + path.sep)) {
           // Vite fingerprints everything in assets/, so it can be cached forever.
           res.setHeader('Cache-Control', `public, max-age=${ONE_YEAR_SECONDS}, immutable`);
-        } else if (['index.html', 'sw.js', 'manifest.webmanifest'].includes(path.basename(filePath))) {
+        } else if (['index.html', 'sw.js', 'push-sw.js', 'manifest.webmanifest'].includes(path.basename(filePath))) {
           // W2-B (PWA): the service worker and manifest must be revalidated so updates are found.
           res.setHeader('Cache-Control', 'no-cache');
         } else {

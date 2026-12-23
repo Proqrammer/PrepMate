@@ -7,7 +7,7 @@ import { languageName, normalizeLanguage, supplementaryLabel } from './languages
  * any look-alike tags inside them are neutralised so they cannot break out of the data block.
  */
 
-const DATA_TAGS = ['materials', 'excerpt', 'outlines', 'topic', 'notes', 'question', 'model_answer', 'student_answer', 'sources', 'earlier_question', 'earlier_answer'];
+const DATA_TAGS = ['materials', 'excerpt', 'outlines', 'topic', 'notes', 'question', 'model_answer', 'student_answer', 'statement', 'sources', 'earlier_question', 'earlier_answer'];
 const TAG_RE = new RegExp(`<(/?)\\s*(${DATA_TAGS.join('|')})\\b`, 'gi');
 
 /** Neutralises tag look-alikes in untrusted text (e.g. "</materials>" → "‹/materials>"). */

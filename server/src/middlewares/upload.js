@@ -99,8 +99,19 @@ const limitDocumentSize = async (req, _res, next) => {
 export const uploadMaterials = [multerInstance.array('files', env.MAX_FILES_PER_UPLOAD), limitDocumentSize];
 
 /** One spoken or photographed answer in the field `file`. The controller deletes it. */
+const ANSWER_EXTENSIONS = new Set([
+  '', '.webm', '.ogg', '.oga', '.ogv', '.mp4', '.m4a', '.wav', '.mp3', '.aac', '.flac', '.jpg', '.jpeg', '.png', '.webp',
+]);
+const answerFileFilter = (_req, file, cb) => {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  if (!ANSWER_EXTENSIONS.has(ext)) {
+    return cb(new ApiError(415, `"${file.originalname}" is not supported for answers.`, 'UNSUPPORTED_FILE_TYPE'));
+  }
+  return cb(null, true);
+};
 const answerFile = multer({
   storage,
+  fileFilter: answerFileFilter,
   limits: { fileSize: ANSWER_FILE_MB * 1024 * 1024, files: 1, fields: 2, fieldSize: 1024, parts: 4 },
 }).single('file');
 const uploadMessage = (err, maxMb) => {

@@ -24,6 +24,11 @@ export const deleteSubject = async (req, res) => {
   res.status(204).end();
 };
 
+export const ensureSubjectOwned = async (req, _res, next) => {
+  await subjectService.assertSubjectOwned(req.user.id, req.validated.params.subjectId);
+  next();
+};
+
 export const uploadCover = async (req, res) => {
   res.json({ subject: await saveCover(req.user.id, req.validated.params.subjectId, req.file?.buffer) });
 };

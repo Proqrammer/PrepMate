@@ -16,6 +16,8 @@ import adminStyles from '@/sections/Admin/Admin.module.scss';
 import { t, Trans, useT } from '@/i18n';
 import styles from './OutboxPanel.module.scss';
 
+const isSafeHttpUrl = (url) => typeof url === 'string' && /^https?:\/\//i.test(url);
+
 const KINDS = {
   verify_email: { get label() { return t('outbox.kinds.verify'); }, tone: 'primary' },
   password_reset: { get label() { return t('outbox.kinds.reset'); }, tone: 'accent' },
@@ -103,7 +105,7 @@ export function OutboxPanel() {
                 <p className={styles.to}>
                   <Trans k="outbox.to" values={{ email: entry.to }} components={{ address: <span className={styles.address} /> }} />
                 </p>
-                {entry.link && (
+                {isSafeHttpUrl(entry.link) && (
                   <div className={styles.linkRow}>
                     <code className={styles.link}>{entry.link}</code>
                     <span className={styles.linkActions}>

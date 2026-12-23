@@ -27,7 +27,7 @@ async function subjectIndex(userId, subjectId) {
   const versions = await Material.find(scope, { updatedAt: 1 }).sort({ createdAt: 1 }).lean();
   if (!versions.length) throw new ApiError(409, 'Upload course materials first: questions are answered from them.', 'NO_MATERIALS');
   const key = versions.map((m) => `${m._id}:${m.updatedAt?.getTime()}`).join(',');
-  const id = String(subjectId);
+  const id = `${userId}:${subjectId}`;
   const cached = cache.get(id);
   if (cached?.key === key) return cached;
   const materials = await Material.find(scope).select('+text originalName').sort({ createdAt: 1 }).lean();

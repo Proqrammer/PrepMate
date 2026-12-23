@@ -173,6 +173,7 @@ export const assertEnv = () => {
     problems.push('AI_MODE=hybrid needs AI_PROVIDER=local (the local engine builds the pack, Ollama enhances it)');
   }
   if (!/^https?:\/\/[^\s/]+/.test(env.OLLAMA_URL)) problems.push('OLLAMA_URL must be an http(s) URL, e.g. http://127.0.0.1:11434');
+  if (!/^https?:\/\/[^\s/]+/.test(env.APP_URL)) problems.push('APP_URL must be an http(s) URL, e.g. https://prepmate.example.com');
   if (problems.length) {
     throw new Error(`Invalid configuration:\n- ${problems.join('\n- ')}`);
   }

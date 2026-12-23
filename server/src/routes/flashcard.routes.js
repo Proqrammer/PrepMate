@@ -1,7 +1,10 @@
 import { Router } from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { env } from '../config/env.js';
 import * as flashcards from '../controllers/flashcard.controller.js';
 import { requireAuth } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
+import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import {
   allExportSchema,
@@ -27,9 +30,19 @@ import {
 const router = Router();
 const base = '/subjects/:subjectId/flashcards';
 
+const importLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  keyGenerator: (req) => `flashcard-import:${req.user?.id}`,
+  skip: () => env.isTest,
+  handler: (_req, _res, next) => next(new ApiError(429, 'Too many card imports. Please wait a few minutes.', 'RATE_LIMITED')),
+});
+
 router.get(base, requireAuth, validate(listCardsSchema), asyncHandler(flashcards.listCards));
 router.post(base, requireAuth, validate(createCardSchema), asyncHandler(flashcards.createCard));
-router.post(`${base}/import`, requireAuth, validate(importCardsSchema), asyncHandler(flashcards.importCards));
+router.post(`${base}/import`, requireAuth, importLimiter, validate(importCardsSchema), asyncHandler(flashcards.importCards));
 router.get(`${base}/queue`, requireAuth, validate(subjectQueueSchema), asyncHandler(flashcards.getQueue));
 router.get(`${base}/stats`, requireAuth, validate(statsSchema), asyncHandler(flashcards.getStats));
 router.post(`${base}/sync`, requireAuth, validate(subjectFlashcardsSchema), asyncHandler(flashcards.sync));
