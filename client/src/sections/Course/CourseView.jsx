@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CalendarDays, LoaderCircle, PenLine, Plus, Presentation, Upload } from 'lucide-react';
+import { SlideScene } from '@/components/SlideScene/SlideScene';
 import { Button } from '@/components/Button/Button';
 import { useJobPolling } from '@/hooks/useJobPolling';
 import { useOcrPolling } from '@/hooks/useOcrPolling';
@@ -61,6 +62,7 @@ export function CourseView({ data, reload, setData }) {
   return (
     <div className={styles.page} data-subject={colour}>
       <header className={styles.cover}>
+        <SlideScene place="head" />
         <div className={styles.coverText}>
           <Link to={`/subjects/${subject.id}`} className={styles.back}>
             <ArrowLeft aria-hidden="true" />

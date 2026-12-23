@@ -1,0 +1,134 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.ground {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  @include subject-ground;
+  pointer-events: none;
+}
+
+.scene {
+  position: absolute;
+  overflow: visible;
+}
+
+.sheet {
+  fill: $surface;
+  stroke: $subject-ink;
+  stroke-opacity: 0.35;
+}
+
+.heading {
+  fill: $subject-ink;
+}
+
+.lines,
+.question,
+.tick,
+.way {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lines {
+  stroke: $subject-ink;
+  stroke-opacity: 0.35;
+  stroke-width: 5;
+}
+
+.question {
+  stroke: $subject-ink;
+  stroke-width: 6;
+}
+
+.tick {
+  stroke: $success-700;
+  stroke-width: 7;
+}
+
+.way {
+  stroke: $subject-ink;
+  stroke-width: 3;
+  stroke-dasharray: 1 7;
+}
+
+// ---- Places ----------------------------------------------------------------
+.fill .scene,
+.panel .scene {
+  top: 12px;
+  left: 50%;
+  height: 92px;
+  translate: -50% 0;
+}
+
+// Beside a panel that leaves the right side free.
+.panel .scene {
+  @include up(lg) {
+    top: 50%;
+    right: $space-6;
+    left: auto;
+    width: 36%;
+    height: auto;
+    translate: 0 -50%;
+  }
+}
+
+.card .scene {
+  right: $space-3;
+  bottom: -10px;
+  height: 84px;
+}
+
+// Beside the words of a head, above what stands on the right (the heads leave 80px free there); on phones a band above them.
+.head {
+  inset: 0 0 auto;
+  height: 92px;
+  border-radius: 0;
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+
+  .scene {
+    top: 12px;
+    left: 50%;
+    height: 72px;
+    translate: -50% 0;
+  }
+
+  @include up(md) {
+    inset: 0 0 0 auto;
+    width: 48%;
+    height: auto;
+    mask-image: linear-gradient(to left, #000 72%, transparent);
+
+    .scene {
+      top: $space-5;
+      right: $space-8;
+      left: auto;
+      height: 72px;
+      translate: none;
+    }
+  }
+}
+
+// ---- Motion: once, when the page opens ---------------------------------------
+.moves .item {
+  animation: arrive 700ms $ease-out both;
+  animation-delay: calc(var(--step) * 320ms + 150ms);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateX(-46px) rotate(-6deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moves .item {
+    animation: none;
+  }
+}

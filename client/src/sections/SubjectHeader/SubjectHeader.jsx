@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CalendarPlus, Pencil, Trash2 } from 'lucide-react';
+import { SlideScene } from '@/components/SlideScene/SlideScene';
 import { Button } from '@/components/Button/Button';
 import { useSubjectColour } from '@/hooks/useSubjects';
 import { countdownLabel, countdownTone, formatLongDate } from '@/utils/formatDate';
@@ -7,7 +8,7 @@ import { cx } from '@/utils/cx';
 import { formatDecimal, useT } from '@/i18n';
 import styles from './SubjectHeader.module.scss';
 
-/** The head of a subject: name, what is inside, the exam date on its water. `compact`: smaller, above the study tools. */
+/** The head of a subject: name, what is inside, the exam date. `compact`: smaller, above the study tools. */
 export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete, extraActions = null, compact = false }) {
   const t = useT();
   const colour = useSubjectColour(subject.id);
@@ -20,6 +21,7 @@ export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete
 
   return (
     <header className={cx(styles.cover, compact && styles.compact)} data-subject={colour}>
+      <SlideScene place="head" plain={compact} />
       <div className={styles.titles}>
         <Link to="/dashboard" className={styles.back}>
           <ArrowLeft aria-hidden="true" />

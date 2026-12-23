@@ -294,7 +294,7 @@
   }
 }
 
-// A drop of the water of the subject.
+// The colour of the subject.
 .subject summary::before,
 .book {
   content: '';
@@ -302,7 +302,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  @include water-ground(120px);
+  @include subject-ground;
 }
 
 .subjectName {

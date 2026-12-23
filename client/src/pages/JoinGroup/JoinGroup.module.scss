@@ -1,7 +1,7 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// An invitation card: the group on a clear panel over the water, what joining means under it.
+// An invitation card: the group on a clear panel under slides that become questions, what joining means under it.
 .card {
   width: 100%;
   max-width: 640px;
@@ -13,9 +13,10 @@
 
 .head {
   margin: $space-3 $space-3 0;
-  padding: 88px $space-3 $space-3;
+  padding: 116px $space-3 $space-3;
   border-radius: $radius-lg;
-  @include water(520px);
+  position: relative;
+  isolation: isolate;
 
   @include up(sm) {
     padding-inline: 12%;

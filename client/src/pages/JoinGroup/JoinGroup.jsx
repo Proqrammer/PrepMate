@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ShieldCheck, Users } from 'lucide-react';
+import { SlideScene } from '@/components/SlideScene/SlideScene';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -54,6 +55,7 @@ export default function JoinGroup() {
   return (
     <section className={styles.card} aria-labelledby="join-title">
       <header className={styles.head}>
+        <SlideScene />
         <div className={styles.clear}>
           <span className={styles.icon} aria-hidden="true">
             <Users />

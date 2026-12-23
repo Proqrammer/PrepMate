@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import { CalendarClock, Check, ListChecks, PenLine } from 'lucide-react';
+import { SlideScene } from '@/components/SlideScene/SlideScene';
 import { Button } from '@/components/Button/Button';
 import { useFetch } from '@/hooks/useAsync';
 import { getRecallToday } from '@/services/recall.service';
@@ -27,6 +28,7 @@ export function DailyQuestions() {
 
   return (
     <section className={styles.pool} aria-labelledby="daily-title">
+      <SlideScene place="panel" moves />
       <div className={styles.card}>
       {ready && (
         <span className={styles.boxes} aria-hidden="true">

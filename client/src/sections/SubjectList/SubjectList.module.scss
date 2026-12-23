@@ -32,8 +32,9 @@
 }
 
 .cover {
-  @include water(400px);
-  min-height: 112px;
+  position: relative;
+  isolation: isolate;
+  min-height: 136px;
   margin: $space-2 $space-2 0;
   padding: $space-3;
   border-radius: $radius-lg;

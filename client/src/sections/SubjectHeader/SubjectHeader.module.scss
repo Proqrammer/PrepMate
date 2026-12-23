@@ -6,7 +6,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: $space-5;
-  padding: 64px $space-5 $space-6;
+  padding: 100px $space-5 $space-6;
   @include subject-head;
   text-align: center;
 
@@ -59,7 +59,7 @@
   }
 }
 
-// A clear panel on the water; on phones there is no water behind it.
+// A clear panel on the picture; on phones there is no picture behind it.
 .label {
   display: flex;
   flex-direction: column;
@@ -72,6 +72,10 @@
   color: $text-muted;
   font-size: $text-sm;
   text-align: center;
+
+  @include up(md) {
+    margin-top: 72px;
+  }
 
   strong {
     @include figure(1.75rem);
@@ -160,6 +164,7 @@
   }
 
   .label {
+    margin-top: 0;
     padding: $space-3 $space-5;
 
     strong {
@@ -175,8 +180,8 @@
     padding: $space-3 $space-4 $space-4;
     background: $subject-tint;
 
-    &::before {
-      content: none;
+    > [aria-hidden] {
+      display: none;
     }
 
     .back {

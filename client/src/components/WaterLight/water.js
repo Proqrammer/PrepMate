@@ -1,7 +1,7 @@
 /**
  * Caustics: a surface made of a few waves bends the sunlight; where the bent rays meet, the ground is bright.
  * The brightness is 1 / |det(I + depth · H)|, H = second derivatives of the surface. Red, green and blue bend a little
- * differently, which gives the coloured seams. Squares like in an exercise book lie on the ground.
+ * differently, which gives the coloured seams.
  */
 const VERTEX = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FRAGMENT = `
@@ -22,8 +22,6 @@ void main(){
   vec3 light=.17/(abs(det)+.13);light=light*light*.46+light*.42;light=clamp(light-.12,0.,1.1);
   vec2 uv=gl_FragCoord.xy/size;
   vec3 ground=mix(deep,shade,smoothstep(-.1,.85,uv.y*.75+uv.x*.35));
-  vec2 tile=abs(fract((px+g*5.)/46.)-.5);float line=smoothstep(.482,.497,max(tile.x,tile.y));
-  ground=mix(ground,vec3(1.),line*.16*net);
   gl_FragColor=vec4(mix(ground,vec3(1.),clamp(light*net,0.,1.)),1.);
 }`;
 

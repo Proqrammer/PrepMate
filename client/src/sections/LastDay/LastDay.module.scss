@@ -8,14 +8,14 @@
   container-type: inline-size;
 }
 
-// ---- Head: the same water as on the other pages of the subject ------------
+// ---- Head: the same picture as on the other pages of the subject ------------
 
 .cover {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: $space-5;
-  padding: 64px $space-5 $space-6;
+  padding: 100px $space-5 $space-6;
   @include subject-head;
   text-align: center;
 
@@ -27,11 +27,13 @@
     flex-direction: row;
     justify-content: space-between;
     gap: $space-8;
+    min-height: 150px;
     padding: $space-8;
     text-align: left;
 
-    > :last-child:not(:first-child) {
+    > :last-child:not(div) {
       flex-shrink: 0;
+      margin-top: 80px;
     }
   }
 }

@@ -1,14 +1,16 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// The most important thing of the day: a clear panel on the water, with the one ink button of the page.
+// The most important thing of the day: a clear panel, beside it slides becoming questions, with the one ink button of the page.
 .pool {
-  @include water(620px);
-  padding: $space-3;
+  position: relative;
+  isolation: isolate;
+  // Phones: the picture stands above the panel.
+  padding: 116px $space-3 $space-3;
   border-radius: $radius-xl;
 
   @include up(lg) {
-    padding: $space-5 clamp(#{$space-5}, 9%, 7rem) $space-5 $space-5;
+    padding: $space-5 42% $space-5 $space-5;
   }
 }
 

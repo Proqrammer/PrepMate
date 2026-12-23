@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import { SlideScene } from '@/components/SlideScene/SlideScene';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { useSubjectColour } from '@/hooks/useSubjects';
 import { countdownLabel, countdownTone, formatDate } from '@/utils/formatDate';
@@ -25,6 +26,7 @@ export const SubjectCard = memo(function SubjectCard({ subject, progress }) {
   return (
     <li className={styles.card} data-subject={colour}>
       <div className={styles.cover}>
+        <SlideScene place="card" />
         {subject.examDate && (
           <p className={styles.exam}>
             <strong className={cx(countdownTone(subject.examDate) === 'danger' && styles.soon)}>{countdownLabel(subject.examDate)}</strong>

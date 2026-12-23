@@ -24,9 +24,9 @@
   }
 }
 
-// A drop of the water of this subject.
+// The colour of this subject.
 .cover {
-  @include water(90px);
+  @include subject-ground;
   flex-shrink: 0;
   width: 26px;
   height: 26px;

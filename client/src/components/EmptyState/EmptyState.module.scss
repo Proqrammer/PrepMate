@@ -26,9 +26,11 @@
   box-shadow: none;
 }
 
-// Water in the colour of its subject (blue outside of one) with a clear button for the icon.
+// A ground in the colour of its subject (blue outside of one) with a clear button for the icon.
 .iconWrap {
-  @include water(260px);
+  position: relative;
+  isolation: isolate;
+  @include subject-ground;
   display: grid;
   place-items: center;
   width: 104px;

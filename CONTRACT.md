@@ -807,9 +807,12 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
   that both maps match and that the text and field-border pairs reach 4.5:1 and 3:1. No literal colours in components. Exceptions: printed paper, slides (always white),
   the reader's own highlighter colours.
 - **Type.** Funnel Display 400 for headings, Funnel Sans for the rest (`styles/_fonts.scss`). The fonts have no `ə`: `assets/fonts/funnel-schwa` adds it.
-- **Water.** `@include water` / `subject-head` (picture `assets/water-net.webp` over the subject's colour). Never put text straight on water: use a clear panel
-  (`color-mix(in oklab, $surface 94%, transparent)`). Moving water (`components/WaterLight`, WebGL) only on the home page, with a pause button; still when
-  reduced motion is set.
+- **Slides become questions** (`components/SlideScene`): the picture inside the app, in the colour of the subject (dashboard, subject cards, heads of a subject,
+  invitation to a group). On the dashboard the pages arrive once when it opens. Small spots of colour: `@include subject-ground`. Never put text straight on it:
+  use a clear panel (`color-mix(in oklab, $surface 94%, transparent)`).
+- **Light on water** (`@include water`, `components/WaterLight`) only on public pages: home page (moving, with a pause button; still with reduced motion), login, 404.
+  Ali does not want it to look like a swimming pool: no tiles.
+- **Logo**: round notebook, cobalt with a yellow mark (`components/Logo`, `public/favicon.svg`, `public/icons`).
 - **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option: `$pick`.
 - **Motion** only on `transform` and `opacity`; focus rings appear at once.
 - **Theme** is set before the first paint by the script in `client/index.html`. When that script changes, put its new hash in `server/src/config/inlineScripts.js`.
