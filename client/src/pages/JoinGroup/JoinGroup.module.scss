@@ -1,7 +1,7 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// An invitation card: the group on a dark band, what joining means under it.
+// An invitation card: the group on a clear panel over the water, what joining means under it.
 .card {
   width: 100%;
   max-width: 640px;
@@ -12,13 +12,25 @@
 }
 
 .head {
+  margin: $space-3 $space-3 0;
+  padding: 88px $space-3 $space-3;
+  border-radius: $radius-lg;
+  @include water(520px);
+
+  @include up(sm) {
+    padding-inline: 12%;
+  }
+}
+
+.clear {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: $space-2;
-  padding: $space-8 $space-5;
-  background: $ink-surface;
-  color: $text-on-dark;
+  gap: $space-1;
+  padding: $space-6 $space-5;
+  border-radius: $radius-md;
+  background: color-mix(in oklab, #{$surface} 94%, transparent);
+  box-shadow: $edge-light, $shadow-md;
   text-align: center;
 }
 
@@ -28,9 +40,9 @@
   width: 60px;
   height: 60px;
   margin-bottom: $space-2;
-  border-radius: $radius-lg;
-  background: $accent-500;
-  color: $on-accent;
+  border-radius: 50%;
+  background: $primary-100;
+  color: $primary-700;
 
   svg {
     width: 30px;
@@ -39,18 +51,17 @@
 }
 
 .kind {
-  color: $text-on-dark-muted;
+  color: $text-muted;
   font-weight: $weight-semibold;
 }
 
 .title {
   @include display-heading(clamp(1.75rem, 1.4rem + 1.2vw, #{$text-3xl}));
-  color: $text-on-dark;
   overflow-wrap: anywhere;
 }
 
 .meta {
-  color: $text-on-dark-muted;
+  color: $text-muted;
   font-size: $text-sm;
 }
 

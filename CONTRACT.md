@@ -797,3 +797,20 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
   scope `/push/`, apart from the offline worker): switched on per browser in Account. `push/reminders.js` looks every minute, uses `preferences.reminder` and the
   time zone of the browser, sends once a day (up to 90 minutes late) and only when something is left. Keys: `PUSH_KEYS_FILE` (made on first use). Only the push
   services of the browsers are accepted as addresses. Needs https, except on the computer itself. Not in backups.
+
+## Design v4 (23 Dec 2026): "Refract"
+
+Replaces the colours, fonts and surfaces of design v3; its structure stays (subject = notebook with its own colour, `PageHeader`, grouped parts of a subject).
+The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal, light on water.
+
+- **Tokens.** Values live only in `styles/_theme.scss` (light and dark map, same names), SCSS names in `_variables.scss`. `styles/theme.test.js` checks
+  that both maps match and that the text and field-border pairs reach 4.5:1 and 3:1. No literal colours in components. Exceptions: printed paper, slides (always white),
+  the reader's own highlighter colours.
+- **Type.** Funnel Display 400 for headings, Funnel Sans for the rest (`styles/_fonts.scss`). The fonts have no `ə`: `assets/fonts/funnel-schwa` adds it.
+- **Water.** `@include water` / `subject-head` (picture `assets/water-net.webp` over the subject's colour). Never put text straight on water: use a clear panel
+  (`color-mix(in oklab, $surface 94%, transparent)`). Moving water (`components/WaterLight`, WebGL) only on the home page, with a pause button; still when
+  reduced motion is set.
+- **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option: `$pick`.
+- **Motion** only on `transform` and `opacity`; focus rings appear at once.
+- **Theme** is set before the first paint by the script in `client/index.html`. When that script changes, put its new hash in `server/src/config/inlineScripts.js`.
+- **Home page pictures** (`assets/screens`, 4 languages x 2 themes x 2 sizes) are real screens of the app with made-up subjects. Take them again when those pages change.

@@ -13,8 +13,8 @@
     overflow: hidden auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    border: 1px solid $border;
-    border-radius: $radius-md;
+    border: 1px solid $edge;
+    border-radius: $radius-lg;
     background: $surface-raised;
     color: $text;
     box-shadow: $shadow-lg;
@@ -45,7 +45,7 @@
     gap: $space-3;
     min-height: 44px;
     padding: $space-2 $space-3;
-    border-radius: $radius-sm;
+    border-radius: $radius-md;
     font-size: $text-sm;
     font-weight: $weight-medium;
     line-height: 1.35;
@@ -64,7 +64,7 @@
       background: $surface-sunken;
     }
 
-    // The highlighter: this is where you are.
+    // This is where you are.
     &:checked {
       background: $mark;
       color: $mark-text;

@@ -69,7 +69,7 @@ export function Footer({ compact = false }) {
         <div className={styles.top}>
           <div className={styles.about}>
             <Link to="/" className={styles.brand} aria-label={t('header.home')}>
-              <Logo inverted />
+              <Logo />
             </Link>
             <p className={styles.tagline}>{t('footer.tagline')}</p>
           </div>

@@ -69,7 +69,7 @@ export function CourseView({ data, reload, setData }) {
           <h1 className={styles.title}>{subject.name}</h1>
         </div>
         {canPractise && (
-          <Button to={`/today?subject=${subject.id}`} size="lg" variant={suggesting ? 'onDark' : 'accent'} icon={PenLine}>
+          <Button to={`/today?subject=${subject.id}`} size="lg" variant={suggesting ? 'secondary' : 'accent'} icon={PenLine}>
             {t('courses.continue')}
           </Button>
         )}

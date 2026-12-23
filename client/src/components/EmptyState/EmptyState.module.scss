@@ -1,7 +1,7 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// The first page of a notebook that is still empty: a cover with the icon, what will be here, one button.
+// Nothing here yet: a small pool with the icon, what will be here, one button.
 .empty {
   display: flex;
   flex-direction: column;
@@ -26,37 +26,50 @@
   box-shadow: none;
 }
 
-// A small notebook in the colour of its subject (blue outside of one).
+// Water in the colour of its subject (blue outside of one) with a clear button for the icon.
 .iconWrap {
+  @include water(260px);
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 70px;
-  margin-bottom: $space-2;
-  padding-left: 9px;
-  border-radius: 4px $radius-md $radius-md 4px;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 9px, transparent 9px) $subject-cover;
-  color: #fff;
-  box-shadow:
-    3px 3px 0 $surface,
-    4px 4px 0 $border-strong;
+  width: 104px;
+  height: 76px;
+  margin-bottom: $space-3;
+  border-radius: $radius-lg;
+
+  // The clear surface under the icon.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 50% auto auto 50%;
+    z-index: -1;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: $surface;
+    translate: -50% -50%;
+  }
 }
 
 .compact .iconWrap {
-  width: 44px;
-  height: 52px;
-  padding-left: 7px;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 7px, transparent 7px) $subject-cover;
+  width: 76px;
+  height: 56px;
+  border-radius: $radius-md;
+
+  &::after {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 .icon {
-  width: 26px;
-  height: 26px;
+  color: $subject-ink;
+  width: 22px;
+  height: 22px;
 }
 
 .compact .icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 .title {

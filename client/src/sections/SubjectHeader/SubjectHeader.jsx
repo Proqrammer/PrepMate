@@ -7,7 +7,7 @@ import { cx } from '@/utils/cx';
 import { formatDecimal, useT } from '@/i18n';
 import styles from './SubjectHeader.module.scss';
 
-/** The cover of the notebook: name, what is inside, a label with the exam date. `compact`: smaller, above the study tools. */
+/** The head of a subject: name, what is inside, the exam date on its water. `compact`: smaller, above the study tools. */
 export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete, extraActions = null, compact = false }) {
   const t = useT();
   const colour = useSubjectColour(subject.id);
@@ -27,7 +27,13 @@ export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete
         </Link>
         <h1 className={styles.title}>{subject.name}</h1>
         {subject.description && <p className={styles.description}>{subject.description}</p>}
-        {facts.length > 0 && <p className={styles.facts}>{facts.join(' · ')}</p>}
+        {facts.length > 0 && (
+          <p className={styles.facts}>
+            {facts.map((fact) => (
+              <span key={fact}>{fact}</span>
+            ))}
+          </p>
+        )}
       </div>
 
       <div className={cx(styles.label, !subject.examDate && styles.noDate)}>
@@ -47,10 +53,10 @@ export function SubjectHeader({ subject, stats, topicCount = 0, onEdit, onDelete
       <div className={styles.actions}>
         {extraActions}
         <span className={styles.manage}>
-          <Button variant="onDark" size="sm" icon={Pencil} onClick={onEdit}>
+          <Button variant="secondary" size="sm" icon={Pencil} onClick={onEdit}>
             {t('common.edit')}
           </Button>
-          <Button variant="onDark" size="sm" icon={Trash2} onClick={onDelete}>
+          <Button variant="secondary" size="sm" icon={Trash2} onClick={onDelete}>
             {t('common.delete')}
           </Button>
         </span>

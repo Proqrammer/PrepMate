@@ -10,8 +10,8 @@ export default {
     title: 'Every subject becomes a notebook',
     text: 'Upload the files of a course once. PrepMate writes the notes, the questions, the flashcards and a plan up to your exam.',
     biology: 'Biology',
-    economics: 'Economics',
-    history: 'History',
+    sample: 'A look inside, with sample subjects',
+    alt: 'The page “{page}” of PrepMate with sample subjects',
   },
   how: {
     eyebrow: 'How it works',

@@ -65,4 +65,6 @@ export default {
   dismissNotification: 'Dismiss notification',
   notifications: 'Notifications',
   skipToContent: 'Skip to content',
+  pauseMotion: 'Stop the moving picture',
+  playMotion: 'Move the picture again',
 };

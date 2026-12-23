@@ -87,7 +87,7 @@
   min-width: 36px;
   height: 36px;
   padding: 0 $space-2;
-  border-radius: $radius-sm;
+  border-radius: $radius-pill;
   background: $subject-tint;
   font-size: $text-sm;
   font-weight: $weight-bold;
@@ -96,8 +96,8 @@
   @include transition(background-color, color);
 
   &:hover {
-    background: $subject-cover;
-    color: #fff;
+    background: $subject-ink;
+    color: $surface;
   }
 
   @include down(md) {

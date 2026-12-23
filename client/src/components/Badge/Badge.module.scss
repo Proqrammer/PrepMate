@@ -1,25 +1,25 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// A small label, like the paper label on a notebook: square corners, tinted, no frame.
+// A small tinted pill without a frame.
 .badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   max-width: 100%;
-  border-radius: 5px;
+  border-radius: $radius-pill;
   font-size: $text-xs;
-  font-weight: $weight-semibold;
+  font-weight: $weight-medium;
   line-height: 1.35;
   white-space: nowrap;
 }
 
 .sm {
-  padding: 1px 6px;
+  padding: 1px 9px;
 }
 
 .md {
-  padding: 3px 9px;
+  padding: 4px 12px;
 }
 
 .icon {

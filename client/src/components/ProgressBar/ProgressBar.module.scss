@@ -34,7 +34,7 @@
   width: 100%;
   border-radius: $radius-pill;
   // Visible on white cards, on the page and in the dark theme.
-  background: color-mix(in srgb, #{$border-strong} 38%, transparent);
+  background: color-mix(in oklab, #{$border-strong} 34%, transparent);
 }
 
 .sm {
@@ -42,17 +42,18 @@
 }
 
 .md {
-  height: 10px;
+  height: 8px;
 }
 
 .lg {
-  height: 14px;
+  height: 12px;
 }
 
 .fill {
   height: 100%;
   border-radius: inherit;
-  transition: width $duration-slow $ease-out;
+  // The bar slides in from the left inside the track: moving it is cheaper than changing its width.
+  transition: transform $duration-slow $ease-out;
 }
 
 .primary {

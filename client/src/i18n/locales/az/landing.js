@@ -10,8 +10,8 @@ export default {
     title: 'Hər fənn bir dəftərə çevrilir',
     text: 'Fənnin fayllarını bir dəfə yükləyin. PrepMate onlardan qeydlər, suallar, kartlar və imtahana qədər plan hazırlayır.',
     biology: 'Biologiya',
-    economics: 'İqtisadiyyat',
-    history: 'Tarix',
+    sample: 'Tətbiqin içi, nümunə fənlərlə',
+    alt: 'PrepMate-in “{page}” səhifəsi, nümunə fənlərlə',
   },
   how: {
     eyebrow: 'Necə işləyir',

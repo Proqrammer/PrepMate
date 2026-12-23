@@ -16,7 +16,7 @@
 
 .icon {
   position: absolute;
-  left: 13px;
+  left: 17px;
   width: 18px;
   height: 18px;
   color: $text-muted;
@@ -25,11 +25,12 @@
 
 .input {
   width: 100%;
-  min-height: 42px;
-  padding: $space-2 $space-10 $space-2 42px;
-  border: 1px solid transparent;
-  border-radius: $radius-md;
-  background: $surface-sunken;
+  min-height: 46px;
+  padding: $space-2 $space-10 $space-2 46px;
+  border: 1px solid $edge;
+  border-radius: $radius-pill;
+  background: $surface;
+  box-shadow: $shadow-xs;
   color: $text;
   font: inherit;
   font-size: $text-sm;
@@ -45,13 +46,12 @@
   }
 
   &:hover {
-    border-color: $border-strong;
+    border-color: $primary-300;
   }
 
   &:focus {
     outline: none;
     border-color: $primary-600;
-    background: $surface;
     box-shadow: 0 0 0 3px color-mix(in srgb, #{$primary-500} 22%, transparent);
   }
 
@@ -62,13 +62,13 @@
 
 .clear {
   position: absolute;
-  right: 4px;
+  right: 6px;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
   border: 0;
-  border-radius: $radius-sm;
+  border-radius: 50%;
   background: none;
   color: $text-muted;
 
@@ -95,7 +95,7 @@
   z-index: 60;
   min-width: min(480px, calc(100vw - 2 * #{$space-4}));
   overflow: hidden;
-  border: 1px solid $border;
+  border: 1px solid $edge;
   border-radius: $radius-lg;
   background: $surface-raised;
   box-shadow: $shadow-lg;

@@ -49,9 +49,92 @@
 
 @mixin surface($radius: $radius-lg) {
   background: $surface;
-  border: 1px solid $border;
+  border: 1px solid $edge;
   border-radius: $radius;
   box-shadow: $shadow-xs;
+}
+
+// Sunlit water in the colour of the subject: veil (dark theme), net of light, ground.
+// Only a picture: text stands beside it or on a clear panel, never on it.
+@mixin water-ground($size: 460px, $at: 30% 40%) {
+  background-image:
+    linear-gradient($subject-veil, $subject-veil),
+    url('@/assets/water-net.webp'),
+    linear-gradient(165deg, $subject-shade 20%, $subject-deep 115%);
+  background-size: auto, $size, auto;
+  background-position: 0 0, $at, 0 0;
+}
+
+@mixin water($size: 460px, $at: 30% 40%) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  @include water-ground($size, $at);
+}
+
+// The head of the pages of one subject: words on a clear surface, water on the side away from them (phones: above them).
+@mixin subject-head {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  @include surface($radius-xl);
+  color: $text-muted;
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 76px;
+    @include water-ground(420px);
+    mask-image: linear-gradient(to bottom, #000 30%, transparent);
+    pointer-events: none;
+  }
+
+  @include up(md) {
+    &::before {
+      inset: 0 0 0 auto;
+      width: 52%;
+      height: auto;
+      mask-image: linear-gradient(to left, #000 45%, transparent);
+    }
+  }
+}
+
+// The way back above a title.
+@mixin back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: $space-2;
+  min-height: 32px;
+  margin-bottom: $space-1;
+  border-radius: $radius-pill;
+  color: $text-muted;
+  font-size: $text-sm;
+  font-weight: $weight-medium;
+  text-decoration: none;
+
+  svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  &:hover {
+    color: $ink-800;
+  }
+}
+
+// A small square with a letter or an icon in the colour of the subject.
+@mixin subject-tile($size: 40px, $radius: $radius-md) {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: $size;
+  height: $size;
+  border-radius: $radius;
+  background: $subject-tint;
+  color: $subject-ink;
 }
 
 @mixin container($max: $container-max) {
@@ -85,15 +168,19 @@
 @mixin display-heading($size: $text-3xl) {
   font-family: $font-display;
   font-size: $size;
-  font-weight: 700;
-  line-height: $leading-tight;
-  letter-spacing: -0.015em;
+  font-weight: $weight-regular;
+  line-height: 1.12;
+  letter-spacing: $tracking-display;
   text-wrap: balance;
   color: $ink-800;
 }
 
-@mixin eyebrow {
-  font-size: $text-sm;
-  font-weight: $weight-semibold;
-  color: $primary-600;
+// A figure that counts: large, light, all digits equally wide.
+@mixin figure($size: $text-2xl) {
+  font-family: $font-display;
+  font-size: $size;
+  font-weight: $weight-regular;
+  line-height: 1.05;
+  letter-spacing: $tracking-display;
+  font-variant-numeric: tabular-nums;
 }

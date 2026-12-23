@@ -12,7 +12,7 @@
   align-items: center;
   gap: $space-3;
   padding: $space-2 $space-3;
-  border-radius: $radius-md;
+  border-radius: $radius-lg;
   color: $ink-800;
   font-weight: $weight-bold;
   line-height: $leading-snug;
@@ -24,13 +24,13 @@
   }
 }
 
-// A small notebook: cover with a darker spine.
+// A drop of the water of this subject.
 .cover {
+  @include water(90px);
   flex-shrink: 0;
-  width: 20px;
+  width: 26px;
   height: 26px;
-  border-radius: 2px 4px 4px 2px;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.28) 5px, transparent 5px) $subject-cover;
+  border-radius: 50%;
 }
 
 .name {
@@ -41,7 +41,7 @@
 }
 
 .heading {
-  padding: $space-1 $space-3;
+  padding: $space-1 $space-4;
   color: $text-subtle;
   font-size: $text-xs;
   font-weight: $weight-semibold;
@@ -51,9 +51,9 @@
   display: flex;
   align-items: center;
   gap: $space-3;
-  min-height: 36px;
-  padding: $space-1 $space-3;
-  border-radius: $radius-md;
+  min-height: 38px;
+  padding: $space-1 $space-4;
+  border-radius: $radius-pill;
   color: $text-muted;
   font-size: $text-sm;
   font-weight: $weight-medium;
@@ -86,9 +86,13 @@
 
 .active,
 .active:hover {
-  background: $mark;
-  color: $mark-text;
-  font-weight: $weight-semibold;
+  background: $pick;
+  color: $ink-800;
+  box-shadow: $shadow-sm;
+
+  svg {
+    color: $subject-ink;
+  }
 
   .count {
     color: inherit;

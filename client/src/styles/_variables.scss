@@ -1,5 +1,5 @@
-// PrepMate design tokens. Blue pen (primary) for actions and what the student knows, highlighter yellow
-// (accent) for what matters now, white cards on a cool light page, one typeface.
+// PrepMate design tokens, "Design v4" (CONTRACT.md): Hallmark's theme Refract. Warm white paper, deep ink, one pool blue
+// (primary) for actions, water in the colour of a subject, quiet light headings.
 
 // ---- Palette ---------------------------------------------------------------
 // Theme-aware (W2-B, dark mode): each colour is a CSS custom property whose light and dark values
@@ -27,6 +27,7 @@ $paper: var(--pm-paper);
 $surface: var(--pm-surface);
 $surface-raised: var(--pm-surface-raised);
 $surface-sunken: var(--pm-surface-sunken);
+$pick: var(--pm-pick); // chosen option, current place
 $border: var(--pm-border);
 $border-strong: var(--pm-border-strong);
 $text: var(--pm-text);
@@ -51,6 +52,7 @@ $ink-surface: var(--pm-ink-surface);
 $ink-surface-hover: var(--pm-ink-surface-hover);
 $footer-bg: var(--pm-footer-bg);
 $brand-mark: var(--pm-brand-mark);
+$on-brand: #fff; // the letter of the mark, in both themes
 $on-accent: var(--pm-on-accent);
 $on-solid: var(--pm-on-solid);
 $on-dark-primary: var(--pm-on-dark-primary);
@@ -64,16 +66,27 @@ $backdrop: var(--pm-backdrop);
 $code-bg: var(--pm-code-bg);
 $mark: var(--pm-mark);
 $mark-text: var(--pm-mark-text);
+$pen: var(--pm-pen);
+$pen-text: var(--pm-pen-text);
+$btn-ink-bg: var(--pm-btn-ink-bg);
+$btn-ink-fg: var(--pm-btn-ink-fg);
+$btn-ink-hover: var(--pm-btn-ink-hover);
+$edge: var(--pm-edge); // the outline of a card: hardly there in the light, a hairline in the dark
+$edge-light: inset 0 1px 0 var(--pm-edge-light);
 
-// Colour of a subject ("notebook"): set by data-subject="1…8" on any parent (hooks/useSubjects).
-// $subject-cover = solid cover (white text on it), $subject-ink = icons and text, $subject-tint = light fill.
+// Colour of a subject: set by data-subject="1…8" on any parent (hooks/useSubjects).
+// $subject-cover = solid (white text on it), $subject-ink = icons and text, $subject-tint = light fill,
+// $subject-shade and $subject-deep = shallow and deep water (mixin `water`; never text on it).
 $subject-cover: var(--subject-cover);
 $subject-ink: var(--subject-ink);
 $subject-tint: var(--subject-tint);
+$subject-shade: var(--subject-shade);
+$subject-deep: var(--subject-deep);
+$subject-veil: var(--subject-veil);
 
 // ---- Typography -----------------------------------------------------------
-$font-body: 'Source Sans 3 Variable', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
-$font-display: $font-body;
+$font-body: 'Funnel Sans Schwa', 'Funnel Sans Variable', 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+$font-display: 'Funnel Display Schwa', 'Funnel Display Variable', 'Funnel Sans Variable', 'Segoe UI', system-ui, sans-serif;
 $font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
 $text-xs: 0.8125rem; // 13
@@ -84,13 +97,17 @@ $text-lg: 1.3125rem; // 21
 $text-xl: 1.5rem; // 24
 $text-2xl: 1.875rem; // 30
 $text-3xl: 2.375rem; // 38
-$text-4xl: 3rem; // 48
-$text-5xl: 3.75rem; // 60
+$text-4xl: 3.125rem; // 50
+$text-5xl: 4.5rem; // 72
 
+// Two weights carry the interface: 400 (text, headings, figures) and 500 (labels, buttons). 600 only inside running text.
+$weight-light: 300;
 $weight-regular: 400;
 $weight-medium: 500;
-$weight-semibold: 600;
-$weight-bold: 700;
+$weight-semibold: 500;
+$weight-bold: 500;
+$weight-strong: 600;
+$tracking-display: -0.028em;
 
 $leading-tight: 1.2;
 $leading-snug: 1.35;
@@ -112,20 +129,18 @@ $space-20: 5rem;
 $space-24: 6rem;
 
 // ---- Shape & depth --------------------------------------------------------
-$radius-sm: 6px;
-$radius-md: 8px;
-$radius-lg: 14px;
-$radius-xl: 20px;
+$radius-sm: 8px;
+$radius-md: 12px;
+$radius-lg: 20px;
+$radius-xl: 28px;
 $radius-pill: 999px;
 
-// Shadow colour/strength are theme tokens (darker, stronger shadows in dark mode).
-$shadow-xs: 0 1px 2px rgb(var(--pm-shadow-color) / calc(0.06 * var(--pm-shadow-strength)));
-$shadow-sm: 0 1px 3px rgb(var(--pm-shadow-color) / calc(0.08 * var(--pm-shadow-strength))),
-  0 1px 2px rgb(var(--pm-shadow-color) / calc(0.04 * var(--pm-shadow-strength)));
-$shadow-md: 0 6px 16px -4px rgb(var(--pm-shadow-color) / calc(0.12 * var(--pm-shadow-strength))),
-  0 2px 4px rgb(var(--pm-shadow-color) / calc(0.05 * var(--pm-shadow-strength)));
-$shadow-lg: 0 18px 40px -12px rgb(var(--pm-shadow-color) / calc(0.22 * var(--pm-shadow-strength))),
-  0 4px 10px rgb(var(--pm-shadow-color) / calc(0.06 * var(--pm-shadow-strength)));
+// Whole shadows are theme tokens: tinted light in the light theme, almost nothing in the dark one.
+$shadow-xs: var(--pm-shadow-xs);
+$shadow-sm: var(--pm-shadow-sm);
+$shadow-md: var(--pm-shadow-md);
+$shadow-lg: var(--pm-shadow-lg);
+$shadow-button: var(--pm-shadow-button);
 
 // ---- Motion ---------------------------------------------------------------
 $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -137,9 +152,10 @@ $duration-slow: 320ms;
 $container-max: 1180px;
 $sidebar-width: 268px;
 $rail-width: 76px;
-$bottom-nav-height: 62px;
+$bottom-nav-height: 76px;
 $container-narrow: 760px;
-$header-height: 64px;
+$header-height: 72px;
+$public-header-space: 96px;
 $focus-ring-color: $primary-500;
 
 // ---- Breakpoints ----------------------------------------------------------

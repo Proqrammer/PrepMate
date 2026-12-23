@@ -19,7 +19,7 @@ export function Promises() {
     [FileX2, t('landing.privacy.path.deleted'), t('landing.privacy.path.once')],
   ];
   return (
-    <section className={cx(styles.section, styles.white)} aria-labelledby="promise-title">
+    <section className={cx(styles.section, styles.band)} aria-labelledby="promise-title">
       <div className={cx(styles.inner, styles.aside)}>
         <div className={styles.side} data-reveal="up">
           <h2 id="promise-title" className={styles.title}>

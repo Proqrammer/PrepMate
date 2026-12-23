@@ -9,7 +9,7 @@
   gap: $space-4;
   padding: $space-5;
   @include surface;
-  border-color: color-mix(in srgb, #{$danger-500} 45%, #{$border});
+  border-color: color-mix(in srgb, #{$danger-500} 28%, #{$border});
   text-align: start;
 
   @include up(md) {
@@ -24,7 +24,7 @@
   align-self: start;
   width: 44px;
   height: 44px;
-  border-radius: $radius-md;
+  border-radius: 50%;
   background: $danger-100;
   color: $danger-700;
 

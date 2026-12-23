@@ -2,10 +2,9 @@
 @use '@/styles/mixins' as *;
 @use './tick' as *;
 
-// One exam sheet: a head in the colour of the subject, a white page with a red margin line and ruled lines.
+// One question at a time: a head in the tint of the subject, the question set large, one wide field to write in.
 // Everything the student writes or knows is blue ($primary-600); red is only for a gap or a problem.
 
-$line: 40px;
 $margin: 76px;
 
 // The page around the sheet. From about 1060 px of room the score stands next to the sheet.
@@ -36,10 +35,7 @@ $margin: 76px;
 .sheet {
   min-width: 0;
   overflow: clip;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $surface;
-  box-shadow: $shadow-sm;
+  @include surface($radius-xl);
   container-type: inline-size;
 }
 
@@ -51,8 +47,8 @@ $margin: 76px;
   align-items: center;
   gap: $space-3 $space-6;
   padding: $space-4 $space-5;
-  background: $subject-cover;
-  color: rgb(255 255 255 / 0.92);
+  background: $subject-tint;
+  color: $text-muted;
   font-size: $text-sm;
   text-align: center;
 
@@ -69,7 +65,7 @@ $margin: 76px;
 }
 
 .bandName {
-  color: #fff;
+  color: $ink-800;
   font-size: $text-base;
   font-weight: $weight-bold;
   line-height: $leading-snug;
@@ -97,11 +93,11 @@ $margin: 76px;
     place-items: center;
     width: 36px;
     height: 36px;
-    border: 2px solid rgb(255 255 255 / 0.5);
-    border-radius: $radius-sm;
-    color: #fff;
+    border: 1.5px solid color-mix(in oklab, #{$subject-ink} 45%, transparent);
+    border-radius: 50%;
+    color: $text-muted;
+    font-family: $font-display;
     font-size: $text-base;
-    font-weight: $weight-bold;
     font-variant-numeric: tabular-nums;
   }
 
@@ -111,15 +107,16 @@ $margin: 76px;
   }
 
   .dayNow {
-    border-color: #fff;
-    background: #fff;
-    color: #17203f;
+    border-color: $pick;
+    background: $pick;
+    box-shadow: $shadow-sm;
+    color: $ink-800;
   }
 
   .dayDone {
-    border-color: $accent-300;
-    background: $accent-300;
-    color: $on-accent;
+    border-color: $primary-600;
+    background: $primary-600;
+    color: $on-solid;
   }
 }
 
@@ -129,7 +126,7 @@ $margin: 76px;
   align-items: center;
   gap: $space-2;
   padding: $space-1 $space-3;
-  border-radius: $radius-sm;
+  border-radius: $radius-pill;
   background: $surface;
   color: $text;
   font-weight: $weight-semibold;
@@ -138,31 +135,18 @@ $margin: 76px;
 // ---- Page -----------------------------------------------------------------
 
 .paper {
-  --inset: #{$space-5};
   position: relative;
   padding: $space-6 $space-5;
 
   @include up(sm) {
-    --inset: #{$space-6};
-    padding: $space-8 $space-6;
+    padding: $space-10 $space-8;
   }
 }
 
-// With a number: it stands in the margin, left of the red line.
+// With a number: it stands in a margin of its own.
 .numbered {
   @include up(sm) {
-    padding-left: calc(#{$margin} + #{$space-5});
-
-    &::before {
-      content: '';
-      position: absolute;
-      inset-block: 0;
-      left: $margin;
-      z-index: 1;
-      width: 2px;
-      background: color-mix(in srgb, #{$danger-500} 34%, transparent);
-      pointer-events: none;
-    }
+    padding-left: calc(#{$margin} + #{$space-8});
   }
 }
 
@@ -171,21 +155,17 @@ $margin: 76px;
 
   @include up(sm) {
     position: absolute;
-    top: calc(#{$space-8} - 4px);
-    left: 0;
+    top: calc(#{$space-10} - 8px);
+    left: $space-8;
     display: block;
-    width: $margin;
+    @include figure($text-4xl);
     color: $subject-ink;
-    font-size: $text-3xl;
-    font-weight: $weight-bold;
-    line-height: 1.1;
-    text-align: center;
     font-variant-numeric: tabular-nums;
   }
 }
 
 .question {
-  @include display-heading(clamp(1.5rem, 1.2rem + 1.2vw, #{$text-2xl}));
+  @include display-heading(clamp(1.625rem, 1.25rem + 1.6vw, 2.375rem));
   max-width: 30em;
   overflow-wrap: anywhere;
 
@@ -247,45 +227,31 @@ $margin: 76px;
   font-weight: $weight-semibold;
 }
 
-// The lines run from the margin line to the right edge of the sheet, and scroll with the text.
-.lines {
+.field {
   display: block;
-  width: calc(100% + var(--inset) * 2);
-  min-height: $line * 7 + 1px;
+  width: 100%;
+  min-height: 260px;
   max-height: 70vh;
-  margin-inline: calc(var(--inset) * -1);
-  padding: 0 var(--inset);
-  border: 0;
-  border-top: 1px solid $primary-200;
-  border-radius: 0;
+  padding: $space-5 $space-6;
+  border: 1px solid $border-strong;
+  border-radius: $radius-lg;
   resize: vertical;
   field-sizing: content;
-  background: linear-gradient(to top, $primary-200 1px, transparent 1px) 0 0 / 100% $line local;
-  color: $primary-600;
+  background: $surface-raised;
+  color: $primary-700;
   font-size: $text-md;
-  font-weight: $weight-medium;
-  line-height: $line;
+  line-height: 1.7;
 
   &::placeholder {
     color: $text-subtle;
-    font-weight: $weight-regular;
     opacity: 1;
   }
 
   &:focus,
   &:focus-visible {
-    outline: none;
-    border-top-color: $primary-500;
-    background-color: color-mix(in srgb, #{$primary-50} 55%, transparent);
-    box-shadow: inset 0 0 0 2px $focus-ring-color;
-  }
-}
-
-.numbered .lines {
-  @include up(sm) {
-    width: calc(100% + #{$space-5} + var(--inset));
-    margin-left: -$space-5;
-    padding-left: $space-5;
+    border-color: $primary-600;
+    outline: 3px solid $focus-ring-color;
+    outline-offset: 0;
   }
 }
 
@@ -372,11 +338,8 @@ $margin: 76px;
 }
 
 .scoreNumber {
+  @include figure($text-5xl);
   color: $primary-600;
-  font-size: $text-4xl;
-  font-weight: $weight-bold;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
 
   span {
     color: $text-subtle;
@@ -404,7 +367,7 @@ $margin: 76px;
   .cell {
     position: relative;
     display: block;
-    border-radius: $radius-sm;
+    border-radius: 50%;
     text-decoration: none;
 
     // Fingers need 44 px, the eye does not.
@@ -424,8 +387,8 @@ $margin: 76px;
 .sample {
   display: grid;
   place-items: center;
-  border: 2px solid $border-strong;
-  border-radius: $radius-sm;
+  border: 1.5px solid $border-strong;
+  border-radius: 50%;
   background: $surface;
 }
 
@@ -434,7 +397,7 @@ $margin: 76px;
   height: 36px;
   color: $text-muted;
   font-size: $text-sm;
-  font-weight: $weight-bold;
+  font-weight: $weight-medium;
   font-variant-numeric: tabular-nums;
 }
 
@@ -442,9 +405,9 @@ $margin: 76px;
   flex-shrink: 0;
   width: 16px;
   height: 16px;
-  border-radius: 4px;
 }
 
+// The better the answer, the higher the water in the drop.
 .full {
   border-color: $primary-600;
   background: $primary-600;
@@ -453,13 +416,13 @@ $margin: 76px;
 
 .half {
   border-color: $primary-600;
-  background: linear-gradient(to top, $primary-300 50%, $surface 50%);
+  background: linear-gradient(to top, $primary-200 52%, $surface 52%);
   color: $ink-900;
 }
 
 // Partly: less than a complete answer once.
 .part {
-  background: linear-gradient(to top, $primary-300 26%, $surface 26%);
+  background: linear-gradient(to top, $primary-200 28%, $surface 28%);
 }
 
 .gap {
@@ -469,7 +432,7 @@ $margin: 76px;
 }
 
 .current {
-  outline: 3px solid $accent-500;
+  outline: 2px solid $ink-800;
   outline-offset: 2px;
 }
 
@@ -547,8 +510,6 @@ $margin: 76px;
   .box {
     width: 14px;
     height: 14px;
-    border-width: 1.5px;
-    border-radius: 4px;
   }
 
   .current {
@@ -585,15 +546,13 @@ $margin: 76px;
   }
 }
 
-// The student's own words stay on ruled paper, in blue.
+// The student's own words, in blue.
 .mine {
-  $row: 34px;
-  padding-inline: $space-1;
-  border-top: 1px solid $primary-200;
-  background: linear-gradient(to top, $primary-200 1px, transparent 1px) 0 0 / 100% $row;
-  color: $primary-600;
-  font-weight: $weight-medium;
-  line-height: $row;
+  padding: $space-5;
+  border-radius: $radius-lg;
+  background: $primary-50;
+  color: $primary-700;
+  line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -613,8 +572,8 @@ $margin: 76px;
 
 .unsure {
   margin-bottom: $space-3;
-  padding: $space-2 $space-3;
-  border-radius: $radius-sm;
+  padding: $space-2 $space-4;
+  border-radius: $radius-md;
   background: $warning-100;
   color: $warning-700;
   font-size: $text-sm;
@@ -707,11 +666,8 @@ button.source {
 }
 
 .mark {
+  @include figure($text-4xl);
   color: $primary-600;
-  font-size: $text-4xl;
-  font-weight: $weight-bold;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
 
   span {
     color: $text-subtle;

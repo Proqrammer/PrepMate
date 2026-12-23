@@ -1,0 +1,47 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.water {
+  // The still picture under the canvas: the first moment, no WebGL, print.
+  @include water(620px);
+  // water.js reads the colours of the theme from here.
+  color: $subject-shade;
+  outline-color: $subject-deep;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  @include transition(opacity);
+}
+
+.drawn {
+  opacity: 1;
+}
+
+.pause {
+  position: absolute;
+  right: $space-4;
+  bottom: $space-4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in oklab, #{$surface} 80%, transparent);
+  color: $ink-800;
+  @include transition(background-color);
+
+  &:hover {
+    background: $surface;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}

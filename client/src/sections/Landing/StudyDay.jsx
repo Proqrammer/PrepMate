@@ -3,7 +3,7 @@ import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
 import styles from './Landing.module.scss';
 
-/** The three steps of a study day, each with the part of the screen it happens on (one biology question all the way). */
+/** The three steps of a study day as lanes, each with the part of the screen it happens on (one biology question all the way). */
 export function StudyDay() {
   const t = useT();
   const ideas = [
@@ -71,7 +71,7 @@ export function StudyDay() {
     },
   ];
   return (
-    <section id="how-it-works" className={cx(styles.section, styles.white)} aria-labelledby="how-title">
+    <section id="how-it-works" className={styles.section} aria-labelledby="how-title">
       <div className={styles.inner}>
         <header className={styles.head} data-reveal="up">
           <h2 id="how-title" className={styles.title}>

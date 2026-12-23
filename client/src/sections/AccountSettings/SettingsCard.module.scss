@@ -47,8 +47,8 @@ $pad: clamp(#{$space-4}, 3cqi, #{$space-6});
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  background: $ink-surface;
-  color: $accent-300;
+  background: $btn-ink-bg;
+  color: $btn-ink-fg;
   font-size: $text-md;
   font-weight: $weight-bold;
 }

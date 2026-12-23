@@ -370,17 +370,16 @@
 .distTrack {
   height: 14px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: $radius-pill;
   background: $surface-sunken;
 }
 
 .distBar {
   display: block;
-  min-width: 2px;
   height: 100%;
-  border-radius: 4px;
+  border-radius: $radius-pill;
   background: $border-strong;
-  transition: width $duration-slow $ease-out;
+  transition: transform $duration-slow $ease-out;
 }
 
 .distBarCorrect {

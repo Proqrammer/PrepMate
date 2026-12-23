@@ -10,8 +10,8 @@ export default {
     title: 'Kiekvienas dalykas tampa sąsiuviniu',
     text: 'Vieną kartą įkelkite dalyko failus. „PrepMate“ iš jų parengs konspektus, klausimus, korteles ir planą iki egzamino.',
     biology: 'Biologija',
-    economics: 'Ekonomika',
-    history: 'Istorija',
+    sample: 'Programėlė iš vidaus su pavyzdiniais dalykais',
+    alt: '„PrepMate“ puslapis „{page}“ su pavyzdiniais dalykais',
   },
   how: {
     eyebrow: 'Kaip tai veikia',

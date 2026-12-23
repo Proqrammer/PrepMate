@@ -1,33 +1,33 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-$line: color-mix(in srgb, #{$text-on-dark} 16%, transparent);
+$line: $border;
 
 .footer {
   margin-top: auto;
   background: $footer-bg;
-  color: $text-on-dark-muted;
+  color: $text-muted;
   font-size: $text-sm;
 
   a {
-    color: $text-on-dark-muted;
+    color: $text-muted;
     text-decoration: none;
     @include transition(color);
 
     &:hover {
-      color: $text-on-dark;
+      color: $ink-800;
       text-decoration: underline;
     }
 
     &:focus-visible {
-      outline-color: $accent-300;
+      outline-color: $focus-ring-color;
     }
   }
 }
 
 .inner {
   @include container;
-  padding-block: $space-12 $space-6;
+  padding-block: $space-16 $space-8;
 }
 
 .top {
@@ -60,8 +60,10 @@ $line: color-mix(in srgb, #{$text-on-dark} 16%, transparent);
 .tagline {
   max-width: 34ch;
   margin-top: $space-4;
-  color: $text-on-dark;
-  font-size: $text-md;
+  color: $ink-800;
+  font-family: $font-display;
+  font-size: $text-xl;
+  letter-spacing: -0.018em;
   line-height: $leading-snug;
 
   @include down(lg) {
@@ -96,7 +98,7 @@ $line: color-mix(in srgb, #{$text-on-dark} 16%, transparent);
 
 .heading {
   margin-bottom: $space-2;
-  color: $text-on-dark;
+  color: $ink-800;
   font-size: $text-base;
   font-weight: $weight-bold;
 }
@@ -113,7 +115,7 @@ $line: color-mix(in srgb, #{$text-on-dark} 16%, transparent);
     flex-shrink: 0;
     width: 20px;
     height: 20px;
-    color: $on-dark-success;
+    color: $primary-600;
   }
 
   @include down(md) {
@@ -141,7 +143,7 @@ $line: color-mix(in srgb, #{$text-on-dark} 16%, transparent);
 
 .year {
   flex-shrink: 0;
-  color: $text-on-dark;
+  color: $ink-800;
   font-weight: $weight-semibold;
 }
 
@@ -162,7 +164,6 @@ $line: color-mix(in srgb, #{$text-on-dark} 16%, transparent);
 // The app has its menu at the side: only one quiet line.
 .compact {
   margin-top: auto;
-  border-top: 1px solid $border;
   color: $text-subtle;
   font-size: $text-xs;
 

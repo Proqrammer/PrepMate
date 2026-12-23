@@ -1,0 +1,14 @@
+// Funnel Display (headings, figures) and Funnel Sans (everything else). Neither has the Azerbaijani letter ə,
+// so it comes from small files with the turned e of the same fonts (assets/fonts/funnel-schwa/README.md).
+@each $family, $file in ('Funnel Display Schwa': 'display', 'Funnel Sans Schwa': 'sans') {
+  @each $face, $range in (300: '300 349', 400: '350 449', 500: '450 549', 600: '550 800') {
+    @font-face {
+      font-family: $family;
+      src: url('@/assets/fonts/funnel-schwa/schwa-#{$file}-#{$face}.otf') format('opentype');
+      font-style: normal;
+      font-weight: #{$range};
+      font-display: swap;
+      unicode-range: U+018F, U+0259;
+    }
+  }
+}

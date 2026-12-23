@@ -5,6 +5,8 @@
   display: flex;
   flex-direction: column;
   flex: 1;
+  // Room for the floating menu; a page with water behind the menu takes it back with a negative margin.
+  padding-top: $public-header-space;
 
   &:focus {
     outline: none;
@@ -17,7 +19,7 @@
   top: $space-2;
   left: $space-2;
   padding: $space-2 $space-4;
-  border-radius: $radius-md;
+  border-radius: $radius-pill;
   background: $ink-surface;
   color: $text-on-dark;
   font-weight: $weight-semibold;

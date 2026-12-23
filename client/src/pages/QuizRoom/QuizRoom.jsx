@@ -57,7 +57,7 @@ function Distribution({ question }) {
           <li key={`${i}-${option}`} className={styles.distRow}>
             <span className={cx(styles.distLetter, correct && styles.distLetterCorrect)}>{OPTION_LETTERS[i]}</span>
             <span className={styles.distTrack}>
-              <span className={cx(styles.distBar, correct && styles.distBarCorrect)} style={{ width: `${(count / max) * 100}%` }} />
+              <span className={cx(styles.distBar, correct && styles.distBarCorrect)} style={{ transform: `translateX(${Math.max(1, (count / max) * 100) - 100}%)` }} />
             </span>
             <span className={styles.distCount}>
               {count}

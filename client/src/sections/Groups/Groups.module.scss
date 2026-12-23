@@ -252,9 +252,9 @@ $pad: clamp(#{$space-4}, 3cqi, #{$space-6});
 .code {
   width: 100%;
   padding: $space-4 $space-3;
-  border: 2px dashed $accent-600;
-  border-radius: $radius-md;
-  background: $accent-100;
+  border: 1.5px dashed $primary-500;
+  border-radius: $radius-lg;
+  background: $primary-50;
   color: $ink-800;
   font-family: $font-mono;
   font-size: $text-lg;
@@ -305,8 +305,8 @@ $pad: clamp(#{$space-4}, 3cqi, #{$space-6});
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  background: $ink-surface;
-  color: $accent-300;
+  background: $btn-ink-bg;
+  color: $btn-ink-fg;
   font-size: $text-sm;
   font-weight: $weight-bold;
 }

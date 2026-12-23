@@ -1,284 +1,54 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// A picture of the app, built like the app itself. It follows its own width, not the width of the window.
+// Real screens of the app, large, on the plain ground of the page.
 .section {
-  @include container;
-  padding-bottom: clamp(#{$space-12}, 7vw, #{$space-20});
+  @include container(1240px);
+  padding-block: clamp(#{$space-16}, 9vw, 7.5rem) clamp(#{$space-12}, 7vw, #{$space-20});
 }
 
 .head {
-  max-width: 720px;
-  margin: 0 auto $space-8;
-  text-align: center;
+  display: grid;
+  gap: $space-6;
+  margin-bottom: $space-8;
+
+  @include down(md) {
+    justify-items: center;
+    text-align: center;
+  }
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    align-items: end;
+    gap: $space-12;
+  }
+}
+
+.head p {
+  margin-top: $space-4;
+}
+
+.switch {
+  width: 100%;
+  max-width: 440px;
 }
 
 .window {
-  container-type: inline-size;
+  display: block;
   overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
+  border: 1px solid $edge;
+  border-radius: $radius-xl;
   background: $paper;
   box-shadow: $shadow-lg;
-  font-size: $text-sm;
-  user-select: none;
-}
 
-.screen {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-
-  @container (min-width: 820px) {
-    grid-template-columns: 224px minmax(0, 1fr);
-  }
-}
-
-.menu {
-  display: none;
-  padding: $space-5 $space-4;
-  border-right: 1px solid $border;
-  background: $surface;
-
-  @container (min-width: 820px) {
+  img {
     display: block;
-  }
-}
-
-.pages {
-  display: grid;
-  gap: 2px;
-  margin-top: $space-5;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: $space-3;
-    min-height: 38px;
-    padding-inline: $space-3;
-    border-radius: $radius-md;
-    color: $text-muted;
-    font-weight: $weight-semibold;
+    width: 100%;
+    height: auto;
   }
 
-  svg {
-    width: 19px;
-    height: 19px;
-  }
-
-  .here {
-    background: $mark;
-    color: $mark-text;
-  }
-}
-
-.menu .shelf {
-  display: grid;
-  gap: $space-3;
-  margin-top: $space-4;
-  padding: $space-4 $space-3 0;
-  border-top: 1px solid $border;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: $space-3;
-    color: $text-muted;
-    font-weight: $weight-medium;
-  }
-
-  span {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 25px;
-    height: 30px;
-    padding-left: 5px;
-    border-radius: 3px 5px 5px 3px;
-    background: linear-gradient(to right, rgb(0 0 0 / 0.28) 5px, transparent 5px) $subject-cover;
-    color: #fff;
-    font-size: $text-xs;
-    font-weight: $weight-bold;
-  }
-}
-
-.main {
-  min-width: 0;
-  padding: $space-5 $space-4;
-
-  @container (min-width: 560px) {
-    padding: $space-6;
-  }
-
-  @container (min-width: 820px) {
-    padding: $space-6 $space-8 $space-8;
-  }
-}
-
-.title {
-  @include display-heading($text-xl);
-
-  @container (max-width: 559px) {
-    text-align: center;
-  }
-}
-
-.today {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: $space-3 $space-4;
-  margin-top: $space-4;
-  padding: $space-4;
-  border-radius: $radius-lg;
-  background: $ink-surface;
-  color: $text-on-dark-muted;
-  text-align: center;
-
-  @container (min-width: 560px) {
-    flex-direction: row;
-    padding: $space-4 $space-5;
-    text-align: left;
-  }
-}
-
-.boxes {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 6px;
-
-  span {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border: 2px solid rgb(255 255 255 / 0.4);
-    border-radius: $radius-sm;
-    color: $text-on-dark;
-    font-weight: $weight-bold;
-  }
-
-  .done {
-    border-color: $accent-300;
-    background: $accent-300;
-    color: $on-accent;
-  }
-}
-
-.todayText {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-  line-height: $leading-snug;
-
-  strong {
-    color: $text-on-dark;
-    font-size: $text-md;
-  }
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  gap: $space-2;
-  flex-shrink: 0;
-  min-height: 40px;
-  padding-inline: $space-4;
-  border-radius: $radius-md;
-  background: $accent-500;
-  color: $on-accent;
-  font-weight: $weight-semibold;
-
-  svg {
-    width: 17px;
-    height: 17px;
-  }
-}
-
-.books {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $space-3;
-  margin-top: $space-4;
-
-  @container (min-width: 640px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: $space-4;
-  }
-}
-
-.book {
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
-  background: $surface;
-  box-shadow: $shadow-sm;
-}
-
-// Two notebooks next to each other are enough on a phone.
-.third {
-  @container (max-width: 639px) {
-    display: none;
-  }
-}
-
-.cover {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: $space-4;
-  min-height: 104px;
-  padding: $space-3 $space-3 $space-3 22px;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 10px, transparent 10px) $subject-cover;
-  color: #fff;
-
-  strong {
-    max-width: 100%;
-    font-size: $text-md;
-    line-height: $leading-tight;
-    overflow-wrap: anywhere;
-  }
-}
-
-.label {
-  padding: 1px $space-2;
-  border-radius: 3px;
-  background: #fff;
-  color: #17203f;
-  font-size: $text-xs;
-  font-weight: $weight-semibold;
-}
-
-.pageOne {
-  display: grid;
-  gap: $space-2;
-  padding: $space-3 $space-3 $space-4 22px;
-  color: $text-muted;
-  font-size: $text-xs;
-}
-
-.ready {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 $space-2;
-
-  strong {
-    color: $ink-800;
-  }
-}
-
-.bar {
-  overflow: hidden;
-  height: 6px;
-  border-radius: $radius-pill;
-  background: color-mix(in srgb, #{$border-strong} 38%, transparent);
-
-  span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: $primary-600;
+  @media (max-width: 599.98px) {
+    max-width: 360px;
+    margin-inline: auto;
   }
 }

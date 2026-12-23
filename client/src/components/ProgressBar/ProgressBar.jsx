@@ -34,7 +34,7 @@ export function ProgressBar({ value, max = 100, label, valueText, showValue = fa
       >
         <div
           className={cx(styles.fill, styles[tone], indeterminate && styles.indeterminate)}
-          style={indeterminate ? undefined : { width: `${percent}%` }}
+          style={indeterminate ? undefined : { transform: `translateX(${percent - 100}%)` }}
         />
       </div>
     </div>

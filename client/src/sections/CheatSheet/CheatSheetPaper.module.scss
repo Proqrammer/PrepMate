@@ -3,9 +3,9 @@
 $ink: #1b1a2e;
 $muted: #545169;
 $rule: #d8d2c6;
-$accent: #3d38a3;
+$accent: #15608c;
 $weak: #b42318;
-$font: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+$font: 'Funnel Sans Schwa', 'Funnel Sans Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 
 .paper {
   // Geometry (mm): page 210 × 297, margin 8 → content 194 × 281; header 7; 2 mm slack at the bottom
@@ -98,7 +98,7 @@ $font: 'Source Sans 3 Variable', system-ui, -apple-system, 'Segoe UI', Roboto, A
   margin: 0 0 0.6mm;
   padding: 0.5mm 1.2mm;
   border-left: 1mm solid $accent;
-  background: #eeedf8;
+  background: #e9f2f7;
   color: $ink; // the paper is white in both themes
   font-size: 1.06em;
   font-weight: 700;

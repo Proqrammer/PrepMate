@@ -1,43 +1,39 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// A notebook that can be used at once: the question on the cover, a ruled sheet under it.
-$rule: 36px;
-$spine: 16px;
-$start: calc(#{$spine} + #{$space-4});
-$start-wide: calc(#{$spine} + #{$space-6});
+// A clear panel that can be used at once: the question, a well for the answer, two ways on.
+$start: $space-5;
+$start-wide: $space-8;
 
 .try {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
-  background: $surface;
-  box-shadow: $shadow-lg;
+  border: 1px solid $edge;
+  border-radius: $radius-xl;
+  background: color-mix(in oklab, #{$surface} 94%, transparent);
+  box-shadow: $edge-light, $shadow-lg;
 }
 
 .cover {
-  padding: $space-5 $space-4 $space-5 $start;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.26) $spine, transparent $spine) $subject-cover;
-  color: #fff;
+  padding: $space-6 $start $space-5;
 
   @include up(sm) {
-    padding: $space-6 $space-6 $space-6 $start-wide;
+    padding: $space-8 $start-wide $space-5;
   }
 }
 
 .intro {
+  color: $text-muted;
   font-size: $text-sm;
 }
 
 .question {
-  margin-top: $space-1;
+  margin-top: $space-2;
   scroll-margin-top: calc(#{$header-height} + #{$space-8});
   @include display-heading($text-xl);
-  color: #fff;
 
   @include up(sm) {
-    font-size: 1.6875rem;
+    font-size: 2rem;
   }
 
   &:focus {
@@ -47,19 +43,21 @@ $start-wide: calc(#{$spine} + #{$space-6});
 
 .sheet {
   display: block;
-  width: 100%;
-  min-height: $rule * 5;
-  padding: 0 $space-4 0 $start;
-  border: 0;
-  border-bottom: 1px solid $border;
-  background: repeating-linear-gradient(transparent 0 #{$rule - 1px}, $primary-100 #{$rule - 1px} $rule) local;
+  width: calc(100% - 2 * #{$start});
+  min-height: 9.5rem;
+  margin-inline: $start;
+  padding: $space-3 $space-4;
+  border: 1px solid color-mix(in srgb, #{$border-strong} 55%, #{$text-subtle});
+  border-radius: $radius-md;
+  background: $surface;
   color: $primary-600;
   font-size: $text-md;
-  line-height: $rule;
+  line-height: 1.6;
   resize: vertical;
 
   @include up(sm) {
-    padding-inline: $start-wide $space-6;
+    width: calc(100% - 2 * #{$start-wide});
+    margin-inline: $start-wide;
   }
 
   &::placeholder {
@@ -68,7 +66,7 @@ $start-wide: calc(#{$spine} + #{$space-6});
   }
 
   &:focus-visible {
-    @include focus-ring(-3px);
+    @include focus-ring(1px);
   }
 }
 
@@ -87,14 +85,14 @@ $start-wide: calc(#{$spine} + #{$space-6});
   display: flex;
   flex-wrap: wrap;
   gap: $space-3;
-  padding: $space-4 $space-4 $space-4 $start;
+  padding: $space-5 $start $space-6;
 
   > * {
     flex: 1 1 auto;
   }
 
   @include up(sm) {
-    padding: $space-5 $space-6 $space-5 $start-wide;
+    padding: $space-5 $start-wide $space-8;
 
     > * {
       flex: none;

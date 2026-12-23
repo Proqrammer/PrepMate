@@ -38,12 +38,12 @@
 
   // The first step is the one that matters now.
   &:first-child {
-    background: $accent-50;
+    background: $primary-50;
 
     .number {
-      border-color: $accent-500;
-      background: $accent-500;
-      color: $on-accent;
+      border-color: $btn-primary-bg;
+      background: $btn-primary-bg;
+      color: $btn-primary-fg;
     }
   }
 }
@@ -54,10 +54,10 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 2px solid $border-strong;
-  border-radius: $radius-sm;
+  border: 1.5px solid $border-strong;
+  border-radius: 50%;
   color: $text-muted;
-  font-weight: $weight-bold;
+  font-family: $font-display;
   font-variant-numeric: tabular-nums;
 }
 

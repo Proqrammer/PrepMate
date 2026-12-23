@@ -3,7 +3,7 @@ import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
 import styles from './Landing.module.scss';
 
-/** What is left on the last evening: the page "last day before the exam", drawn with the biology notebook of the other pictures. */
+/** What is left on the last evening: the page "last day before the exam", drawn with the biology subject of the other pictures. */
 export function EveningBefore() {
   const t = useT();
   const points = [
@@ -17,8 +17,8 @@ export function EveningBefore() {
     [t('landing.how.check.c'), false],
   ];
   return (
-    <section className={cx(styles.section, styles.ink)} aria-labelledby="eve-title">
-      <div className={cx(styles.inner, styles.split)}>
+    <section className={styles.nightSection} aria-labelledby="eve-title">
+      <div className={styles.night}>
         <div data-reveal="up">
           <h2 id="eve-title" className={styles.title}>
             {t('landing.eve.title')}

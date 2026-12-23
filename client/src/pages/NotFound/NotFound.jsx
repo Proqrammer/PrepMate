@@ -5,7 +5,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useT } from '@/i18n';
 import styles from './NotFound.module.scss';
 
-/** A notebook that is not on the shelf, and the way back. */
+/** An address that leads nowhere, and the way back. */
 export default function NotFound() {
   const t = useT();
   useDocumentTitle(t('notFound.docTitle'));
@@ -13,13 +13,8 @@ export default function NotFound() {
   const signedIn = status === 'authenticated';
   return (
     <section className={styles.page} aria-labelledby="not-found-title">
-      <div className={styles.shelf} aria-hidden="true">
-        <span data-subject="2" />
-        <span data-subject="4" />
-        <span data-subject="5" />
+      <div className={styles.pool} aria-hidden="true">
         <strong>404</strong>
-        <span data-subject="3" />
-        <span data-subject="1" />
       </div>
       <div className={styles.text}>
         <h1 id="not-found-title" className={styles.title}>

@@ -15,8 +15,7 @@
     width: $rail-width;
     height: 100vh;
     height: 100dvh;
-    border-right: 1px solid $border;
-    background: $surface;
+    background: $surface-sunken;
   }
 
   @include up(xl) {
@@ -75,12 +74,12 @@
   display: flex;
   align-items: center;
   gap: $space-3;
-  min-height: 42px;
-  padding: $space-2 $space-3;
-  border-radius: $radius-md;
+  min-height: 44px;
+  padding: $space-2 $space-4;
+  border-radius: $radius-pill;
   color: $text-muted;
   font-size: $text-sm;
-  font-weight: $weight-semibold;
+  font-weight: $weight-medium;
   text-decoration: none;
   @include transition(background-color, color);
 
@@ -101,13 +100,19 @@
   }
 }
 
+// A clear surface lies over the place where the student is.
 .active,
 .active:hover {
-  background: $mark;
-  color: $mark-text;
+  background: $pick;
+  color: $ink-800;
+  box-shadow: $shadow-sm;
+
+  svg {
+    color: $primary-600;
+  }
 }
 
-// Inside a subject the marker is on its section; "Subjects" is only stronger.
+// Inside a subject its section is marked; "Subjects" is only stronger.
 .inside {
   color: $ink-800;
 }
@@ -132,7 +137,7 @@
 }
 
 .heading {
-  padding: 0 $space-3 $space-2;
+  padding: 0 $space-4 $space-2;
   color: $text-subtle;
   font-size: $text-xs;
   font-weight: $weight-semibold;
@@ -147,8 +152,8 @@
   align-items: center;
   gap: $space-3;
   min-height: 40px;
-  padding: $space-1 $space-3;
-  border-radius: $radius-md;
+  padding: $space-1 $space-4 $space-1 $space-3;
+  border-radius: $radius-pill;
   color: $text-muted;
   font-size: $text-sm;
   font-weight: $weight-medium;
@@ -167,7 +172,8 @@
 
 .current {
   @include down(xl) {
-    background: $mark;
+    background: $pick;
+    box-shadow: $shadow-sm;
   }
 }
 
@@ -179,19 +185,11 @@
   }
 }
 
-// Notebook with a darker spine and the first letter of the subject.
+// The first letter of the subject in its colour.
 .cover {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 26px;
-  height: 32px;
-  padding-left: 5px;
-  border-radius: 3px 5px 5px 3px;
-  background: linear-gradient(to right, rgb(0 0 0 / 0.28) 5px, transparent 5px) $subject-cover;
-  color: #fff;
+  @include subject-tile(30px, 50%);
   font-size: $text-xs;
-  font-weight: $weight-bold;
+  font-weight: $weight-medium;
 }
 
 .account {
@@ -215,7 +213,7 @@
   min-width: 0;
   min-height: 44px;
   padding: $space-1 $space-2;
-  border-radius: $radius-md;
+  border-radius: $radius-pill;
   color: $ink-800;
   font-size: $text-sm;
   font-weight: $weight-semibold;
@@ -227,7 +225,7 @@
   }
 
   &.active {
-    color: $mark-text;
+    color: $ink-800;
   }
 }
 
@@ -245,7 +243,7 @@
   height: 34px;
   border-radius: 50%;
   background: $ink-surface;
-  color: $accent-300;
+  color: $text-on-dark;
   font-size: $text-xs;
   font-weight: $weight-bold;
 
@@ -262,7 +260,7 @@
   width: 40px;
   height: 40px;
   border: 0;
-  border-radius: $radius-md;
+  border-radius: 50%;
   background: none;
   color: $text-muted;
 

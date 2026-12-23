@@ -8,11 +8,11 @@
   justify-content: center;
   gap: $space-2;
   min-height: 44px;
-  padding: $space-2 $space-5;
+  padding: $space-2 22px;
   border: 1px solid transparent;
-  border-radius: $radius-md;
+  border-radius: $radius-pill;
   font-size: $text-sm;
-  font-weight: $weight-semibold;
+  font-weight: $weight-medium;
   line-height: 1.2;
   text-decoration: none;
   white-space: nowrap;
@@ -66,21 +66,23 @@
 
 .sm {
   min-height: 36px;
-  padding: $space-1 $space-3;
-  border-radius: $radius-sm;
+  padding: $space-1 $space-4;
 
   // Fingers need more than a mouse.
   @include down(md) {
     min-height: 44px;
-    padding-inline: 14px;
-    border-radius: $radius-md;
+    padding-inline: 18px;
   }
 }
 
 .lg {
   min-height: 52px;
-  padding: $space-3 $space-6;
+  padding: $space-3 28px;
   font-size: $text-base;
+
+  @include down(sm) {
+    padding-inline: $space-5;
+  }
 }
 
 .iconOnly {
@@ -103,6 +105,7 @@
 .primary {
   background: $btn-primary-bg;
   color: $btn-primary-fg;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), $shadow-button;
 
   &:hover:not(:disabled) {
     background: $btn-primary-hover;
@@ -110,24 +113,26 @@
   }
 }
 
+// The one next step of a screen: ink, stronger than the blue of the other actions.
 .accent {
-  background: $accent-500;
-  color: $on-accent;
+  background: $btn-ink-bg;
+  color: $btn-ink-fg;
+  box-shadow: $shadow-button;
 
   &:hover:not(:disabled) {
-    background: $accent-300;
-    color: $on-accent;
+    background: $btn-ink-hover;
+    color: $btn-ink-fg;
   }
 }
 
 .secondary {
   background: $surface;
   color: $ink-800;
-  border-color: color-mix(in srgb, #{$border-strong} 75%, #{$border});
+  border-color: $border;
+  box-shadow: $edge-light, $shadow-sm;
 
   &:hover:not(:disabled) {
-    background: $primary-50;
-    border-color: $primary-500;
+    border-color: $primary-300;
     color: $primary-700;
   }
 }
@@ -137,24 +142,8 @@
   color: $ink-700;
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, #{$ink-800} 8%, transparent);
+    background: $overlay-hover;
     color: $ink-800;
-  }
-}
-
-// On a coloured or ink cover.
-.onDark {
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
-  border-color: rgb(255 255 255 / 0.28);
-
-  &:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.22);
-    color: #fff;
-  }
-
-  &:focus-visible {
-    outline-color: #fff;
   }
 }
 

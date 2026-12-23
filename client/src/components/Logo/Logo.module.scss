@@ -16,39 +16,14 @@
   fill: $brand-mark;
 }
 
-.markSpine {
-  fill: rgb(0 0 0 / 0.26);
-}
-
 .markLetter {
-  fill: $text-on-dark;
-}
-
-.markDot {
-  fill: $accent-500;
+  fill: $on-brand;
 }
 
 .word {
-  font-size: $text-lg;
-  font-weight: $weight-bold;
+  font-family: $font-display;
+  font-size: 1.25rem;
+  font-weight: $weight-medium;
   letter-spacing: -0.02em;
   color: $ink-800;
-}
-
-.inverted {
-  .markBg {
-    fill: $text-on-dark;
-  }
-
-  .markSpine {
-    fill: rgb(15 22 48 / 0.24);
-  }
-
-  .markLetter {
-    fill: $ink-surface;
-  }
-
-  .word {
-    color: $text-on-dark;
-  }
 }

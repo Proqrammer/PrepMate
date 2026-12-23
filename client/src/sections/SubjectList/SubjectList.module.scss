@@ -4,26 +4,23 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-  gap: $space-5;
+  gap: $space-6;
 }
 
-// A notebook: coloured cover with a spine, the first page under it.
+// A pool seen from above, and what is known about it.
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
-  background: $surface;
-  box-shadow: $shadow-sm;
+  @include surface($radius-xl);
   @include transition(box-shadow, transform);
 
   &:hover,
   &:focus-within {
     box-shadow: $shadow-lg;
-    transform: translateY(-3px);
+    transform: translateY(-2px);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -35,26 +32,22 @@
 }
 
 .cover {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: $space-4;
-  min-height: 132px;
-  padding: $space-4 $space-4 $space-4 calc(#{$space-4} + 12px);
-  background: linear-gradient(to right, rgb(0 0 0 / 0.26) 12px, transparent 12px) $subject-cover;
-  color: #fff;
+  @include water(400px);
+  min-height: 112px;
+  margin: $space-2 $space-2 0;
+  padding: $space-3;
+  border-radius: $radius-lg;
 }
 
 .cardTitle {
-  color: #fff;
-  font-size: $text-lg;
-  font-weight: $weight-bold;
-  line-height: $leading-snug;
+  font-size: 1.625rem;
+  letter-spacing: $tracking-display;
+  line-height: 1.12;
   overflow-wrap: anywhere;
 }
 
 .cardLink {
-  color: #fff;
+  color: $ink-800;
   text-decoration: none;
 
   // The whole card is clickable through the title link.
@@ -66,7 +59,7 @@
   }
 
   &:hover {
-    color: #fff;
+    color: $ink-800;
   }
 
   &:focus-visible {
@@ -78,26 +71,25 @@
   }
 }
 
-// White paper label in both themes.
 .exam {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
-  align-self: flex-start;
   gap: 0 $space-2;
-  padding: $space-1 $space-3;
-  border-radius: 3px;
-  background: #fff;
-  color: #4b5263;
+  padding: 6px $space-4;
+  border-radius: $radius-pill;
+  background: $surface;
+  box-shadow: $edge-light, $shadow-sm;
+  color: $text-muted;
   font-size: $text-xs;
 
   strong {
-    color: #17203f;
+    color: $ink-800;
     font-size: $text-sm;
   }
 
   .soon {
-    color: #962c25;
+    color: $danger-700;
   }
 }
 
@@ -106,10 +98,13 @@
   flex: 1;
   flex-direction: column;
   gap: $space-3;
-  padding: $space-4 $space-4 $space-3 calc(#{$space-4} + 12px);
+  padding: $space-5 $space-6;
 }
 
 .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 $space-4;
   font-size: $text-sm;
   color: $text-muted;
 }

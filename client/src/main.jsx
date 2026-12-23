@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource-variable/source-sans-3/wght.css';
+import '@fontsource-variable/funnel-display/wght.css';
+import '@fontsource-variable/funnel-sans/wght.css';
 import '@/styles/global.scss';
 import { Root } from '@/Root';
 import { initLanguage } from '@/i18n/language';

@@ -65,4 +65,6 @@ export default {
   dismissNotification: 'Bildirimi kapat',
   notifications: 'Bildirimler',
   skipToContent: 'İçeriğe geç',
+  pauseMotion: 'Hareketli resmi durdur',
+  playMotion: 'Resmi yeniden hareket ettir',
 };

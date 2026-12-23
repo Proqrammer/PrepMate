@@ -1,7 +1,7 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// The coloured index tabs of a notebook: they stand on a line and the open one is marked with the highlighter.
+// Tabs on a hairline; the open one is a pill of shallow water.
 // Below lg the bar bleeds to the page edges (container padding) so tabs can scroll edge to
 // edge, while the list's own padding lines the first tab up with the page content.
 .bar {
@@ -14,7 +14,7 @@
     position: absolute;
     inset: auto 0 0;
     height: 1px;
-    background: $border-strong;
+    background: $border;
   }
 
   @include up(md) {
@@ -45,6 +45,7 @@
   gap: $space-1;
   width: max-content;
   min-width: 100%;
+  padding-bottom: $space-2;
   padding-inline: $space-4;
 
   @include up(md) {
@@ -90,10 +91,10 @@
   display: inline-flex;
   align-items: center;
   gap: $space-2;
-  min-height: 46px;
+  min-height: 44px;
   padding: $space-2 $space-4;
   border: 0;
-  border-radius: $radius-md $radius-md 0 0;
+  border-radius: $radius-pill;
   background: transparent;
   color: $text-muted;
   font-size: $text-sm;
@@ -115,7 +116,6 @@
 .selected:hover {
   background: $mark;
   color: $mark-text;
-  box-shadow: inset 0 -2px 0 $ink-800;
 }
 
 .icon {
@@ -127,8 +127,8 @@
 .count {
   min-width: 24px;
   padding: 1px 6px;
-  border-radius: 5px;
-  background: color-mix(in srgb, currentcolor 12%, transparent);
+  border-radius: $radius-pill;
+  background: color-mix(in srgb, currentcolor 10%, transparent);
   color: inherit;
   font-size: $text-xs;
   font-weight: $weight-bold;
@@ -164,12 +164,11 @@
 
   .tab {
     min-height: 44px;
-    border: 1px solid $border-strong;
-    border-radius: $radius-md;
+    border: 1px solid $border;
     background: $surface;
 
     &:hover {
-      border-color: $primary-500;
+      border-color: $primary-300;
     }
   }
 
@@ -199,9 +198,9 @@
 
   .selected,
   .selected:hover {
-    border-color: $mark;
-    background: $mark;
-    box-shadow: none;
+    border-color: $btn-ink-bg;
+    background: $btn-ink-bg;
+    color: $btn-ink-fg;
   }
 }
 

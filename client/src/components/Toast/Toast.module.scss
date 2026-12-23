@@ -21,9 +21,9 @@
   display: flex;
   align-items: flex-start;
   gap: $space-3;
-  padding: 6px 6px 6px $space-3;
-  border: 1px solid $border;
-  border-radius: $radius-md;
+  padding: 6px 6px 6px $space-4;
+  border: 1px solid $edge;
+  border-radius: $radius-lg;
   background: $surface-raised;
   box-shadow: $shadow-lg;
   pointer-events: auto;
@@ -67,7 +67,7 @@
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: $radius-sm;
+  border-radius: 50%;
   background: transparent;
   color: $text-muted;
   @include transition(background-color, color);

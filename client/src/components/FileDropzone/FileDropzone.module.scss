@@ -12,7 +12,7 @@
   padding: $space-8 $space-5;
   text-align: center;
   border: 1.5px dashed $border-strong;
-  border-radius: $radius-lg;
+  border-radius: $radius-xl;
   background: $surface;
   cursor: pointer;
   @include transition(border-color, background-color, box-shadow);
@@ -68,8 +68,8 @@
   place-items: center;
   width: 48px;
   height: 48px;
-  border-radius: $radius-md;
-  background: $primary-50;
+  border-radius: 50%;
+  background: $primary-100;
   color: $primary-600;
   @include transition(transform, background-color, color);
 }

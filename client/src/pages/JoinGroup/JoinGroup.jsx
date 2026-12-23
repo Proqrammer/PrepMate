@@ -54,14 +54,16 @@ export default function JoinGroup() {
   return (
     <section className={styles.card} aria-labelledby="join-title">
       <header className={styles.head}>
-        <span className={styles.icon} aria-hidden="true">
-          <Users />
-        </span>
-        <p className={styles.kind}>{t('joinGroup.title')}</p>
-        <h1 id="join-title" className={styles.title}>
-          {group.name}
-        </h1>
-        <p className={styles.meta}>{t('joinGroup.meta', { count: group.memberCount, limit: group.memberLimit, name: group.ownerName })}</p>
+        <div className={styles.clear}>
+          <span className={styles.icon} aria-hidden="true">
+            <Users />
+          </span>
+          <p className={styles.kind}>{t('joinGroup.title')}</p>
+          <h1 id="join-title" className={styles.title}>
+            {group.name}
+          </h1>
+          <p className={styles.meta}>{t('joinGroup.meta', { count: group.memberCount, limit: group.memberLimit, name: group.ownerName })}</p>
+        </div>
       </header>
       <div className={styles.body}>
         {group.description && <p className={styles.description}>{group.description}</p>}

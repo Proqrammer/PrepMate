@@ -48,9 +48,8 @@
     display: inline-flex;
     padding: 3px;
     gap: 3px;
-    border: 1px solid $border-strong;
-    border-radius: $radius-md;
-    background: $surface-sunken;
+    border-radius: $radius-pill;
+    background: $overlay-hover;
   }
 
   .label {
@@ -60,12 +59,12 @@
     min-width: 36px;
     min-height: 32px;
     padding: 0 $space-2;
-    border-radius: $radius-sm;
+    border-radius: $radius-pill;
     @include transition(background-color, color, box-shadow);
   }
 
   .input:checked + .label {
-    background: $surface;
+    background: $pick;
     color: $ink-800;
     box-shadow: $shadow-sm;
   }

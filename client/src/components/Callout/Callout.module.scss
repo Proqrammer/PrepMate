@@ -8,8 +8,8 @@
 
   display: flex;
   gap: $space-3;
-  padding: 14px $space-4;
-  border-radius: $radius-md;
+  padding: $space-4 18px;
+  border-radius: 16px;
   background: var(--callout-fill);
   text-align: start; // next to its icon, also on centred pages
 }

@@ -178,8 +178,8 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border: 1px solid $border-strong;
-  border-radius: $radius-sm;
+  border: 1.5px solid $border-strong;
+  border-radius: 50%;
   color: $text-muted;
   font-size: $text-sm;
   font-weight: $weight-semibold;
@@ -202,8 +202,8 @@
 }
 
 .dayToday {
-  outline: 3px solid $accent-500;
-  outline-offset: 1px;
+  outline: 2px solid $ink-800;
+  outline-offset: 2px;
 }
 
 .streak,
@@ -294,15 +294,15 @@
   }
 }
 
-// A small notebook in the colour of the subject.
+// A drop of the water of the subject.
 .subject summary::before,
 .book {
   content: '';
   flex-shrink: 0;
-  width: 16px;
+  width: 22px;
   height: 22px;
-  border-radius: 2px 4px 4px 2px;
-  background: $subject-cover;
+  border-radius: 50%;
+  @include water-ground(120px);
 }
 
 .subjectName {

@@ -41,7 +41,7 @@ export function AnswerSheet({ text, onChange, onCheck, onBlank }) {
       <textarea
         ref={field}
         id={id}
-        className={styles.lines}
+        className={styles.field}
         value={text}
         placeholder={t('recall.sheet.placeholder')}
         aria-invalid={problem ? true : undefined}

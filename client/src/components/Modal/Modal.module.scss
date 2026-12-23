@@ -4,7 +4,7 @@
 // Phones: a sheet that comes from the bottom, in reach of the thumb. From sm up: a window in the middle.
 // The title stays on top and the buttons at the bottom while the content between them scrolls.
 $pad: $space-5;
-$pad-wide: $space-6;
+$pad-wide: $space-8;
 
 .dialog {
   width: 100%;
@@ -13,9 +13,9 @@ $pad-wide: $space-6;
   margin: auto 0 0;
   padding: 0;
   overflow: hidden;
-  border: 1px solid $border;
+  border: 1px solid $edge;
   border-width: 1px 0 0;
-  border-radius: $radius-lg $radius-lg 0 0;
+  border-radius: $radius-xl $radius-xl 0 0;
   background: $surface-raised;
   color: $text;
   box-shadow: $shadow-lg;
@@ -34,7 +34,7 @@ $pad-wide: $space-6;
     max-height: min(calc(100dvh - #{$space-12}), 860px);
     margin: auto;
     border-width: 1px;
-    border-radius: $radius-lg;
+    border-radius: $radius-xl;
 
     &[open] {
       animation-name: modal-in;
@@ -77,11 +77,10 @@ $pad-wide: $space-6;
   justify-content: space-between;
   flex-shrink: 0;
   gap: $space-4;
-  padding: $space-4 $space-3 $space-4 $pad;
-  border-bottom: 1px solid $border;
+  padding: $space-5 $space-3 $space-3 $pad;
 
   @include up(sm) {
-    padding-left: $pad-wide;
+    padding: $space-6 $space-5 $space-3 $pad-wide;
   }
 }
 
@@ -98,7 +97,7 @@ $pad-wide: $space-6;
   overflow-wrap: anywhere;
 
   @include up(sm) {
-    font-size: $text-xl;
+    font-size: 1.75rem;
   }
 }
 
@@ -115,7 +114,7 @@ $pad-wide: $space-6;
   width: 44px;
   height: 44px;
   border: 0;
-  border-radius: $radius-md;
+  border-radius: 50%;
   background: transparent;
   color: $text-muted;
   @include transition(background-color, color);
@@ -141,7 +140,7 @@ $pad-wide: $space-6;
   flex: 1;
   gap: $space-4;
   min-height: 0;
-  padding: $space-5 $pad calc(#{$space-6} + env(safe-area-inset-bottom));
+  padding: $space-2 $pad calc(#{$space-6} + env(safe-area-inset-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;

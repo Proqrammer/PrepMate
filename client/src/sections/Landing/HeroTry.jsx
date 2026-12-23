@@ -1,11 +1,12 @@
 import { ArrowRight, BadgeCheck, FileText, Languages } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { WaterLight } from '@/components/WaterLight/WaterLight';
 import { TryQuestion } from '@/sections/TryQuestion/TryQuestion';
 import { useAuth } from '@/hooks/useAuth';
 import { Trans, useT } from '@/i18n';
 import styles from './Landing.module.scss';
 
-/** What the app does on the left; the thing itself, a notebook with one question to answer, on the right. */
+/** What the app does on the left, on plain paper; one question to answer on a clear panel over the water, on the right. */
 export function HeroTry() {
   const t = useT();
   const signedIn = useAuth().status === 'authenticated';
@@ -48,9 +49,7 @@ export function HeroTry() {
           </ul>
         </div>
         <div className={styles.stack}>
-          {/* Two more notebooks lie under the open one. */}
-          <span className={styles.under} data-subject="4" aria-hidden="true" />
-          <span className={styles.under} data-subject="3" aria-hidden="true" />
+          <WaterLight className={styles.pool} />
           <TryQuestion />
         </div>
       </div>

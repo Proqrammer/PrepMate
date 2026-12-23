@@ -1,7 +1,17 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// The most important thing of the day: a dark band with the one yellow button of the page.
+// The most important thing of the day: a clear panel on the water, with the one ink button of the page.
+.pool {
+  @include water(620px);
+  padding: $space-3;
+  border-radius: $radius-xl;
+
+  @include up(lg) {
+    padding: $space-5 clamp(#{$space-5}, 9%, 7rem) $space-5 $space-5;
+  }
+}
+
 .card {
   display: flex;
   flex-direction: column;
@@ -9,19 +19,20 @@
   gap: $space-5;
   padding: $space-6 $space-5;
   border-radius: $radius-lg;
-  background: $ink-surface;
-  color: $text-on-dark-muted;
+  background: color-mix(in oklab, #{$surface} 94%, transparent);
+  box-shadow: $edge-light, $shadow-md;
+  color: $text-muted;
   text-align: center;
 
   // Beside the icon rail there is less room: one row from lg up.
   @include up(lg) {
-    flex-direction: row;
-    padding: $space-6 $space-8;
+    flex-flow: row wrap;
+    padding: $space-6;
     text-align: left;
   }
 }
 
-// Three answer boxes, like on an exam paper: filled when answered.
+// One figure per question; a tick when it is answered.
 .boxes {
   display: inline-flex;
   flex-shrink: 0;
@@ -30,35 +41,38 @@
   span {
     display: grid;
     place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 2px solid rgb(255 255 255 / 0.4);
-    border-radius: $radius-sm;
-    color: $text-on-dark;
-    font-weight: $weight-bold;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid $border-strong;
+    border-radius: 50%;
+    color: $ink-800;
+    font-family: $font-display;
+    font-size: $text-md;
     font-variant-numeric: tabular-nums;
   }
 
   .filled {
-    border-color: $accent-300;
-    background: $accent-300;
-    color: $on-accent;
+    border-color: $btn-primary-bg;
+    background: $btn-primary-bg;
+    color: $btn-primary-fg;
   }
 
   svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
   }
 }
 
 .text {
-  flex: 1;
   min-width: 0;
+
+  @include up(lg) {
+    flex: 1 1 17rem;
+  }
 }
 
 .title {
   @include display-heading($text-xl);
-  color: $text-on-dark;
 }
 
 .actions {

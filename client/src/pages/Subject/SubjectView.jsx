@@ -182,7 +182,7 @@ export function SubjectView({ data, reload, setData }) {
   const daysLeft = subject.examDate ? daysUntil(subject.examDate) : null;
   const examNear = topicCount > 0 && (daysLeft === 0 || daysLeft === 1);
   const lastDayButton = topicCount > 0 && (
-    <Button to={`/subjects/${subject.id}/last-day`} variant={examNear ? 'accent' : 'onDark'} size="sm" icon={CalendarClock}>
+    <Button to={`/subjects/${subject.id}/last-day`} variant={examNear ? 'accent' : 'secondary'} size="sm" icon={CalendarClock}>
       {t('lastDay.title')}
     </Button>
   );
@@ -300,11 +300,11 @@ export function SubjectView({ data, reload, setData }) {
         extraActions={
           <>
             {examNear && lastDayButton}
-            <Button to={`/subjects/${subject.id}/questions`} variant={examNear ? 'onDark' : 'accent'} size="sm" icon={PenLine}>
+            <Button to={`/subjects/${subject.id}/questions`} variant={examNear ? 'secondary' : 'accent'} size="sm" icon={PenLine}>
               {t('subject.answerQuestions')}
             </Button>
             {topicCount > 0 && (
-              <Button to={`/subjects/${subject.id}/cheatsheet`} variant="onDark" size="sm" icon={ScrollText}>
+              <Button to={`/subjects/${subject.id}/cheatsheet`} variant="secondary" size="sm" icon={ScrollText}>
                 {t('subject.cheatSheet')}
               </Button>
             )}

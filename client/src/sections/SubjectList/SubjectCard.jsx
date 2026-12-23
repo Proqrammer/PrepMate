@@ -16,7 +16,7 @@ function nextStep(subject, progress) {
   return PACE_TEXT[progress?.pace] ?? t('subject.packReadyStatus');
 }
 
-/** One subject as a notebook: name and exam on the cover, below it what is inside, readiness and the next step. */
+/** One subject: its water with the exam date, below it the name, what is inside, readiness and the next step. */
 export const SubjectCard = memo(function SubjectCard({ subject, progress }) {
   const t = useT();
   const colour = useSubjectColour(subject.id);
@@ -25,11 +25,6 @@ export const SubjectCard = memo(function SubjectCard({ subject, progress }) {
   return (
     <li className={styles.card} data-subject={colour}>
       <div className={styles.cover}>
-        <h2 className={styles.cardTitle}>
-          <Link to={`/subjects/${subject.id}`} className={styles.cardLink}>
-            {subject.name}
-          </Link>
-        </h2>
         {subject.examDate && (
           <p className={styles.exam}>
             <strong className={cx(countdownTone(subject.examDate) === 'danger' && styles.soon)}>{countdownLabel(subject.examDate)}</strong>
@@ -39,9 +34,15 @@ export const SubjectCard = memo(function SubjectCard({ subject, progress }) {
       </div>
 
       <div className={styles.inside}>
+        <h2 className={styles.cardTitle}>
+          <Link to={`/subjects/${subject.id}`} className={styles.cardLink}>
+            {subject.name}
+          </Link>
+        </h2>
         {ready && (
           <p className={styles.facts}>
-            {t('units.topics', { count: subject.topicCount })} · {t('units.questions', { count: subject.questionCount ?? 0 })}
+            <span>{t('units.topics', { count: subject.topicCount })}</span>
+            <span>{t('units.questions', { count: subject.questionCount ?? 0 })}</span>
           </p>
         )}
 

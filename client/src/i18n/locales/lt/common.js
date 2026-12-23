@@ -65,4 +65,6 @@ export default {
   dismissNotification: 'Uždaryti pranešimą',
   notifications: 'Pranešimai',
   skipToContent: 'Pereiti prie turinio',
+  pauseMotion: 'Sustabdyti judantį vaizdą',
+  playMotion: 'Vėl paleisti vaizdą',
 };

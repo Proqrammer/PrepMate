@@ -10,7 +10,7 @@ const POINTS = [
 ];
 
 /**
- * Login, registration and password pages: an open notebook. The form is the page; from lg up the cover next to
+ * Login, registration and password pages. The form is the page; from lg up a clear panel on the water next to
  * it says what PrepMate does. `icon` and `tone` (ok | bad) show the result of a link above the title.
  */
 export function AuthShell({ title, subtitle, icon: Icon, tone, children, footer }) {
@@ -19,6 +19,7 @@ export function AuthShell({ title, subtitle, icon: Icon, tone, children, footer 
     <div className={styles.page}>
       <div className={styles.book} data-subject="1">
         <aside className={styles.cover}>
+          <div className={styles.clear}>
           <div>
             <p className={styles.coverTitle}>{t('landing.inside.title')}</p>
             <p className={styles.coverText}>{t('landing.inside.text')}</p>
@@ -38,6 +39,7 @@ export function AuthShell({ title, subtitle, icon: Icon, tone, children, footer 
             <ShieldCheck aria-hidden="true" />
             {t('landing.privacy.title')}
           </p>
+          </div>
         </aside>
 
         <div className={styles.main}>

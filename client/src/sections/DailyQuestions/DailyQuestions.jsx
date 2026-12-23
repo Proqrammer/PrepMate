@@ -26,7 +26,8 @@ export function DailyQuestions() {
   else if (ready) text = t('dailyQuestions.progress', { course: course.name, done, total: shownTotal });
 
   return (
-    <section className={styles.card} aria-labelledby="daily-title">
+    <section className={styles.pool} aria-labelledby="daily-title">
+      <div className={styles.card}>
       {ready && (
         <span className={styles.boxes} aria-hidden="true">
           {Array.from({ length: shownTotal }, (_, index) => (
@@ -49,15 +50,16 @@ export function DailyQuestions() {
           </Button>
         )}
         {near && (
-          <Button to={`/subjects/${near.id}/last-day`} variant="onDark" icon={CalendarClock}>
+          <Button to={`/subjects/${near.id}/last-day`} variant="secondary" icon={CalendarClock}>
             {t('lastDay.title')}
           </Button>
         )}
         {ready && !near && (
-          <Button to={`/subjects/${course.id}/questions`} variant="onDark" icon={ListChecks}>
+          <Button to={`/subjects/${course.id}/questions`} variant="secondary" icon={ListChecks}>
             {t('dailyQuestions.more')}
           </Button>
         )}
+      </div>
       </div>
     </section>
   );

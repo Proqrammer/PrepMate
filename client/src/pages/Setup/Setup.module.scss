@@ -134,9 +134,10 @@
   gap: $space-2;
   min-height: 44px;
   padding: $space-2 $space-5;
-  border: 1px solid $border-strong;
-  border-radius: $radius-md;
+  border: 1px solid $edge;
+  border-radius: $radius-pill;
   background: $surface;
+  box-shadow: $shadow-sm;
   color: $ink-800;
   font-size: $text-sm;
   font-weight: $weight-semibold;

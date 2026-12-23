@@ -6,7 +6,7 @@ import styles from './Button.module.scss';
 
 /**
  * Button that renders a <button>, a router <Link> (`to`) or an <a> (`href`).
- * variant: primary | secondary | ghost | danger | accent | onDark ; size: sm | md | lg
+ * variant: primary | secondary | ghost | danger | accent ; size: sm | md | lg
  */
 export const Button = forwardRef(function Button(
   {

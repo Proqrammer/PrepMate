@@ -189,11 +189,11 @@
     place-items: center;
     width: 52px;
     height: 52px;
-    border: 2px solid $border-strong;
-    border-radius: $radius-md;
+    border: 1.5px solid $border-strong;
+    border-radius: 50%;
     color: $text-subtle;
+    font-family: $font-display;
     font-size: $text-lg;
-    font-weight: $weight-bold;
   }
 }
 

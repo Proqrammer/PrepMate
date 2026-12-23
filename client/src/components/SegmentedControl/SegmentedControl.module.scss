@@ -19,8 +19,8 @@
   display: flex;
   gap: 3px;
   padding: 3px;
-  border-radius: $radius-md;
-  background: color-mix(in srgb, #{$border-strong} 30%, transparent);
+  border-radius: $radius-pill;
+  background: color-mix(in oklab, #{$border-strong} 26%, transparent);
 }
 
 .item {
@@ -44,7 +44,7 @@
   height: 100%;
   min-height: 40px;
   padding: $space-1 $space-2;
-  border-radius: $radius-sm;
+  border-radius: $radius-pill;
   font-size: $text-sm;
   font-weight: $weight-semibold;
   line-height: $leading-tight;
@@ -65,8 +65,8 @@
 }
 
 .input:checked + .label {
-  background: $surface-raised;
-  color: $primary-700;
+  background: $pick;
+  color: $ink-800;
   box-shadow: $shadow-sm;
 }
 

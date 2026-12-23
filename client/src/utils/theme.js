@@ -3,7 +3,7 @@ import { readJSON, writeJSON } from '@/utils/storage';
 /** Theme preference (W2-B #12a): 'system' | 'light' | 'dark'. Read by the inline script in index.html. */
 export const THEME_KEY = 'prepmate:theme';
 export const THEMES = ['system', 'light', 'dark'];
-const META_COLORS = { light: '#f5f7fb', dark: '#12141b' };
+const META_COLORS = { light: '#faf9f5', dark: '#0e1216' };
 
 const darkQuery = () => (typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null);
 

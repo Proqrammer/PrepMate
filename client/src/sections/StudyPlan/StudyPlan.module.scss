@@ -245,29 +245,29 @@ $tile: 60px;
   }
 }
 
-// Today: the yellow page of the calendar, and the only card with a strong edge.
+// Today: the ink page of the calendar, and the only card with a strong edge.
 .today {
   .tile {
-    border-color: $accent-500;
-    background: $accent-500;
-    color: $on-accent;
+    border-color: $btn-ink-bg;
+    background: $btn-ink-bg;
+    color: $btn-ink-fg;
 
     strong {
-      color: $on-accent;
+      color: $btn-ink-fg;
     }
   }
 
   .dayCard {
-    border: 2px solid $accent-500;
+    border-color: $ink-800;
     box-shadow: $shadow-sm;
   }
 }
 
 .todayTag {
   padding: 2px 9px;
-  border-radius: 5px;
-  background: $accent-500;
-  color: $on-accent;
+  border-radius: $radius-pill;
+  background: $mark;
+  color: $mark-text;
   font-size: $text-xs;
   font-weight: $weight-bold;
 }
@@ -317,7 +317,7 @@ $tile: 60px;
       flex-shrink: 0;
       width: 22px;
       height: 22px;
-      color: $accent-300;
+      color: $text-on-dark;
     }
   }
 }

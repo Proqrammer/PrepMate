@@ -65,4 +65,6 @@ export default {
   dismissNotification: 'Bildirişi bağlayın',
   notifications: 'Bildirişlər',
   skipToContent: 'Məzmuna keçin',
+  pauseMotion: 'Hərəkətli şəkli dayandır',
+  playMotion: 'Şəkli yenidən hərəkətə gətir',
 };

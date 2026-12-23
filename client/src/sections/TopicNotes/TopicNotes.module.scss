@@ -337,10 +337,10 @@
     height: 48px;
     padding-inline: $space-2;
     border-radius: $radius-md;
-    background: $subject-cover;
-    color: #fff;
+    background: $subject-tint;
+    color: $subject-ink;
+    font-family: $font-display;
     font-size: $text-xl;
-    font-weight: $weight-bold;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -483,7 +483,7 @@
       left: 4px;
       width: 8px;
       height: 8px;
-      border-radius: 2px;
+      border-radius: 50%;
       background: $subject-ink;
     }
   }

@@ -10,8 +10,8 @@
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
   "orientation": "any",
-  "background_color": "#f5f7fb",
-  "theme_color": "#17203f",
+  "background_color": "#faf9f5",
+  "theme_color": "#006c9c",
   "categories": ["education", "productivity"],
   "icons": [
     { "src": "/icons/icon-48.png", "sizes": "48x48", "type": "image/png", "purpose": "any" },

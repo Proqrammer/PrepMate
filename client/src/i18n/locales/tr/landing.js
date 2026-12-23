@@ -10,8 +10,8 @@ export default {
     title: 'Her ders bir deftere dönüşür',
     text: 'Dersin dosyalarını bir kez yükleyin. PrepMate bunlardan notlar, sorular, kartlar ve sınava kadar bir plan hazırlar.',
     biology: 'Biyoloji',
-    economics: 'Ekonomi',
-    history: 'Tarih',
+    sample: 'Uygulamanın içi, örnek derslerle',
+    alt: 'PrepMate’in “{page}” sayfası, örnek derslerle',
   },
   how: {
     eyebrow: 'Nasıl çalışır',

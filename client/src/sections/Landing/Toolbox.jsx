@@ -1,9 +1,8 @@
 import { BookA, BookOpen, CalendarDays, ChartNoAxesColumn, GraduationCap, Headphones, Layers, ListChecks, MessageCircleQuestion, Network, ScrollText, Target } from 'lucide-react';
-import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
 import styles from './Landing.module.scss';
 
-/** Every other tool in three notebooks: understand, practise, keep the plan. */
+/** Every other tool in three groups on one long list: understand, practise, keep the plan. */
 export function Toolbox() {
   const t = useT();
   const books = [
@@ -49,8 +48,8 @@ export function Toolbox() {
         </header>
         <div className={styles.books}>
           {books.map(({ id, colour, tools }) => (
-            <article key={id} className={cx(styles.book, id === 'learn' && styles.wide)} data-subject={colour} data-reveal="up">
-              <header className={styles.bookCover}>
+            <article key={id} className={styles.book} data-subject={colour} data-reveal="up">
+              <header className={styles.bookHead}>
                 <h3>{t(`landing.features.${id}.title`)}</h3>
                 <p>{t(`landing.features.${id}.text`)}</p>
               </header>

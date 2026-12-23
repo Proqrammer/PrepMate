@@ -1,101 +1,89 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
 
-// Home page. Its pictures come from the app and from a student's desk: notebooks with coloured covers,
-// ruled paper, a blue pen, a yellow highlighter.
-
-$rule: 34px;
-
-@mixin spine($width) {
-  background: linear-gradient(to right, rgb(0 0 0 / 0.26) $width, transparent $width) $subject-cover;
-}
-
-@mixin ruled-paper {
-  background: repeating-linear-gradient($surface 0 #{$rule - 1px}, $primary-100 #{$rule - 1px} $rule);
-  line-height: $rule;
-}
+// Home page (Design v4): plain paper for the words, water for the picture. Two lit grounds on the page, the first and the last.
 
 .inner {
-  @include container;
+  @include container(1240px);
 }
 
 .section {
-  padding-block: clamp(#{$space-12}, 7vw, 5.5rem);
-  scroll-margin-top: $header-height;
+  padding-block: clamp(#{$space-16}, 9vw, 8rem);
+  scroll-margin-top: $space-10;
 }
 
-.white {
-  border-block: 1px solid $border;
-  background: $surface;
+.band {
+  background: $surface-sunken;
 }
 
 .head {
-  max-width: 660px;
-  margin: 0 auto clamp(#{$space-8}, 4vw, #{$space-12});
-  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-4 $space-16;
+  align-items: end;
+  margin-bottom: clamp(#{$space-10}, 5vw, #{$space-16});
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
 }
 
 .title {
-  @include display-heading(clamp(1.75rem, 1.3rem + 1.9vw, 2.5rem));
+  @include display-heading(clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem));
+  max-width: 17ch;
+  line-height: 1.06;
 }
 
 .lead {
-  margin-top: $space-3;
+  max-width: 46ch;
   color: $text-muted;
   font-size: $text-md;
 }
 
 // ---- Hero -----------------------------------------------------------------
 .hero {
-  padding-block: clamp(#{$space-8}, 4.5vw, #{$space-16}) clamp(#{$space-16}, 6vw, #{$space-20});
+  position: relative;
+  margin-top: -$public-header-space; // the water goes up behind the menu
 }
 
 .heroInner {
-  @include container;
+  @include container(1240px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: $space-12 $space-16;
-  align-items: center;
+  gap: $space-10 clamp(#{$space-12}, 6vw, 6rem);
 
   @include up(lg) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-    align-items: start; // the text stays where it is when the notebook grows
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    align-items: center;
+    min-height: min(100svh, 860px);
   }
 }
 
 .copy {
-  @include down(lg) {
-    max-width: 660px;
-    margin-inline: auto;
-    text-align: center;
-  }
+  padding-top: calc(#{$public-header-space} + #{$space-6});
 
   @include up(lg) {
-    padding-top: $space-3;
+    padding-block: calc(#{$public-header-space} + #{$space-4}) $space-12;
   }
 }
 
 .heroTitle {
-  @include display-heading(clamp(2.375rem, 1.3rem + 3.8vw, 3.75rem));
-  line-height: 1.06;
-  letter-spacing: -0.025em;
+  @include display-heading(clamp(2.75rem, 1.4rem + 4.3vw, 4.75rem));
+  max-width: 11ch;
+  line-height: 1.01;
+  letter-spacing: -0.034em;
 
-  // One stroke of the highlighter behind the word that matters.
   em {
-    margin-inline: -0.06em;
-    padding-inline: 0.12em;
-    border-radius: 0.12em 0.3em 0.14em 0.26em;
-    background: linear-gradient(178deg, transparent 14%, $accent-300 14% 88%, transparent 88%);
-    box-decoration-break: clone;
-    color: $on-accent;
     font-style: normal;
   }
 }
 
 .heroText {
-  margin-top: $space-5;
+  max-width: 34ch;
+  margin-top: $space-6;
   color: $text-muted;
   font-size: clamp(#{$text-md}, 1.05rem + 0.4vw, #{$text-lg});
+  line-height: 1.5;
 }
 
 .actions {
@@ -103,10 +91,6 @@ $rule: 34px;
   flex-wrap: wrap;
   gap: $space-3;
   margin-top: $space-8;
-
-  @include down(lg) {
-    justify-content: center;
-  }
 
   @include down(sm) {
     > * {
@@ -119,13 +103,9 @@ $rule: 34px;
   display: flex;
   flex-wrap: wrap;
   gap: $space-2 $space-5;
-  margin-top: $space-6;
+  margin-top: $space-8;
   color: $text-muted;
   font-size: $text-sm;
-
-  @include down(lg) {
-    justify-content: center;
-  }
 
   li {
     display: inline-flex;
@@ -141,128 +121,88 @@ $rule: 34px;
   }
 }
 
-// The open notebook with the question lies on two closed ones.
+// The panel lies on the water; the water runs to the edge of the window.
 .stack {
   position: relative;
-  z-index: 0;
-  width: 100%;
-  max-width: 620px;
-  margin-inline: auto;
-}
-
-.under {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
-  @include spine(16px);
-  box-shadow: $shadow-md;
-  transform: rotate(3.2deg);
-  transform-origin: 40% 60%;
-
-  & + & {
-    transform: rotate(-2.6deg);
-  }
-
-  @include down(sm) {
-    transform: rotate(2.2deg);
-
-    & + & {
-      transform: rotate(-1.8deg);
-    }
-  }
-}
-
-// ---- Study day ------------------------------------------------------------
-.steps {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-5;
+  align-items: center;
+  padding-block: $space-10 $space-16;
 
-  @include up(md) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  > :last-child {
+    position: relative;
+    width: 100%;
+    max-width: 580px;
+    margin-inline: auto;
   }
 
   @include up(lg) {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-self: stretch;
+    padding: calc(#{$public-header-space} + #{$space-6}) 0 $space-16 clamp(#{$space-8}, 4vw, 4rem);
   }
 }
 
+.stack .pool {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  border-radius: $radius-xl $radius-xl 0 0;
+
+  @include up(lg) {
+    inset: 0 calc((min(1240px, 100vw) - 100vw) / 2 - #{$space-8}) $space-6 0;
+    border-radius: 0 0 0 56px;
+  }
+}
+
+// ---- Study day: three lanes -------------------------------------------------
+.steps {
+  border-bottom: 1px solid $border;
+}
+
 .step {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $paper;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6 $space-12;
+  align-items: center;
+  padding-block: clamp(#{$space-8}, 4vw, #{$space-12});
+  border-top: 1px solid $border;
 
-  // The last step is the point of it all: as wide as the other two together.
-  &:last-child {
-    @include up(md) {
-      flex-direction: row;
-      align-items: stretch;
-      grid-column: 1 / -1;
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
 
-      .stepText {
-        flex: 0 1 36%;
-        align-self: center;
-      }
-
-      .picture {
-        flex: 1;
-      }
-    }
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
   }
 }
 
 .stepText {
-  padding: $space-6 $space-5 $space-2;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: $space-2 clamp(#{$space-5}, 3vw, #{$space-10});
   color: $text-muted;
 
-  @include up(md) {
-    padding: $space-6 $space-6 $space-2;
-  }
-
-  @include down(md) {
-    text-align: center;
+  > p {
+    grid-column: 2;
+    max-width: 38ch;
   }
 }
 
-// The answer box of an exam paper, as on the dashboard.
 .number {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin-bottom: $space-3;
-  border: 2px solid $ink-800;
-  border-radius: $radius-sm;
+  grid-row: span 2;
+  min-width: 0.62em;
+  @include figure(clamp(4rem, 2.6rem + 4.6vw, 6.5rem));
+  font-weight: $weight-light;
+  line-height: 0.86;
   color: $ink-800;
-  font-weight: $weight-bold;
-
-  @include down(md) {
-    margin-inline: auto;
-  }
 }
 
 .stepTitle {
-  margin-bottom: $space-1;
-  font-size: $text-lg;
-  font-weight: $weight-bold;
-  line-height: $leading-snug;
+  font-size: $text-xl;
+  line-height: 1.15;
 }
 
 .picture {
-  display: grid;
-  flex: 1;
-  align-items: center;
   min-width: 0;
-  padding: $space-5;
   font-size: $text-sm;
-
-  @include up(md) {
-    padding: $space-6;
-  }
 
   svg {
     flex-shrink: 0;
@@ -271,14 +211,14 @@ $rule: 34px;
   }
 }
 
-// 1. Files on the left, topics on the right.
+// 1. Files, then the topics made from them.
 .files {
   display: grid;
   gap: $space-3;
 
   > ul {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: $space-3;
   }
 
@@ -287,8 +227,8 @@ $rule: 34px;
     align-items: center;
     gap: $space-2;
     min-width: 0;
-    padding: $space-3;
-    @include surface($radius-md);
+    padding: $space-3 $space-5;
+    @include surface($radius-pill);
     font-weight: $weight-medium;
     line-height: $leading-tight;
     overflow-wrap: anywhere;
@@ -300,29 +240,23 @@ $rule: 34px;
 }
 
 .topics {
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
-  background: $surface;
+  padding: $space-5 $space-6 $space-3;
+  @include surface;
 
   > p {
-    padding: $space-2 $space-4 $space-2 24px;
-    @include spine(10px);
-    color: #fff;
-    font-weight: $weight-semibold;
+    padding-bottom: $space-2;
+    color: $text-muted;
   }
 
   li {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 40px;
-    padding: $space-1 $space-3 $space-1 24px;
+    min-height: 48px;
+    border-top: 1px solid $border;
+    color: $ink-800;
+    font-size: $text-base;
     font-weight: $weight-medium;
-
-    & + li {
-      border-top: 1px solid $border;
-    }
   }
 
   svg {
@@ -334,28 +268,30 @@ $rule: 34px;
 
 // 2. The question and the sheet.
 .sheet {
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
-  background: $surface;
-  box-shadow: $shadow-sm;
+  padding: $space-6;
+  @include surface;
 }
 
 .sheetQuestion {
-  padding: $space-3 $space-4 $space-3 28px;
-  @include spine(12px);
-  color: #fff;
-  font-size: $text-md;
-  font-weight: $weight-bold;
+  color: $ink-800;
+  font-family: $font-display;
+  font-size: $text-lg;
+  letter-spacing: -0.018em;
   line-height: $leading-snug;
 }
 
 .handwriting {
-  min-height: $rule * 5;
-  padding: 0 $space-4 0 28px;
-  @include ruled-paper;
   color: $primary-600;
   font-size: $text-md;
+  line-height: 1.7;
+
+  .sheet & {
+    min-height: 7.4em;
+    margin-top: $space-4;
+    padding: $space-3 $space-4;
+    border-radius: $radius-md;
+    background: $surface-sunken;
+  }
 }
 
 .pen {
@@ -367,27 +303,13 @@ $rule: 34px;
   vertical-align: text-bottom;
 }
 
-// 3. The answer next to the ideas of the slides.
+// 3. The answer above the ideas of the slides.
 .compare {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-lg;
-  background: $surface;
-  box-shadow: $shadow-sm;
-
-  @include up(lg) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-  }
+  padding: $space-6 $space-6 $space-2;
+  @include surface;
 
   .handwriting {
-    min-height: $rule * 3;
-    padding-left: $space-5;
-
-    @include up(lg) {
-      border-right: 1px solid $border;
-    }
+    padding-bottom: $space-4;
   }
 }
 
@@ -397,31 +319,25 @@ $rule: 34px;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: $space-3;
-    min-height: 56px;
-    padding: $space-2 $space-4;
+    min-height: 54px;
     border-top: 1px solid $border;
+    color: $ink-800;
     font-weight: $weight-medium;
     line-height: $leading-snug;
-
-    @include up(lg) {
-      &:first-child {
-        border-top: 0;
-      }
-    }
   }
 }
 
 .box {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border: 2px solid $border-strong;
-  border-radius: 5px;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid $border-strong;
+  border-radius: 50%;
 
   svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
     stroke-width: 3;
   }
 }
@@ -433,17 +349,27 @@ $rule: 34px;
 }
 
 .source {
-  padding: 2px $space-2;
-  border-radius: 5px;
+  padding: 3px $space-3;
+  border-radius: $radius-pill;
   background: $mark;
   color: $mark-text;
   font-size: $text-xs;
-  font-weight: $weight-semibold;
+  font-weight: $weight-medium;
   white-space: nowrap;
 }
 
-// ---- The evening before ---------------------------------------------------
-.ink {
+// ---- The evening before: the pool at night -------------------------------------
+.nightSection {
+  @include container(1240px);
+}
+
+.night {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-10 clamp(#{$space-10}, 6vw, 6rem);
+  align-items: center;
+  padding: clamp(#{$space-8}, 5vw, 5rem) clamp(#{$space-5}, 5vw, 5rem);
+  border-radius: $radius-xl;
   background: $ink-surface;
   color: $text-on-dark-muted;
 
@@ -452,70 +378,51 @@ $rule: 34px;
   }
 
   .lead {
+    margin-top: $space-5;
     color: $text-on-dark-muted;
   }
-}
-
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-10 $space-16;
-  align-items: center;
 
   @include up(lg) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
   }
 
-  @include down(lg) {
-    > div {
-      max-width: 660px;
-      margin-inline: auto;
-      text-align: center;
-    }
+  @include down(sm) {
+    margin-inline: -$space-2;
   }
 }
 
 .points {
-  display: grid;
-  gap: $space-4;
   margin-top: $space-8;
+  border-bottom: 1px solid rgb(255 255 255 / 0.14);
   color: $text-on-dark;
 
   li {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: $space-3;
-    text-align: left;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: $space-4;
+    padding-block: $space-4;
+    border-top: 1px solid rgb(255 255 255 / 0.14);
+    line-height: $leading-snug;
   }
 
   svg {
-    width: 22px;
-    height: 22px;
-    margin-top: 2px;
-    color: $accent-300;
-  }
-
-  @include down(lg) {
-    width: fit-content;
-    margin-inline: auto;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    color: $on-dark-primary;
   }
 }
 
 .eve {
   width: 100%;
-  max-width: 660px;
+  max-width: 640px;
   margin-inline: auto;
-  overflow: hidden;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
+  padding: $space-6 clamp(#{$space-5}, 3vw, #{$space-8}) $space-3;
+  border-radius: $radius-lg;
   background: $surface;
-  box-shadow: $shadow-md;
   color: $text;
   font-size: $text-sm;
   line-height: $leading-snug;
-
-  > * {
-    text-align: left; // `.split` centres its columns on small screens
-  }
 
   .eveCover svg {
     flex-shrink: 0;
@@ -530,42 +437,40 @@ $rule: 34px;
   align-items: center;
   justify-content: space-between;
   gap: $space-2 $space-4;
-  padding: $space-4 $space-5 $space-4 calc(#{$space-5} + 14px);
-  @include spine(14px);
-  color: #fff;
+  padding-bottom: $space-5;
 
   strong {
-    font-size: $text-xl;
+    font-family: $font-display;
+    font-size: 1.75rem;
+    font-weight: $weight-regular;
+    letter-spacing: $tracking-display;
+    color: $ink-800;
   }
 
   span {
     display: inline-flex;
     align-items: center;
     gap: $space-2;
-    padding: $space-1 $space-3;
-    border-radius: 4px;
-    background: #fff;
-    color: #17203f;
-    font-weight: $weight-semibold;
+    padding: 6px $space-4;
+    border-radius: $radius-pill;
+    background: $subject-tint;
+    color: $subject-ink;
+    font-weight: $weight-medium;
   }
 }
 
 .eveHead {
-  padding: $space-4 $space-5 $space-2 calc(#{$space-5} + 14px);
+  padding-block: $space-4 $space-1;
+  border-top: 1px solid $border;
   color: $text-muted;
-  font-weight: $weight-semibold;
-
-  .eveRow + & {
-    border-top: 1px solid $border;
-  }
 }
 
 .eveRow {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: $space-2 $space-4;
+  gap: $space-3 $space-4;
   align-items: center;
-  padding: $space-2 $space-5 $space-4 calc(#{$space-5} + 14px);
+  padding-block: $space-2 $space-5;
 
   & + & {
     padding-top: $space-4;
@@ -573,6 +478,7 @@ $rule: 34px;
   }
 
   > strong {
+    color: $ink-800;
     font-size: $text-base;
   }
 
@@ -584,7 +490,7 @@ $rule: 34px;
   ul {
     display: grid;
     grid-column: 1 / -1;
-    gap: $space-2;
+    gap: $space-3;
   }
 
   li {
@@ -600,122 +506,76 @@ $rule: 34px;
   white-space: nowrap;
 }
 
-// ---- Tools ----------------------------------------------------------------
+// ---- Tools: one long list in three groups ---------------------------------------
 .books {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-6;
-
-  @include up(lg) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  border-bottom: 1px solid $border;
 }
 
 .book {
-  overflow: hidden;
-  border: 1px solid $border;
-  border-radius: $radius-sm $radius-lg $radius-lg $radius-sm;
-  background: $surface;
-  box-shadow: $shadow-sm;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-6 $space-12;
+  padding-block: clamp(#{$space-8}, 4vw, #{$space-12});
+  border-top: 1px solid $border;
+
+  @include up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.35fr);
+  }
 }
 
-.bookCover {
-  padding: $space-6 $space-6 $space-6 calc(#{$space-6} + 14px);
-  @include spine(14px);
-  color: #fff;
-
+.bookHead {
   h3 {
-    color: #fff;
-    font-size: $text-2xl;
-    font-weight: $weight-bold;
-    letter-spacing: -0.015em;
+    font-size: 2rem;
+    letter-spacing: $tracking-display;
   }
 
   p {
-    max-width: 34ch;
-    margin-top: $space-1;
+    max-width: 30ch;
+    margin-top: $space-2;
+    color: $text-muted;
   }
 }
 
-.book .tools {
-  padding: $space-2 $space-6 $space-2 calc(#{$space-6} + 14px);
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: $space-8 $space-8;
 
   li {
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr);
+    grid-template-columns: 40px minmax(0, 1fr);
     align-content: start;
-    gap: 2px $space-4;
-    padding-block: $space-4;
-  }
+    gap: $space-1 $space-4;
 
-  li + li {
-    border-top: 1px solid $border;
+    @include up(sm) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   svg {
-    grid-row: span 2;
-    width: 22px;
-    height: 22px;
-    margin-top: 2px;
+    width: 40px;
+    height: 40px;
+    padding: 10px;
+    border-radius: 50%;
+    background: $subject-tint;
     color: $subject-ink;
+
+    @include up(sm) {
+      margin-bottom: $space-3;
+    }
+
+    @include down(sm) {
+      grid-row: span 2;
+    }
   }
 
   h4 {
-    font-size: $text-base;
-    font-weight: $weight-bold;
+    font-size: $text-md;
   }
 
   p {
     color: $text-muted;
     font-size: $text-sm;
-  }
-
-  @include down(sm) {
-    padding-right: $space-4;
-  }
-}
-
-// The first notebook lies open: cover on the left, six tools on the right.
-.wide {
-  @include up(lg) {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
-
-    .bookCover {
-      padding-block: $space-10;
-    }
-  }
-
-  @include up(md) {
-    .tools {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0 $space-8;
-      padding-block: $space-3;
-
-      li:nth-child(2) {
-        border-top: 0;
-      }
-    }
-  }
-
-  @include up(lg) {
-    .tools {
-      padding-left: $space-8;
-    }
-  }
-
-  @include up(xl) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3.2fr);
-
-    .tools {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-
-      li:nth-child(3) {
-        border-top: 0;
-      }
-    }
   }
 }
 
@@ -723,44 +583,35 @@ $rule: 34px;
 .aside {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: $space-8 $space-16;
+  gap: $space-10 clamp(#{$space-12}, 7vw, 7rem);
   align-items: start;
 
   @include up(lg) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   }
-
 }
 
-// Below the heading: a small picture and one link, as tall as the content beside it.
 .side {
-  @include down(lg) {
-    display: grid;
-    justify-items: center;
-    text-align: center;
+  @include up(lg) {
+    position: sticky;
+    top: 7rem;
   }
 }
 
 .path,
 .needs {
-  width: 100%;
-  max-width: 420px;
-  margin-block: $space-6 $space-5;
-  text-align: left;
+  max-width: 440px;
+  margin-block: $space-8 $space-5;
 }
 
 .path {
-  @include down(lg) {
-    width: fit-content;
-  }
-
   li {
     position: relative;
     display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-columns: 44px minmax(0, 1fr);
     gap: 0 $space-4;
     align-items: center;
-    padding-bottom: $space-5;
+    padding-bottom: $space-6;
     line-height: $leading-snug;
 
     &:last-child {
@@ -771,24 +622,26 @@ $rule: 34px;
     &:not(:last-child)::before {
       content: '';
       position: absolute;
-      top: 44px;
-      bottom: 4px;
-      left: 19px;
-      border-left: 2px solid $border-strong;
+      top: 50px;
+      bottom: 6px;
+      left: 21px;
+      border-left: 1px solid $border-strong;
     }
   }
 
   svg {
     grid-row: span 2;
-    width: 40px;
-    height: 40px;
-    padding: 9px;
-    border-radius: $radius-md;
-    background: $primary-50;
+    width: 44px;
+    height: 44px;
+    padding: 12px;
+    border-radius: 50%;
+    background: $surface;
+    box-shadow: $shadow-sm;
     color: $primary-600;
   }
 
   strong {
+    color: $ink-800;
     overflow-wrap: anywhere;
   }
 
@@ -804,7 +657,7 @@ $rule: 34px;
   align-items: center;
   gap: $space-2;
   min-height: 44px;
-  font-weight: $weight-semibold;
+  font-weight: $weight-medium;
 
   svg {
     width: 18px;
@@ -813,13 +666,12 @@ $rule: 34px;
 }
 
 .needs {
-  padding: $space-5;
-  @include surface;
-
   h3 {
-    margin-bottom: $space-3;
-    font-size: $text-md;
-    font-weight: $weight-bold;
+    margin-bottom: $space-4;
+    color: $text-muted;
+    font-family: $font-body;
+    font-size: $text-base;
+    letter-spacing: 0;
   }
 
   ul {
@@ -829,57 +681,52 @@ $rule: 34px;
 
   li {
     display: grid;
-    grid-template-columns: 22px minmax(0, 1fr);
+    grid-template-columns: 24px minmax(0, 1fr);
     gap: $space-3;
+    color: $ink-800;
     line-height: $leading-snug;
   }
 }
 
 .promises {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-8 $space-10;
+  border-bottom: 1px solid $border;
 
-  @include up(sm) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @include down(sm) {
-    text-align: center;
+  > div {
+    padding-block: $space-6;
+    border-top: 1px solid $border;
   }
 
   dt {
-    display: flex;
-    flex-direction: column;
-    gap: $space-3;
+    display: grid;
+    grid-template-columns: 24px minmax(0, 1fr);
+    gap: $space-4;
+    align-items: center;
     color: $ink-800;
-    font-size: $text-md;
-    font-weight: $weight-bold;
+    font-family: $font-display;
+    font-size: $text-lg;
+    letter-spacing: -0.018em;
     line-height: $leading-snug;
-
-    @include down(sm) {
-      align-items: center;
-    }
   }
 
   svg {
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
     color: $primary-600;
   }
 
   dd {
-    margin: $space-1 0 0;
+    max-width: 58ch;
+    margin: $space-2 0 0;
+    padding-left: calc(24px + #{$space-4});
     color: $text-muted;
   }
 }
 
 // ---- Questions and answers --------------------------------------------------
 .faqList {
-  overflow: hidden;
-  @include surface;
+  border-bottom: 1px solid $border;
 
-  details + details {
+  details {
     border-top: 1px solid $border;
   }
 
@@ -888,24 +735,23 @@ $rule: 34px;
     align-items: center;
     justify-content: space-between;
     gap: $space-4;
-    min-height: 60px;
-    padding: $space-3 $space-5;
+    min-height: 76px;
+    padding-block: $space-4;
     color: $ink-800;
-    font-weight: $weight-semibold;
+    font-family: $font-display;
+    font-size: $text-lg;
+    letter-spacing: -0.018em;
+    line-height: $leading-snug;
     list-style: none;
     cursor: pointer;
+    @include transition(color);
 
     &::-webkit-details-marker {
       display: none;
     }
 
     &:hover {
-      background: $overlay-hover;
-    }
-
-    &:focus-visible {
-      @include focus-ring(-3px);
-      border-radius: $radius-lg;
+      color: $primary-600;
     }
 
     svg {
@@ -915,10 +761,6 @@ $rule: 34px;
       color: $text-muted;
       @include transition(rotate);
     }
-
-    @include up(md) {
-      padding-inline: $space-6;
-    }
   }
 
   [open] summary svg {
@@ -926,44 +768,36 @@ $rule: 34px;
   }
 
   p {
-    max-width: 68ch;
-    padding: 0 $space-5 $space-5;
+    max-width: 62ch;
+    padding: 0 $space-10 $space-6 0;
     color: $text-muted;
-
-    @include up(md) {
-      padding-inline: $space-6;
-    }
   }
 }
 
-// ---- Start ----------------------------------------------------------------
+// ---- Start: still water, a clear panel ---------------------------------------
 .startSection {
-  @include container;
-  padding-bottom: clamp(#{$space-12}, 7vw, 5.5rem);
+  @include container(1240px);
+  padding-bottom: clamp(#{$space-12}, 7vw, #{$space-24});
 }
 
 .startCard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-6 $space-10;
-  padding: clamp(#{$space-8}, 5vw, #{$space-16}) clamp(#{$space-6}, 5vw, #{$space-16});
-  padding-left: calc(clamp(#{$space-6}, 5vw, #{$space-16}) + 18px);
-  border-radius: $radius-sm $radius-xl $radius-xl $radius-sm;
-  @include spine(18px);
-  box-shadow: $shadow-md;
+  @include water(720px);
+  padding: clamp(#{$space-4}, 5vw, 5rem);
+  border-radius: $radius-xl;
 
-  .title,
+  .startText {
+    max-width: 560px;
+    padding: clamp(#{$space-6}, 4vw, #{$space-12});
+    border-radius: $radius-lg;
+    background: $surface;
+    box-shadow: $edge-light, $shadow-lg;
+  }
+
   .lead {
-    color: #fff;
+    margin-top: $space-4;
   }
 
-  > a {
-    flex-shrink: 0;
-  }
-
-  @include down(md) {
-    flex-direction: column;
-    text-align: center;
+  a {
+    margin-top: $space-8;
   }
 }
