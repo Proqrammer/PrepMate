@@ -71,6 +71,7 @@ export default {
     NOT_ROOM_HOST: 'Bunu yalnız aparıcı edə bilər.',
     NO_MATERIALS: 'Əvvəlcə ən azı bir oxunaqlı material yükləyin.',
     NO_MCQ_QUESTIONS: 'Bu dəstdə test sualı yoxdur.',
+    NO_MISTAKES: 'Hazırda təkrar işlənməli səhv sualınız yoxdur.',
     NO_OUTLINE: 'Materiallarınız bu sualı cavabı avtomatik yoxlamaq üçün kifayət qədər əhatə etmir. Onu qeydlərinizlə özünüz müqayisə edin.',
     NO_QUESTIONS: 'Bu seçim üçün hələ sual yoxdur. Əvvəlcə suallar yaradın.',
     NO_QUESTIONS_FOUND: 'Bu mətndə sual tapılmadı. Hər sualı ayrı sətirdə yazın və ya nömrələyin (1., 2., …).',

@@ -1,6 +1,8 @@
-import { useMemo } from 'react';
-import { ArrowLeft, BookOpen, ChevronRight, RotateCcw, Timer } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowLeft, BookOpen, ChevronRight, Layers, RotateCcw, Timer } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { CardFormModal } from '@/sections/Flashcards/CardFormModal';
+import { useToast } from '@/hooks/useToast';
 import { formatDateTime } from '@/utils/formatDate';
 import { formatDuration } from '@/utils/duration';
 import { refId } from '@/utils/ids';
@@ -54,6 +56,9 @@ function verdict(score) {
 
 export function MockExamResults({ mockExam, subjectLink, onReview }) {
   const t = useT();
+  const toast = useToast();
+  const [cardDraft, setCardDraft] = useState(null);
+  const subjectId = refId(mockExam.subject);
   const total = mockExam.totalScore ?? 0;
   const tone = scoreTone(total);
   const stats = useMemo(() => {
@@ -162,6 +167,10 @@ export function MockExamResults({ mockExam, subjectLink, onReview }) {
           {mockExam.items.map((item, index) => {
             const answered = isAnswered(item);
             const score = answered ? formatScore(item.score) : '0';
+            const expectedAnswer =
+              item.type === 'mcq' && Array.isArray(item.options) && item.correctOptionIndex != null
+                ? item.options[item.correctOptionIndex] ?? item.modelAnswer ?? ''
+                : item.modelAnswer ?? '';
             return (
               <li key={index} className={styles.item}>
                 <span className={cx(styles.itemScore, styles[scoreTone(answered ? item.score : 0)])}>
@@ -183,6 +192,25 @@ export function MockExamResults({ mockExam, subjectLink, onReview }) {
                     {!answered && <strong className={styles.missed}> · {t('common.notAnswered')}</strong>}
                   </p>
                   {answered && item.feedback && <p className={styles.itemFeedback}>{item.feedback}</p>}
+                  {expectedAnswer && (
+                    <div className={styles.itemBridge}>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={Layers}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          setCardDraft({
+                            front: item.prompt,
+                            back: expectedAnswer,
+                            topicId: refId(item.topic) || '',
+                          });
+                        }}
+                      >
+                        {t('chat.makeFlashcard')}
+                      </Button>
+                    </div>
+                  )}
                 </div>
                 <ChevronRight className={styles.itemArrow} aria-hidden="true" />
               </li>
@@ -190,6 +218,17 @@ export function MockExamResults({ mockExam, subjectLink, onReview }) {
           })}
         </ol>
       </section>
+
+      <CardFormModal
+        open={Boolean(cardDraft)}
+        subjectId={subjectId}
+        initial={cardDraft}
+        onSaved={() => {
+          setCardDraft(null);
+          toast.success(t('flashcards.cardCreated'));
+        }}
+        onClose={() => setCardDraft(null)}
+      />
     </div>
   );
 }

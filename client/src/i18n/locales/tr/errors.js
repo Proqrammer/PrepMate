@@ -71,6 +71,7 @@ export default {
     NOT_ROOM_HOST: 'Bunu yalnızca sunucu yapabilir.',
     NO_MATERIALS: 'Önce en az bir okunabilir materyal yükleyin.',
     NO_MCQ_QUESTIONS: 'Bu sette çoktan seçmeli soru yok.',
+    NO_MISTAKES: 'Şu anda tekrar çalışılacak çözülmemiş hatanız yok.',
     NO_OUTLINE: 'Materyalleriniz bu soruyu, cevabı otomatik kontrol etmeye yetecek kadar kapsamıyor. Notlarınızla kendiniz karşılaştırın.',
     NO_QUESTIONS: 'Bu seçim için henüz soru yok. Önce soru oluşturun.',
     NO_QUESTIONS_FOUND: 'Bu metinde soru bulunamadı. Her soruyu ayrı satıra yazın ya da numaralandırın (1., 2., …).',

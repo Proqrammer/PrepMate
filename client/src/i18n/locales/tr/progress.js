@@ -35,4 +35,12 @@ export default {
     openPlan: 'Çalışma planını aç',
   },
   whatNext: 'Sırada ne var',
+  mistakes: {
+    title: 'Yeniden bakılacak hatalar',
+    subtitle: 'Deneme sınavlarından ve alıştırmalardan henüz düzeltilmemiş {formatted} soru.',
+    practise: 'Hataları çalış',
+    missedTimes: '{formatted} kez yanlış cevap',
+    yourAnswer: 'Cevabınız:',
+    expected: 'Beklenen:',
+  },
 };

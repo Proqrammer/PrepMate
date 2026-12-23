@@ -17,4 +17,5 @@ export default {
   check: 'Cavabı bu kompüterdəki pulsuz süni intellekt yazır. Sitat gətirilən mətnlə müqayisə edin.',
   checkTranslated: 'Kiçik lokal model, xüsusən azərbaycancaya, səhvlərlə tərcümə edir. Sitat gətirilən mətn dəqiqdir.',
   clear: 'Söhbəti təmizləyin',
+  makeFlashcard: 'Fləşkart kimi saxla',
 };

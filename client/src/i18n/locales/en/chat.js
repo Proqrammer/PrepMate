@@ -17,4 +17,5 @@ export default {
   check: 'The answer is written by the free AI on this computer. Compare it with the quoted text.',
   checkTranslated: 'The small local AI translates with mistakes, most of all into Azerbaijani. The quoted text is exact.',
   clear: 'Clear the conversation',
+  makeFlashcard: 'Save as flashcard',
 };

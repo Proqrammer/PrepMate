@@ -22,6 +22,7 @@ const router = Router();
 router.get('/progress/overview', requireAuth, validate(overviewSchema), asyncHandler(progress.getOverview));
 router.get('/subjects/:subjectId/progress', requireAuth, validate(subjectProgressSchema), asyncHandler(progress.getSubjectProgress));
 router.get('/subjects/:subjectId/mastery', requireAuth, validate(subjectMasterySchema), asyncHandler(progress.getSubjectMastery));
+router.get('/subjects/:subjectId/mistakes', requireAuth, validate(subjectMasterySchema), asyncHandler(progress.getSubjectMistakes));
 router.post('/questions/:questionId/attempts', requireAuth, validate(attemptSchema), asyncHandler(progress.recordAttempt));
 
 router.get('/subjects/:subjectId/plan/progress', requireAuth, validate(planProgressParamsSchema), asyncHandler(progress.getPlanProgress));

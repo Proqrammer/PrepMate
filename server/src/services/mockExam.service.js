@@ -6,6 +6,7 @@ import { feedbackLanguage } from './local/translateFixed.js';
 import { MockExam, Question, Topic } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { getSubjectMastery } from './mastery.service.js';
+import { getMistakeQuestionIds } from './mistakes.service.js';
 import { pickWeakFocus } from './progress/weakMock.js';
 import { getOwnedSubject } from './subject.service.js';
 import { consumeQuota, releaseQuota } from './usage.service.js';
@@ -147,7 +148,14 @@ export async function createMockExam(
 
   let chosen;
   let focusTopics = [];
-  if (focus === 'weak') {
+  if (focus === 'mistakes') {
+    const mistakeIds = await getMistakeQuestionIds(userId, subject._id);
+    const mistakeBank = bank.filter((q) => mistakeIds.has(String(q._id)));
+    if (!mistakeBank.length) {
+      throw ApiError.conflict('No unresolved mistakes to practise right now', 'NO_MISTAKES');
+    }
+    chosen = pickQuestions(mistakeBank, questionCount);
+  } else if (focus === 'weak') {
     const now = new Date();
     const mastery = await getSubjectMastery(userId, subject._id, { now, checkOwner: false });
     const picked = pickWeakFocus({
@@ -183,7 +191,7 @@ export async function createMockExam(
     items,
     startedAt,
     mode,
-    focus: focus === 'weak' ? 'weak' : topicIds.length ? 'topics' : 'all',
+    focus: focus === 'mistakes' ? 'mistakes' : focus === 'weak' ? 'weak' : topicIds.length ? 'topics' : 'all',
     focusTopics,
   };
   if (mode === 'exam') {

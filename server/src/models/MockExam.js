@@ -43,8 +43,8 @@ const mockExamSchema = new mongoose.Schema(
     // 'practice': graded answer by answer (original behaviour). 'exam': timed simulation, answers can
     // be changed until submission, everything is graded at the end; the server enforces `deadline`.
     mode: { type: String, enum: ['practice', 'exam'], default: 'practice' },
-    // How the questions were chosen: all topics, selected topics, or weighted to the weakest topics.
-    focus: { type: String, enum: ['all', 'topics', 'weak'], default: 'all' },
+    // How the questions were chosen: all topics, selected topics, weighted to the weakest topics, or past mistakes.
+    focus: { type: String, enum: ['all', 'topics', 'weak', 'mistakes'], default: 'all' },
     focusTopics: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Topic' }],
     timeLimitSec: { type: Number, min: 0, default: null },
     deadline: { type: Date, default: null },

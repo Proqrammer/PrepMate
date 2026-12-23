@@ -13,7 +13,7 @@ export async function createMockExam(subjectId, { questionCount, topicIds, mode,
   const body = { questionCount };
   if (topicIds?.length) body.topicIds = topicIds;
   if (mode === 'exam') body.mode = 'exam';
-  if (focus === 'weak') body.focus = 'weak';
+  if (focus === 'weak' || focus === 'mistakes') body.focus = focus;
   if (mode === 'exam' && Number.isInteger(timeLimitMinutes)) body.timeLimitMinutes = timeLimitMinutes;
   const { data } = await api.post(`/subjects/${subjectId}/mock-exams`, body);
   return data.mockExam;

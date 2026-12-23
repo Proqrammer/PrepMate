@@ -35,4 +35,12 @@ export default {
     openPlan: 'Hazırlıq planını açın',
   },
   whatNext: 'Növbəti addımlar',
+  mistakes: {
+    title: 'Təkrar işlənməli səhvlər',
+    subtitle: 'Sınaq imtahanlarından və özünü yoxlamadan hələ düzəldilməmiş {formatted} sual.',
+    practise: 'Səhvləri məşq et',
+    missedTimes: '{formatted} dəfə səhv cavab',
+    yourAnswer: 'Cavabınız:',
+    expected: 'Doğru cavab:',
+  },
 };

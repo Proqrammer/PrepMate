@@ -1,4 +1,5 @@
 import * as mastery from '../services/mastery.service.js';
+import * as mistakes from '../services/mistakes.service.js';
 import * as planProgress from '../services/planProgress.service.js';
 import * as progress from '../services/progress.service.js';
 
@@ -14,6 +15,10 @@ export const getOverview = async (req, res) => {
 export const getSubjectMastery = async (req, res) => {
   const { topics, summary } = await mastery.getSubjectMastery(req.user.id, req.validated.params.subjectId);
   res.json({ topics, summary });
+};
+
+export const getSubjectMistakes = async (req, res) => {
+  res.json(await mistakes.getSubjectMistakes(req.user.id, req.validated.params.subjectId));
 };
 
 export const recordAttempt = async (req, res) => {

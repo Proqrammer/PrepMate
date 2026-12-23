@@ -17,4 +17,5 @@ export default {
   check: 'Cevabı bu bilgisayardaki ücretsiz yapay zekâ yazar. Alıntılanan metinle karşılaştırın.',
   checkTranslated: 'Küçük yerel model, özellikle Azerbaycancaya, hatalı çeviri yapabilir. Alıntılanan metin kesindir.',
   clear: 'Sohbeti temizle',
+  makeFlashcard: 'Bilgi kartı yap',
 };

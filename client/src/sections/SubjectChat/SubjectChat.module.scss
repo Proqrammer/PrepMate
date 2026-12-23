@@ -240,3 +240,11 @@
     color: $text-muted;
   }
 }
+
+.turnActions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: $space-3;
+  padding-top: $space-2;
+  border-top: 1px solid $border;
+}

@@ -35,4 +35,12 @@ export default {
     openPlan: 'Open study plan',
   },
   whatNext: 'What to do next',
+  mistakes: {
+    title: 'Mistakes to revisit',
+    subtitle: { one: '{formatted} unresolved question from your mock exams and self-checks.', other: '{formatted} unresolved questions from your mock exams and self-checks.' },
+    practise: 'Practise mistakes',
+    missedTimes: { one: 'Missed {formatted} time', other: 'Missed {formatted} times' },
+    yourAnswer: 'Your answer:',
+    expected: 'Expected:',
+  },
 };

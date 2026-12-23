@@ -71,6 +71,7 @@ export default {
     NOT_ROOM_HOST: 'Tai gali daryti tik vedėjas.',
     NO_MATERIALS: 'Pirmiausia įkelkite bent vieną nuskaitomą medžiagos failą.',
     NO_MCQ_QUESTIONS: 'Šiame rinkinyje nėra klausimų su pasirinkimais.',
+    NO_MISTAKES: 'Šiuo metu neturite neišspręstų klaidų, kurias reikėtų kartoti.',
     NO_OUTLINE: 'Jūsų medžiaga nepakankamai aprėpia šį klausimą, kad atsakymą būtų galima patikrinti automatiškai. Palyginkite jį su konspektais patys.',
     NO_QUESTIONS: 'Šiam pasirinkimui klausimų dar nėra. Pirmiausia sugeneruokite klausimus.',
     NO_QUESTIONS_FOUND: 'Šiame tekste klausimų nerasta. Kiekvieną klausimą rašykite atskiroje eilutėje arba sunumeruokite (1., 2., …).',

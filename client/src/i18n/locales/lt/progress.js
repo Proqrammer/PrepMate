@@ -35,4 +35,12 @@ export default {
     openPlan: 'Atidaryti mokymosi planą',
   },
   whatNext: 'Ką daryti toliau',
+  mistakes: {
+    title: 'Klaidos, kurias verta pakartoti',
+    subtitle: { one: '{formatted} dar neišspręstas klausimas iš bandomųjų egzaminų ir savikontrolės.', few: '{formatted} dar neišspręsti klausimai iš bandomųjų egzaminų ir savikontrolės.', many: '{formatted} dar neišspręsto klausimo iš bandomųjų egzaminų ir savikontrolės.', other: '{formatted} dar neišspręstų klausimų iš bandomųjų egzaminų ir savikontrolės.' },
+    practise: 'Praktikuoti klaidas',
+    missedTimes: { one: 'Suklysta {formatted} kartą', few: 'Suklysta {formatted} kartus', many: 'Suklysta {formatted} karto', other: 'Suklysta {formatted} kartų' },
+    yourAnswer: 'Jūsų atsakymas:',
+    expected: 'Tikėtinas atsakymas:',
+  },
 };

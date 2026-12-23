@@ -15,11 +15,11 @@ export const createMockExamSchema = {
       mode: z.enum(['practice', 'exam']).optional(),
       // Exam mode only; default 1.5 min per multiple-choice + 6 min per open question.
       timeLimitMinutes: z.number().int().min(1).max(300).optional(),
-      // 'weak' = mostly questions from the weakest and never-practised topics.
-      focus: z.enum(['all', 'weak']).optional(),
+      // 'weak' = mostly questions from weakest topics; 'mistakes' = unresolved past mistakes.
+      focus: z.enum(['all', 'weak', 'mistakes']).optional(),
     })
-    .refine((body) => !(body.focus === 'weak' && body.topicIds?.length), {
-      message: 'Choose either specific topics or the weak-topics focus, not both',
+    .refine((body) => !((body.focus === 'weak' || body.focus === 'mistakes') && body.topicIds?.length), {
+      message: 'Choose either specific topics or a focus mode, not both',
       path: ['focus'],
     })
     .refine((body) => body.timeLimitMinutes === undefined || body.mode === 'exam', {

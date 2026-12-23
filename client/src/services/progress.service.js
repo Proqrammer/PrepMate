@@ -27,6 +27,12 @@ export async function getMastery(subjectId, { signal } = {}) {
   return data;
 }
 
+/** Unresolved mistakes across mock exams and self-checks: `{ mistakes, total, inBankCount }`. */
+export async function getSubjectMistakes(subjectId, { signal } = {}) {
+  const { data } = await api.get(`/subjects/${subjectId}/mistakes`, { signal });
+  return data;
+}
+
 /**
  * Records a self-check in the Questions tab: `{ selectedOptionIndex }` for multiple choice (checked
  * on the server) or `{ selfAssessment: 'knew' | 'partly' | 'missed' }` for an open question.

@@ -71,6 +71,7 @@ export default {
     NOT_ROOM_HOST: 'Only the host can do this.',
     NO_MATERIALS: 'Upload at least one readable material first.',
     NO_MCQ_QUESTIONS: 'This set has no multiple-choice questions.',
+    NO_MISTAKES: 'You have no unresolved mistakes to practise right now.',
     NO_OUTLINE: 'Your materials do not cover this question well enough to check an answer automatically. Compare it with your notes yourself.',
     NO_QUESTIONS: 'There are no questions for this selection yet. Generate questions first.',
     NO_QUESTIONS_FOUND: 'No questions were found in this text. Put each question on its own line or number them (1., 2., …).',

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, Info, SendHorizontal, Trash2 } from 'lucide-react';
+import { ArrowRight, Info, Layers, SendHorizontal, Trash2 } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { Input } from '@/components/Input/Input';
@@ -7,7 +7,9 @@ import { Markdown } from '@/components/Markdown/Markdown';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
 import { SourceMark } from '@/components/SourceMark/SourceMark';
 import { Spinner } from '@/components/Spinner/Spinner';
+import { CardFormModal } from '@/sections/Flashcards/CardFormModal';
 import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/useToast';
 import { askSubject } from '@/services/chat.service';
 import { chatKey } from '@/pwa/offlineData';
 import { getErrorMessage } from '@/utils/errors';
@@ -54,12 +56,14 @@ function Reply({ reply }) {
 export function SubjectChat({ subjectId, topics }) {
   const t = useT();
   const { user } = useAuth();
+  const toast = useToast();
   const storageKey = chatKey(user?.id, subjectId);
   const [turns, setTurns] = useState(() => readJSON(storageKey, []));
   const [question, setQuestion] = useState('');
   const [answerIn, setAnswerIn] = useState(() => (readJSON(LANGUAGE_KEY, 'materials') === 'question' ? 'question' : 'materials'));
   const [asking, setAsking] = useState(null); // the question that is being answered
   const [error, setError] = useState('');
+  const [cardDraft, setCardDraft] = useState(null);
   const endRef = useRef(null);
   const request = useRef(null);
 
@@ -137,6 +141,18 @@ export function SubjectChat({ subjectId, topics }) {
             <p className={styles.question}>{turn.question}</p>
             <div className={styles.answer}>
               <Reply reply={turn.reply} />
+              {turn.reply.answer && (
+                <div className={styles.turnActions}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    icon={Layers}
+                    onClick={() => setCardDraft({ front: turn.question, back: turn.reply.answer })}
+                  >
+                    {t('chat.makeFlashcard')}
+                  </Button>
+                </div>
+              )}
             </div>
           </li>
         ))}
@@ -196,6 +212,18 @@ export function SubjectChat({ subjectId, topics }) {
         <Info aria-hidden="true" />
         {answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
       </p>
+
+      <CardFormModal
+        open={Boolean(cardDraft)}
+        subjectId={subjectId}
+        initial={cardDraft}
+        topics={topics}
+        onSaved={() => {
+          setCardDraft(null);
+          toast.success(t('flashcards.cardCreated'));
+        }}
+        onClose={() => setCardDraft(null)}
+      />
     </div>
   );
 }

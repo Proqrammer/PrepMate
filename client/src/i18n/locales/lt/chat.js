@@ -17,4 +17,5 @@ export default {
   check: 'Atsakymą rašo nemokamas DI šiame kompiuteryje. Palyginkite jį su cituojamu tekstu.',
   checkTranslated: 'Mažas vietinis modelis verčia su klaidomis, ypač į azerbaidžaniečių kalbą. Cituojamas tekstas tikslus.',
   clear: 'Išvalyti pokalbį',
+  makeFlashcard: 'Išsaugoti kaip kortelę',
 };
