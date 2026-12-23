@@ -15,8 +15,7 @@ import { SubjectHeader } from '@/sections/SubjectHeader/SubjectHeader';
 import { SubjectFormModal } from '@/sections/SubjectFormModal/SubjectFormModal';
 import { MaterialsPanel } from '@/sections/MaterialsPanel/MaterialsPanel';
 import { GeneratePanel, JobProgressBanner } from '@/sections/GeneratePanel/GeneratePanel';
-import { GlossaryTab } from './GlossaryTab'; // R3-C: Glossary + local-AI translated definitions
-import { LocalAiAside } from '@/sections/LocalAi/LocalAiAside'; // R3-C
+import { GlossaryTab } from './GlossaryTab';
 import { QuestionBank } from '@/sections/QuestionBank/QuestionBank';
 import { PageViewerProvider } from '@/components/PageViewer/PageViewer';
 import { SubjectChat } from '@/sections/SubjectChat/SubjectChat';
@@ -328,7 +327,6 @@ export function SubjectView({ data, reload, setData }) {
             onRoleChanged={handleMaterialChanged}
           />
           <GeneratePanel subject={subject} readyCount={readyCount} polling={polling} />
-          <LocalAiAside subjectId={subject.id} jobStatus={polling.job?.status} />
         </div>
       );
   }

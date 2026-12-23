@@ -81,9 +81,9 @@ export const topicLanguage = (topic, fallback = null) => {
 /** Language of the subject's notes as a whole (all topics' material sentences). */
 export const subjectLanguage = (topics) => detectLanguage(topics.map(topicMaterialText).join('\n')).lang;
 
-const settingsOf = (subject) => ({
+const settingsOf = () => ({
   translate: false,
-  simple: subject?.localAi?.simple !== false,
+  simple: false,
 });
 
 // ---------------------------------------------------------------------------

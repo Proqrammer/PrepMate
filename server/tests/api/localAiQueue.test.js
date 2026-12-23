@@ -1,7 +1,7 @@
 /** Background queue of the local AI: hanging model, crash, late writes after Skip, turns between students. */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { registerUser, skip, sleep, startTestApp, stopTestApp } from '../helpers/setup.js';
+import { registerUser, skip, startTestApp, stopTestApp } from '../helpers/setup.js';
 import { startFakeOllama } from '../helpers/fakeOllama.js';
 
 let fake;
@@ -59,16 +59,15 @@ describe('local AI queue', { skip }, () => {
     assert.ok(!JSON.stringify(res.body).includes('hunter2'));
   });
 
-  it('gives up when the model does not answer, instead of blocking the queue for every topic', async () => {
+  it('finishes immediately without calling Ollama when note enhancement is disabled', async () => {
     const subject = await newSubject(ann);
-    fake.behavior.delayMs = 1500;
     const chats = fake.chats().length;
     await api(ann, 'post', `/subjects/${subject.id}/local-ai/run`).expect(202);
     await enhancement.waitForEnhancementIdle();
     const run = await runOf(subject);
-    assert.equal(run.status, 'failed');
-    assert.match(run.note, /does not answer in time/);
-    assert.ok(fake.chats().length - chats <= 6, 'two steps with three attempts each');
+    assert.equal(run.status, 'completed');
+    assert.equal(run.total, 0);
+    assert.equal(fake.chats().length, chats);
   });
 
   it('a crash leaves the run failed (it can be started again), not running', async () => {
@@ -89,19 +88,6 @@ describe('local AI queue', { skip }, () => {
     await api(ann, 'post', `/subjects/${subject.id}/local-ai/run`).expect(202);
     await enhancement.waitForEnhancementIdle();
     assert.equal((await runOf(subject)).status, 'completed');
-  });
-
-  it('Skip is final: the stopped run does not write over it', async () => {
-    const subject = await newSubject(ann);
-    fake.behavior.delayMs = 100;
-    await api(ann, 'post', `/subjects/${subject.id}/local-ai/run`).expect(202);
-    for (let i = 0; i < 100 && !(await runOf(subject)).phase; i += 1) await sleep(10);
-    await api(ann, 'post', `/subjects/${subject.id}/local-ai/skip`).expect(200);
-    await enhancement.waitForEnhancementIdle();
-    const run = await runOf(subject);
-    assert.equal(run.status, 'cancelled');
-    assert.equal(run.phase, null);
-    assert.match(run.note, /^Skipped/);
   });
 
   it('students take turns; runs of a stopped server become resumable', async () => {

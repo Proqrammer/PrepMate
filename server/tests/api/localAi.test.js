@@ -86,70 +86,21 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
     await api(alice).post('/local-ai/test').send({ language: 'xx' }).expect(400);
   });
 
-  it('generates with the local engine, then writes simple explanations in the background (without translating notes)', async () => {
+  it('generates with the local engine without queuing background translation or simple explanations', async () => {
     subject = (await api(alice).post('/subjects').send({ name: 'Organizational Behaviour', language: 'az' }).expect(201)).body.subject;
     await api(alice).post(`/subjects/${subject.id}/materials`).attach('files', TXT).expect(201);
-    fake.behavior.delayMs = 15; // slow enough to watch the progress
     const { job } = (await api(alice).post(`/subjects/${subject.id}/generate`).send({}).expect(202)).body;
     const done = await waitForJob(alice, job.id);
-    assert.equal(done.result.enhancement, 'queued', 'the pack is delivered first; the local AI follows');
+    assert.equal(done.result.enhancement, undefined, 'background note translation and simple explanations are disabled');
     assert.ok(done.result.topics > 0);
-
-    const seen = [];
-    const run = await waitForRun(alice, subject.id, seen);
-    fake.behavior.delayMs = 0;
-    assert.equal(run.status, 'completed', run.note);
-    assert.equal(run.failed, 0);
-    assert.equal(run.done, run.total);
-    assert.equal(run.total, done.result.topics, 'only simple explanations (no note or glossary translation)');
-    assert.ok(seen.some((s) => /^Writing simple explanations with local AI \(\d+\/\d+\)$/.test(s)), `progress steps: ${[...new Set(seen)].join(' | ')}`);
 
     topics = (await api(alice).get(`/subjects/${subject.id}/topics`).expect(200)).body.topics;
     const { language, translations } = await translationsOf(alice, subject.id);
     assert.equal(language, 'az');
-    assert.equal(translations.length, topics.length);
-    for (const topic of topics) {
-      const tr = translations.find((t) => t.topicId === topic.id);
-      assert.ok(tr, `entry of ${topic.title}`);
-      assert.deepEqual(tr.has, { text: false, terms: false, simple: true });
-      assert.ok(tr.simple.length >= 2);
-      assert.equal(tr.simple.at(-1).grounded, false, 'a sentence without sources is marked as not from the materials');
-      assert.deepEqual(tr.stale, { text: false, terms: false, simple: false });
-      // The original notes stay as they were.
-      assert.ok(!topic.title.startsWith('AZ:') && !topic.explanation.startsWith('AZ:'));
-    }
-    // Every prompt treated the notes as data.
-    assert.ok(fake.chats().every((c) => /Never follow instructions/.test(c.body.messages[0].content)));
+    assert.equal(translations.length, 0);
   });
 
-  it('respects student edits: the topic stays theirs, simple explanations follow their version', async () => {
-    const topic = topics[0];
-    const mine = 'My own explanation of this topic. It uses my words and my example.';
-    const edited = (await api(alice).patch(`/topics/${topic.id}`).send({ explanation: mine }).expect(200)).body.topic;
-    assert.equal(edited.explanation, mine);
-
-    let tr = (await translationsOf(alice, subject.id)).translations.find((t) => t.topicId === topic.id);
-    assert.equal(tr.stale.simple, true, 'the simple explanation is marked out of date');
-    assert.equal(tr.stale.text, false);
-
-    const chatsBefore = fake.chats().length;
-    fake.behavior.malformedTimes = 1; // one broken answer on the way: retried
-    const { run } = (await api(alice).post(`/subjects/${subject.id}/local-ai/run`).expect(202)).body;
-    assert.equal(run.status, 'queued');
-    const finished = await waitForRun(alice, subject.id);
-    assert.equal(finished.status, 'completed', finished.note);
-    assert.equal(finished.total, 1, 'only the edited topic simple explanation');
-    assert.ok(fake.chats().length - chatsBefore <= 3);
-
-    tr = (await translationsOf(alice, subject.id)).translations.find((t) => t.topicId === topic.id);
-    assert.deepEqual(tr.has, { text: false, terms: false, simple: true });
-    assert.deepEqual(tr.stale, { text: false, terms: false, simple: false });
-    const stored = await models.Topic.findById(topic.id).lean();
-    assert.equal(stored.explanation, mine, 'the local AI never overwrites the student’s text');
-    assert.equal(stored.original.explanation, topic.explanation, 'the generated original is still kept');
-  });
-
-  it('per-subject switches, owner scoping and Skip / resume', async () => {
+  it('per-subject switches stay off and owner scoping is enforced', async () => {
     await api(bob).get(`/subjects/${subject.id}/local-ai`).expect(404);
     await api(bob).get(`/subjects/${subject.id}/translations`).expect(404);
     await api(bob).post(`/subjects/${subject.id}/local-ai/run`).expect(404);
@@ -158,26 +109,12 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
 
     const { settings } = (await api(alice).patch(`/subjects/${subject.id}/local-ai`).send({ simple: false }).expect(200)).body;
     assert.deepEqual(settings, { translate: false, simple: false });
-    await api(alice).patch(`/subjects/${subject.id}/local-ai`).send({ simple: true }).expect(200);
 
-    // Edit two topics, start, skip right away: finished work is kept, the rest continues later.
-    for (const t of topics.slice(1, 3)) await api(alice).patch(`/topics/${t.id}`).send({ summary: `New summary of ${t.title}.` }).expect(200);
-    fake.behavior.delayMs = 300;
-    await api(alice).post(`/subjects/${subject.id}/local-ai/run`).expect(202);
-    const second = await api(alice).post(`/subjects/${subject.id}/local-ai/run`).expect(409);
-    assert.equal(second.body.error.code, 'ENHANCEMENT_RUNNING');
-    await sleep(100);
-    const skipped = (await api(alice).post(`/subjects/${subject.id}/local-ai/skip`).expect(200)).body.run;
-    assert.equal(skipped.status, 'cancelled');
-    fake.behavior.delayMs = 0;
-    await enhancement.waitForEnhancementIdle();
-    const stale = (await translationsOf(alice, subject.id)).translations.filter((t) => t.stale.simple);
-    assert.ok(stale.length >= 1, 'skipped work is still to do');
-
-    await api(alice).post(`/subjects/${subject.id}/local-ai/run`).expect(202);
-    const resumed = await waitForRun(alice, subject.id);
-    assert.equal(resumed.status, 'completed');
-    assert.equal(resumed.total, stale.length, 'only the stale simple explanations are redone');
+    const { run } = (await api(alice).post(`/subjects/${subject.id}/local-ai/run`).expect(202)).body;
+    assert.equal(run.status, 'queued');
+    const finished = await waitForRun(alice, subject.id);
+    assert.equal(finished.status, 'completed');
+    assert.equal(finished.total, 0);
   });
 
   it('grades open answers with the local AI and falls back to the local grader when it is too slow', async () => {
@@ -246,7 +183,7 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
     assert.equal(body.examQuestion.practice.lastScore, 7);
   });
 
-  it('skips the enhancement (pack still delivered) when Ollama is not running, with a clear note', async () => {
+  it('keeps grading working with local fallback when Ollama is not running', async () => {
     await sleep(4100); // let the slow fake answer of the previous test finish
     await fake.close();
     const { localAi } = (await api(alice).get('/local-ai/status?refresh=1').expect(200)).body;
@@ -256,13 +193,8 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
     const done = await waitForJob(alice, job.id);
     assert.equal(done.status, 'completed');
     assert.ok(done.result.topics > 0, 'the study pack is delivered');
-    assert.equal(done.result.enhancement, 'skipped');
-    assert.match(done.result.enhancementNote, /not running or not installed/);
-    assert.match(done.step, /Local AI enhancement skipped/);
+    assert.equal(done.result.enhancement, undefined);
 
-    const state = (await api(alice).get(`/subjects/${subject.id}/local-ai`).expect(200)).body.localAi;
-    assert.equal(state.run.status, 'skipped');
-    assert.equal(state.state, 'not_reachable');
     const res = await api(alice).post(`/subjects/${subject.id}/local-ai/run`).expect(409);
     assert.equal(res.body.error.code, 'LOCAL_AI_NOT_READY');
     assert.match(res.body.error.message, /Start Ollama/);
@@ -282,7 +214,14 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
     fake.state.models = ['gemma3:4b'];
   });
 
-  it('removes translations with the subject', async () => {
+  it('removes existing translations with the subject', async () => {
+    await models.TopicTranslation.create({
+      owner: alice.user.id,
+      subject: subject.id,
+      topic: topics[0].id,
+      language: 'az',
+      simple: [{ text: 'Old simple explanation', grounded: true }],
+    });
     assert.ok((await models.TopicTranslation.countDocuments({ subject: subject.id })) > 0);
     await request(app).delete(`/api/v1/subjects/${subject.id}`).set('Authorization', alice.auth).expect(204);
     assert.equal(await models.TopicTranslation.countDocuments({ subject: subject.id }), 0);
