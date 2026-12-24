@@ -55,7 +55,7 @@ Numbers below 10 only order the parts inside one component. Windows (`<dialog>`)
 | `Select` | the only drop-down list |
 | `Modal` | native `<dialog>`: focus stays inside and returns to the button; closing takes `$duration-exit` |
 | `Toast` | waits while the pointer or the focus is on it |
-| Tooltip | write `data-tip="…"` on the element; `TooltipHost` in `Root.jsx` shows it. Never `title`. The element still needs its own name (`aria-label` or text): a tip is an extra |
+| Tooltip | write `data-tip="…"` on the element; `TooltipHost` in `Root.jsx` shows it. Icon buttons use it instead of `title`. The element still needs its own name (`aria-label` or text): a tip is an extra |
 | `Skeleton`, `Bone`, `PanelSkeleton` | the frame of the real thing with grey pieces, the same height as what comes |
 | `Spinner` | only when the shape of what comes is not known |
 | `Fold`, `MoreMenu` | rare tools: one touch away, never removed |
