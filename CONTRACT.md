@@ -830,8 +830,13 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
   After a yes the app opens from this logo (`utils/enterApp.js`, given to `login` and `register` of `AuthProvider`): a circle grows over the old page and the logo flies to `data-logo-mark` (View Transitions). The screen stands
   still for 0.6 s at most until the new page is made. With reduced motion there is only the spinner of the button.
 - **Logo**: round notebook, cobalt with a yellow mark (`components/Logo`, `public/favicon.svg`, `public/icons`).
-- **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option: `$pick`.
-- **Motion** only on `transform` and `opacity`; focus rings appear at once.
+- **Controls** are pills; ink button (`accent`) = the main thing to do now, blue button (`primary`) = confirm, white = the rest. Chosen option (filters, switches): `$pick`.
+- **Where you are** (24 Dec 2026) looks the same everywhere: shallow water, `$mark` with `$mark-text`, in the sidebar, bottom menu, tabs, parts of a subject and topic list. Host: `@include place-host`. Ink is only for the main button.
+- **Shared parts** (24 Dec 2026; short guide: `docs/ui-design-system.md`, why no library was added: `docs/ui-ecosystem-research.md`). Tick boxes: `components/Checkbox`. Short tips: `data-tip` instead of `title`
+  (one `TooltipHost`; the element still has its own name). Loading: `components/Skeleton` in the frame of the real thing, so that nothing jumps; while a page loads the footer is hidden. Charts about the student:
+  `ChartFrame` + `useChartCursor` (mouse, finger, arrow keys, the numbers as a list) + `utils/chart.js`. Search in lists: `utils/searchText.js` (finds Turkish and Azerbaijani letters by plain ones).
+- **Layers and times** have names: `$z-*`, `$duration-exit`, `$duration-wait` in `_variables.scss`; `styles/tokens.test.js` refuses loose ones. `EXIT_MS` in `utils/motion.js` is the same time for `Modal` and `Toast`.
+- **Motion** only on `transform`, `opacity` and `clip-path`; focus rings appear at once.
 - **From one choice to another** (23 Dec 2026): never a jump. The pill behind the chosen button is `components/Glider` (host: `@include glider-host`; the chosen button has no background of its own; it slides and
   stretches, only `clip-path`). Already in `Tabs`, `SegmentedControl`, `ThemeToggle`, the menus and the topic list. The content below moves to the same side: `useViewSwap(name, shown)` for the element with
   `data-swap-area={name}` (View Transitions; older browsers and windows get a simple movement). `Tabs` does it for its `TabPanel`; `SegmentedControl` with `swaps="name"`. A menu above the moving part needs a
