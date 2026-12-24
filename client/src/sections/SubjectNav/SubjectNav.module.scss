@@ -2,7 +2,7 @@
 @use '@/styles/mixins' as *;
 
 .nav {
-  @include glider-host;
+  @include place-host;
   display: flex;
   flex-direction: column;
   gap: $space-3;
@@ -88,6 +88,7 @@
   &[aria-current],
   &[aria-current]:hover {
     background: none;
+    color: $mark-text;
   }
 }
 
@@ -111,7 +112,7 @@
 .active,
 .active:hover {
   background: none;
-  color: $ink-800;
+  color: $mark-text;
   font-weight: $weight-semibold;
 }
 

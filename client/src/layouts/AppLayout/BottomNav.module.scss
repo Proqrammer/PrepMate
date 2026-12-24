@@ -3,13 +3,11 @@
 
 .nav {
   // A clear pill that floats above the page, like the menu of the home page.
+  @include place-host;
   position: fixed;
   inset: auto $space-2 calc(#{$space-2} + env(safe-area-inset-bottom));
   z-index: $z-bottom-nav;
-  isolation: isolate;
   view-transition-name: pm-bottom-nav;
-  --glider: #{$mark};
-  --glider-shadow: none;
   max-width: 560px;
   margin-inline: auto;
   padding-inline: $space-2;

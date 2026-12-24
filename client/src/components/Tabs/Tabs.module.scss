@@ -41,9 +41,7 @@
 }
 
 .list {
-  @include glider-host;
-  --glider: #{$mark};
-  --glider-shadow: none;
+  @include place-host;
 
   display: flex;
   gap: $space-1;
@@ -156,8 +154,6 @@
   }
 
   .list {
-    --glider: #{$btn-ink-bg};
-
     gap: $space-2;
     padding-inline: $space-4;
   }
@@ -226,17 +222,9 @@
     }
   }
 
-  // Light words only when the dark pill is there.
-  .selected,
-  .selected:hover {
-    color: $btn-ink-fg;
-    transition-duration: $duration-fast;
-    transition-delay: 110ms;
-
-    &::before {
-      border-color: $btn-ink-bg;
-      transition-delay: 160ms;
-    }
+  .selected::before,
+  .selected:hover::before {
+    border-color: transparent;
   }
 }
 

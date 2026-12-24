@@ -15,9 +15,7 @@
 }
 
 .groups {
-  @include glider-host;
-  --glider: #{$mark};
-  --glider-shadow: none;
+  @include place-host;
 
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

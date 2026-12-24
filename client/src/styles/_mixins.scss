@@ -41,6 +41,14 @@
   isolation: isolate;
 }
 
+// "You are here" (menus, tabs, lists of topics): shallow water behind the open place, words in $mark-text.
+// The ink of the main button is never used for it.
+@mixin place-host {
+  @include glider-host;
+  --glider: #{$mark};
+  --glider-shadow: none;
+}
+
 @mixin visually-hidden {
   position: absolute !important;
   width: 1px;
@@ -94,6 +102,7 @@
 
 // The way back above a title.
 @mixin back-link {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: $space-2;
@@ -104,6 +113,13 @@
   font-size: $text-sm;
   font-weight: $weight-medium;
   text-decoration: none;
+
+  // Fingers need 44 px, the eye does not.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -6px 0;
+  }
 
   svg {
     flex-shrink: 0;

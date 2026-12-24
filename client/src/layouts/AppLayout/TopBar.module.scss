@@ -66,10 +66,14 @@
     height: 19px;
   }
 
-  &:hover,
-  &[aria-current] {
+  &:hover {
     background: $surface-sunken;
     color: $ink-800;
+  }
+
+  &[aria-current] {
+    background: $mark;
+    color: $mark-text;
   }
 
   @include up(lg) {

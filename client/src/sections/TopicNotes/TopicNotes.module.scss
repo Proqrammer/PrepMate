@@ -150,9 +150,7 @@
 }
 
 .listHost {
-  @include glider-host;
-  --glider: #{$mark};
-  --glider-shadow: none;
+  @include place-host;
 }
 
 .list {
