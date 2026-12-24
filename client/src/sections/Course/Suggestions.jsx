@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Upload, X } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Spinner } from '@/components/Spinner/Spinner';
@@ -66,7 +67,7 @@ export function Suggestions({ subjectId, hasMaterials, preparing, onAdded, onClo
           <legend className="visually-hidden">{t('courses.suggest.title')}</legend>
           {data.map((item) => (
             <label key={item.text} className={styles.choice}>
-              <input type="checkbox" checked={ticked.includes(item.text)} onChange={() => toggle(item.text)} />
+              <Checkbox size="md" checked={ticked.includes(item.text)} onChange={() => toggle(item.text)} />
               <span>
                 {item.text}
                 {item.group && <span className={styles.origin}>{item.group}</span>}

@@ -91,13 +91,6 @@
   &:hover span {
     color: $primary-700;
   }
-
-  input {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    accent-color: $primary-600;
-  }
 }
 
 .partsError {

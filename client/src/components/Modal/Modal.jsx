@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef } from 'react';
+import { memo, useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { cx } from '@/utils/cx';
+import { EXIT_MS } from '@/utils/motion';
 import { useT } from '@/i18n';
 import styles from './Modal.module.scss';
 
@@ -11,9 +12,14 @@ function isOutside(event, element) {
   return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
 }
 
+/** Draws nothing new while the window closes: the page may already have forgotten what was in it. */
+const WhileOpen = memo(({ render }) => render(), (_, next) => !next.open);
+WhileOpen.displayName = 'WhileOpen';
+
 /**
  * Modal built on the native <dialog> opened with showModal(): the browser provides the
  * inert background, focus containment, Escape handling and focus return to the invoker.
+ * Closing takes a moment (EXIT_MS): the content stays in it, then it is removed; the page behind can be used at once.
  * Mark the element that should receive initial focus with `data-autofocus`.
  *
  * size: sm | md | lg | xl. `dismissible={false}` blocks Escape / outside clicks (e.g. while saving).
@@ -24,6 +30,15 @@ export function Modal({ open, onClose, title, description, size = 'md', dismissi
   const pressedOutside = useRef(false);
   const titleId = useId();
   const descriptionId = useId();
+  // What is drawn: a new number for every opening, so that no window starts with the content of the last one.
+  const [shown, setShown] = useState({ open: false, round: 0, content: false });
+  if (shown.open !== open) setShown({ open, round: shown.round + (open ? 1 : 0), content: open || shown.content });
+
+  useEffect(() => {
+    if (open || !shown.content) return undefined;
+    const timer = window.setTimeout(() => setShown((now) => (now.open ? now : { ...now, content: false })), EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open, shown.content]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -72,7 +87,11 @@ export function Modal({ open, onClose, title, description, size = 'md', dismissi
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
     >
-      {open && (
+      {shown.content && (
+        <WhileOpen
+          key={shown.round}
+          open={open}
+          render={() => (
         <div className={styles.inner}>
           <header className={styles.header}>
             <div className={styles.headings}>
@@ -97,6 +116,8 @@ export function Modal({ open, onClose, title, description, size = 'md', dismissi
           </header>
           <div className={styles.body}>{children}</div>
         </div>
+          )}
+        />
       )}
     </dialog>
   );

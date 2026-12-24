@@ -149,10 +149,10 @@ export function PomodoroTimer() {
                 {state.status === 'paused' ? t('timer.resume') : t('timer.start')}
               </Button>
             )}
-            <Button variant="secondary" icon={SkipForward} iconOnly onClick={pomodoro.skip} title={t('timer.skip')}>
+            <Button variant="secondary" icon={SkipForward} iconOnly onClick={pomodoro.skip} data-tip={t('timer.skip')}>
               {t('timer.skip')}
             </Button>
-            <Button variant="secondary" icon={RotateCcw} iconOnly onClick={pomodoro.reset} disabled={!active && state.cycle === 0} title={t('timer.reset')}>
+            <Button variant="secondary" icon={RotateCcw} iconOnly onClick={pomodoro.reset} disabled={!active && state.cycle === 0} data-tip={t('timer.reset')}>
               {t('timer.resetTimer')}
             </Button>
           </div>

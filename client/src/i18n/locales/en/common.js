@@ -38,6 +38,7 @@ export default {
   name: 'Name',
   today: 'Today',
   loading: 'Loading…',
+  chartKeys: 'Use the left and right arrow keys to go through the values.',
   privacyPolicy: 'Privacy Policy',
   termsOfUse: 'Terms of use',
   accountPage: 'Account',

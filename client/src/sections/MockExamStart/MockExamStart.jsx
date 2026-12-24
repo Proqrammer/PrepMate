@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Play, SquareCheckBig, Timer } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { Fold } from '@/components/Fold/Fold';
@@ -223,7 +224,7 @@ export function MockExamStart({ subjectId, topics, questionCount, mastery }) {
             <legend className="visually-hidden">{t('mock.start.limitTopics')}</legend>
             {topics.map((topic) => (
               <label key={topic.id} className={styles.topic}>
-                <input type="checkbox" checked={topicIds.includes(topic.id)} onChange={() => toggleTopic(topic.id)} />
+                <Checkbox checked={topicIds.includes(topic.id)} onChange={() => toggleTopic(topic.id)} />
                 <span>{topic.title}</span>
               </label>
             ))}

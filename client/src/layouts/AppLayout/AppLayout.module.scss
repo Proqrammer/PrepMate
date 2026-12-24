@@ -20,6 +20,11 @@
   @media print {
     padding-bottom: 0;
   }
+
+  // While the page loads the footer would jump down with every part that arrives.
+  &:has([data-page-loader]) > footer {
+    visibility: hidden;
+  }
 }
 
 .main {

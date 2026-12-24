@@ -61,7 +61,7 @@ export function SubjectList({ subjects, onRestored }) {
   const archived = useMemo(() => sortSubjects(subjects.filter((subject) => subject.archived)), [subjects]);
   // Readiness and next step per subject; the cards also work without them.
   const fetcher = useCallback((signal) => getProgressOverview({ signal }), []);
-  const { data: overview } = useFetch(fetcher);
+  const { data: overview, initialLoading: pending } = useFetch(fetcher);
   const [changing, setChanging] = useState(null);
   const [showArchived, setShowArchived] = useState(false);
   const [restoringId, setRestoringId] = useState(null);
@@ -84,7 +84,7 @@ export function SubjectList({ subjects, onRestored }) {
       {active.length > 0 ? (
         <ul className={styles.grid} role="list">
           {active.map((subject) => (
-            <SubjectCard key={subject.id} subject={subject} progress={overview?.find((row) => row.id === subject.id)} onChangePicture={setChanging} />
+            <SubjectCard key={subject.id} subject={subject} progress={overview?.find((row) => row.id === subject.id)} pending={pending} onChangePicture={setChanging} />
           ))}
         </ul>
       ) : (

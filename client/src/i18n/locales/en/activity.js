@@ -13,4 +13,13 @@ export default {
   summary: { one: 'Active on {days} of 30 days · {count} activity', other: 'Active on {days} of 30 days · {count} activities' },
   showList: 'Show active days as a list',
   empty: 'No activity in the last 30 days.',
+  nothing: 'No activity',
+  week: {
+    title: 'Last 7 days',
+    total: { one: '{count} activity', other: '{count} activities' },
+    more: '{count} more than the week before',
+    less: '{count} fewer than the week before',
+    same: 'as many as the week before',
+    empty: 'No activity in the last 7 days.',
+  },
 };

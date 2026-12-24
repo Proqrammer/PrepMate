@@ -1,8 +1,10 @@
-import { useId, useRef, useState } from 'react';
-import { CloudUpload } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Check, CloudUpload } from 'lucide-react';
 import { cx } from '@/utils/cx';
 import { Trans } from '@/i18n';
 import styles from './FileDropzone.module.scss';
+
+const TAKEN_MS = 1200;
 
 /**
  * Drag-and-drop area backed by a real file input (keyboard and screen-reader friendly).
@@ -14,10 +16,19 @@ export function FileDropzone({ onFiles, accept, multiple = true, disabled = fals
   const inputRef = useRef(null);
   const dragDepth = useRef(0);
   const [dragging, setDragging] = useState(false);
+  const [taken, setTaken] = useState(0); // counts up with every choice; back to 0 after a moment
+
+  useEffect(() => {
+    if (!taken) return undefined;
+    const timer = window.setTimeout(() => setTaken(0), TAKEN_MS);
+    return () => window.clearTimeout(timer);
+  }, [taken]);
 
   const emit = (fileList) => {
     const files = Array.from(fileList ?? []);
-    if (files.length) onFiles(files);
+    if (!files.length) return;
+    setTaken((count) => count + 1);
+    onFiles(files);
   };
 
   const handleDragEnter = (event) => {
@@ -72,7 +83,7 @@ export function FileDropzone({ onFiles, accept, multiple = true, disabled = fals
         aria-describedby={hint ? hintId : undefined}
       />
       <span className={styles.iconWrap} aria-hidden="true">
-        <CloudUpload className={styles.icon} />
+        {taken ? <Check key={taken} className={cx(styles.icon, styles.taken)} /> : <CloudUpload className={styles.icon} />}
       </span>
       <span className={styles.text}>
         <span className={styles.title}>{title ?? <Trans k="dropzone.chooseOrDrag" components={{ link: <span className={styles.link} /> }} />}</span>

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlarmClock, ArrowRight, Check, ChevronDown, Flame, Play, Settings2, TriangleAlert } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
+import { PanelSkeleton } from '@/components/Skeleton/PanelSkeleton';
 import { ProgressBar } from '@/components/ProgressBar/ProgressBar';
 import { usePomodoro } from '@/hooks/usePomodoro';
 import { useSubjects } from '@/hooks/useSubjects';
@@ -32,13 +34,7 @@ export function TodayCard({ state }) {
   const toast = useToast();
   const [saving, setSaving] = useState(null);
 
-  if (initialLoading) {
-    return (
-      <section className={cx(styles.panel, styles.loading)} aria-busy="true" aria-label={t('common.today')}>
-        <span className={styles.skeleton} />
-      </section>
-    );
-  }
+  if (initialLoading) return <PanelSkeleton label={t('common.today')} cards={2} />;
   if (!today) return <ErrorState title={t('today.failed')} error={error} onRetry={reload} />;
 
   const toggleTask = async (entry, task) => {
@@ -167,7 +163,7 @@ export function TodayCard({ state }) {
                     return (
                       <li key={task.key}>
                         <label className={cx(styles.task, task.done && styles.taskDone)}>
-                          <input type="checkbox" checked={task.done} disabled={saving === key} onChange={() => toggleTask(entry, task)} />
+                          <Checkbox size="md" tone="success" checked={task.done} disabled={saving === key} onChange={() => toggleTask(entry, task)} />
                           <span>{serverText(task.text)}</span>
                         </label>
                       </li>

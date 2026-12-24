@@ -1,0 +1,35 @@
+@use '@/styles/variables' as *;
+
+// After "Tooltip" of transitions.dev, without its blur.
+.tip {
+  position: fixed;
+  inset: auto;
+  max-width: min(280px, calc(100vw - 16px));
+  margin: 0;
+  padding: $space-1 $space-3;
+  border: 0;
+  border-radius: $radius-sm;
+  background: $ink-surface;
+  box-shadow: $shadow-md;
+  color: $text-on-dark;
+  font-size: $text-xs;
+  font-weight: $weight-medium;
+  line-height: $leading-normal;
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity $duration-fast $ease-out,
+    scale $duration-fast $ease-out,
+    display $duration-fast allow-discrete,
+    overlay $duration-fast allow-discrete;
+
+  &:popover-open {
+    opacity: 1;
+    scale: 1;
+
+    @starting-style {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}

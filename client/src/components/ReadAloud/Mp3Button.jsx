@@ -74,7 +74,7 @@ export function Mp3Button({ player, title }) {
 
   if (progress === null) {
     return (
-      <Button variant="ghost" size="sm" icon={Download} onClick={make} title={t('readAloud.mp3Hint')}>
+      <Button variant="ghost" size="sm" icon={Download} onClick={make} data-tip={t('readAloud.mp3Hint')} aria-description={t('readAloud.mp3Hint')}>
         {t('readAloud.mp3')}
       </Button>
     );

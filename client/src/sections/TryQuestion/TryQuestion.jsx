@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, CalendarDays, RotateCw } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { useAuth } from '@/hooks/useAuth';
 import { useT } from '@/i18n';
@@ -251,7 +252,7 @@ export function TryQuestion() {
                 {ideas.map(({ id, text }) => (
                   <li key={id}>
                     <label>
-                      <input type="checkbox" checked={ticked.includes(id)} onChange={toggle(id)} disabled={blank} />
+                      <Checkbox checked={ticked.includes(id)} onChange={toggle(id)} disabled={blank} />
                       <span>{text}</span>
                     </label>
                   </li>

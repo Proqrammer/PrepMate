@@ -1,0 +1,91 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.box {
+  --colour: #{$primary-600};
+
+  position: relative;
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  margin: 0;
+  border: 2px solid $border-strong;
+  border-radius: $radius-sm;
+  background: $surface;
+  appearance: none;
+  cursor: inherit;
+  @include transition(background-color, border-color);
+
+  // The tick is always there and comes forward: after "Success check" of transitions.dev, without its blur and drawing.
+  &::after {
+    content: '';
+    width: 28%;
+    height: 56%;
+    border: solid $on-solid;
+    border-width: 0 2.5px 2.5px 0;
+    opacity: 0;
+    transform: translateY(-1px) rotate(45deg) scale(0.4);
+    @include transition(transform, opacity);
+  }
+
+  &:hover:not(:disabled) {
+    border-color: var(--colour);
+  }
+
+  &:checked {
+    border-color: var(--colour);
+    background: var(--colour);
+
+    &::after {
+      opacity: 1;
+      transform: translateY(-1px) rotate(45deg);
+    }
+  }
+
+  &[aria-invalid] {
+    border-color: $danger-500;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // Colours are replaced in high-contrast mode: use the browser's own box there.
+  @media (forced-colors: active) {
+    appearance: auto;
+
+    &::after {
+      content: none;
+    }
+  }
+}
+
+.sm {
+  --size: 20px;
+
+  border-radius: 6px;
+}
+
+.md {
+  --size: 22px;
+}
+
+.lg {
+  --size: 26px;
+}
+
+.success {
+  --colour: #{$success-500};
+}
+
+.alone::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--size) - 48px) / 2);
+}

@@ -18,7 +18,7 @@ export function SubjectHeader({ subject, stats, topicCount = 0, actions, compact
   if (compact) {
     return (
       <header className={styles.band} data-subject={colour}>
-        <Link to="/dashboard" className={styles.backIcon} aria-label={t('subject.allSubjects')} title={t('subject.allSubjects')}>
+        <Link to="/dashboard" className={styles.backIcon} aria-label={t('subject.allSubjects')} data-tip={t('subject.allSubjects')}>
           <ArrowLeft aria-hidden="true" />
         </Link>
         <div className={styles.bandText}>

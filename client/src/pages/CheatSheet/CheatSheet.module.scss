@@ -77,13 +77,6 @@
   details[open] > &::after {
     transform: rotate(45deg);
   }
-
-  input {
-    flex: none;
-    width: 18px;
-    height: 18px;
-    accent-color: $primary-600;
-  }
 }
 
 .topicName {
@@ -118,7 +111,7 @@
 
 .item {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   gap: $space-2;
   align-items: start;
   padding: $space-2 0;
@@ -128,13 +121,6 @@
 
   @include down(lg) {
     min-height: 44px;
-  }
-
-  input {
-    width: 16px;
-    height: 16px;
-    margin-top: 2px;
-    accent-color: $primary-600;
   }
 }
 

@@ -56,20 +56,12 @@
   display: flex;
   align-items: center;
   gap: $space-3;
-  width: 100%;
+  flex-shrink: 0;
   min-height: 44px;
   padding: $space-2 $space-3;
-  border: 0;
   border-radius: $radius-sm;
-  background: transparent;
   color: $ink-800;
-  text-align: left;
   cursor: pointer;
-  @include transition(background-color, color);
-
-  &:focus-visible {
-    @include focus-ring(-2px);
-  }
 }
 
 .active {
@@ -81,6 +73,7 @@
   flex-shrink: 0;
   width: 18px;
   height: 18px;
+  margin-inline: 3px; // in one line with the letters of the subjects
   color: $text-muted;
 
   .active & {

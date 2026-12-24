@@ -6,7 +6,10 @@
 $pad: $space-5;
 $pad-wide: $space-8;
 
+// Opening and closing after "Modal" of transitions.dev, without its blur. A browser that cannot animate `display` closes at once.
 .dialog {
+  --from: 0 40px;
+
   width: 100%;
   max-width: 100%;
   max-height: calc(100dvh - #{$space-10});
@@ -20,13 +23,47 @@ $pad-wide: $space-8;
   color: $text;
   box-shadow: $shadow-lg;
 
-  &[open] {
-    display: flex;
-    animation: sheet-in $duration-slow $ease-out;
-  }
+  opacity: 0;
+  translate: var(--from);
+  scale: var(--small, 1);
+  pointer-events: none; // while it leaves
+  transition:
+    opacity $duration-exit $ease-in,
+    translate $duration-exit $ease-in,
+    scale $duration-exit $ease-in,
+    display $duration-exit allow-discrete,
+    overlay $duration-exit allow-discrete;
 
   &::backdrop {
-    animation: backdrop-in $duration-base $ease-out;
+    opacity: 0;
+    transition:
+      opacity $duration-exit $ease-in,
+      display $duration-exit allow-discrete,
+      overlay $duration-exit allow-discrete;
+  }
+
+  &[open] {
+    display: flex;
+    opacity: 1;
+    translate: 0;
+    scale: 1;
+    pointer-events: auto;
+    transition-duration: $duration-slow;
+    transition-timing-function: $ease-out;
+
+    &::backdrop {
+      opacity: 1;
+    }
+
+    @starting-style {
+      opacity: 0;
+      translate: var(--from);
+      scale: var(--small, 1);
+
+      &::backdrop {
+        opacity: 0;
+      }
+    }
   }
 
   @include up(sm) {
@@ -36,9 +73,8 @@ $pad-wide: $space-8;
     border-width: 1px;
     border-radius: $radius-xl;
 
-    &[open] {
-      animation-name: modal-in;
-    }
+    --from: 0 10px;
+    --small: 0.985;
   }
 }
 
@@ -178,32 +214,5 @@ $pad-wide: $space-8;
     gap: $space-3;
     margin-inline: -$pad-wide;
     padding: $space-4 $pad-wide;
-  }
-}
-
-@keyframes sheet-in {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
-  }
-}
-
-@keyframes modal-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.985);
-  }
-}
-
-@keyframes backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dialog[open],
-  .dialog::backdrop {
-    animation: none;
   }
 }

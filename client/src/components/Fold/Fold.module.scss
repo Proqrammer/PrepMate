@@ -77,6 +77,17 @@
   gap: $space-5;
   padding: $space-3 $space-5 $space-5;
   container-type: inline-size;
+
+  [open] > & {
+    animation: unfold $duration-base $ease-out;
+  }
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
 }
 
 // No surface of its own: what is inside brings its cards.

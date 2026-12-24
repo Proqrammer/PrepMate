@@ -49,7 +49,7 @@ export function Sidebar() {
           <ul role="list" className={styles.pages}>
             {pages.map(({ to, icon: Icon, label, inside }) => (
               <li key={to}>
-                <NavLink to={to} title={label} className={({ isActive }) => cx(styles.link, isActive && styles.active, inside && styles.inside)}>
+                <NavLink to={to} data-tip={label} className={({ isActive }) => cx(styles.link, isActive && styles.active, inside && styles.inside)}>
                   <Icon aria-hidden="true" />
                   <span className={styles.text}>{label}</span>
                 </NavLink>
@@ -73,7 +73,7 @@ export function Sidebar() {
                   <li key={subject.id} data-subject={colourOf(subject.id)}>
                     <Link
                       to={`/subjects/${subject.id}`}
-                      title={subject.name}
+                      data-tip={subject.name}
                       className={styles.subject}
                       aria-current={subject.id === openId ? 'true' : undefined}
                     >
@@ -97,7 +97,7 @@ export function Sidebar() {
           </span>
           <span className={cx(styles.text, styles.userName)}>{user?.name}</span>
         </NavLink>
-        <button type="button" className={styles.logout} onClick={logout} title={t('header.logOut')} aria-label={t('header.logOut')}>
+        <button type="button" className={styles.logout} onClick={logout} data-tip={t('header.logOut')} aria-label={t('header.logOut')}>
           <LogOut aria-hidden="true" />
         </button>
       </div>

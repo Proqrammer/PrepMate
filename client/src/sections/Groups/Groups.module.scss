@@ -363,11 +363,7 @@ $pad: clamp(#{$space-4}, 3cqi, #{$space-6});
   }
 
   input {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
     margin-top: 1px;
-    accent-color: $primary-600;
   }
 }
 
@@ -388,16 +384,14 @@ $pad: clamp(#{$space-4}, 3cqi, #{$space-6});
   display: flex;
   align-items: flex-start;
   gap: $space-3;
+  min-height: 44px;
+  padding-block: 10px;
   font-size: $text-sm;
   color: $text;
   cursor: pointer;
 
   input {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
     margin-top: 1px;
-    accent-color: $primary-600;
   }
 }
 

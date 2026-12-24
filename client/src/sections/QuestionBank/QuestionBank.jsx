@@ -6,7 +6,7 @@ import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { SegmentedControl } from '@/components/SegmentedControl/SegmentedControl';
-import { PageLoader } from '@/components/Spinner/Spinner';
+import { PanelSkeleton } from '@/components/Skeleton/PanelSkeleton';
 import { useFetch } from '@/hooks/useAsync';
 import { MistakeBank } from '@/sections/MistakeBank/MistakeBank';
 import { listQuestions } from '@/services/content.service';
@@ -88,7 +88,7 @@ export function QuestionBank({ subjectId, topics, onGoToMaterials }) {
   const update = (field) => (event) => setFilters((current) => ({ ...current, [field]: event.target.value }));
   const filtered = filters.topicId || filters.type || filters.likelihood;
 
-  if (initialLoading) return <PageLoader label={t('questions.loading')} />;
+  if (initialLoading) return <PanelSkeleton label={t('questions.loading')} cards={2} />;
   if (error && !questions) return <ErrorState title={t('questions.failed')} error={error} onRetry={reload} />;
   if (!questions?.length) {
     return (

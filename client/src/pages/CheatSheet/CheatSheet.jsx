@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Printer, RotateCcw, ScrollText } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
@@ -56,8 +57,8 @@ function TopicToggles({ topic, prefs, status, onPrefs }) {
     <li className={styles.topicRow}>
       <details>
         <summary className={styles.topicSummary}>
-          <input
-            type="checkbox"
+          <Checkbox
+            alone
             checked={on}
             onChange={(event) => onPrefs(setTopic(prefs, topic, event.target.checked))}
             onClick={(event) => event.stopPropagation()}
@@ -77,8 +78,7 @@ function TopicToggles({ topic, prefs, status, onPrefs }) {
             return (
               <li key={item.id}>
                 <label className={cx(styles.item, !itemOn && styles.itemOff)} title={why ? t('cheatSheet.rankedUp', { reasons: why }) : undefined}>
-                  <input
-                    type="checkbox"
+                  <Checkbox
                     checked={isItemOn(item, prefs)}
                     disabled={!on}
                     onChange={(event) => onPrefs(setItem(prefs, item, event.target.checked))}

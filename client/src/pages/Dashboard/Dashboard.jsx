@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpen, CalendarCheck, Plus } from 'lucide-react';
 import { Tabs, TabPanel } from '@/components/Tabs/Tabs';
 import { Button } from '@/components/Button/Button';
-import { PageLoader } from '@/components/Spinner/Spinner';
+import { Bone, Skeleton } from '@/components/Skeleton/Skeleton';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { SubjectList } from '@/sections/SubjectList/SubjectList';
 import { SubjectFormModal } from '@/sections/SubjectFormModal/SubjectFormModal';
@@ -16,6 +16,8 @@ import { useSubjects } from '@/hooks/useSubjects';
 import { PageHeader } from '@/components/PageHeader/PageHeader';
 import { getToday } from '@/services/studyTools.service';
 import { DailyQuestions } from '@/sections/DailyQuestions/DailyQuestions';
+import { DailyQuestionsSkeleton } from '@/sections/DailyQuestions/DailyQuestionsSkeleton';
+import { SubjectListSkeleton } from '@/sections/SubjectList/SubjectListSkeleton';
 import { DueCardsBanner } from '@/sections/DueCardsBanner/DueCardsBanner';
 import { ExamDatePrompt } from '@/sections/ExamDates/ExamDatePrompt';
 import { TodayCard } from '@/sections/TodayCard/TodayCard';
@@ -57,7 +59,15 @@ export default function Dashboard() {
 
   let content;
   if (initialLoading) {
-    content = <PageLoader label={t('dashboard.loading')} />;
+    content = (
+      <Skeleton label={t('dashboard.loading')} className={styles.content}>
+        <DailyQuestionsSkeleton />
+        <div className={styles.loading}>
+          <Bone width={240} height={44} round />
+          <SubjectListSkeleton />
+        </div>
+      </Skeleton>
+    );
   } else if (error && !subjects) {
     content = <ErrorState title={t('dashboard.failed')} error={error} onRetry={reload} />;
   } else if (!subjects?.length) {

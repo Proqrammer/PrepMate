@@ -1,6 +1,7 @@
 import { useCallback, useId } from 'react';
 import { Link } from 'react-router-dom';
 import { PenLine, Presentation } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { PageViewerProvider } from '@/components/PageViewer/PageViewer';
 import { useFetch } from '@/hooks/useAsync';
 import { listMaterials } from '@/services/materials.service';
@@ -27,7 +28,7 @@ function Ideas({ ideas, answered, ticked, unsure, onTick }) {
           {ideas.map((idea, index) => (
             <li key={index}>
               <label>
-                <input type="checkbox" checked={ticked.includes(index)} disabled={!answered} onChange={() => onTick(index)} />
+                <Checkbox size="lg" checked={ticked.includes(index)} disabled={!answered} onChange={() => onTick(index)} />
                 <span>{idea.text}</span>
               </label>
               <IdeaSource idea={idea} />

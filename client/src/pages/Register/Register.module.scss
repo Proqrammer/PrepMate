@@ -27,18 +27,14 @@
   display: flex;
   align-items: flex-start;
   gap: $space-3;
-  padding-block: $space-1;
+  padding-block: 10px;
   font-weight: $weight-medium;
   line-height: $leading-snug;
   color: $text;
   cursor: pointer;
 
   input {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    margin: 1px 0 0;
-    accent-color: $btn-primary-bg;
+    margin-top: 1px;
   }
 }
 

@@ -64,7 +64,7 @@ export function MoreMenu({ items, label, className }) {
 
   return (
     <>
-      <button ref={button} type="button" className={cx(styles.button, className)} popovertarget={id} aria-haspopup="menu" aria-expanded="false" aria-label={name} title={name}>
+      <button ref={button} type="button" className={cx(styles.button, className)} popovertarget={id} aria-haspopup="menu" aria-expanded="false" aria-label={name} data-tip={name}>
         <Ellipsis aria-hidden="true" />
       </button>
       <div ref={menu} id={id} popover="auto" role="menu" aria-label={name} className={styles.menu} onKeyDown={move}>

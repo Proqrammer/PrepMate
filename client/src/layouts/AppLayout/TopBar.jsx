@@ -24,11 +24,11 @@ export function TopBar() {
         <div className={styles.tools}>
           <PomodoroTimer />
           {user?.role === 'admin' && (
-            <NavLink to="/admin" className={styles.icon} title={t('header.adminPanel')} aria-label={t('header.adminPanel')}>
+            <NavLink to="/admin" className={styles.icon} data-tip={t('header.adminPanel')} aria-label={t('header.adminPanel')}>
               <ShieldCheck aria-hidden="true" />
             </NavLink>
           )}
-          <button type="button" className={styles.icon} onClick={logout} title={t('header.logOut')} aria-label={t('header.logOut')}>
+          <button type="button" className={styles.icon} onClick={logout} data-tip={t('header.logOut')} aria-label={t('header.logOut')}>
             <LogOut aria-hidden="true" />
           </button>
         </div>

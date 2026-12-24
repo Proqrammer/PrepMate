@@ -38,6 +38,7 @@ export default {
   name: 'Vardas',
   today: 'Šiandien',
   loading: 'Įkeliama…',
+  chartKeys: 'Reikšmes peržiūrėkite kairiuoju ir dešiniuoju rodyklių klavišais.',
   privacyPolicy: 'Privatumo politika',
   termsOfUse: 'Naudojimo sąlygos',
   accountPage: 'Paskyra',

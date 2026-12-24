@@ -269,14 +269,6 @@
     overflow-wrap: anywhere;
   }
 
-  input {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    margin: 0;
-    accent-color: $primary-600;
-  }
-
   @include down(md) {
     padding-block: $space-3;
   }

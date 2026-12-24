@@ -21,6 +21,31 @@ import styles from './MaterialsPanel.module.scss';
 const KIND_ICONS = { pdf: FileText, docx: FileText, pptx: Presentation, text: File, audio: AudioLines };
 const KIND_LABELS = { get pdf() { return t('materials.kinds.pdf'); }, get docx() { return t('materials.kinds.word'); }, get pptx() { return t('materials.kinds.powerpoint'); }, get text() { return t('materials.kinds.text'); }, get audio() { return t('materials.kinds.audio'); } };
 
+/** Reading, ready or failed. A file that becomes ready while the student looks at it says so with a small movement. */
+function MaterialStatus({ status }) {
+  const t = useT();
+  const [first] = useState(status);
+  if (status === 'processing') {
+    return (
+      <Badge tone="info" icon={ScanText}>
+        {t('materials.status.reading')}
+      </Badge>
+    );
+  }
+  if (status === 'failed') {
+    return (
+      <Badge tone="danger" icon={CircleAlert}>
+        {t('materials.status.failed')}
+      </Badge>
+    );
+  }
+  return (
+    <Badge tone="success" icon={CircleCheck} className={first === 'processing' ? styles.justReady : undefined}>
+      {t('materials.status.ready')}
+    </Badge>
+  );
+}
+
 function materialMeta(material) {
   const parts = [KIND_LABELS[material.kind] ?? material.kind];
   if (material.size) parts.push(formatBytes(material.size));
@@ -200,19 +225,7 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
                     </p>
                   )}
                 </div>
-                {material.status === 'processing' ? (
-                  <Badge tone="info" icon={ScanText}>
-                    {t('materials.status.reading')}
-                  </Badge>
-                ) : failed ? (
-                  <Badge tone="danger" icon={CircleAlert}>
-                    {t('materials.status.failed')}
-                  </Badge>
-                ) : (
-                  <Badge tone="success" icon={CircleCheck}>
-                    {t('materials.status.ready')}
-                  </Badge>
-                )}
+                <MaterialStatus status={material.status} />
                 <MaterialMenu material={material} onRoleChanged={onRoleChanged} onDelete={() => setToDelete(material)} />
               </li>
             );

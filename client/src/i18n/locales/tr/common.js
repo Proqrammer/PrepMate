@@ -38,6 +38,7 @@ export default {
   name: 'Ad',
   today: 'Bugün',
   loading: 'Yükleniyor…',
+  chartKeys: 'Değerler arasında gezinmek için sol ve sağ ok tuşlarını kullanın.',
   privacyPolicy: 'Gizlilik Politikası',
   termsOfUse: 'Kullanım Koşulları',
   accountPage: 'Hesap',

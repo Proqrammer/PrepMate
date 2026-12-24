@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Modal, ModalFooter } from '@/components/Modal/Modal';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
@@ -38,7 +39,7 @@ function PickList({ legend, items, selected, onToggle, onToggleAll, renderLabel 
         {items.map((item) => (
           <li key={item.id}>
             <label className={styles.pick}>
-              <input type="checkbox" checked={selected.has(item.id)} onChange={() => onToggle(item.id)} />
+              <Checkbox checked={selected.has(item.id)} onChange={() => onToggle(item.id)} />
               <span className={styles.pickText}>{renderLabel(item)}</span>
             </label>
           </li>
@@ -185,7 +186,7 @@ export function ShareSetModal({ open, groupId, onClose, onShared }) {
             <Input label={t('shareSet.setTitle')} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} required />
             <Input label={t('shareSet.note')} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={500} />
             <label className={styles.checkbox}>
-              <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+              <Checkbox checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
               <span>{t('shareSet.confirmRights')}</span>
             </label>
           </>

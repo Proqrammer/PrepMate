@@ -13,4 +13,13 @@ export default {
   summary: 'Etkin gün: {days} / 30 · {count} etkinlik',
   showList: 'Etkin günleri liste olarak göster',
   empty: 'Son 30 günde etkinlik yok.',
+  nothing: 'Etkinlik yok',
+  week: {
+    title: 'Son 7 gün',
+    total: '{count} etkinlik',
+    more: 'önceki haftadan {count} fazla',
+    less: 'önceki haftadan {count} az',
+    same: 'önceki haftayla aynı',
+    empty: 'Son 7 günde etkinlik yok.',
+  },
 };

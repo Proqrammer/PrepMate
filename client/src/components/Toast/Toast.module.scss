@@ -29,6 +29,16 @@
   box-shadow: $shadow-lg;
   pointer-events: auto;
   animation: toast-in $duration-slow $ease-out;
+  @include transition(opacity, transform);
+}
+
+// After "Toast" of transitions.dev, without its blur.
+.leaving {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition-duration: $duration-exit;
+  transition-timing-function: $ease-in;
+  pointer-events: none;
 }
 
 .icon {

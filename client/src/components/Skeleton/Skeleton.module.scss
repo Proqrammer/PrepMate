@@ -1,0 +1,47 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+// The place is there at once, the grey pieces come after a moment: quick answers show none.
+.bone {
+  display: block;
+  max-width: 100%;
+  height: 1em;
+  border-radius: $radius-sm;
+  background: color-mix(in oklab, #{$border-strong} 24%, transparent);
+  animation:
+    appear $duration-base $ease-out 180ms backwards,
+    breathe $duration-wait ease-in-out 400ms infinite alternate;
+}
+
+.round {
+  flex-shrink: 0;
+  border-radius: $radius-pill;
+}
+
+.skeleton {
+  min-width: 0;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.stack {
+  display: grid;
+  gap: $space-5;
+}
+
+.panel {
+  display: grid;
+  gap: $space-4;
+  padding: $space-6;
+  @include surface;
+}

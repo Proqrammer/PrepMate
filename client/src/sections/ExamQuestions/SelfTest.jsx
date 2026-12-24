@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCheck, RotateCcw, X } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
@@ -127,7 +128,7 @@ export function SelfTest({ subjectId, questions, onChange, onExit }) {
                 data-autofocus
               />
               <label className={styles.checkbox}>
-                <input type="checkbox" checked={saveAnswer} onChange={(event) => setSaveAnswer(event.target.checked)} />
+                <Checkbox checked={saveAnswer} onChange={(event) => setSaveAnswer(event.target.checked)} />
                 {t('examQuestions.test.saveAsAnswer')}
               </label>
               {error && (

@@ -18,13 +18,7 @@
   color: $text-muted;
   cursor: pointer;
 
-  min-height: 36px;
-
-  input {
-    width: 18px;
-    height: 18px;
-    accent-color: $primary-600;
-  }
+  min-height: 44px;
 
   &:has(input:disabled) {
     cursor: not-allowed;

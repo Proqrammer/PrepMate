@@ -1,4 +1,5 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
+import { useChartCursor } from '@/hooks/useChartCursor';
 import { cx } from '@/utils/cx';
 import { formatNumber, formatWith, useT } from '@/i18n';
 import { columnAt, niceMax, sumOf } from './adminMetrics';
@@ -10,18 +11,18 @@ const fmt = (date) => formatWith({ day: 'numeric', month: 'short', timeZone: 'UT
 /**
  * Bar chart of one daily series (last 30 days). With another series or new numbers the same bars grow or shrink to their new height.
  * Optional `part` = a subset of the value (e.g. failed generations) drawn as the lower segment of each bar in the danger colour, with a legend.
- * The pointer shows a tooltip; a table view is always available.
+ * The pointer or the arrow keys show a tooltip; a table view is always available.
  */
 export function DailyBarChart({ title, icon: Icon, colour, points, valueKey, valueLabel, partKey, partLabel }) {
   const t = useT();
   const titleId = useId();
   const columnsRef = useRef(null);
-  const [active, setActive] = useState(null);
 
   const max = niceMax(Math.max(0, ...points.map((p) => p[valueKey])));
   const total = sumOf(points, valueKey);
+  const { active, cursor } = useChartCursor({ count: points.length, find: (event) => columnAt(event, columnsRef.current, points.length) });
   const day = active === null ? null : points[active];
-  const follow = (event) => setActive(columnAt(event, columnsRef.current, points.length));
+  const words = day && [`${valueLabel}: ${formatNumber(day[valueKey])}`, partKey && `${partLabel}: ${formatNumber(day[partKey])}`].filter(Boolean);
 
   return (
     <section className={styles.chartCard} data-subject={colour} aria-labelledby={titleId}>
@@ -47,7 +48,7 @@ export function DailyBarChart({ title, icon: Icon, colour, points, valueKey, val
           </li>
         </ul>
       )}
-      <div className={styles.plot} role="img" aria-label={t('admin.chart.label', { title, count: total })} onPointerMove={follow} onPointerDown={follow} onPointerLeave={() => setActive(null)}>
+      <div className={styles.plot} {...cursor} aria-label={t('admin.chart.label', { title, count: total })}>
         {[1, 0.5, 0].map((share) => (
           <span key={share} className={styles.gridLine} style={{ '--v': share }}>
             <span>{formatNumber(max * share)}</span>
@@ -66,14 +67,9 @@ export function DailyBarChart({ title, icon: Icon, colour, points, valueKey, val
           {day && (
             <div className={styles.tooltip} style={{ '--at': `${((active + 0.5) / points.length) * 100}%` }}>
               <strong>{fmt(day.date)}</strong>
-              <span>
-                {valueLabel}: {formatNumber(day[valueKey])}
-              </span>
-              {partKey && (
-                <span>
-                  {partLabel}: {formatNumber(day[partKey])}
-                </span>
-              )}
+              {words.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
             </div>
           )}
         </div>
@@ -83,6 +79,9 @@ export function DailyBarChart({ title, icon: Icon, colour, points, valueKey, val
           <span>{fmt(points.at(-1).date)}</span>
         </span>
       </div>
+      <span className="visually-hidden" aria-live="polite">
+        {day && [fmt(day.date), ...words].join(', ')}
+      </span>
       <details className={styles.tableView}>
         <summary>{t('admin.chart.showTable')}</summary>
         <div className={cx(adminStyles.tableWrap, styles.tableWrap)}>

@@ -1,6 +1,5 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
-@use '@/sections/Recall/tick' as *;
 
 // Questions suggested from the slides.
 
@@ -74,9 +73,5 @@
 
   &:has(:checked) {
     background: $primary-50;
-  }
-
-  input {
-    @include tick-box;
   }
 }

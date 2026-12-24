@@ -7,6 +7,7 @@ import { ConfirmDialog } from '@/components/ConfirmDialog/ConfirmDialog';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
+import { PanelSkeleton } from '@/components/Skeleton/PanelSkeleton';
 import { Button } from '@/components/Button/Button';
 import { CalendarDialog } from '@/sections/CalendarExport/CalendarExport';
 import { LastDayPanel } from '@/sections/LastDay/LastDayPanel';
@@ -235,7 +236,7 @@ export function SubjectView({ data, reload, setData }) {
   const tabsOf = (group) => group.tabs.map((id) => ({ id, label: SECTIONS[id].label }));
 
   const renderTopicsGate = (render) => {
-    if (topicsState.initialLoading) return <PageLoader label={t('subject.loadingNotes')} />;
+    if (topicsState.initialLoading) return <PanelSkeleton label={t('subject.loadingNotes')} lines={6} />;
     if (topicsState.error && !topicsState.data) {
       return <ErrorState title={t('subject.notesFailed')} error={topicsState.error} onRetry={reloadTopics} />;
     }

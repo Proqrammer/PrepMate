@@ -1,6 +1,5 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
-@use './tick' as *;
 
 // One question at a time: a head in the tint of the subject, the question set large, one wide field to write in.
 // Everything the student writes or knows is blue ($primary-600); red is only for a gap or a problem.
@@ -610,7 +609,6 @@ $margin: 76px;
   }
 
   input {
-    @include tick-box(26px);
     scroll-margin-block: 100px 140px; // not under the page header or the mark that stays in view
   }
 }

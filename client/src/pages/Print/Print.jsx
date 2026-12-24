@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronDown, FileDown, Printer } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { PageLoader } from '@/components/Spinner/Spinner';
@@ -126,8 +127,7 @@ export default function Print() {
         <legend>{t('common.include')}</legend>
         {OPTIONS.map((option) => (
           <label key={option.id} className={styles.check}>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={options[option.id]}
               disabled={option.id === 'answers' && !options.questions}
               onChange={(event) => setOption(option.id, event.target.checked)}
@@ -144,7 +144,7 @@ export default function Print() {
         <div className={styles.topicChecks}>
           {topics.map((topic, index) => (
             <label key={topic.id} className={styles.check}>
-              <input type="checkbox" checked={!noneSelected && (!selected.length || selected.includes(topic.id))} onChange={() => toggleTopic(topic.id, allIds)} />
+              <Checkbox checked={!noneSelected && (!selected.length || selected.includes(topic.id))} onChange={() => toggleTopic(topic.id, allIds)} />
               <span>
                 {index + 1}. {topic.title}
               </span>

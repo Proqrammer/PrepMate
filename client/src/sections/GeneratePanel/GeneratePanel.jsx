@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpenCheck, RefreshCw, RotateCcw, WifiOff } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { Callout } from '@/components/Callout/Callout';
 import { Fold } from '@/components/Fold/Fold';
@@ -188,7 +189,7 @@ export function GeneratePanel({ subject, readyCount, polling }) {
               <legend className={styles.partsLegend}>{t('common.include')}</legend>
               {PARTS.map((part) => (
                 <label key={part.id} className={styles.part}>
-                  <input type="checkbox" checked={parts.includes(part.id)} onChange={() => togglePart(part.id)} />
+                  <Checkbox checked={parts.includes(part.id)} onChange={() => togglePart(part.id)} />
                   <span>{part.label}</span>
                 </label>
               ))}

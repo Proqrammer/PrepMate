@@ -1,6 +1,5 @@
 @use '@/styles/variables' as *;
 @use '@/styles/mixins' as *;
-@use '@/sections/Recall/tick' as *;
 
 .wrap {
   display: flex;
@@ -26,28 +25,6 @@
 
   @include up(md) {
     padding: $space-6;
-  }
-}
-
-.loading {
-  min-height: 220px;
-}
-
-.skeleton {
-  display: block;
-  height: 180px;
-  border-radius: $radius-md;
-  background: $surface-sunken;
-  animation: wait 1.4s ease-in-out infinite alternate;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@keyframes wait {
-  to {
-    opacity: 0.45;
   }
 }
 
@@ -351,10 +328,6 @@
   font-size: $text-sm;
   overflow-wrap: anywhere;
   cursor: pointer;
-
-  input {
-    @include tick-box(22px, $success-500);
-  }
 }
 
 .taskDone span {

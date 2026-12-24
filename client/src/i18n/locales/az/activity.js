@@ -13,4 +13,13 @@ export default {
   summary: 'Aktiv günlər: {days} / 30 · {count} fəaliyyət',
   showList: 'Aktiv günləri siyahı kimi göstərin',
   empty: 'Son 30 gündə aktivlik yoxdur.',
+  nothing: 'Aktivlik yoxdur',
+  week: {
+    title: 'Son 7 gün',
+    total: '{count} fəaliyyət',
+    more: 'əvvəlki həftədən {count} çox',
+    less: 'əvvəlki həftədən {count} az',
+    same: 'əvvəlki həftə ilə eyni',
+    empty: 'Son 7 gündə aktivlik yoxdur.',
+  },
 };

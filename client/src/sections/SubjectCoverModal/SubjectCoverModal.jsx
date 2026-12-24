@@ -82,7 +82,7 @@ function CoverForm({ subject, onClose, onPendingChange }) {
         <legend>{t('covers.ready')}</legend>
         <div className={styles.motifs}>
           {COVER_NAMES.map((name) => (
-            <label key={name} className={styles.motif} title={t(`covers.names.${name}`)}>
+            <label key={name} className={styles.motif} data-tip={t(`covers.names.${name}`)}>
               <input type="radio" name="cover" value={name} checked={shown === name} onChange={() => chooseMotif(name)} aria-label={t(`covers.names.${name}`)} />
               <CoverPicture motif={name} place="tile" />
             </label>

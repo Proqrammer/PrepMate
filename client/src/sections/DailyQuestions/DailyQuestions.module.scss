@@ -83,3 +83,22 @@
   justify-content: center;
   gap: $space-2;
 }
+
+.boneTitle {
+  width: min(15rem, 80vw);
+  margin-block: 0.06em;
+  margin-inline: auto;
+}
+
+.boneText {
+  width: min(19rem, 86vw);
+  margin-block: 0.275em;
+  margin-inline: auto;
+}
+
+.boneTitle,
+.boneText {
+  @include up(lg) {
+    margin-inline: 0;
+  }
+}

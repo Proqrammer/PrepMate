@@ -1,13 +1,14 @@
 import { Fragment, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen, CalendarDays, CircleCheck, Clock, Coffee, Flag, GraduationCap, Lightbulb, Play, RotateCcw } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { Button } from '@/components/Button/Button';
 import { Badge } from '@/components/Badge/Badge';
 import { Callout } from '@/components/Callout/Callout';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
 import { Fold } from '@/components/Fold/Fold';
-import { PageLoader } from '@/components/Spinner/Spinner';
+import { PanelSkeleton } from '@/components/Skeleton/PanelSkeleton';
 import { useFetch } from '@/hooks/useAsync';
 import { usePlanProgress } from '@/hooks/usePlanProgress';
 import { useToast } from '@/hooks/useToast';
@@ -77,7 +78,7 @@ function TaskList({ day, dayIndex, done, toggle, disabled, skip = null }) {
         return (
           <li key={taskKey}>
             <label className={cx(styles.task, done.has(taskKey) && styles.taskDone)}>
-              <input type="checkbox" checked={done.has(taskKey)} onChange={() => toggle(taskKey)} disabled={disabled} />
+              <Checkbox size="md" tone="success" checked={done.has(taskKey)} onChange={() => toggle(taskKey)} disabled={disabled} />
               <span>{serverText(task)}</span>
             </label>
           </li>
@@ -105,7 +106,7 @@ function Now({ subjectId, plan, topics, done, toggle, disabled }) {
         <div className={styles.nowText}>
           <p className={styles.nowLabel}>{later ? t('plan.nextDay', { date: formatShortDay(day.date) }) : t('plan.now')}</p>
           <div className={styles.nowTask}>
-            {day && !later && <input key={nextKey} type="checkbox" checked={false} onChange={() => toggle(nextKey)} disabled={disabled} aria-labelledby="plan-now" />}
+            {day && !later && <Checkbox key={nextKey} size="lg" tone="success" alone checked={false} onChange={() => toggle(nextKey)} disabled={disabled} aria-labelledby="plan-now" />}
             <h2 id="plan-now" className={styles.nowTitle}>
               {day ? serverText(day.tasks[next.taskIndex]) : t('plan.allDone')}
             </h2>
@@ -268,7 +269,7 @@ export function StudyPlan({ subjectId, subject, topics, onGoToMaterials, lastDay
   const fetcher = useCallback((signal) => getStudyPlan(subjectId, { signal }), [subjectId, examDate]);
   const { data: plan, error, initialLoading, reload } = useFetch(fetcher);
 
-  if (initialLoading) return <PageLoader label={t('plan.loading')} />;
+  if (initialLoading) return <PanelSkeleton label={t('plan.loading')} cards={2} />;
   if (error && plan === undefined) return <ErrorState title={t('plan.failed')} error={error} onRetry={reload} />;
   if (!plan || !plan.days?.length) {
     return (

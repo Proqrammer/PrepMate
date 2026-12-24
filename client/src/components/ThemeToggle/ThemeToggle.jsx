@@ -60,7 +60,7 @@ export function ThemeToggle({ compact = false, className }) {
                 onChange={() => choose(value)}
                 className={styles.input}
               />
-              <label htmlFor={id} className={styles.label} title={compact ? t('theme.optionLabel', { name: label }) : undefined}>
+              <label htmlFor={id} className={styles.label} data-tip={compact ? t('theme.optionLabel', { name: label }) : undefined}>
                 {!compact && <Preview value={value} />}
                 <Icon aria-hidden="true" />
                 <span className={compact ? 'visually-hidden' : undefined}>{label}</span>

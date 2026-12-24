@@ -136,6 +136,21 @@ $cover-height: 136px;
   padding: $space-5 $space-6;
 }
 
+.coverBone {
+  width: auto;
+  height: $cover-height;
+  margin: $space-2 $space-2 0;
+  border-radius: $radius-lg;
+}
+
+// As high as the label and the bar.
+.readinessBones {
+  display: grid;
+  align-content: space-between;
+  height: calc(1.55 * #{$text-sm} + 12px);
+  font-size: $text-sm;
+}
+
 .facts {
   display: flex;
   flex-wrap: wrap;
@@ -169,6 +184,7 @@ $cover-height: 136px;
   font-size: $text-sm;
   font-weight: $weight-semibold;
   line-height: $leading-snug;
+  min-height: calc(#{$leading-snug} * #{$text-sm} + #{$space-2});
   color: $subject-ink;
 
   svg {

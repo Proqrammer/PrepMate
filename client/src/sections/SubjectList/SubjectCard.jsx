@@ -9,6 +9,7 @@ import { PACE_TEXT } from '@/utils/mastery';
 import { cx } from '@/utils/cx';
 import { formatPercent, t, useT } from '@/i18n';
 import { serverText } from '@/i18n/serverText';
+import { ReadinessBones } from './SubjectListSkeleton';
 import styles from './SubjectList.module.scss';
 
 function nextStep(subject, progress) {
@@ -17,8 +18,8 @@ function nextStep(subject, progress) {
   return PACE_TEXT[progress?.pace] ?? t('subject.packReadyStatus');
 }
 
-/** One subject: its picture with the exam date, below it the name, what is inside, readiness and the next step. */
-export const SubjectCard = memo(function SubjectCard({ subject, progress, onChangePicture }) {
+/** One subject: its picture with the exam date, below it the name, what is inside, readiness and the next step. `pending`: these two are on their way. */
+export const SubjectCard = memo(function SubjectCard({ subject, progress, pending, onChangePicture }) {
   const t = useT();
   const colour = useSubjectColour(subject.id);
   const ready = (subject.topicCount ?? 0) > 0;
@@ -63,13 +64,17 @@ export const SubjectCard = memo(function SubjectCard({ subject, progress, onChan
           </div>
         )}
 
-        <p className={styles.next}>
-          <span>{nextStep(subject, progress)}</span>
-          <ArrowRight aria-hidden="true" />
-        </p>
+        {ready && pending ? (
+          <ReadinessBones />
+        ) : (
+          <p className={styles.next}>
+            <span>{nextStep(subject, progress)}</span>
+            <ArrowRight aria-hidden="true" />
+          </p>
+        )}
       </div>
 
-      <button type="button" className={styles.changePicture} onClick={() => onChangePicture(subject)} aria-label={t('covers.changeOf', { name: subject.name })} title={t('covers.change')}>
+      <button type="button" className={styles.changePicture} onClick={() => onChangePicture(subject)} aria-label={t('covers.changeOf', { name: subject.name })} data-tip={t('covers.change')}>
         <ImageIcon aria-hidden="true" />
       </button>
     </li>

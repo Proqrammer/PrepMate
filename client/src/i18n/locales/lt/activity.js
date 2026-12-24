@@ -13,4 +13,13 @@ export default {
   summary: { one: 'Aktyvios dienos: {days} iš 30 · {count} veikla', few: 'Aktyvios dienos: {days} iš 30 · {count} veiklos', many: 'Aktyvios dienos: {days} iš 30 · {count} veiklos', other: 'Aktyvios dienos: {days} iš 30 · {count} veiklų' },
   showList: 'Rodyti aktyvias dienas sąraše',
   empty: 'Per pastarąsias 30 dienų veiklos nebuvo.',
+  nothing: 'Veiklos nebuvo',
+  week: {
+    title: 'Pastarosios 7 dienos',
+    total: { one: '{count} veikla', few: '{count} veiklos', many: '{count} veiklos', other: '{count} veiklų' },
+    more: '{count} daugiau nei ankstesnę savaitę',
+    less: '{count} mažiau nei ankstesnę savaitę',
+    same: 'tiek pat, kiek ankstesnę savaitę',
+    empty: 'Per pastarąsias 7 dienas veiklos nebuvo.',
+  },
 };

@@ -80,6 +80,18 @@
   gap: $space-3;
   min-height: 44px;
   border-top: 1px solid $border;
+  animation: arrive $duration-slow $ease-out;
+}
+
+.justReady {
+  animation: arrive $duration-slow $ease-out;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
 }
 
 .fileIcon {

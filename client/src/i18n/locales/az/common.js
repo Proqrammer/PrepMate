@@ -38,6 +38,7 @@ export default {
   name: 'Ad',
   today: 'Bu gün',
   loading: 'Yüklənir…',
+  chartKeys: 'Dəyərlərə baxmaq üçün sol və sağ ox düymələrindən istifadə edin.',
   privacyPolicy: 'Məxfilik Siyasəti',
   termsOfUse: 'İstifadə Şərtləri',
   accountPage: 'Hesab',

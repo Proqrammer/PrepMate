@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { AuthShell } from '@/sections/AuthShell/AuthShell';
 import { AuthSubmit } from '@/sections/AuthShell/AuthSubmit';
 import { Input } from '@/components/Input/Input';
@@ -139,8 +140,7 @@ export default function Register() {
         {/* Terms and privacy (links open in a new tab so the form keeps its values), then the age */}
         <div className={styles.terms}>
           <label className={styles.check}>
-            <input
-              type="checkbox"
+            <Checkbox
               name="acceptTerms"
               checked={form.acceptTerms}
               onChange={toggle('acceptTerms')}
@@ -158,8 +158,7 @@ export default function Register() {
             </p>
           )}
           <label className={styles.check}>
-            <input
-              type="checkbox"
+            <Checkbox
               name="confirmAge"
               checked={form.confirmAge}
               onChange={toggle('confirmAge')}

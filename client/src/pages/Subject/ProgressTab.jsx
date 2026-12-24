@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
-import { PageLoader } from '@/components/Spinner/Spinner';
+import { PanelSkeleton } from '@/components/Skeleton/PanelSkeleton';
 import { ProgressDashboard } from '@/sections/ProgressDashboard/ProgressDashboard';
 import { useFetch } from '@/hooks/useAsync';
 import { getSubjectProgress } from '@/services/progress.service';
@@ -59,7 +59,7 @@ export function ProgressTab({ subjectId, onOpenTopic, onEditSubject }) {
     [onEditSubject, onOpenTopic, openTab],
   );
 
-  if (initialLoading) return <PageLoader label={t('progress.loading')} />;
+  if (initialLoading) return <PanelSkeleton label={t('progress.loading')} cards={2} />;
   if (error && !data) return <ErrorState title={t('progress.failed')} error={error} onRetry={reload} />;
   return <ProgressDashboard progress={data} onAction={handleAction} onOpenTopic={onOpenTopic} />;
 }

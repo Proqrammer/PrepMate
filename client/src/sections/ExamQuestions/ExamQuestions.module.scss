@@ -551,17 +551,10 @@
   display: flex;
   align-items: center;
   gap: $space-3;
-  min-height: 32px;
+  min-height: 44px;
   color: $text;
   font-size: $text-sm;
   cursor: pointer;
-
-  input {
-    flex-shrink: 0;
-    width: 20px;
-    height: 20px;
-    accent-color: $primary-600;
-  }
 }
 
 .result {

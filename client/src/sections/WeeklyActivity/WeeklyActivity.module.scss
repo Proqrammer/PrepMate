@@ -1,0 +1,66 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+$height: 168px;
+$room: 24px; // above the strongest bar, for its number
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.column {
+  display: grid;
+  gap: $space-2;
+  min-width: 0;
+  text-align: center;
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: $height + $room;
+  border-bottom: 1px solid $chart-grid;
+}
+
+// A full bar, cut to its value: clip-path does not touch the layout.
+.bar {
+  position: absolute;
+  inset: $room 0 0;
+  max-width: 32px;
+  margin-inline: auto;
+  width: 56%;
+  background: $chart-bar;
+  clip-path: inset(calc((1 - var(--v)) * 100%) 0 0 round 4px 4px 0 0);
+  @include transition(background-color);
+}
+
+.number {
+  position: absolute;
+  inset: 0 0 auto;
+  color: $ink-800;
+  font-size: $text-sm;
+  font-weight: $weight-bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  color: $text-muted;
+  font-size: $text-xs;
+  @include truncate;
+}
+
+.strongest,
+.active {
+  .bar {
+    background: $chart-bar-strong;
+  }
+
+  .name {
+    color: $ink-800;
+  }
+}
+
+.active .track {
+  background: $overlay-hover;
+}

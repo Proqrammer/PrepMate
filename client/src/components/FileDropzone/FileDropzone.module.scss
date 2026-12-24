@@ -79,6 +79,18 @@
   height: 24px;
 }
 
+// The files were taken: after "Success check" of transitions.dev.
+.taken {
+  animation: taken $duration-slow $ease-out;
+}
+
+@keyframes taken {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
 .text {
   display: flex;
   flex-direction: column;

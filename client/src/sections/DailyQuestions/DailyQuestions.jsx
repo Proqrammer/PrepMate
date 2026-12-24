@@ -6,13 +6,15 @@ import { useFetch } from '@/hooks/useAsync';
 import { getRecallToday } from '@/services/recall.service';
 import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
+import { DailyQuestionsSkeleton } from './DailyQuestionsSkeleton';
 import styles from './DailyQuestions.module.scss';
 
 /** Dashboard card: today's three exam questions, or the way to get some. Hidden when it cannot be loaded. */
 export function DailyQuestions() {
   const t = useT();
   const fetcher = useCallback((signal) => getRecallToday({ signal }), []);
-  const { data } = useFetch(fetcher);
+  const { data, initialLoading } = useFetch(fetcher);
+  if (initialLoading) return <DailyQuestionsSkeleton />;
   if (!data) return null;
 
   const { course, courses, doneToday, target } = data;

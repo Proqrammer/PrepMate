@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, CalendarCheck, Layers, PenLine, Plus, Search, UserRound, Users } from 'lucide-react';
 import { Modal } from '@/components/Modal/Modal';
 import { useSubjects } from '@/hooks/useSubjects';
 import { cx } from '@/utils/cx';
+import { matches } from '@/utils/searchText';
 import { useT } from '@/i18n';
 import styles from './CommandPalette.module.scss';
 
@@ -15,6 +16,8 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const listId = useId();
+  const listRef = useRef(null);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -30,7 +33,7 @@ export function CommandPalette() {
   }, []);
 
   const items = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     const subjects = (subjectsCtx?.data ?? [])
       .filter((subject) => !subject.archived)
       .map((subject) => ({
@@ -53,7 +56,7 @@ export function CommandPalette() {
     ];
 
     const all = [...subjects, ...pages];
-    const filtered = q ? all.filter((item) => item.label.toLowerCase().includes(q) || item.group.toLowerCase().includes(q)) : all;
+    const filtered = q ? all.filter((item) => matches(`${item.label} ${item.group}`, q)) : all;
 
     if (query.trim().length >= 2) {
       filtered.push({
@@ -68,6 +71,11 @@ export function CommandPalette() {
   }, [query, subjectsCtx, t]);
 
   const safeIndex = items.length ? Math.min(activeIndex, items.length - 1) : 0;
+
+  // The chosen row stays in sight while the arrow keys move.
+  useEffect(() => {
+    listRef.current?.children[safeIndex]?.scrollIntoView({ block: 'nearest' });
+  }, [safeIndex, items]);
 
   const choose = (item) => {
     setOpen(false);
@@ -95,6 +103,12 @@ export function CommandPalette() {
           <Search className={styles.searchIcon} aria-hidden="true" />
           <input
             type="search"
+            role="combobox"
+            aria-expanded={items.length > 0}
+            aria-controls={listId}
+            aria-autocomplete="list"
+            aria-activedescendant={items.length ? `${listId}-${safeIndex}` : undefined}
+            autoComplete="off"
             className={styles.input}
             value={query}
             onChange={(event) => {
@@ -109,19 +123,22 @@ export function CommandPalette() {
         </div>
 
         {items.length > 0 ? (
-          <ul className={styles.list} role="listbox" aria-label={t('header.quickJump')}>
+          <ul ref={listRef} id={listId} className={styles.list} role="listbox" aria-label={t('header.quickJump')}>
             {items.map((item, index) => {
               const Icon = item.icon;
               const active = index === safeIndex;
               return (
-                <li key={item.id} role="option" aria-selected={active}>
-                  <button
-                    type="button"
-                    className={cx(styles.item, active && styles.active)}
-                    data-subject={item.colour}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    onClick={() => choose(item)}
-                  >
+                // The focus stays in the field; the keys are handled there.
+                <li
+                  key={item.id}
+                  id={`${listId}-${index}`}
+                  role="option"
+                  aria-selected={active}
+                  className={cx(styles.item, active && styles.active)}
+                  data-subject={item.colour}
+                  onMouseMove={() => setActiveIndex(index)}
+                  onClick={() => choose(item)}
+                >
                     {item.colour ? (
                       <span className={styles.swatch} aria-hidden="true">
                         {item.label.trim().charAt(0).toUpperCase()}
@@ -131,13 +148,12 @@ export function CommandPalette() {
                     )}
                     <span className={styles.label}>{item.label}</span>
                     <span className={styles.group}>{item.group}</span>
-                  </button>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <p className={styles.empty}>{t('search.none', { query: query.trim() })}</p>
+          <p className={styles.empty} role="status">{t('search.none', { query: query.trim() })}</p>
         )}
       </div>
     </Modal>

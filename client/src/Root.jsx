@@ -7,6 +7,7 @@ import { PreferencesProvider } from '@/context/PreferencesProvider';
 import { PomodoroProvider } from '@/context/PomodoroProvider';
 import { ReadAloudProvider } from '@/context/ReadAloudProvider'; // R3-B
 import { StudyReminders } from '@/components/StudyReminders/StudyReminders';
+import { TooltipHost } from '@/components/Tooltip/TooltipHost';
 import { AppStatus } from '@/components/AppStatus/AppStatus';
 import { useT } from '@/i18n';
 
@@ -27,6 +28,7 @@ export function Root() {
               </ReadAloudProvider>
               <StudyReminders />
               <AppStatus />
+              <TooltipHost />
             </PomodoroProvider>
           </PreferencesProvider>
         </AuthProvider>

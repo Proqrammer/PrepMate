@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { Checkbox } from '@/components/Checkbox/Checkbox';
 import { useReadAloud } from '@/hooks/useReadAloud';
 import { useReadAloudDoc } from '@/hooks/useReadAloudDoc';
 import { textSegments } from '@/readAloud/segments';
@@ -34,7 +35,7 @@ export function CardReadAloud({ card, revealed }) {
     <div className={styles.row} data-read-aloud-skip>
       <ReadAloudControls id={id} segments={segments} variant="compact" label={revealed ? t('readAloud.readAnswer') : t('readAloud.readQuestion')} />
       <label className={styles.auto}>
-        <input type="checkbox" checked={Boolean(settings.autoReadCards)} onChange={(event) => setAutoReadCards(event.target.checked)} disabled={unavailable} />
+        <Checkbox checked={Boolean(settings.autoReadCards)} onChange={(event) => setAutoReadCards(event.target.checked)} disabled={unavailable} />
         <span>{t('readAloud.autoRead')}</span>
       </label>
       <AutoRead key={id} id={id} segments={segments} enabled={Boolean(settings.autoReadCards) && !unavailable} />

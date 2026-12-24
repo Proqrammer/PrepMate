@@ -4,7 +4,7 @@ import { Button } from '@/components/Button/Button';
 import { EmptyState } from '@/components/EmptyState/EmptyState';
 import { Fold } from '@/components/Fold/Fold';
 import { ErrorState } from '@/components/ErrorState/ErrorState';
-import { PageLoader } from '@/components/Spinner/Spinner';
+import { PanelSkeleton } from '@/components/Skeleton/PanelSkeleton';
 import { CardBrowser } from '@/sections/Flashcards/CardBrowser';
 import { CardFormModal } from '@/sections/Flashcards/CardFormModal';
 import { DeckImportModal } from '@/sections/Flashcards/DeckImportModal';
@@ -73,7 +73,7 @@ export function FlashcardsTab({ subjectId, topics, onGoToMaterials }) {
   const cards = cardsState.data?.cards;
   let content;
   if ((statsState.initialLoading && !stats) || (cardsState.initialLoading && !cards)) {
-    content = <PageLoader label={t('flashcards.loading')} />;
+    content = <PanelSkeleton label={t('flashcards.loading')} />;
   } else if ((statsState.error && !stats) || (cardsState.error && !cards)) {
     content = (
       <ErrorState title={t('flashcards.failed')} error={statsState.error ?? cardsState.error} onRetry={refreshAll} />
