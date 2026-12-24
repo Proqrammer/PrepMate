@@ -116,9 +116,9 @@
   font-weight: $weight-semibold;
 }
 
+// Only light, no movement: the pill lies in another layer and would stand beside its word.
 @keyframes unfold {
   from {
     opacity: 0;
-    transform: translateY(-6px);
   }
 }

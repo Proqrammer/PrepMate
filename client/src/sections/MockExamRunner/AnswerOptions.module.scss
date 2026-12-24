@@ -125,6 +125,10 @@
   .letter {
     background: $success-500;
     color: $on-solid;
+
+    svg {
+      animation: yes $duration-slow $ease-out;
+    }
   }
 
   .note {
@@ -133,6 +137,7 @@
 }
 
 .wrong {
+  animation: no $duration-slow $ease-out;
   border-color: $danger-500;
   background: $danger-100;
   box-shadow: none;
@@ -144,5 +149,24 @@
 
   .note {
     color: $danger-700;
+  }
+}
+
+// After "Success check" and "Error shake" of transitions.dev: only the moment of the answer, colour and words stay.
+@keyframes yes {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes no {
+  25%,
+  75% {
+    translate: -4px;
+  }
+
+  50% {
+    translate: 4px;
   }
 }

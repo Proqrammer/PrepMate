@@ -53,11 +53,21 @@ export function Glider({ on, watch, className }) {
     };
 
     place(true);
-    if (typeof ResizeObserver === 'undefined') return undefined;
-    const observer = new ResizeObserver(() => place(false));
-    observer.observe(host);
-    for (const child of host.children) if (child !== layer) observer.observe(child);
-    return () => observer.disconnect();
+    // Measured while the buttons were still arriving: look again when they stand still.
+    const settle = () => place(false);
+    host.addEventListener('animationend', settle);
+    let observer;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(settle);
+      observer.observe(host);
+      for (const child of host.children) if (child !== layer) observer.observe(child);
+      // The button itself: its words can become wider when the font arrives.
+      if (last.current) observer.observe(last.current.target);
+    }
+    return () => {
+      host.removeEventListener('animationend', settle);
+      observer?.disconnect();
+    };
   }, [on, watch]);
 
   return (

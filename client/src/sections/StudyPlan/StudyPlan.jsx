@@ -106,7 +106,7 @@ function Now({ subjectId, plan, topics, done, toggle, disabled }) {
         <div className={styles.nowText}>
           <p className={styles.nowLabel}>{later ? t('plan.nextDay', { date: formatShortDay(day.date) }) : t('plan.now')}</p>
           <div className={styles.nowTask}>
-            {day && !later && <Checkbox key={nextKey} size="lg" tone="success" alone checked={false} onChange={() => toggle(nextKey)} disabled={disabled} aria-labelledby="plan-now" />}
+            {day && !later && <Checkbox size="lg" tone="success" alone checked={false} onChange={() => toggle(nextKey)} disabled={disabled} aria-labelledby="plan-now" />}
             <h2 id="plan-now" className={styles.nowTitle}>
               {day ? serverText(day.tasks[next.taskIndex]) : t('plan.allDone')}
             </h2>

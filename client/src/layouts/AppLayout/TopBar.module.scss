@@ -24,6 +24,8 @@
 
 .brand {
   display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   border-radius: $radius-sm;
   text-decoration: none;
 
