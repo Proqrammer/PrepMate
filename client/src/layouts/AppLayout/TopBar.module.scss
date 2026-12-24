@@ -4,7 +4,7 @@
 .bar {
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: $z-bar;
   background: $paper;
   view-transition-name: pm-top-bar;
 

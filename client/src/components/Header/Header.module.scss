@@ -4,7 +4,7 @@
 .header {
   position: sticky;
   top: $space-3;
-  z-index: 50;
+  z-index: $z-bar;
   // The pill floats over the first section instead of pushing it down.
   height: 0;
 

@@ -46,10 +46,10 @@
   opacity: 0;
   translate: 0 -6px;
   transition:
-    opacity 0.14s ease-out,
-    translate 0.14s ease-out,
-    display 0.14s allow-discrete,
-    overlay 0.14s allow-discrete;
+    opacity $duration-exit $ease-out,
+    translate $duration-exit $ease-out,
+    display $duration-exit allow-discrete,
+    overlay $duration-exit allow-discrete;
 
   &:popover-open {
     opacity: 1;

@@ -510,7 +510,7 @@
 
   strong {
     font-family: $font-display;
-    font-size: 1.75rem;
+    font-size: $text-2xl;
     font-weight: $weight-regular;
     letter-spacing: $tracking-display;
     color: $ink-800;
@@ -602,7 +602,7 @@
   }
 
   h3 {
-    font-size: 2rem;
+    font-size: $text-2xl;
     letter-spacing: $tracking-display;
   }
 

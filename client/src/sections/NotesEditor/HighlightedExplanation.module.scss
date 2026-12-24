@@ -44,7 +44,7 @@ $hl-pink: rgb(244 114 182 / 0.36);
 
 .toolbar {
   position: absolute;
-  z-index: 20;
+  z-index: $z-sticky;
   display: flex;
   align-items: center;
   gap: $space-1;

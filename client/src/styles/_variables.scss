@@ -30,7 +30,12 @@ $surface-sunken: var(--pm-surface-sunken);
 $pick: var(--pm-pick); // chosen option, current place
 $chart-l: var(--pm-chart-l); // lightness of bars and rings
 $chart-fail: var(--pm-chart-fail); // the part that failed
+// Charts about the student (components/ChartFrame): one hue, light to dark. A bar and a line are never fainter than 3:1.
+$chart-bar: $primary-500;
+$chart-bar-strong: $primary-700; // the strongest day, the chosen mark
+$chart-line: $primary-600;
 $border: var(--pm-border);
+$chart-grid: $border;
 $border-strong: var(--pm-border-strong);
 $text: var(--pm-text);
 $text-muted: var(--pm-text-muted);
@@ -99,6 +104,7 @@ $font-body: 'Funnel Sans Schwa', 'Funnel Sans Variable', 'Segoe UI', system-ui, 
 $font-display: 'Funnel Display Schwa', 'Funnel Display Variable', 'Funnel Sans Variable', 'Segoe UI', system-ui, sans-serif;
 $font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
+$text-2xs: 0.75rem; // 12, only the words of the bottom menu
 $text-xs: 0.8125rem; // 13
 $text-sm: 0.9375rem; // 15
 $text-base: 1.0625rem; // 17
@@ -158,6 +164,20 @@ $ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 $duration-fast: 120ms;
 $duration-base: 200ms;
 $duration-slow: 320ms;
+$duration-exit: 160ms; // what goes away is quicker than what comes; components/Toast and Modal know it as EXIT_MS (utils/motion.js)
+$duration-wait: 1.4s; // the breath of a skeleton
+$ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+// ---- Layers ---------------------------------------------------------------
+// What lies above the page, from the bottom up. Numbers below 10 order the parts inside one component.
+$z-sticky: 20;
+$z-rail: 40;
+$z-bottom-nav: 45;
+$z-bar: 50;
+$z-popup: 60;
+$z-notice: 90;
+$z-skip: 100;
+$z-toast: 1000;
 
 // ---- Layout ---------------------------------------------------------------
 $container-max: 1180px;

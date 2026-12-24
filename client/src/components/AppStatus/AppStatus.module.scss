@@ -4,7 +4,7 @@
 // One dark strip at the bottom of the screen for the state of the app itself.
 .stack {
   position: fixed;
-  z-index: 90;
+  z-index: $z-notice;
   view-transition-name: pm-status;
   right: $space-3;
   bottom: calc(#{$space-3} + var(--pm-bottom));

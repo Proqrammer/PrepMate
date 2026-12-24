@@ -95,7 +95,7 @@
   display: grid;
   gap: 1px;
   padding-bottom: $space-2;
-  animation: unfold 0.24s $ease-out;
+  animation: unfold $duration-base $ease-out;
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

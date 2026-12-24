@@ -222,7 +222,7 @@
   text-align: center;
 
   @include up(md) {
-    font-size: 2.75rem;
+    font-size: $text-3xl;
   }
 
   .turned & {

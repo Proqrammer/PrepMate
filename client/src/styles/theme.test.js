@@ -50,6 +50,9 @@ const PAIRS = [
   ['text-on-dark', 'ink-surface', 4.5],
   ['text-on-dark-muted', 'ink-surface', 4.5],
   ...GROUNDS.map((ground) => ['border-strong', ground, 3]),
+  // Bars and lines of the charts ($chart-bar, $chart-line).
+  ['primary-500', 'surface', 3],
+  ['primary-600', 'surface', 3],
 ];
 
 test('both themes have the same tokens', () => {

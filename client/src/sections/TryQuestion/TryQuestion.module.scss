@@ -63,7 +63,7 @@ $start-wide: $space-8;
   @include display-heading($text-xl);
 
   @include up(sm) {
-    font-size: 1.75rem;
+    font-size: $text-2xl;
   }
 
   &:focus {

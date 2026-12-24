@@ -15,7 +15,7 @@
 
 .skip {
   position: absolute;
-  z-index: 100;
+  z-index: $z-skip;
   top: $space-2;
   left: $space-2;
   padding: $space-2 $space-4;

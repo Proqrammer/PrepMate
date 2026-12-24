@@ -92,7 +92,7 @@
   top: calc(100% + #{$space-2});
   left: 0;
   right: 0;
-  z-index: 60;
+  z-index: $z-popup;
   min-width: min(480px, calc(100vw - 2 * #{$space-4}));
   overflow: hidden;
   border: 1px solid $edge;

@@ -97,7 +97,7 @@ $pad-wide: $space-8;
   overflow-wrap: anywhere;
 
   @include up(sm) {
-    font-size: 1.75rem;
+    font-size: $text-2xl;
   }
 }
 

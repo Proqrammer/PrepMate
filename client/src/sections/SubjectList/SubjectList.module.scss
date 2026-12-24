@@ -75,7 +75,7 @@ $cover-height: 136px;
 }
 
 .cardTitle {
-  font-size: 1.625rem;
+  font-size: $text-xl;
   letter-spacing: $tracking-display;
   line-height: 1.12;
   overflow-wrap: anywhere;

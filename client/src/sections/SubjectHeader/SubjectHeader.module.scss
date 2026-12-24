@@ -192,7 +192,7 @@
   @include down(sm) {
     flex: none;
     width: 100%;
-    font-size: 0.9375rem;
+    font-size: $text-sm;
     line-height: 1.25;
   }
 }

@@ -72,7 +72,7 @@
 
 .panel {
   position: fixed;
-  z-index: 60;
+  z-index: $z-popup;
   top: calc(#{$header-height} - 4px);
   left: $space-3;
   right: $space-3;
