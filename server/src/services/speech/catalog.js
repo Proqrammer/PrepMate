@@ -1,11 +1,11 @@
 /**
- * Natural voices for read-aloud: free models that run on this computer (nothing is sent anywhere).
- * - Kokoro 82M (Apache-2.0): English.
- * - OmniVoice (k2-fsa; code Apache-2.0, weights CC-BY-NC: personal use only): Turkish, Azerbaijani, Lithuanian
- *   with native pronunciation. Runs in its own Python on the graphics card: `npm run voices:native`.
- * - Supertonic 3 (Supertone Inc.; weights OpenRAIL-M, code MIT): Russian, and the reserve for the three above.
- *   It has no Azerbaijani: its Turkish voice reads respelled letters (see text.js).
- * `npm run voices` downloads the files below (fixed revisions, checked by SHA-256) into VOICES_DIR.
+ * Commercial-safe natural voices for read-aloud: free models that run locally (nothing is sent anywhere).
+ * - Kokoro 82M (Apache-2.0): English, on CPU.
+ * - Supertonic 3 (Supertone Inc.; weights OpenRAIL-M, code MIT): Turkish, Lithuanian, Russian on CPU with
+ *   four studio voice styles (F1, F2, M1, M2), plus CPU reserve for Azerbaijani (respelled letters, see text.js).
+ * - VoxCPM2 (OpenBMB, Apache-2.0) + Anadil Azerbaijani LoRA (Anadilorg, MIT): optional 48 kHz studio GPU voices
+ *   for Azerbaijani and Turkish (`npm run voices:native`), with instant fallback to Supertonic 3 on CPU.
+ * `npm run voices` downloads the ONNX CPU files below (fixed revisions, checked by SHA-256) into VOICES_DIR.
  */
 const KOKORO = 'https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX/resolve/1939ad2a8e416c0acfeecc08a694d14ef25f2231';
 const SUPERTONIC = 'https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323';
@@ -28,13 +28,15 @@ export const MODEL_FILES = Object.freeze({
     ['onnx/vector_estimator.onnx', 256534781, '883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c'],
     ['onnx/vocoder.onnx', 101424195, '085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba'],
     ['voice_styles/F1.json', 292046, 'bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2'],
+    ['voice_styles/F2.json', 292423, '7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6'],
     ['voice_styles/M1.json', 291748, 'e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b'],
+    ['voice_styles/M2.json', 292055, 'b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50'],
   ]),
 });
 
 const voice = (id, name, lang, gender, engine, model, more) => ({ id, name, lang, gender, engine, model, ...more });
-/** `fallback` reads when OmniVoice cannot (no graphics card memory, a crash). */
-const native = (id, name, lang, gender, fallback) => voice(id, name, lang, gender, 'omnivoice', `${lang.slice(0, 2)}-${gender}`, { fallback });
+/** `fallback` reads on CPU when VoxCPM2 cannot (no graphics card memory, loading, or CPU-only server). */
+const studio = (id, name, lang, gender, fallback) => voice(id, name, lang, gender, 'voxcpm', gender, { fallback });
 
 /** Best voice of each language first: the client uses the first one unless the user chooses another. */
 export const VOICES = Object.freeze([
@@ -43,16 +45,24 @@ export const VOICES = Object.freeze([
   voice('en-michael', 'Michael', 'en-US', 'male', 'kokoro', 'am_michael'),
   voice('en-emma', 'Emma', 'en-GB', 'female', 'kokoro', 'bf_emma'),
   voice('en-george', 'George', 'en-GB', 'male', 'kokoro', 'bm_george'),
-  native('tr-elif', 'Elif', 'tr-TR', 'female', 'tr-sofia'),
-  native('tr-emre', 'Emre', 'tr-TR', 'male', 'tr-daniel'),
-  native('az-aysel', 'Aysel', 'az-AZ', 'female', 'az-sofia'),
-  native('az-elvin', 'Elvin', 'az-AZ', 'male', 'az-daniel'),
-  native('lt-ruta', 'Rūta', 'lt-LT', 'female', 'lt-sofia'),
-  native('lt-jonas', 'Jonas', 'lt-LT', 'male', 'lt-daniel'),
-  ...[['tr', 'tr-TR'], ['lt', 'lt-LT'], ['ru', 'ru-RU'], ['az', 'az-AZ']].flatMap(([lang, tag]) => [
-    voice(`${lang}-sofia`, 'Sofia', tag, 'female', 'supertonic', 'F1', { respelled: lang === 'az' }),
-    voice(`${lang}-daniel`, 'Daniel', tag, 'male', 'supertonic', 'M1', { respelled: lang === 'az' }),
-  ]),
+  studio('tr-elif', 'Elif', 'tr-TR', 'female', 'tr-sofia'),
+  studio('tr-emre', 'Emre', 'tr-TR', 'male', 'tr-daniel'),
+  studio('az-aysel', 'Aysel', 'az-AZ', 'female', 'az-sofia'),
+  studio('az-elvin', 'Elvin', 'az-AZ', 'male', 'az-daniel'),
+  voice('lt-ruta', 'Rūta', 'lt-LT', 'female', 'supertonic', 'F2', { fallback: 'lt-sofia' }),
+  voice('lt-jonas', 'Jonas', 'lt-LT', 'male', 'supertonic', 'M2', { fallback: 'lt-daniel' }),
+  voice('tr-sofia', 'Sofia', 'tr-TR', 'female', 'supertonic', 'F1'),
+  voice('tr-daniel', 'Daniel', 'tr-TR', 'male', 'supertonic', 'M1'),
+  voice('tr-lara', 'Lara', 'tr-TR', 'female', 'supertonic', 'F2'),
+  voice('tr-kerem', 'Kerem', 'tr-TR', 'male', 'supertonic', 'M2'),
+  voice('lt-sofia', 'Sofia', 'lt-LT', 'female', 'supertonic', 'F1'),
+  voice('lt-daniel', 'Daniel', 'lt-LT', 'male', 'supertonic', 'M1'),
+  voice('ru-sofia', 'Sofia', 'ru-RU', 'female', 'supertonic', 'F1'),
+  voice('ru-daniel', 'Daniel', 'ru-RU', 'male', 'supertonic', 'M1'),
+  voice('ru-elena', 'Elena', 'ru-RU', 'female', 'supertonic', 'F2'),
+  voice('ru-maxim', 'Maxim', 'ru-RU', 'male', 'supertonic', 'M2'),
+  voice('az-sofia', 'Sofia', 'az-AZ', 'female', 'supertonic', 'F1', { respelled: true }),
+  voice('az-daniel', 'Daniel', 'az-AZ', 'male', 'supertonic', 'M1', { respelled: true }),
 ]);
 
 export const voiceById = (id) => VOICES.find((entry) => entry.id === id) ?? null;

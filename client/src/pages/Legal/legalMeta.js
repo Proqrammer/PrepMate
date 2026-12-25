@@ -4,7 +4,7 @@
  */
 import { formatWith } from '../../i18n/format.js';
 
-export const LEGAL_LAST_UPDATED = '2026-12-24';
+export const LEGAL_LAST_UPDATED = '2026-12-25';
 
 /** Used until GET /site-info answers (or when it cannot be reached, e.g. offline). Same as the server defaults. */
 export const FALLBACK_SITE = Object.freeze({

@@ -12,7 +12,7 @@ process.env.VOICES_DIR = root;
 process.env.UPLOAD_DIR = path.join(root, 'tmp');
 const { runHelper, transcribeRecording } = await import('../../src/services/lecture/transcribe.js');
 const { kindForFile } = await import('../../src/services/parsers/index.js');
-const { omniPaths } = await import('../../src/services/speech/omnivoice/process.js');
+const { voxPaths } = await import('../../src/services/speech/voxcpm/process.js');
 const { __mp3ForTests, cancelMp3, getMp3, mp3File, startMp3 } = await import('../../src/services/speech/mp3.service.js');
 
 /** A process that only exists in this test. */
@@ -74,7 +74,7 @@ describe('MP3 of a text', () => {
 
   test('needs the Python of the voices', async () => {
     await assert.rejects(startMp3('u', parts), { statusCode: 503 });
-    const { python } = omniPaths(root);
+    const { python } = voxPaths(root);
     mkdirSync(path.dirname(python), { recursive: true });
     writeFileSync(python, '');
   });

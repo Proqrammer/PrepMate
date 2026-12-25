@@ -198,12 +198,12 @@ describe('speech API', () => {
       return new FakeWorker();
     });
     const warm = (voiceIds) => request(app).post('/api/v1/speech/warm').set('Authorization', token('u')).send({ voiceIds });
-    await warm(['en-heart', 'nobody']).expect(204);
+    await warm(['en-heart', 'lt-ruta', 'nobody']).expect(204);
     assert.equal(started, 0);
-    await warm(['lt-ruta', 'tr-elif']).expect(204);
-    await warm(['lt-ruta']).expect(204);
+    await warm(['az-aysel', 'tr-elif']).expect(204);
+    await warm(['az-aysel']).expect(204);
     assert.equal(started, 1);
-    await warm('lt-ruta').expect(400);
+    await warm('az-aysel').expect(400);
     await speech.__setWorkerForTests(() => new FakeWorker());
   });
 

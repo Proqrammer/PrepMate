@@ -13,14 +13,14 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { logger } from '../../utils/logger.js';
 import { LANGUAGES } from '../ai/languages.js';
-import { omniPaths } from '../speech/omnivoice/process.js';
+import { voxPaths } from '../speech/voxcpm/process.js';
 
 const SCRIPT = fileURLToPath(new URL('./worker.py', import.meta.url));
 /** Longest time without any sign of life (loading the model, one batch of 8 pieces). */
 const SILENCE_MS = 10 * 60_000;
 const limit = pLimit(1);
 
-const paths = () => ({ python: omniPaths(env.VOICES_DIR).python, model: path.join(env.VOICES_DIR, 'whisper') });
+const paths = () => ({ python: voxPaths(env.VOICES_DIR).python, model: path.join(env.VOICES_DIR, 'whisper') });
 export const canTranscribe = () => existsSync(paths().python) && existsSync(path.join(paths().model, 'model.safetensors'));
 
 /** Runs the helper; `start` is replaced in tests. @returns {Promise<{ text, language }>} */
@@ -82,10 +82,10 @@ const writeDown = async (filePath, { signal, onProgress, languages = [], silence
   if (!canTranscribe()) throw new ApiError(422, 'Lecture recordings cannot be read yet: the speech model is not installed.', 'PARSE_FAILED');
   const { python, model } = paths();
   // Not the app's own environment: it holds secrets the helper does not need.
-  const { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA } = process.env;
+  const { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, HOME } = process.env;
   const start = () =>
     spawn(python, ['-W', 'ignore', SCRIPT, model, filePath, ...(languages.length ? [languages.join(',')] : [])], {
-      env: { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, PYTHONUTF8: '1' },
+      env: { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, HOME, PYTHONUTF8: '1' },
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     });

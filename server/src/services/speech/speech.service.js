@@ -1,7 +1,7 @@
 /**
- * Natural voices for read-aloud (free, on this computer). Two helpers make the speech, sentence by sentence:
- * a worker thread (Kokoro, Supertonic: processor) and a Python process (OmniVoice: graphics card). If OmniVoice
- * fails, the Supertonic voice of the same language reads. Finished sentences stay in a small memory cache.
+ * Commercial-safe natural voices for read-aloud (free, local). Two helpers make the speech, sentence by sentence:
+ * a worker thread (Kokoro 82M, Supertonic 3: CPU) and an optional Python process (VoxCPM2 + Anadil LoRA: GPU).
+ * If the GPU helper is not installed or busy, the Supertonic 3 CPU voice of the same language reads at once.
  */
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
@@ -10,40 +10,51 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { MODEL_FILES, VOICES, voiceById } from './catalog.js';
 import { Lane } from './lane.js';
-import { OmniVoiceProcess, omniPaths } from './omnivoice/process.js';
+import { VoxCpmProcess, voxPaths } from './voxcpm/process.js';
 
 const MAX_WAITING_PER_USER = 6;
-const OMNIVOICE_PATIENCE_MS = 15_000; // it loads in about 10 s, but up to a minute after the computer starts
-const RESERVE_AFTER_MS = 8000; // the other voice gets the sentence ready, so nobody waits for a second model
+const VOXCPM_PATIENCE_MS = 20_000; // loads weights + synthetic speaker prompt cache on first start
+const RESERVE_AFTER_MS = 6000; // CPU voice gets the sentence ready so nobody waits for GPU cold-start
 const CACHE_BYTES = 80 * 1024 * 1024;
 
 const unavailable = () => new ApiError(503, 'The natural voices are not available right now.');
 
 const onnx = new Lane('onnx', () => new Worker(new URL('./worker.js', import.meta.url), { workerData: { dir: env.VOICES_DIR } }));
-const omnivoice = new Lane('omnivoice', () => new OmniVoiceProcess(env.VOICES_DIR), { patienceMs: OMNIVOICE_PATIENCE_MS });
-const laneOf = (voice) => (voice.engine === 'omnivoice' ? omnivoice : onnx);
+const voxcpm = new Lane('voxcpm', () => new VoxCpmProcess(env.VOICES_DIR), { patienceMs: VOXCPM_PATIENCE_MS });
+const laneOf = (voice) => (voice.engine === 'voxcpm' ? voxcpm : onnx);
 
 const cache = new Map(); // key → wav, oldest first
 let cacheBytes = 0;
 let reserveAfterMs = RESERVE_AFTER_MS;
 
+const CORE_FILES = Object.freeze({
+  kokoro: MODEL_FILES.kokoro,
+  supertonic: MODEL_FILES.supertonic.filter((file) => !file.path.includes('/voice_styles/')),
+});
+const styleFile = (voice) =>
+  voice.engine === 'supertonic' ? MODEL_FILES.supertonic.find((file) => file.path === `supertonic/voice_styles/${voice.model}.json`) : null;
+
 const exists = (file, size) => stat(file).then((info) => size === undefined || info.size === size, () => false);
-let installed = async (engine) => {
-  if (engine === 'omnivoice') {
-    const { python, model } = omniPaths(env.VOICES_DIR);
-    return (await exists(python)) && exists(path.join(model, 'model.safetensors'));
+let installed = async (engine, voice = null) => {
+  if (engine === 'voxcpm') {
+    const { python, model, lora } = voxPaths(env.VOICES_DIR);
+    return (await exists(python)) && (await exists(path.join(model, 'model.safetensors'))) && exists(path.join(lora, 'lora_weights.safetensors'));
   }
-  const checks = await Promise.all(MODEL_FILES[engine].map((file) => exists(path.join(env.VOICES_DIR, file.path), file.size)));
+  const files = voice && styleFile(voice) ? [...CORE_FILES[engine], styleFile(voice)] : CORE_FILES[engine];
+  const checks = await Promise.all(files.map((file) => exists(path.join(env.VOICES_DIR, file.path), file.size)));
   return checks.every(Boolean);
 };
 
-/** The voices whose model files are on this computer; the Turkish reading of Azerbaijani only without a real one. */
+/** The voices whose model files are on this computer; the Turkish reading of Azerbaijani only without the native LoRA. */
 export async function listVoices() {
   const engines = [...new Set(VOICES.map((voice) => voice.engine))];
   const ready = new Map(await Promise.all(engines.map(async (engine) => [engine, await installed(engine)])));
-  return VOICES.filter((voice) => ready.get(voice.engine) && !(voice.respelled && ready.get('omnivoice'))).map(
-    ({ id, name, lang, gender, respelled = false, engine }) => ({ id, name, lang, gender, respelled, slowStart: engine === 'omnivoice' }),
+  const checks = await Promise.all(
+    VOICES.map(async (voice) => [voice, ready.get(voice.engine) && (!styleFile(voice) || (await installed(voice.engine, voice)))]),
   );
+  return checks
+    .filter(([voice, ok]) => ok && !(voice.respelled && ready.get('voxcpm')))
+    .map(([{ id, name, lang, gender, respelled = false, engine }]) => ({ id, name, lang, gender, respelled, slowStart: engine === 'voxcpm' }));
 }
 
 function remember(key, wav) {
@@ -56,10 +67,10 @@ function remember(key, wav) {
   }
 }
 
-/** Reading starts soon with these voices: load the slow ones now. */
+/** Reading starts soon with these voices: load the GPU model now. */
 export async function warmUp(voiceIds) {
-  const slow = voiceIds.map(voiceById).some((voice) => voice?.engine === 'omnivoice');
-  if (slow && (await installed('omnivoice'))) omnivoice.warm();
+  const slow = voiceIds.map(voiceById).some((voice) => voice?.engine === 'voxcpm');
+  if (slow && (await installed('voxcpm'))) voxcpm.warm();
 }
 
 /**
@@ -78,7 +89,7 @@ export async function speak(userId, { text, voiceId }, { signal } = {}) {
   }
   const lane = laneOf(voice);
   const useOther = () => speak(userId, { text, voiceId: voice.fallback }, { signal });
-  if (!(await installed(voice.engine)) || (lane.resting && voice.fallback)) {
+  if (!(await installed(voice.engine, voice)) || (lane.resting && voice.fallback)) {
     if (voice.fallback) return useOther();
     throw unavailable();
   }
@@ -104,14 +115,14 @@ export async function speak(userId, { text, voiceId }, { signal } = {}) {
 }
 
 /** Tests: helpers without models. */
-export async function __setWorkerForTests(factory, omniFactory = factory, { patienceMs = OMNIVOICE_PATIENCE_MS, reserveMs = RESERVE_AFTER_MS } = {}) {
-  for (const lane of [onnx, omnivoice]) {
+export async function __setWorkerForTests(factory, voxFactory = factory, { patienceMs = VOXCPM_PATIENCE_MS, reserveMs = RESERVE_AFTER_MS } = {}) {
+  for (const lane of [onnx, voxcpm]) {
     await lane.stop();
     lane.brokenUntil = 0;
   }
   onnx.start = factory;
-  omnivoice.start = omniFactory;
-  omnivoice.patienceMs = patienceMs;
+  voxcpm.start = voxFactory;
+  voxcpm.patienceMs = patienceMs;
   reserveAfterMs = reserveMs;
   installed = async () => true;
   cache.clear();

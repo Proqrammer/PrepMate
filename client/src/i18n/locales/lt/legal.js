@@ -171,6 +171,7 @@ export default {
       malware: 'neįkelti kenkėjiškų programų ir nebandyti sulaužyti, perkrauti ar apeiti „PrepMate“ apsaugos ir ribų;',
       access: 'nesijungti prie kitų žmonių paskyrų ar duomenų ir nerinkti programos duomenų scenarijais;',
       harass: 'nepriekabiauti, neįžeidinėti ir nesiųsti šlamšto kitiems mokymosi grupėse ir viktorinose;',
+      generatedUse: 'nenaudoti „PrepMate“ balsų ar sugeneruoto turinio apsimesti kitu asmeniu be jo sutikimo, klaidinti žmonių dirbtiniu balsu, kenkti nepilnamečiams, diskriminuoti asmenų ar grupių arba priimti medicininių, teisinių ar teisėsaugos sprendimų;',
       cheat: 'nenaudoti „PrepMate“ sukčiauti, pavyzdžiui, per egzaminą, kur tokios priemonės draudžiamos;',
       resell: 'neperparduoti „PrepMate“ ir nesiūlyti jos kitiems kaip savo paslaugos.',
       consequences: 'Jei paskyra pažeidžia šias taisykles, galime pašalinti turinį arba išjungti paskyrą. Jei atvejis nėra rimtas ar skubus, pirmiausia jus įspėsime ir leisime pasiaiškinti.',

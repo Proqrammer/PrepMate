@@ -171,6 +171,7 @@ export default {
       malware: 'zərərli proqram yükləmək, PrepMate-in təhlükəsizliyini və limitlərini sındırmağa, həddən artıq yükləməyə və ya onlardan yan keçməyə cəhd etmək;',
       access: 'başqalarının hesablarına və ya məlumatlarına daxil olmaq, yaxud skriptlərlə tətbiqdən məlumat toplamaq;',
       harass: 'təhsil qruplarında və viktorinalarda başqalarını narahat etmək, təhqir etmək və ya onlara spam göndərmək;',
+      generatedUse: 'PrepMate-in səslərindən və ya yaratdığı məzmundan icazəsiz kimisə təqlid etmək, süni səslə insanları aldatmaq, yetkinlik yaşına çatmayanlara zərər vurmaq, fərdlərə və ya qruplara qarşı ayrı-seçkilik etmək, yaxud tibbi, hüquqi və hüquq-mühafizə qərarları vermək üçün istifadə etmək;',
       cheat: 'PrepMate-dən köçürmək üçün istifadə etmək, məsələn, belə vasitələrə icazə verilməyən imtahan zamanı;',
       resell: 'PrepMate-i yenidən satmaq və ya başqalarına öz xidmətiniz kimi təklif etmək.',
       consequences: 'Hesab bu qaydaları pozarsa, məzmunu silə və ya hesabı deaktiv edə bilərik. Hal ciddi və ya təcili deyilsə, əvvəlcə sizə xəbər verəcək və izah etmək imkanı yaradacağıq.',

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { logger } from '../../utils/logger.js';
-import { omniPaths } from './omnivoice/process.js';
+import { voxPaths } from './voxcpm/process.js';
 import { speak } from './speech.service.js';
 
 const SCRIPT = fileURLToPath(new URL('./encode.py', import.meta.url));
@@ -21,13 +21,13 @@ const KEEP_MS = 60 * 60 * 1000;
 const jobs = new Map(); // user id → job
 
 const folder = () => path.join(env.UPLOAD_DIR, 'mp3');
-/** The MP3 writer is part of the Python that the native voices use. */
-export const canMakeMp3 = () => existsSync(omniPaths(env.VOICES_DIR).python);
+/** The MP3 writer runs in the shared local Python environment. */
+export const canMakeMp3 = () => existsSync(voxPaths(env.VOICES_DIR).python);
 
 const startEncoder = (file) => {
-  const { SystemRoot, PATH, TEMP, TMP } = process.env;
-  return spawn(omniPaths(env.VOICES_DIR).python, ['-W', 'ignore', SCRIPT, file], {
-    env: { SystemRoot, PATH, TEMP, TMP, PYTHONUTF8: '1' },
+  const { SystemRoot, PATH, TEMP, TMP, HOME } = process.env;
+  return spawn(voxPaths(env.VOICES_DIR).python, ['-W', 'ignore', SCRIPT, file], {
+    env: { SystemRoot, PATH, TEMP, TMP, HOME, PYTHONUTF8: '1' },
     stdio: ['pipe', 'ignore', 'pipe'],
     windowsHide: true,
   });

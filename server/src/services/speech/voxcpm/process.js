@@ -1,4 +1,4 @@
-/** The OmniVoice helper process (worker.py) with the interface of a worker thread: postMessage, terminate, events. */
+/** The VoxCPM2 + Anadil LoRA helper process (worker.py) with the interface of a worker thread: postMessage, terminate, events. */
 import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
 import path from 'node:path';
@@ -8,10 +8,20 @@ import { finishAudio } from '../audio.js';
 import { plainText } from '../text.js';
 
 const SCRIPT = fileURLToPath(new URL('./worker.py', import.meta.url));
+const IS_WINDOWS = process.platform === 'win32';
 
-export const omniPaths = (voicesDir) => {
-  const home = path.join(voicesDir, 'omnivoice');
-  return { python: path.join(home, 'env', 'Scripts', 'python.exe'), model: path.join(home, 'model') };
+export const voxPaths = (voicesDir) => {
+  const home = path.join(voicesDir, 'voxcpm');
+  const python = IS_WINDOWS
+    ? path.join(home, 'env', 'Scripts', 'python.exe')
+    : path.join(home, 'env', 'bin', 'python');
+  return {
+    home,
+    python,
+    model: path.join(home, 'model'),
+    lora: path.join(home, 'az-lora'),
+    speakers: path.join(home, 'speakers'),
+  };
 };
 
 export const fromPcm = (base64) => {
@@ -19,15 +29,15 @@ export const fromPcm = (base64) => {
   return Float32Array.from({ length: bytes.length >> 1 }, (_, i) => bytes.readInt16LE(i * 2) / 32768);
 };
 
-export class OmniVoiceProcess extends EventEmitter {
+export class VoxCpmProcess extends EventEmitter {
   constructor(voicesDir) {
     super();
-    const { python, model } = omniPaths(voicesDir);
+    const { python, model, lora, speakers } = voxPaths(voicesDir);
     let trouble = '';
     // Not the app's own environment: it holds secrets the helper does not need.
-    const { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA } = process.env;
-    this.child = spawn(python, ['-W', 'ignore', SCRIPT, model], {
-      env: { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, PYTHONUTF8: '1' },
+    const { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, HOME } = process.env;
+    this.child = spawn(python, ['-W', 'ignore', SCRIPT, model, lora, speakers], {
+      env: { SystemRoot, PATH, TEMP, TMP, USERPROFILE, LOCALAPPDATA, APPDATA, HOME, PYTHONUTF8: '1' },
       stdio: ['pipe', 'pipe', 'pipe'],
       windowsHide: true,
     });
@@ -48,7 +58,7 @@ export class OmniVoiceProcess extends EventEmitter {
       try {
         msg = JSON.parse(trimmed);
       } catch (err) {
-        this.emit('error', new Error(`Invalid OmniVoice worker output: ${err.message}`));
+        this.emit('error', new Error(`Invalid VoxCPM2 worker output: ${err.message}`));
         return;
       }
       const { id, rate, pcm, error } = msg;

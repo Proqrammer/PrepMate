@@ -1,10 +1,8 @@
 # Putting PrepMate online
 
-One container runs everything: the API and the web app at one address. It needs no graphics card. Off in this
-version: natural voices (the browser's own voice reads instead), Ollama (translation, chat, simple explanations),
-lecture recordings and the extra search model.
-
-**The Dockerfile has not been built yet**: Docker was not installed where it was written. Expect a first test run.
+One container runs everything: the API and the web app at one address. It needs no graphics card. The CPU natural voices
+(Kokoro 82M for English, Supertonic 3 for Turkish, Lithuanian, Russian and reserve Azerbaijani) and the semantic matching
+model (`multilingual-e5-small`) work inside the container once downloaded into `/data/voices` and `/data/models` (`node src/services/speech/install.js` and `node src/services/matching/install.js`). Off without a graphics card: Ollama, VoxCPM2 + Anadil GPU voices and Whisper lecture recordings.
 
 ## Decide first
 
@@ -76,6 +74,7 @@ A restore also brings back shared links that were stopped after the backup was m
 
 ## Licences
 
-- **OmniVoice** (Turkish, Azerbaijani, Lithuanian voices): the weights are CC-BY-NC. They must not be used in a public service.
-- **Supertonic**: OpenRAIL-M, which has rules on use that must be passed on to users. Read them before turning it on.
-- Neither is in the image. Do not copy the voices folder of your PC to the server.
+- **Kokoro 82M** (English CPU voices): Apache-2.0.
+- **Supertonic 3** (Turkish, Lithuanian, Russian and reserve Azerbaijani CPU voices): code MIT, weights BigScience OpenRAIL-M (use restrictions passed on in `/terms`).
+- **VoxCPM2 + Anadil Azerbaijani LoRA** (optional GPU voices for Turkish and Azerbaijani): Apache-2.0 + MIT (synthetic Voice Design speakers only, no human voice samples).
+- **multilingual-e5-small** (optional slide matching) and **Whisper large-v3-turbo** (optional lecture transcription): MIT.

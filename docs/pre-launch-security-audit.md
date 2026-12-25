@@ -111,7 +111,7 @@ no type check (plain JavaScript) and no consent banner or payment to test.
 - The age limit: 16 is the highest age in the GDPR, countries may set a lower one. COPPA, if children under 13 in the USA are to use it.
 - Contracts with the host, the database and the email provider (data processing, place of the data).
 - Rights in uploaded lecture material and in shared question lists.
-- Licences of the voices: OmniVoice (CC-BY-NC) must not be used in a public service; Supertonic (OpenRAIL-M) has rules on use.
+- Licences of the voices: non-commercial OmniVoice (CC-BY-NC) was removed; only commercial-safe models remain (Kokoro 82M Apache-2.0, Supertonic 3 OpenRAIL-M/MIT with use rules in Terms, and optional VoxCPM2 Apache-2.0 + Anadil Azerbaijani LoRA MIT).
 
 ## 10. Launch readiness
 

@@ -171,6 +171,7 @@ export default {
       malware: 'upload malware, or try to break, overload or get around the security and limits of PrepMate;',
       access: "access other people's accounts or data, or collect data from the app with scripts;",
       harass: 'harass, insult or spam other people in study groups and quizzes;',
+      generatedUse: "use PrepMate's voices or generated content to impersonate anyone without consent, mislead people with machine-made speech, harm minors, discriminate against individuals or groups, or provide medical, legal or law-enforcement decisions;",
       cheat: 'use PrepMate to cheat, for example during an exam where such tools are not allowed;',
       resell: 'resell PrepMate or offer it to others as your own service.',
       consequences: 'If an account breaks these rules, we may remove the content or disable the account. Unless the case is serious or urgent, we will tell you first and give you a chance to explain.',

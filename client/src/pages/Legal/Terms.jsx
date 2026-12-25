@@ -82,6 +82,7 @@ export default function Terms() {
             <li>{t('legal.terms.use.malware')}</li>
             <li>{t('legal.terms.use.access')}</li>
             <li>{t('legal.terms.use.harass')}</li>
+            <li>{t('legal.terms.use.generatedUse')}</li>
             <li>{t('legal.terms.use.cheat')}</li>
             <li>{t('legal.terms.use.resell')}</li>
           </ul>

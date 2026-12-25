@@ -6,7 +6,7 @@ export const respellAzerbaijani = (text) => text.replace(/[əxq]/gi, (letter) =>
 
 const SYMBOLS = { '–': '-', '‑': '-', '—': '-', '“': '"', '”': '"', '„': '"', '‘': "'", '’': "'", '´': "'", '`': "'" };
 
-/** Without signs a voice would stumble over (square brackets are commands for OmniVoice). */
+/** Without signs a speech engine would stumble over (brackets, reference numbers, control symbols). */
 export function plainText(text) {
   const out = text
     .replace(/\[\d+(?:\s*[,–-]\s*\d+)*\]/g, ' ') // [3] and [2, 5]: reference numbers

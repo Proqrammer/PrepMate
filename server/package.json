@@ -15,7 +15,7 @@
     "lint": "eslint src tests",
     "grading:check": "node tests/helpers/checkGrading.js",
     "voices": "node --env-file-if-exists=.env src/services/speech/install.js",
-    "voices:native": "powershell -NoProfile -ExecutionPolicy Bypass -File src/services/speech/omnivoice/install.ps1",
+    "voices:native": "powershell -NoProfile -ExecutionPolicy Bypass -File src/services/speech/voxcpm/install.ps1",
     "lectures": "powershell -NoProfile -ExecutionPolicy Bypass -File src/services/lecture/install.ps1",
     "matching": "node --env-file-if-exists=.env src/services/matching/install.js"
   },

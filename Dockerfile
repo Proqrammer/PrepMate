@@ -1,5 +1,7 @@
 # PrepMate on a server without a graphics card: the API also serves the built web app (one address).
-# Natural voices, Ollama, lecture recordings and the search model are not in this image. See docs/DEPLOY.md.
+# Includes commercial-safe CPU engines for natural voices (Kokoro 82M Apache-2.0, Supertonic 3 OpenRAIL-M/MIT)
+# and semantic question-to-slide matching (multilingual-e5-small MIT) when downloaded into /data/voices and /data/models.
+# GPU-only helpers (Ollama, VoxCPM2 + Anadil LoRA, Whisper lecture transcription) stay optional outside this image.
 
 FROM node:22-bookworm-slim AS client
 WORKDIR /build
@@ -11,9 +13,9 @@ RUN npm run build
 FROM node:22-bookworm-slim AS server
 WORKDIR /build
 COPY server/package.json server/package-lock.json ./
-# The optional packages are the (large) engines of the voices and the search model. `--omit=optional` would also leave out
-# the Linux build of the canvas library, so they are taken out of the list; the lock file keeps the versions.
-RUN npm pkg delete optionalDependencies && npm install --omit=dev --no-audit --no-fund
+# Keep the bundled CPU ONNX Runtime binaries without downloading the optional CUDA 12 archive at install time.
+ENV ONNXRUNTIME_NODE_INSTALL_CUDA=skip
+RUN npm ci --omit=dev --no-audit --no-fund
 
 FROM node:22-bookworm-slim
 ENV NODE_ENV=production \
@@ -26,13 +28,14 @@ ENV NODE_ENV=production \
     PUSH_KEYS_FILE=/data/push-keys.json \
     PAGES_DIR=/data/pages \
     BACKUP_DIR=/data/backups \
-    VOICES_DIR=/data/voices
+    VOICES_DIR=/data/voices \
+    MODELS_DIR=/data/models
 WORKDIR /app/server
 COPY --from=server /build/node_modules ./node_modules
 COPY server/package.json ./
 COPY server/src ./src
 COPY --from=client /build/dist /app/client/dist
-# Slide pictures and backups live in /data: mount a disk there that user 1000 (node) can write to.
+# Slide pictures, backups, and optional CPU voice/matching models live in /data (writable by user 1000 / node).
 RUN mkdir /data && chown node:node /data
 VOLUME /data
 USER node
