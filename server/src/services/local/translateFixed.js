@@ -25,7 +25,7 @@ const toPattern = (template) => {
 };
 const patterns = (keys, messages = MESSAGES) => Object.entries(messages).flatMap(([code, texts]) => keys.map((key) => ({ code, key, start: texts[key].split('{')[0], pattern: toPattern(texts[key]) })));
 
-const PATTERNS = { explanation: patterns(EXPLANATIONS), line: [...patterns(LINES), ...patterns(['gradedBy', 'mixedUp'], GRADE_TEXTS)], advice: patterns(ADVICE) };
+const PATTERNS = { explanation: patterns(EXPLANATIONS), line: [...patterns(LINES), ...patterns(['gradedBy', 'gradedOnline', 'mixedUp'], GRADE_TEXTS)], advice: patterns(ADVICE) };
 const all = (key) => [...new Set(Object.values(MESSAGES).map((texts) => escape(texts[key])))].join('|');
 const PLACE = new RegExp(`^(?<file>.+), (?:(?<slide>${all('slide')})|(?:${all('page')})) (?<number>\\d+)$`, 'su');
 const OPTION = Object.values(MESSAGES).map((texts) => toPattern(texts.mcqOption));

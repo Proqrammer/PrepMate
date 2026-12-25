@@ -10,6 +10,8 @@ export default {
     engineExternal: 'Şu anda bu kurulum, not yazmak ve açık uçlu cevapları puanlamak için <strong>{company}</strong> hizmetini kullanıyor. Aşağıda açıklanan metin bu şirkete gönderilir.',
     engineExternalIn: 'Şu anda bu kurulum, not yazmak ve açık uçlu cevapları puanlamak için <strong>{company}</strong> hizmetini kullanıyor. Aşağıda açıklanan metin bu şirkete gönderilir (sunucuların yeri: {location}).',
     engineLocal: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
+    engineAnswers: 'Şu anda bu kurulum notları ve soruları kendi yerel motoruyla hazırlar. Sohbetteki soruları {company} ({location}) cevaplar ve açık uçlu cevapları puanlar. Ona sorunuz, konuşmanın son bölümü, materyallerinizin uyan parçaları ve konu başlıkları, puanlama için de soru, örnek cevap ve sizin cevabınız gönderilir.',
+    engineFreePlan: 'Bu kurulum {company} şirketinin ücretsiz planını kullanır: şirket bu metinleri ürünlerini geliştirmek için kullanabilir.',
     engineOllama: 'Şu anda bu kurulum PrepMate’in kendi yerel motorunu ve işletmecinin kendi makinesindeki yerel bir Ollama modelini kullanıyor. Hiçbir yapay zekâ şirketi verilerinizi almaz.',
     cookies: {
       local: 'Yerel depolama: temanız ve arayüz diliniz, giriş yaptığınıza dair bir not, ayarlarınızın bir kopyası, odak zamanlayıcısı ve hatırlatıcı durumu, çevrimdışıyken gönderilmeyi bekleyen odak oturumları, henüz kaydetmediğiniz cevaplar, bir ders hakkındaki konuşmalarınız, özet sayfalarınızın düzeni ve kurulumunu bitirmediğiniz ders. Hesabınıza ait olanlar çıkış yaptığınızda silinir.',

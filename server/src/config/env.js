@@ -25,6 +25,10 @@ const usesDevDefaults = nodeEnv === 'development' || isTest;
 export const AI_PROVIDERS = Object.freeze(['local', 'anthropic', 'openai', 'gemini', 'mock', 'ollama']);
 // R3-C: AI_MODE=hybrid adds optional free local AI (Ollama on this computer) on top of the local engine.
 export const AI_MODES = Object.freeze(['local', 'hybrid']);
+// Online AI for the chat and the grading of open answers only; the pack stays with AI_PROVIDER.
+export const ANSWER_AI_PROVIDERS = Object.freeze(['gemini', 'openai', 'anthropic']);
+const ANSWER_AI_MODELS = { gemini: 'gemini-3.5-flash', openai: 'gpt-5.4-nano', anthropic: 'claude-haiku-5-5' };
+const answerAi = (process.env.ANSWER_AI || '').trim().toLowerCase();
 const resolveProvider = () => (process.env.AI_PROVIDER || '').trim().toLowerCase() || 'local';
 
 // Addresses that only this computer or the home network can open. Everything else counts as public.
@@ -124,6 +128,14 @@ export const env = Object.freeze({
   GEMINI_MODEL_SMART: process.env.GEMINI_MODEL_SMART || 'gemini-2.5-pro',
   GEMINI_MODEL_FAST: process.env.GEMINI_MODEL_FAST || 'gemini-2.5-flash',
 
+  // Optional: see services/answerAi. Uses the API key of that company above.
+  ANSWER_AI: answerAi,
+  ANSWER_AI_MODEL: (process.env.ANSWER_AI_MODEL || '').trim() || ANSWER_AI_MODELS[answerAi] || '',
+  // Requests per day (UTC) for the whole installation; after that the local AI answers.
+  ANSWER_AI_DAILY_LIMIT: Math.max(0, toInt(process.env.ANSWER_AI_DAILY_LIMIT, 200)),
+  // free: the company may use the texts to improve its products (the privacy policy says so). paid: it may not.
+  ANSWER_AI_PLAN: (process.env.ANSWER_AI_PLAN || '').trim().toLowerCase() === 'paid' ? 'paid' : 'free',
+
   // R3-C: optional free local AI with Ollama (https://ollama.com), running on the same computer.
   // local (default): only the local engine. hybrid: the local engine builds the pack, then Ollama
   // translates notes, writes simple explanations and grades open answers (never blocks the pack).
@@ -179,6 +191,11 @@ export const assertEnv = () => {
   if (requiredKey && !env[requiredKey]) {
     problems.push(`${requiredKey} is required when AI_PROVIDER=${env.AI_PROVIDER}`);
   }
+  if (env.ANSWER_AI && !ANSWER_AI_PROVIDERS.includes(env.ANSWER_AI)) {
+    problems.push(`ANSWER_AI "${env.ANSWER_AI}" is not one of ${ANSWER_AI_PROVIDERS.join('|')}`);
+  } else if (env.ANSWER_AI && !env[keyFor[env.ANSWER_AI]]) {
+    problems.push(`${keyFor[env.ANSWER_AI]} is required when ANSWER_AI=${env.ANSWER_AI}`);
+  }
   if (!AI_MODES.includes(env.AI_MODE)) {
     problems.push(`AI_MODE "${env.AI_MODE}" is not one of ${AI_MODES.join('|')}`);
   } else if (env.AI_MODE === 'hybrid' && env.AI_PROVIDER !== 'local') {
@@ -187,6 +204,9 @@ export const assertEnv = () => {
   if (!/^https?:\/\/[^\s/]+/.test(env.OLLAMA_URL)) problems.push('OLLAMA_URL must be an http(s) URL, e.g. http://127.0.0.1:11434');
   if (!/^https?:\/\/[^\s/]+/.test(env.APP_URL)) problems.push('APP_URL must be an http(s) URL, e.g. https://prepmate.example.com');
   const online = publicAddresses([...env.CLIENT_URL.split(',').map((address) => address.trim()), env.APP_URL]);
+  if (env.ANSWER_AI && env.ANSWER_AI_PLAN === 'free' && online.length) {
+    problems.push('ANSWER_AI needs a paid plan (ANSWER_AI_PLAN=paid) when other people can open PrepMate: on a free plan the company may use their texts');
+  }
   if (isProduction) {
     if (env.JWT_ACCESS_SECRET && env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
       problems.push('JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be two different values');

@@ -13,6 +13,14 @@ function EngineStatus({ ai }) {
       </p>
     );
   }
+  if (ai.answers) {
+    const { name: company, location, freePlan } = ai.answers;
+    return (
+      <p className={styles.status}>
+        {t('legal.privacy.engineAnswers', { company, location })} {freePlan && t('legal.privacy.engineFreePlan', { company })}
+      </p>
+    );
+  }
   return (
     <p className={styles.status}>
       {t(ai.ollama ? 'legal.privacy.engineOllama' : 'legal.privacy.engineLocal')}

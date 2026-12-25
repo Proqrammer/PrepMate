@@ -52,7 +52,7 @@ function Reply({ reply }) {
   );
 }
 
-/** Questions about the subject, answered from the student's own materials by the free local AI. */
+/** Questions about the subject, answered from the student's own materials by the online AI or the free local AI. */
 export function SubjectChat({ subjectId, topics }) {
   const t = useT();
   const { user } = useAuth();
@@ -194,7 +194,7 @@ export function SubjectChat({ subjectId, topics }) {
       {turns.length > 0 && (
         <p className={styles.small}>
           <Info aria-hidden="true" />
-          {answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
+          {turns.at(-1).reply.online ? t('chat.checkOnline') : answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
         </p>
       )}
 

@@ -1,6 +1,6 @@
 /**
  * Questions about one subject, answered from the student's own materials: the best places are found
- * by word search, then the free local AI (Ollama) writes an answer from them. Without the local AI the
+ * by word search, then the online AI (ANSWER_AI) or the free local AI (Ollama) writes an answer from them. Without AI the
  * places themselves are the answer.
  */
 import mongoose from 'mongoose';
@@ -8,6 +8,7 @@ import { Material, Topic } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 import { generateJSON } from './ai/index.js';
+import { answerAiOn, askAnswerAi } from './answerAi/index.js';
 import { modelFor } from './ai/providers/ollama.js';
 import { buildAnswerPrompt, buildSearchPrompt, validateAnswer, validateSearch } from './chat/prompts.js';
 import { buildPassages, indexPassages, quoteFrom, searchPassages } from './chat/retrieval.js';
@@ -61,7 +62,7 @@ const uniquePlaces = (sources) => sources.filter((s, i) => sources.findIndex((o)
 /**
  * `answerIn`: 'question' (language of the question) or 'materials' (most exact with a small model).
  * @returns {Promise<{ mode: 'ai'|'passages', found: boolean, answer: string|null, model: string|null,
- *   sources: Array<{ material, name, number, quote }> }>}
+ *   online: boolean, sources: Array<{ material, name, number, quote }> }>}
  */
 export async function askSubject(userId, subjectId, { question, history = [], language: interfaceLanguage, answerIn = 'question' }) {
   await assertSubjectOwned(userId, subjectId);
@@ -71,15 +72,23 @@ export async function askSubject(userId, subjectId, { question, history = [], la
   const language = answerIn === 'materials' ? materialsLanguage : questionLanguage;
   const options = { provider: 'ollama', timeoutMs: ANSWER_TIMEOUT_MS, maxRetries: 1, priority: 20, maxWaitMs: 60_000 };
 
+  /** The online AI first, then the local one. Throws when both give nothing. */
+  const write = async (request, validate) => {
+    const online = await askAnswerAi(request, { validate });
+    if (online) return { ...online, online: true };
+    if (!status.ready) throw new Error('no AI is available');
+    return { data: await generateJSON(request, { ...options, validate }), model: modelFor(request.tier), online: false };
+  };
+
   let query = question;
   let searchQuestion = question;
-  const useAi = status.ready;
+  const useAi = status.ready || answerAiOn();
   if (useAi && (history.length || questionLanguage !== materialsLanguage)) {
     try {
       const topics = await Topic.find({ owner: userId, subject: subjectId }, { title: 1 }).sort({ order: 1 }).limit(20).lean();
-      const search = await generateJSON(
+      const { data: search } = await write(
         buildSearchPrompt({ question, turns: history.slice(-2), materialsLanguage, titles: topics.map((topic) => topic.title) }),
-        { ...options, validate: validateSearch },
+        validateSearch,
       );
       searchQuestion = search.question || question;
       query = `${question}\n${searchQuestion}\n${search.keywords.join('\n')}`;
@@ -90,7 +99,7 @@ export async function askSubject(userId, subjectId, { question, history = [], la
 
   const hits = searchPassages(index, query, 7);
   const asSource = publicSource(query, materialsLanguage);
-  if (!hits.length) return { mode: useAi ? 'ai' : 'passages', found: false, answer: null, model: null, sources: [] };
+  if (!hits.length) return { mode: useAi ? 'ai' : 'passages', found: false, answer: null, model: null, online: false, sources: [] };
 
   if (useAi) {
     const chosen = [];
@@ -101,16 +110,16 @@ export async function askSubject(userId, subjectId, { question, history = [], la
       chars += hit.passage.text.length;
     }
     try {
-      const result = await generateJSON(
+      const { data: result, model, online } = await write(
         buildAnswerPrompt({ question, searchQuestion, turns: history.slice(-2), passages: chosen.map((hit) => hit.passage), language }),
-        { ...options, validate: validateAnswer(chosen.length) },
+        validateAnswer(chosen.length),
       );
       const used = result.sources.length ? result.sources.map((n) => chosen[n - 1]) : chosen.slice(0, result.found ? 2 : 0);
-      return { mode: 'ai', found: result.found, answer: result.answer, model: modelFor('smart'), sources: uniquePlaces(used.map(asSource)) };
+      return { mode: 'ai', found: result.found, answer: result.answer, model, online, sources: uniquePlaces(used.map(asSource)) };
     } catch (err) {
       if (isUnavailableError(err)) invalidateLocalAiStatus();
-      logger.warn('Chat: the local AI gave no answer, showing the places in the materials', { error: String(rootCause(err)?.message).slice(0, 200) });
+      logger.warn('Chat: the AI gave no answer, showing the places in the materials', { error: String(rootCause(err)?.message).slice(0, 200) });
     }
   }
-  return { mode: 'passages', found: true, answer: null, model: null, sources: uniquePlaces(hits.slice(0, 5).map(asSource)) };
+  return { mode: 'passages', found: true, answer: null, model: null, online: false, sources: uniquePlaces(hits.slice(0, 5).map(asSource)) };
 }

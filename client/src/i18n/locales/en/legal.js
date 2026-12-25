@@ -10,6 +10,8 @@ export default {
     engineExternal: 'Right now this installation uses <strong>{company}</strong> to write notes and grade open answers. The text described below goes to that company.',
     engineExternalIn: 'Right now this installation uses <strong>{company}</strong> to write notes and grade open answers. The text described below goes to that company (servers in the {location}).',
     engineLocal: "Right now this installation uses PrepMate's own local engine. No AI company receives your data.",
+    engineAnswers: 'Right now this installation makes notes and questions with its own local engine. {company} ({location}) answers questions in the chat and grades open answers. It receives your question, the last turns of the conversation, matching parts of your materials and topic titles, and, for grading, the question, the model answer and your answer.',
+    engineFreePlan: 'This installation uses a free plan of {company}: the company may use these texts to improve its products.',
     engineOllama: "Right now this installation uses PrepMate's own local engine and a local Ollama model on the operator’s own machine. No AI company receives your data.",
     cookies: {
       local: 'Local storage: your theme and interface language, a note that you are logged in, a copy of your settings, the focus-timer and reminder state, focus sessions waiting to be sent while you are offline, answers you have not saved yet, your conversations about a subject, the layout of your cheat sheets and a course you have not finished setting up. What belongs to your account is removed when you log out.',

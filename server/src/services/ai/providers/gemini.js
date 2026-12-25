@@ -35,12 +35,14 @@ const toGeminiSchema = (node) => {
 };
 
 export async function complete({ system, prompt, model, maxTokens = 4096, schema, signal }) {
+  const thinks = /^gemini-([3-9]|\d\d)/.test(model);
   const config = {
     systemInstruction: system,
     responseMimeType: 'application/json',
-    temperature: 0.2,
+    // Gemini 3 and later: the default temperature, and little thinking so that the answer comes sooner.
+    ...(thinks ? { thinkingConfig: { thinkingLevel: 'LOW' } } : { temperature: 0.2 }),
     // Thinking models count thinking tokens against this budget; leave headroom.
-    maxOutputTokens: Math.min(32000, maxTokens * 2),
+    maxOutputTokens: Math.min(32000, Math.max(4096, maxTokens * 2)),
     abortSignal: signal,
   };
   if (schema) config.responseSchema = toGeminiSchema(schema);

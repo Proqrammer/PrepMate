@@ -121,7 +121,7 @@ const callWithTimeout = async (provider, args, timeoutMs, outerSignal) => {
  */
 export async function generateJSON(
   { task, system, prompt, tier = 'smart', maxTokens = 4096, schema },
-  { timeoutMs, maxRetries = MAX_RETRIES, provider: providerName, validate, priority = 0, maxWaitMs = Infinity, signal } = {},
+  { timeoutMs, maxRetries = MAX_RETRIES, provider: providerName, model: modelName, validate, priority = 0, maxWaitMs = Infinity, signal } = {},
 ) {
   // R3-C: `provider` names a provider explicitly (hybrid mode calls 'ollama' while AI_PROVIDER=local);
   // `validate(parsed)` replaces the task schema (throw AIOutputError to retry); `schema` is a JSON
@@ -129,7 +129,7 @@ export async function generateJSON(
   // providers that run one request at a time (withSlot); `signal` cancels it.
   const provider = providerName ? PROVIDERS[providerName] : getProvider();
   if (!provider) throw new ApiError(502, 'The AI service is not configured correctly. Please contact support.', 'AI_PROVIDER_ERROR');
-  const model = provider.modelFor ? provider.modelFor(tier) : undefined;
+  const model = modelName ?? (provider.modelFor ? provider.modelFor(tier) : undefined);
   const fallbackTimeoutMs = provider.defaultTimeoutMs ?? env.AI_REQUEST_TIMEOUT_MS;
   const attemptTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : fallbackTimeoutMs;
   const retries = Number.isInteger(maxRetries) && maxRetries >= 0 ? maxRetries : MAX_RETRIES;

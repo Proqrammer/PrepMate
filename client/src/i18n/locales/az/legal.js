@@ -10,6 +10,8 @@ export default {
     engineExternal: 'Hazırda bu quraşdırma qeydləri yazmaq və açıq cavabları qiymətləndirmək üçün <strong>{company}</strong> xidmətindən istifadə edir. Aşağıda təsvir olunan mətn həmin şirkətə göndərilir.',
     engineExternalIn: 'Hazırda bu quraşdırma qeydləri yazmaq və açıq cavabları qiymətləndirmək üçün <strong>{company}</strong> xidmətindən istifadə edir. Aşağıda təsvir olunan mətn həmin şirkətə göndərilir (serverlərin yeri: {location}).',
     engineLocal: 'Hazırda bu quraşdırma PrepMate-in öz daxili mühərrikindən istifadə edir. Heç bir süni intellekt şirkəti məlumatlarınızı almır.',
+    engineAnswers: 'Hazırda bu quraşdırma qeydləri və sualları öz lokal mühərriki ilə hazırlayır. Çatdakı suallara {company} ({location}) cavab verir və açıq cavabları qiymətləndirir. Ona sualınız, söhbətin son hissəsi, materiallarınızın uyğun parçaları və mövzu başlıqları, qiymətləndirmə üçün isə sual, nümunə cavab və sizin cavabınız göndərilir.',
+    engineFreePlan: 'Bu quraşdırma {company} şirkətinin pulsuz planından istifadə edir: şirkət bu mətnləri məhsullarını yaxşılaşdırmaq üçün istifadə edə bilər.',
     engineOllama: 'Hazırda bu quraşdırma PrepMate-in öz daxili mühərrikindən və operatorun öz kompüterində işləyən lokal Ollama modelindən istifadə edir. Heç bir süni intellekt şirkəti məlumatlarınızı almır.',
     cookies: {
       local: 'Lokal yaddaş: görünüş və interfeys dili, daxil olduğunuza dair qeyd, parametrlərinizin surəti, fokus taymerinin və xatırlatmanın vəziyyəti, oflayn olduğunuz müddətdə göndərilməyi gözləyən fokus sessiyaları, hələ yadda saxlamadığınız cavablar, fənn haqqında söhbətləriniz, xülasə vərəqlərinizin görünüşü və hazırlığını bitirmədiyiniz fənn. Hesabınıza aid olanlar hesabdan çıxanda silinir.',

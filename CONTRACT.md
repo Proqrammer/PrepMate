@@ -769,6 +769,7 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
   `utils/sources.js` on the client (keep both the same). Pictures: `Material.pages { images, figures }`, files in `PAGES_DIR` (uploads/pages),
   `GET /materials/:materialId/pages/:number`. They are deleted with the material, subject or account.
 - Chat: `POST /subjects/:id/chat` (`answerIn: 'materials' | 'question'`), only from the student's materials, needs Ollama (`AI_MODE=hybrid`).
+- Online AI (optional, 25 Dec 2026): `ANSWER_AI=gemini|openai|anthropic` (`services/answerAi`) answers in the chat and grades open answers, nothing else. One attempt, `ANSWER_AI_DAILY_LIMIT` requests a day (200, in memory), a pause after 429/5xx (1 min) or a wrong key (10 min); then Ollama, then no AI. `ANSWER_AI_PLAN=free` is refused on a public address. Chat reply has `online`; grade has `gradedBy: online_ai`.
   The conversation is kept in the browser only and removed at logout.
 - Recordings: .mp3 .m4a .wav .ogg .opus .aac .flac up to `MAX_AUDIO_SIZE_MB` (300); `Material.kind = 'audio'`, same queue as OCR.
   `services/lecture/worker.py` (Whisper large-v3-turbo); model from `npm run lectures --prefix server`.

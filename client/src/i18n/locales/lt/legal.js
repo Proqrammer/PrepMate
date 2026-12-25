@@ -10,6 +10,8 @@ export default {
     engineExternal: 'Šiuo metu ši sistema konspektams rašyti ir atviriems atsakymams vertinti naudoja <strong>{company}</strong>. Toliau aprašytas tekstas siunčiamas šiai įmonei.',
     engineExternalIn: 'Šiuo metu ši sistema konspektams rašyti ir atviriems atsakymams vertinti naudoja <strong>{company}</strong>. Toliau aprašytas tekstas siunčiamas šiai įmonei (serverių vieta: {location}).',
     engineLocal: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
+    engineAnswers: 'Šiuo metu ši sistema konspektus ir klausimus kuria savo vietiniu varikliu. Į pokalbio klausimus atsako ir atvirus atsakymus vertina {company} ({location}). Jai siunčiamas jūsų klausimas, paskutinė pokalbio dalis, tinkamos medžiagos ištraukos ir temų pavadinimai, o vertinant — klausimas, pavyzdinis atsakymas ir jūsų atsakymas.',
+    engineFreePlan: 'Ši sistema naudoja nemokamą {company} planą: įmonė gali naudoti šiuos tekstus savo produktams tobulinti.',
     engineOllama: 'Šiuo metu ši sistema naudoja paties „PrepMate“ vietinį variklį ir vietinį „Ollama“ modelį operatoriaus kompiuteryje. Jokia dirbtinio intelekto įmonė jūsų duomenų negauna.',
     cookies: {
       local: 'Vietinė saugykla: apipavidalinimas ir sąsajos kalba, žyma, kad esate prisijungę, nustatymų kopija, susikaupimo laikmačio ir priminimo būsena, susikaupimo etapai, laukiantys išsiuntimo, kol nesate prisijungę prie interneto, dar neišsaugoti atsakymai, jūsų pokalbiai apie dalyką, atmintinių išdėstymas ir dalykas, kurio nebaigėte parengti. Tai, kas priklauso jūsų paskyrai, pašalinama atsijungus.',

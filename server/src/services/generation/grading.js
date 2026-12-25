@@ -3,6 +3,7 @@ import { generateJSON } from '../ai/index.js';
 import { buildGradeAnswerPrompt } from '../ai/prompts.js';
 import { gradeOpenAnswerLocal } from '../local/index.js';
 import { t } from '../local/i18n.js';
+import { gradeWithAnswerAi } from '../answerAi/index.js';
 import { gradeWithLocalAi } from '../localAi/tasks.js';
 import { isLocalAiEnabled } from '../localAi/status.js';
 
@@ -15,7 +16,7 @@ export const GRADING_TIMEOUT_MS = 45_000;
 export const GRADING_MAX_RETRIES = 1;
 
 /**
- * Grades one open answer without any paid service. With the optional local AI (AI_MODE=hybrid or
+ * Grades one open answer. With ANSWER_AI an online model grades first. With the optional local AI (AI_MODE=hybrid or
  * AI_PROVIDER=ollama) the local model grades by meaning (model answer + rubric); any problem (not running,
  * busy, slow, bad output) falls back to the local grader, which compares words. Answers that only copy the
  * question stay with the local grader.
@@ -29,7 +30,10 @@ export async function gradeOpenAnswerFree({ question, answer, language = 'en', t
   const local = gradeOpenAnswerLocal({ question, answer, language });
   const copied = Number.isFinite(local.details?.novelty) && local.details.novelty < 0.25 && !local.details.otherLanguage;
   if (!copied && timeoutMs > 0 && String(answer ?? '').trim()) {
-    const ai = await gradeWithLocalAi({ question, answer, language, timeoutMs });
+    const started = Date.now();
+    const online = await gradeWithAnswerAi({ question, answer, language, timeoutMs });
+    if (online) return { ...online, modelAnswer, gradedBy: 'online_ai' };
+    const ai = await gradeWithLocalAi({ question, answer, language, timeoutMs: timeoutMs - (Date.now() - started) });
     if (ai) return { score: ai.score, feedback: ai.feedback, modelAnswer, gradedBy: 'local_ai' };
   }
   // `gradedBy` only when the local AI is in use: the default (local) response shape is unchanged.
