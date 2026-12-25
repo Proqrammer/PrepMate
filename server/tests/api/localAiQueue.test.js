@@ -8,6 +8,7 @@ let fake;
 process.env.AI_MODE = 'hybrid';
 process.env.OLLAMA_HEALTH_CACHE_MS = '0';
 process.env.OLLAMA_TIMEOUT_MS = '250';
+process.env.ADMIN_EMAILS = 'operator@example.com';
 
 describe('local AI queue', { skip }, () => {
   let app;
@@ -40,7 +41,7 @@ describe('local AI queue', { skip }, () => {
     process.env.OLLAMA_URL = fake.url.replace('http://', 'http://user:hunter2@');
     ({ app, request, models } = await startTestApp());
     enhancement = await import('../../src/services/localAi/enhancement.service.js');
-    ann = await registerUser(request, app);
+    ann = await registerUser(request, app, { email: 'operator@example.com' });
     ben = await registerUser(request, app);
   });
   beforeEach(() => {

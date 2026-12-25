@@ -30,6 +30,7 @@ export default {
     study: 'Hedef ve hatırlatma',
     look: 'Dil ve görünüm',
     voice: 'Ses ve yapay zekâ',
+    voiceOnly: 'Ses',
     data: 'Verileriniz',
   },
 };

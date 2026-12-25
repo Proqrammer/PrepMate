@@ -725,8 +725,8 @@ local engine; `AI_PROVIDER=ollama` makes the local model write the whole pack th
 ### HTTP API (auth; subject routes owner-scoped, 404 when not owned)
 | Method | Path | Body / query | Success |
 |---|---|---|---|
-| GET | /local-ai/status | `?refresh=true` | 200 `{ localAi: status }` |
-| POST | /local-ai/test | `{ language? }` (default: preferred language, `en` → `az`; 10 / 10 min per user) | 200 `{ test: { ok, state, language, input, output, model, ms, error? } }` |
+| GET | /local-ai/status (admin only, else 403) | `?refresh=true` | 200 `{ localAi: status }` |
+| POST | /local-ai/test (admin only, else 403) | `{ language? }` (default: preferred language, `en` → `az`; 10 / 10 min per user) | 200 `{ test: { ok, state, language, input, output, model, ms, error? } }` |
 | GET | /subjects/:subjectId/local-ai | — | 200 `{ localAi: { enabled, state, model, language, languageName, settings { translate, simple }, run \| null } }` |
 | PATCH | /subjects/:subjectId/local-ai | `{ translate?, simple? }` (strict, ≥ 1) | 200 `{ settings }` |
 | POST | /subjects/:subjectId/local-ai/run | — ("Translate now" / "Continue") | 202 `{ run }`; 409 `LOCAL_AI_OFF`, `LOCAL_AI_NOT_READY` (message says what to do), `JOB_IN_PROGRESS`, `NO_TOPICS`, `ENHANCEMENT_RUNNING` |

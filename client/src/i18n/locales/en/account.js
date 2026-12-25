@@ -30,6 +30,7 @@ export default {
     study: 'Goal and reminders',
     look: 'Language and look',
     voice: 'Voice and AI',
+    voiceOnly: 'Voice',
     data: 'Your data',
   },
 };

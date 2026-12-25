@@ -57,7 +57,7 @@ export default {
     INVALID_PASSWORD: 'That password is not correct.',
     INVITE_INVALID: 'This invite link is invalid or has expired.',
     JOB_IN_PROGRESS: 'A study pack is already being generated for this subject.',
-    LOCAL_AI_NOT_READY: 'The local AI is not ready. See Account → Local AI.',
+    LOCAL_AI_NOT_READY: 'The local AI is not ready. Please try again later.',
     LOCAL_AI_OFF: 'Local AI is off on this server.',
     MATERIALS_TOO_COMPLEX: 'Your materials are too large to analyse in one go. Try fewer or smaller files.',
     MATERIAL_LIMIT_REACHED: 'This subject already holds the maximum number of materials. Delete some first.',

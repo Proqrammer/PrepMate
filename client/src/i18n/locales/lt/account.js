@@ -30,6 +30,7 @@ export default {
     study: 'Tikslas ir priminimai',
     look: 'Kalba ir išvaizda',
     voice: 'Balsas ir DI',
+    voiceOnly: 'Balsas',
     data: 'Jūsų duomenys',
   },
 };

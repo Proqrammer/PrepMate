@@ -6,6 +6,7 @@ import { DataSettings, ProfileSettings } from '@/sections/AccountSettings/Accoun
 import { StudyPreferences } from '@/sections/StudyPreferences/StudyPreferences';
 import { ReadAloudCard } from '@/sections/ReadAloudSettings/ReadAloudSettings'; // R3-B
 import { LocalAiSettings } from '@/sections/LocalAi/LocalAiSettings'; // R3-C
+import { useAuth } from '@/hooks/useAuth';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
 import { useHashScroll } from '@/hooks/useHashScroll';
 import { useT } from '@/i18n';
@@ -23,6 +24,8 @@ const SECTIONS = [
 export default function Account() {
   const t = useT();
   const { hash } = useLocation();
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin'; // the local AI belongs to the server, so only its operator sees that card
   const [searchParams, setSearchParams] = useSearchParams();
   const wanted = searchParams.get('section');
   const active = SECTIONS.find((section) => section.id === wanted) ?? SECTIONS.find((section) => section.anchors.includes(hash.slice(1))) ?? SECTIONS[0];
@@ -30,7 +33,7 @@ export default function Account() {
     profile: t('account.profile'),
     study: t('account.sections.study'),
     look: t('account.sections.look'),
-    voice: t('account.sections.voice'),
+    voice: isAdmin ? t('account.sections.voice') : t('account.sections.voiceOnly'),
     data: t('account.sections.data'),
   };
   useDocumentTitle(t('common.accountPage'));
@@ -55,7 +58,7 @@ export default function Account() {
             {active.id === 'voice' && (
               <>
                 <ReadAloudCard />
-                <LocalAiSettings />
+                {isAdmin && <LocalAiSettings />}
               </>
             )}
             {active.id === 'data' && <DataSettings />}

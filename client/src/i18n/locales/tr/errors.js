@@ -57,7 +57,7 @@ export default {
     INVALID_PASSWORD: 'Bu parola doğru değil.',
     INVITE_INVALID: 'Bu davet bağlantısı geçersiz veya süresi dolmuş.',
     JOB_IN_PROGRESS: 'Bu ders için zaten bir çalışma paketi oluşturuluyor.',
-    LOCAL_AI_NOT_READY: 'Yerel yapay zekâ hazır değil. Hesap → Yerel yapay zekâ bölümüne bakın.',
+    LOCAL_AI_NOT_READY: 'Yerel yapay zekâ hazır değil. Lütfen daha sonra tekrar deneyin.',
     LOCAL_AI_OFF: 'Yerel yapay zekâ bu sunucuda kapalı.',
     MATERIALS_TOO_COMPLEX: 'Materyalleriniz tek seferde analiz edilemeyecek kadar büyük. Daha az veya daha küçük dosya deneyin.',
     MATERIAL_LIMIT_REACHED: 'Bu ders zaten en fazla sayıda materyal içeriyor. Önce bazılarını silin.',

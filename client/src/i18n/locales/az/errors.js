@@ -57,7 +57,7 @@ export default {
     INVALID_PASSWORD: 'Bu parol düzgün deyil.',
     INVITE_INVALID: 'Bu dəvət linki etibarsızdır və ya vaxtı keçib.',
     JOB_IN_PROGRESS: 'Bu fənn üçün hazırlıq paketi artıq yaradılır.',
-    LOCAL_AI_NOT_READY: 'Lokal Sİ hazır deyil. Hesab → Lokal Sİ bölməsinə baxın.',
+    LOCAL_AI_NOT_READY: 'Lokal Sİ hazır deyil. Bir azdan yenidən cəhd edin.',
     LOCAL_AI_OFF: 'Lokal Sİ bu serverdə söndürülüb.',
     MATERIALS_TOO_COMPLEX: 'Materiallarınız bir dəfəyə təhlil üçün çox böyükdür. Daha az və ya daha kiçik fayllarla cəhd edin.',
     MATERIAL_LIMIT_REACHED: 'Bu fəndə materialların sayı artıq maksimumdur. Əvvəlcə bəzilərini silin.',

@@ -57,7 +57,7 @@ export default {
     INVALID_PASSWORD: 'Slaptažodis neteisingas.',
     INVITE_INVALID: 'Ši kvietimo nuoroda neteisinga arba nebegalioja.',
     JOB_IN_PROGRESS: 'Šiam dalykui mokymosi rinkinys jau generuojamas.',
-    LOCAL_AI_NOT_READY: 'Vietinis DI neparuoštas. Žr. Paskyra → Vietinis DI.',
+    LOCAL_AI_NOT_READY: 'Vietinis DI neparuoštas. Bandykite vėliau.',
     LOCAL_AI_OFF: 'Vietinis DI šiame serveryje išjungtas.',
     MATERIALS_TOO_COMPLEX: 'Jūsų medžiaga per didelė išanalizuoti vienu kartu. Bandykite su mažiau arba mažesniais failais.',
     MATERIAL_LIMIT_REACHED: 'Šiame dalyke jau yra didžiausias leistinas medžiagos failų skaičius. Pirmiausia kai kuriuos ištrinkite.',

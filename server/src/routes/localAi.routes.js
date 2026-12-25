@@ -3,6 +3,7 @@ import { rateLimit } from 'express-rate-limit';
 import * as localAi from '../controllers/localAi.controller.js';
 import { env } from '../config/env.js';
 import { requireAuth } from '../middlewares/auth.js';
+import { requireAdmin } from '../middlewares/requireAdmin.js';
 import { validate } from '../middlewares/validate.js';
 import { ApiError } from '../utils/ApiError.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
@@ -11,7 +12,7 @@ import { statusSchema, subjectParams, testSchema, updateSettingsSchema } from '.
 /**
  * R3-C: optional free local AI (Ollama on this computer). Auth per route so unknown paths still
  * reach the 404 handler. The test translation and "Translate now" use the local CPU heavily:
- * limited per user.
+ * limited per user. Status and test show the server's address and models: administrators only.
  */
 const router = Router();
 
@@ -28,8 +29,8 @@ const perUser = (limit, windowMs, message) =>
 const testLimiter = perUser(10, 10 * 60 * 1000, 'Too many local-AI tests. Please wait a few minutes.');
 const runLimiter = perUser(30, 60 * 60 * 1000, 'Too many local-AI requests. Please wait a while.');
 
-router.get('/local-ai/status', requireAuth, validate(statusSchema), asyncHandler(localAi.status));
-router.post('/local-ai/test', requireAuth, testLimiter, validate(testSchema), asyncHandler(localAi.test));
+router.get('/local-ai/status', requireAuth, requireAdmin, validate(statusSchema), asyncHandler(localAi.status));
+router.post('/local-ai/test', requireAuth, requireAdmin, testLimiter, validate(testSchema), asyncHandler(localAi.test));
 
 router.get('/subjects/:subjectId/local-ai', requireAuth, validate(subjectParams), asyncHandler(localAi.getSubject));
 router.patch('/subjects/:subjectId/local-ai', requireAuth, validate(updateSettingsSchema), asyncHandler(localAi.updateSettings));

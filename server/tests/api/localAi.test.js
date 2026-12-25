@@ -14,6 +14,7 @@ let fake;
 process.env.AI_MODE = 'hybrid';
 process.env.OLLAMA_HEALTH_CACHE_MS = '0';
 process.env.OLLAMA_GRADING_TIMEOUT_MS = '1500';
+process.env.ADMIN_EMAILS = 'operator@example.com';
 
 const TXT = path.join(FIXTURES_DIR, 'organizational-behaviour.txt');
 
@@ -61,7 +62,7 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
     process.env.OLLAMA_URL = fake.url;
     ({ app, request, models } = await startTestApp({ withQueue: true }));
     enhancement = await import('../../src/services/localAi/enhancement.service.js');
-    alice = await registerUser(request, app, { name: 'Ali Student' });
+    alice = await registerUser(request, app, { name: 'Ali Student', email: 'operator@example.com' });
     bob = await registerUser(request, app);
   });
   after(async () => {
@@ -72,6 +73,8 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
 
   it('reports the status (auth required) and runs the test translation', async () => {
     await request(app).get('/api/v1/local-ai/status').expect(401);
+    await api(bob).get('/local-ai/status').expect(403);
+    await api(bob).post('/local-ai/test').send({ language: 'az' }).expect(403);
     const { localAi } = (await api(alice).get('/local-ai/status?refresh=true').expect(200)).body;
     assert.equal(localAi.mode, 'hybrid');
     assert.equal(localAi.state, 'ready');
