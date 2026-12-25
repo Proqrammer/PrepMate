@@ -7,13 +7,11 @@ import { AuthSubmit } from '@/sections/AuthShell/AuthSubmit';
 import { Input } from '@/components/Input/Input';
 import { EmailInput } from '@/components/EmailInput/EmailInput';
 import { NewPasswordInput } from '@/components/PasswordInput/NewPasswordInput';
-import { Select } from '@/components/Select/Select';
 import { Callout } from '@/components/Callout/Callout';
 import { useAuth } from '@/hooks/useAuth';
-import { useToast } from '@/hooks/useToast';
 import { useDocumentTitle } from '@/hooks/useDocumentTitle';
+import { waitingFiles } from '@/sections/StartFile/waitingFiles';
 import { enterApp } from '@/utils/enterApp';
-import { languageOptions } from '@/utils/languages';
 import { getErrorMessage, getErrorStatus, getFieldErrors } from '@/utils/errors';
 import { collectErrors, validateEmail, validateName, validatePassword } from '@/utils/validators';
 import { Trans, useLanguage, useT } from '@/i18n';
@@ -23,13 +21,11 @@ export default function Register() {
   const t = useT();
   useDocumentTitle(t('auth.register.docTitle'));
   const { register } = useAuth();
-  const toast = useToast();
   const location = useLocation();
 
-  const [form, setForm] = useState({ name: '', email: '', password: '', preferredLanguage: null, acceptTerms: false, confirmAge: false });
-  // Follows the interface language until the student picks another one.
+  const [form, setForm] = useState({ name: '', email: '', password: '', acceptTerms: false, confirmAge: false });
+  // The language of the explanations begins as the interface language; it can be changed on the account page.
   const uiLanguage = useLanguage();
-  const headingLanguage = form.preferredLanguage ?? uiLanguage;
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -67,13 +63,12 @@ export default function Register() {
         name: form.name.trim(),
         email: form.email.trim(),
         password: form.password,
-        preferredLanguage: headingLanguage,
+        preferredLanguage: uiLanguage,
         uiLanguage,
         acceptTerms: true,
         confirmAge: true,
       };
       await register(account, enterApp);
-      toast.success(t('auth.register.ready'));
     } catch (error) {
       setSubmitting(false);
       const status = getErrorStatus(error);
@@ -96,7 +91,7 @@ export default function Register() {
   return (
     <AuthShell
       title={t('auth.register.title')}
-      subtitle={t('auth.register.subtitle')}
+      subtitle={waitingFiles().length ? t('start.waiting', { name: waitingFiles()[0].name }) : t('auth.register.subtitle')}
       footer={
         <>
           <Trans k="auth.register.haveAccount" components={{ link: <Link to="/login" state={location.state} /> }} />
@@ -129,14 +124,6 @@ export default function Register() {
           required
         />
         <NewPasswordInput label={t('common.password')} value={form.password} onChange={update('password')} error={errors.password} required />
-        <Select
-          label={t('common.languageForHeadings')}
-          name="preferredLanguage"
-          value={headingLanguage}
-          onChange={update('preferredLanguage')}
-          options={languageOptions()}
-          hint={t('auth.register.languageHint')}
-        />
         {/* Terms and privacy (links open in a new tab so the form keeps its values), then the age */}
         <div className={styles.terms}>
           <label className={styles.check}>

@@ -1,12 +1,12 @@
 import { ArrowRight, BadgeCheck, FileText, Languages } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { WaterLight } from '@/components/WaterLight/WaterLight';
-import { TryQuestion } from '@/sections/TryQuestion/TryQuestion';
 import { useAuth } from '@/hooks/useAuth';
 import { Trans, useT } from '@/i18n';
+import { HeroStart } from './HeroStart';
 import styles from './Landing.module.scss';
 
-/** What the app does on the left, on plain paper; one question to answer on a clear panel over the water, on the right. */
+/** What the app does on the left, on plain paper; the first file on a clear panel over the water, on the right. */
 export function HeroTry() {
   const t = useT();
   const signedIn = useAuth().status === 'authenticated';
@@ -23,22 +23,14 @@ export function HeroTry() {
             <Trans k="landing.hero.title" />
           </h1>
           <p className={styles.heroText}>{t('landing.hero.text')}</p>
-          <div className={styles.actions}>
-            {signedIn ? (
+          {/* Signed out, the file is the one thing to do; login and sign-up are in the menu above. */}
+          {signedIn && (
+            <div className={styles.actions}>
               <Button to="/today" size="lg" iconRight={ArrowRight}>
                 {t('header.dailyQuestions')}
               </Button>
-            ) : (
-              <>
-                <Button to="/register" size="lg" iconRight={ArrowRight}>
-                  {t('landing.cta.createAccount')}
-                </Button>
-                <Button to="/login" size="lg" variant="secondary">
-                  {t('header.logIn')}
-                </Button>
-              </>
-            )}
-          </div>
+            </div>
+          )}
           <ul className={styles.facts} role="list">
             {facts.map(([Icon, text]) => (
               <li key={text}>
@@ -50,7 +42,7 @@ export function HeroTry() {
         </div>
         <div className={styles.stack}>
           <WaterLight className={styles.pool} />
-          <TryQuestion />
+          <HeroStart />
         </div>
       </div>
     </section>

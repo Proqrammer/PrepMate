@@ -46,18 +46,22 @@ const presentQuestion = (question, { today, examDay, materials }) => {
     parts: [...(question.parts ?? [])],
     group: question.group ?? null,
     origin: question.origin ?? 'lecturer',
-    state: gap ? 'gap' : progress.state,
+    state: progress.state,
+    uncovered: gap, // no slide found: the student marks the own answer
     unsure: !gap && question.matchStrength === 'weak',
-    dueOn: gap ? null : progress.dueOn,
-    returnsIn: gap ? null : progress.returnsIn,
+    dueOn: progress.dueOn,
+    returnsIn: progress.returnsIn,
     lastAnsweredOn: progress.lastDay,
     ...(materials ? { ideas: ideasOf(plain(question), materials) } : {}),
   };
 };
 
+/** New questions: those the slides answer first, and among them the lecturer's own before the suggested ones. */
+const rankOf = (question) => (coverage(question) === 'gap' ? 2 : 0) + ((question.origin ?? 'lecturer') === 'lecturer' ? 0 : 1);
+
 /** Today's part of a course: { done, next } (question documents). */
 const todayOf = (questions, { today, examDay }) => {
-  const rows = questions.map((doc) => ({ doc, order: doc.order, recall: plainRecall(doc), askable: coverage(doc) === 'covered' }));
+  const rows = questions.map((doc) => ({ doc, order: doc.order, rank: rankOf(doc), recall: plainRecall(doc), askable: coverage(doc) !== 'pending' }));
   const { done, next } = pickToday(rows, { today, examDay });
   const answeredAt = (row) => row.recall?.answeredAt?.getTime?.() ?? 0;
   return { done: done.sort((a, b) => answeredAt(a) - answeredAt(b)).map((row) => row.doc), next: next.map((row) => row.doc) };
@@ -68,9 +72,8 @@ const summarize = (subject, questions, { today, daysLeft }, hasMaterials) => {
   let known = 0;
   let gaps = 0;
   for (const question of questions) {
-    const kind = coverage(question);
-    if (kind === 'gap') gaps += 1;
-    else if (progressOn(plainRecall(question), today, examDay).state === 'known') known += 1;
+    if (coverage(question) === 'gap') gaps += 1;
+    if (progressOn(plainRecall(question), today, examDay).state === 'known') known += 1;
   }
   return {
     id: String(subject._id),
@@ -129,7 +132,7 @@ const loadCourses = async (userId, time) => {
   await refreshAll(userId, await ExamQuestion.distinct('subject', { owner: userId }));
   const [subjects, questions, withMaterials] = await Promise.all([
     Subject.find({ owner: userId, archived: mongoose.trusted({ $ne: true }) }).select({ name: 1, examDate: 1, createdAt: 1 }).lean(),
-    ExamQuestion.find({ owner: userId }).select({ subject: 1, order: 1, matchStrength: 1, recall: 1, 'outline.points.kind': 1 }).lean(),
+    ExamQuestion.find({ owner: userId }).select({ subject: 1, order: 1, origin: 1, matchStrength: 1, recall: 1, 'outline.points.kind': 1 }).lean(),
     Material.distinct('subject', { owner: userId, ...slidesOnly() }),
   ]);
   const bySubject = Map.groupBy(questions, (question) => String(question.subject));
@@ -231,7 +234,7 @@ const findQuestion = async (userId, questionId) => {
 /** Summary of a course from its stored questions. */
 const loadSummary = async (userId, subject, time) => {
   const questions = await ExamQuestion.find({ owner: userId, subject: subject._id })
-    .select({ subject: 1, order: 1, matchStrength: 1, recall: 1, 'outline.points.kind': 1 })
+    .select({ subject: 1, order: 1, origin: 1, matchStrength: 1, recall: 1, 'outline.points.kind': 1 })
     .lean();
   return { questions, summary: summarize(subject, questions, time, await hasMaterials(userId, subject._id)) };
 };
@@ -275,9 +278,10 @@ const withRecallLock = async (key, task) => {
 
 /**
  * Saves an answer and the ideas the student found in it, and plans when the question returns. The ideas
- * are those the student has on the screen, so the match is not refreshed here.
+ * are those the student has on the screen, so the match is not refreshed here. `self`: the student's own mark
+ * ('none' | 'part' | 'full') for a question without a slide to compare with.
  */
-export const saveAttempt = (userId, questionId, { answer, ticked = [], tz }) =>
+export const saveAttempt = (userId, questionId, { answer, ticked = [], self = null, tz }) =>
   withRecallLock(`${userId}:${questionId}`, async () => {
     const time = clock(tz);
     let question = await findQuestion(userId, questionId);
@@ -288,10 +292,11 @@ export const saveAttempt = (userId, questionId, { answer, ticked = [], tz }) =>
     }
     const [subject, materials] = await Promise.all([getOwnedSubject(userId, question.subject), loadSources(userId, question.subject)]);
     const ideas = ideasOf(plain(question), materials);
-    if (!ideas.length) throw ApiError.conflict('Your slides do not cover this question, so there is nothing to compare with.', 'QUESTION_NOT_COVERED');
+    if (!ideas.length && !self) throw ApiError.conflict('Your slides do not cover this question, so there is nothing to compare with.', 'QUESTION_NOT_COVERED');
     if (ticked.some((index) => index >= ideas.length)) throw ApiError.badRequest('ticked: This question has fewer ideas');
 
-    const result = resultOf({ answer, ticked, ideaCount: ideas.length });
+    const ownMark = answer.trim() ? self : 'none';
+    const result = ideas.length ? resultOf({ answer, ticked, ideaCount: ideas.length }) : ownMark;
     const progress = applyResult(plainRecall(question), result, time.today);
     await storeAttempt({
       owner: question.owner,
@@ -332,7 +337,7 @@ const OPEN_ORDER = { none: 0, part: 1, once: 2 };
 
 /**
  * One page for the last day: every question that is not known yet, with its ideas (never answered or wrong
- * first), the questions the slides do not cover, and the topics that went worst in practice.
+ * first), the open questions the slides do not cover, and the topics that went worst in practice.
  */
 export async function getLastDay(userId, subjectId, { tz } = {}) {
   const time = clock(tz);
@@ -346,8 +351,8 @@ export async function getLastDay(userId, subjectId, { tz } = {}) {
   const rows = questions.map((question) => presentQuestion(question, { today: time.today, examDay, materials }));
   return {
     course: summary,
-    open: rows.filter((row) => row.state in OPEN_ORDER).sort((a, b) => OPEN_ORDER[a.state] - OPEN_ORDER[b.state] || a.order - b.order),
-    gaps: rows.filter((row) => row.state === 'gap'),
+    open: rows.filter((row) => !row.uncovered && row.state in OPEN_ORDER).sort((a, b) => OPEN_ORDER[a.state] - OPEN_ORDER[b.state] || a.order - b.order),
+    gaps: rows.filter((row) => row.uncovered && row.state !== 'known'),
     weakTopics: sortWeakestFirst(mastery.topics.filter((topic) => topic.level === 'weak' || topic.level === 'developing'))
       .slice(0, LAST_DAY_TOPICS)
       .map(({ topicId, mastery: value }) => {
@@ -362,7 +367,7 @@ export async function getLastDay(userId, subjectId, { tz } = {}) {
 // Suggested and own questions
 // ---------------------------------------------------------------------------
 
-export async function getSuggestions(userId, subjectId) {
+export async function getSuggestions(userId, subjectId, topicIds = null) {
   await getOwnedSubject(userId, subjectId, { _id: 1 });
   const scope = { owner: userId, subject: subjectId };
   const [topics, questions, existing] = await Promise.all([
@@ -370,7 +375,29 @@ export async function getSuggestions(userId, subjectId) {
     Question.find({ ...scope, type: 'open' }).select({ topic: 1, type: 1, prompt: 1 }).sort({ _id: 1 }).lean(),
     ExamQuestion.find(scope).select({ text: 1, parts: 1 }).lean(),
   ]);
-  return buildSuggestions({ topics, questions, existing });
+  const wanted = topicIds && new Set(topicIds.map(String));
+  return buildSuggestions({ topics: wanted ? topics.filter((topic) => wanted.has(String(topic._id))) : topics, questions, existing });
+}
+
+/**
+ * The first study pack of a subject also gives it questions, so that the student can begin at once; `topicIds`: only from these topics,
+ * which a later file brought. A subject with a list of its own (lecturer's or student's) gets none. Never throws.
+ */
+export async function addFirstQuestions(userId, subjectId, topicIds = null) {
+  try {
+    const origins = await ExamQuestion.distinct('origin', { owner: userId, subject: subjectId });
+    if (topicIds ? origins.some((origin) => origin !== 'suggested') : origins.length) return;
+    const items = await getSuggestions(userId, subjectId, topicIds);
+    if (!items.length) return;
+    const added = await addQuestions(userId, subjectId, { items, origin: 'suggested' });
+    // Made from the slides, but no slide was found for it: not worth asking.
+    const useless = added.filter((question) => question.uncovered).map((question) => question.id);
+    if (useless.length && useless.length < added.length) {
+      await ExamQuestion.deleteMany({ owner: userId, _id: mongoose.trusted({ $in: useless }) });
+    }
+  } catch (err) {
+    logger.warn('Could not add the first questions of a subject', { subjectId: String(subjectId), error: err.message });
+  }
 }
 
 /** Adds questions the student chose or wrote; those already in the list are left out. */

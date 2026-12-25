@@ -1,5 +1,5 @@
 /**
- * The opening scene of index.html (#splash): it plays once while the page loads. When the page is there, the logo of the scene
+ * The opening scene of index.html (#splash): it plays once in a tab, while the page loads (`data-opened`, set in index.html, hides it later). When the page is there, the logo of the scene
  * flies to its place on the page. A click or a key ends it at once; with reduced motion and in print there is no scene (CSS).
  */
 const FLIGHT_MS = 560;

@@ -13,7 +13,7 @@ export default {
   tabs: {
     materials: 'Materials',
     notes: 'Notes',
-    examQuestions: 'Lecturer’s questions',
+    examQuestions: 'Exam questions',
     flashcards: 'Flashcards',
     mockExams: 'Mock exams',
     progress: 'Progress',

@@ -120,7 +120,12 @@ describe("today's questions", () => {
     assert.deepEqual(orders(pickToday(list, { today: D }).next), [2, 3, 0]);
   });
 
-  it('gaps and questions that return later are not asked', () => {
+  it('new ones of a lower rank go first', () => {
+    const list = [{ ...q(0), rank: 2 }, { ...q(1), rank: 1 }, q(2), { ...q(3), rank: 2 }];
+    assert.deepEqual(orders(pickToday(list, { today: D }).next), [2, 1, 0]);
+  });
+
+  it('questions that wait for their match or return later are not asked', () => {
     const { next } = pickToday([q(0, undefined, false), q(1, due('2026-03-11')), q(2)], { today: D });
     assert.deepEqual(orders(next), [2]);
   });

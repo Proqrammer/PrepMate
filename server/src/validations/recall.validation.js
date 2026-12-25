@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RECALL_TIMES } from '../models/preferences.schema.js';
+import { RECALL_RESULTS } from '../models/RecallAttempt.js';
 import { idParams, objectId } from './common.js';
 
 const tz = z.string().max(64).optional();
@@ -15,6 +16,7 @@ export const attemptSchema = {
     .object({
       answer: z.string().max(20_000, 'Your answer is too long (max 20,000 characters)'),
       ticked: z.array(z.number().int().min(0).max(199)).max(200).default([]),
+      self: z.enum(RECALL_RESULTS).optional(),
       tz,
     })
     .strict()

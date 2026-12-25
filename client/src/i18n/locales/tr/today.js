@@ -23,6 +23,5 @@ export default {
   weakTopics: 'Yeniden bakılacak zayıf konular',
   moved: 'Önceki günlerden kalan {count} görev sonraki günlere dağıtıldı.',
   alsoToday: 'Bugün ayrıca',
-  bridgeCards: '{formatted} bilgi kartı bekliyor',
   bridgeTasks: '{formatted} plan görevi kaldı',
 };

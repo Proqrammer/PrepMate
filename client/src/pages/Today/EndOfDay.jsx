@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ListChecks, Moon, Presentation, Sunrise } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
+import { ExamDatePrompt } from '@/sections/ExamDates/ExamDatePrompt';
 import { CourseContext } from '@/sections/Recall/CourseContext';
 import { CourseMarks } from '@/sections/Recall/QuestionStrip';
 import { boxOf, plannedTime } from '@/sections/Recall/recallLogic';
@@ -65,7 +66,6 @@ function Result({ question }) {
   let text = t('recall.end.none', { when: returnText(question.returnsIn ?? 1) });
   if (question.state === 'known' || question.state === 'once') text = t('recall.end.all');
   else if (question.state === 'part') text = t('recall.end.half');
-  else if (question.state === 'gap') text = t('recall.end.gap');
   return (
     <li>
       <span className={cx(sheet.sample, sheet[box], question.state === 'part' && sheet.part)} aria-hidden="true" />
@@ -75,8 +75,8 @@ function Result({ question }) {
   );
 }
 
-/** After the last question, or a day without one. `view`: 'done' | 'nothingDue' | 'notCovered' | 'pending'. */
-export function EndOfDay({ data, questions, view, onPlan, onRetry, retrying, focusAtOnce }) {
+/** After the last question, or a day without one. `view`: 'done' | 'nothingDue' | 'pending'. */
+export function EndOfDay({ data, questions, view, onPlan, onDate, onRetry, retrying, focusAtOnce }) {
   const t = useT();
   const { course, courses, doneToday, plan, target = 3 } = data;
   const colour = useSubjectColour(course.id);
@@ -94,18 +94,11 @@ export function EndOfDay({ data, questions, view, onPlan, onRetry, retrying, foc
             <h2 ref={heading} tabIndex={-1} className={styles.title}>
               {view === 'done' && t('recall.end.title')}
               {view === 'nothingDue' && t('recall.end.nothingTitle')}
-              {view === 'notCovered' && t('recall.end.notCoveredTitle')}
               {view === 'pending' && t('recall.end.pendingTitle')}
             </h2>
             {view === 'nothingDue' && <p>{t('recall.end.nothingText')}</p>}
-            {view === 'notCovered' && <p>{t('recall.end.notCoveredText')}</p>}
             {view === 'pending' && <p>{t('recall.end.pendingText')}</p>}
             {(view === 'done' || view === 'nothingDue') && daysLeft > 0 && <p>{t('recall.end.daysLeft', { count: daysLeft })}</p>}
-            {view === 'notCovered' && (
-              <Button size="lg" to={`/setup?subject=${course.id}`} className={styles.action}>
-                {t('recall.gap.addFile')}
-              </Button>
-            )}
             {view === 'pending' && (
               <Button size="lg" loading={retrying} onClick={onRetry} className={styles.action}>
                 {t('recall.compare.lookAgain')}
@@ -119,7 +112,12 @@ export function EndOfDay({ data, questions, view, onPlan, onRetry, retrying, foc
               ))}
             </ul>
           )}
-          {view === 'done' && hasTomorrow && <PlanTomorrow plan={plan} onPlan={onPlan} />}
+          {/* One question at a time: the exam date first, it decides when everything returns. */}
+          {view === 'done' && (
+            <ExamDatePrompt subjects={[course]} onSaved={onDate} postpone>
+              {hasTomorrow && <PlanTomorrow plan={plan} onPlan={onPlan} />}
+            </ExamDatePrompt>
+          )}
           {(view === 'done' || view === 'nothingDue') && (
             <Button to={`/subjects/${course.id}/questions`} variant="secondary" icon={ListChecks} className={styles.action}>
               {t('recall.end.oneMore')}

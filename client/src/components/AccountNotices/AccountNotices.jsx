@@ -1,5 +1,5 @@
 import { useId, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { Check, ChevronDown, MailWarning, ScrollText, Send } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,6 +9,8 @@ import { cx } from '@/utils/cx';
 import { getErrorMessage } from '@/utils/errors';
 import { Trans, useT } from '@/i18n';
 import styles from './AccountNotices.module.scss';
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** One quiet line: what it is about and the action. The full explanation opens under it. */
 function Notice({ icon: Icon, label, short, action, tone, children }) {
@@ -41,11 +43,15 @@ export function AccountNotices() {
   const t = useT();
   const { user, replaceUser } = useAuth();
   const toast = useToast();
+  const { pathname } = useLocation();
+  const [joinedToday] = useState(() => Date.now() - new Date(user?.createdAt ?? 0).getTime() < DAY_MS);
   const [sending, setSending] = useState(false);
   const [accepting, setAccepting] = useState(false);
 
   if (!user || user.offline) return null;
-  const unverified = user.emailVerified === false || Boolean(user.pendingEmail);
+  // Not on the first day and not over a question: later on the list of subjects, and always on the account page.
+  const goodMoment = pathname === '/account' || (pathname === '/dashboard' && !joinedToday);
+  const unverified = goodMoment && (user.emailVerified === false || Boolean(user.pendingEmail));
   const termsNotice = user.termsUpToDate === false;
   if (!unverified && !termsNotice) return null;
 

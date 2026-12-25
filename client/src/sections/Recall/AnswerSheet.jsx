@@ -8,7 +8,7 @@ import { MAX_ANSWER } from './recallLogic';
 import styles from './Recall.module.scss';
 
 /** Ruled sheet for the answer from memory. `onCheck()` compares it, `onBlank()` means "I can't answer this yet". */
-export function AnswerSheet({ text, onChange, onCheck, onBlank }) {
+export function AnswerSheet({ text, onChange, onCheck, onBlank, checkLabel }) {
   const t = useT();
   const id = useId();
   const field = useRef(null);
@@ -59,7 +59,7 @@ export function AnswerSheet({ text, onChange, onCheck, onBlank }) {
       <AnswerTools onText={addText} onBusy={setBusy} />
       <div className={styles.actions}>
         <Button size="lg" icon={SpellCheck} onClick={check} disabled={busy}>
-          {t('recall.sheet.check')}
+          {checkLabel}
         </Button>
         <Button size="lg" variant="secondary" onClick={onBlank} disabled={busy}>
           {t('recall.sheet.blank')}

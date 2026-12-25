@@ -37,7 +37,7 @@ export function returnsInAfter({ question, ticked, total, daysLeft, today = loca
 }
 
 /** Look of a box in the strip. */
-export const boxOf = (state) => ({ known: 'full', once: 'half', part: 'half', gap: 'gap' })[state] ?? 'empty';
+export const boxOf = (state) => ({ known: 'full', once: 'half', part: 'half' })[state] ?? 'empty';
 
 /** "week 3.pptx, slide 12" → { name, number }; null for a label without a slide number. */
 export function splitSource(source) {
@@ -73,7 +73,7 @@ export function placeToday({ doneToday = [], target = 3, remaining = 1 }) {
 }
 
 /**
- * What the Today page shows: 'start' (no course) | 'noQuestions' | 'question' | 'done' | 'notCovered' | 'pending' | 'nothingDue'.
+ * What the Today page shows: 'start' (no course) | 'noQuestions' | 'question' | 'done' | 'pending' | 'nothingDue'.
  * `questions`: the list of the course; one never answered and yet not asked is still being compared with the slides.
  */
 export function todayView({ course, courses = [], doneToday = [], target = 3, next }, questions = []) {
@@ -81,7 +81,6 @@ export function todayView({ course, courses = [], doneToday = [], target = 3, ne
   if (!course || !course.total) return 'noQuestions';
   if (next && doneToday.length < target) return 'question';
   if (doneToday.length) return 'done';
-  if (course.gaps >= course.total) return 'notCovered';
   return questions.some((question) => question.state === 'none' && !question.lastAnsweredOn) ? 'pending' : 'nothingDue';
 }
 

@@ -70,7 +70,7 @@ export default {
   removeListText: { one: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimas. Pats failas lieka skiltyje „Failai“.', few: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimai. Pats failas lieka skiltyje „Failai“.', many: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimo. Pats failas lieka skiltyje „Failai“.', other: 'Iš „{name}“ kartu su jūsų atsakymais bus ištrinta: {count} klausimų. Pats failas lieka skiltyje „Failai“.' },
   deleteText: 'Klausimas ir jūsų atsakymas bus ištrinti.',
   role: {
-    foundToast: { one: 'Rasta: {count} egzamino klausimas. Žr. skiltį „Dėstytojo klausimai“.', few: 'Rasta: {count} egzamino klausimai. Žr. skiltį „Dėstytojo klausimai“.', many: 'Rasta: {count} egzamino klausimo. Žr. skiltį „Dėstytojo klausimai“.', other: 'Rasta: {count} egzamino klausimų. Žr. skiltį „Dėstytojo klausimai“.' },
+    foundToast: { one: 'Rasta: {count} egzamino klausimas. Žr. skiltį „Egzamino klausimai“.', few: 'Rasta: {count} egzamino klausimai. Žr. skiltį „Egzamino klausimai“.', many: 'Rasta: {count} egzamino klausimo. Žr. skiltį „Egzamino klausimai“.', other: 'Rasta: {count} egzamino klausimų. Žr. skiltį „Egzamino klausimai“.' },
     materialAgain: '„{name}“ vėl naudojamas kaip mokymosi medžiaga.',
     isList: 'Egzamino klausimų sąrašas · konspektams nenaudojamas',
     useAsMaterial: 'Naudoti kaip medžiagą',

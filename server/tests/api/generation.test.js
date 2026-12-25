@@ -106,6 +106,14 @@ describe('generation, study content and mock exams API (free local engine)', { s
     assert.ok(finished.result.questions > 0);
   });
 
+  it('the first pack gives the subject questions to answer, at once and only once', async () => {
+    const list = await models.ExamQuestion.find({ subject: subject.id }).lean();
+    assert.ok(list.length > 0 && list.every((question) => question.origin === 'suggested'));
+    const today = (await api(alice).get(`/recall/today?subjectId=${subject.id}`).expect(200)).body;
+    assert.ok(today.next.ideas.length > 0, 'the first question has ideas to compare with');
+    assert.equal(today.course.gaps, 0);
+  });
+
   it('serves topics sorted by order, and single topics owner-scoped', async () => {
     const res = await api(alice).get(`/subjects/${subject.id}/topics`).expect(200);
     const { topics } = res.body;

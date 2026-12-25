@@ -67,31 +67,28 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
 
   const uploading = progress !== null;
 
+  // Choosing a file is the whole step: it is sent at once. The list stays only when that did not work.
   const handleFiles = (files) => {
-    const { accepted, rejected: reasons } = screenFiles(files, staged.length, { audio: true });
-    // Skip exact duplicates already staged.
-    const fresh = accepted.filter(
-      (file) => !staged.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified),
-    );
-    setStaged((current) => [...current, ...fresh]);
+    const { accepted, rejected: reasons } = screenFiles(files, 0, { audio: true });
     setRejected(reasons);
-    setUploadError('');
+    if (!accepted.length) return;
+    setStaged(accepted);
+    handleUpload(accepted);
   };
 
   const removeStaged = (index) => setStaged((current) => current.filter((_, i) => i !== index));
 
-  const handleUpload = async () => {
-    if (!staged.length) return;
+  const handleUpload = async (files) => {
+    if (!files.length) return;
     setUploadError('');
     setProgress(0);
     try {
-      const created = await uploadMaterials(subjectId, staged, { onProgress: setProgress });
+      const created = await uploadMaterials(subjectId, files, { onProgress: setProgress });
       const failed = created.filter((material) => material.status === 'failed');
       const scanned = created.filter((material) => material.status === 'processing' && material.kind !== 'audio').length;
       const ready = created.length - failed.length - scanned;
       onUploaded(created);
       setStaged([]);
-      setRejected([]);
       if (ready) toast.success(t('materials.readyToast', { count: ready }));
       if (scanned) toast.info(t('materials.scanningToast', { count: scanned }));
       if (failed.length) {
@@ -186,7 +183,7 @@ export function MaterialsPanel({ subjectId, materials, onUploaded, onDeleted, on
               <Button variant="ghost" onClick={() => setStaged([])}>
                 {t('materials.clear')}
               </Button>
-              <Button icon={Upload} onClick={handleUpload}>
+              <Button icon={Upload} onClick={() => handleUpload(staged)}>
                 {t('materials.upload', { count: staged.length })}
               </Button>
             </div>

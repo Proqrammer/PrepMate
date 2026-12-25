@@ -70,7 +70,7 @@ export default {
   removeListText: { one: '{count} question from “{name}”, with your answers to them, will be deleted. The file itself stays in Files.', other: '{count} questions from “{name}”, with your answers to them, will be deleted. The file itself stays in Files.' },
   deleteText: 'The question and your answer to it will be deleted.',
   role: {
-    foundToast: { one: '{count} exam question found. See the “Lecturer’s questions” tab.', other: '{count} exam questions found. See the “Lecturer’s questions” tab.' },
+    foundToast: { one: '{count} exam question found. See the “Exam questions” tab.', other: '{count} exam questions found. See the “Exam questions” tab.' },
     materialAgain: '“{name}” is study material again.',
     isList: 'Exam-question list · not used for notes',
     useAsMaterial: 'Use as study material',

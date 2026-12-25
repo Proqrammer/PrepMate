@@ -13,7 +13,7 @@ export default {
   tabs: {
     materials: 'Materiallar',
     notes: 'Qeydlər',
-    examQuestions: 'Müəllimin sualları',
+    examQuestions: 'İmtahan sualları',
     flashcards: 'Kartlar',
     mockExams: 'Sınaq imtahanları',
     progress: 'İrəliləyiş',

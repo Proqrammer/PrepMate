@@ -26,9 +26,9 @@ export async function getRecallQuestion(questionId, { signal } = {}) {
   return data;
 }
 
-/** `ticked`: indexes of the ideas that were in the answer. Resolves to `{ question, result, returnsIn, dayFinished }`. */
-export async function saveAttempt(questionId, { answer, ticked }) {
-  const { data } = await api.post(`/recall/questions/${questionId}/attempts`, { answer, ticked, tz: timeZone() });
+/** `ticked`: indexes of the ideas that were in the answer; `self`: 'none' | 'part' | 'full' without ideas. Resolves to `{ question, result, returnsIn, dayFinished }`. */
+export async function saveAttempt(questionId, { answer, ticked, self }) {
+  const { data } = await api.post(`/recall/questions/${questionId}/attempts`, { answer, ticked, self, tz: timeZone() });
   return data;
 }
 

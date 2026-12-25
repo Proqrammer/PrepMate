@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { BookOpen, CalendarCheck, Layers, PenLine, Plus, Search, UserRound, Users } from 'lucide-react';
+import { BookOpen, Layers, PenLine, Plus, Search, UserRound, Users } from 'lucide-react';
 import { Modal } from '@/components/Modal/Modal';
 import { useSubjects } from '@/hooks/useSubjects';
 import { cx } from '@/utils/cx';
@@ -47,7 +47,6 @@ export function CommandPalette() {
     const pages = [
       { id: 'today', label: t('header.dailyQuestions'), group: t('header.main'), to: '/today', icon: PenLine },
       { id: 'dashboard', label: t('header.subjects'), group: t('header.main'), to: '/dashboard', icon: BookOpen },
-      { id: 'plan-today', label: t('common.today'), group: t('header.main'), to: '/dashboard?view=today', icon: CalendarCheck },
       { id: 'review', label: t('subject.tabs.flashcards'), group: t('header.main'), to: '/review', icon: Layers },
       { id: 'setup', label: t('dashboard.newSubject'), group: t('header.main'), to: '/setup', icon: Plus },
       { id: 'groups', label: t('header.groups'), group: t('header.main'), to: '/groups', icon: Users },

@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, FolderPlus, ListPlus, Upload } from 'lucide-react';
+import { ChevronRight, ListPlus, Upload } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { useSubjects } from '@/hooks/useSubjects';
 import { useT } from '@/i18n';
 import styles from './Today.module.scss';
 
-/** Nothing to answer yet: one clear first step. `courses`: those without questions (may be empty). */
+/** Nothing to answer yet: one clear first step. `courses`: those without questions. */
 export function FirstStep({ courses }) {
   const t = useT();
   const subjects = useSubjects();
@@ -32,13 +32,10 @@ export function FirstStep({ courses }) {
   }
 
   const [course] = courses;
-  let step = { title: t('recall.first.title'), text: t('recall.first.text'), action: t('recall.first.addCourse'), to: '/setup', icon: FolderPlus };
-  if (course) {
-    step = course.hasMaterials
-      ? { text: t('recall.first.chooseText'), action: t('recall.first.choose'), to: `/subjects/${course.id}/questions`, icon: ListPlus }
-      : { text: t('recall.first.filesText'), action: t('recall.first.addFiles'), to: `/setup?subject=${course.id}`, icon: Upload };
-    step.title = t('recall.first.noQuestions', { course: course.name });
-  }
+  const step = course.hasMaterials
+    ? { text: t('recall.first.chooseText'), action: t('recall.first.choose'), to: `/subjects/${course.id}/questions?suggest=1`, icon: ListPlus }
+    : { text: t('recall.first.filesText'), action: t('recall.first.addFiles'), to: `/setup?subject=${course.id}`, icon: Upload };
+  const title = t('recall.first.noQuestions', { course: course.name });
   return (
     <section className={styles.first}>
       <span className={styles.boxes} aria-hidden="true">
@@ -47,7 +44,7 @@ export function FirstStep({ courses }) {
         ))}
       </span>
       <div className={styles.text}>
-        <h2 className={styles.title}>{step.title}</h2>
+        <h2 className={styles.title}>{title}</h2>
         <p>{step.text}</p>
       </div>
       <Button size="lg" to={step.to} icon={step.icon}>

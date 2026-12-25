@@ -66,9 +66,9 @@ export function progressOn(recall, today, examDay = null) {
 }
 
 /**
- * Today's questions of one course: those that are due (oldest first), then new ones in list order, until
- * the day's target is reached.
- * @param {Array<{ order: number, recall?: object, askable: boolean }>} questions  askable: the slides cover it
+ * Today's questions of one course: those that are due (oldest first), then new ones (lowest `rank`
+ * first, then in list order), until the day's target is reached.
+ * @param {Array<{ order: number, rank?: number, recall?: object, askable: boolean }>} questions  askable: not waiting for its match
  * @returns {{ done: Array, next: Array }}
  */
 export function pickToday(questions, { today, examDay = null, target = DAILY_TARGET }) {
@@ -77,7 +77,7 @@ export function pickToday(questions, { today, examDay = null, target = DAILY_TAR
   const done = rows.filter((row) => row.answeredToday);
   const open = rows.filter((row) => row.question.askable && !row.answeredToday);
   const due = open.filter((row) => row.dueOn && row.dueOn <= today).sort((a, b) => a.dueOn.localeCompare(b.dueOn) || byOrder(a, b));
-  const fresh = open.filter((row) => !row.lastDay).sort(byOrder);
+  const fresh = open.filter((row) => !row.lastDay).sort((a, b) => (a.question.rank ?? 0) - (b.question.rank ?? 0) || byOrder(a, b));
   return {
     done: done.sort(byOrder).map((row) => row.question),
     next: [...due, ...fresh].slice(0, Math.max(0, target - done.length)).map((row) => row.question),

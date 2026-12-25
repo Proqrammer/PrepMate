@@ -7,6 +7,8 @@ const IDLE = Object.freeze({ status: 'idle' });
 const POLL_MS = 2500;
 const MAX_POLL_FAILURES = 5;
 const LIST_CHECKS = 5;
+const FIRST_POLL_MS = 700;
+const FIRST_CHECKS = 85; // about a minute; the notes go on by themselves
 
 const isList = (material) => material.role === 'exam_questions';
 const isSameFile = (material, file) => material.originalName === file.name && material.size === file.size;
@@ -189,8 +191,26 @@ export function createSetupRunner(services, { memory, wait = (ms) => new Promise
     return sources.find((source) => source.material === materialId)?.count ?? 0;
   }
 
+  /** A new course opens with a question: wait until the server has made the notes and the questions. Never stops the set-up. */
+  async function waitForQuestions(current) {
+    if (current.subject || current.waited) return;
+    set({ step: 'first' });
+    try {
+      for (let check = 0; check < FIRST_CHECKS; check += 1) {
+        const { latestJob } = await services.getSubject(current.subjectId);
+        if (current !== run || !isBusy(latestJob)) break;
+        await wait(FIRST_POLL_MS);
+      }
+      const { examQuestions } = await services.listExamQuestions(current.subjectId);
+      current.hasQuestions = examQuestions.length > 0;
+    } catch {
+      current.hasQuestions = false; // the course is there: its own page shows what is wrong
+    }
+    current.waited = true;
+  }
+
   // `phase` is where the work stands; `step` (what is shown) can differ while a scanned list is being read.
-  const STEPS = Object.entries({ course: createCourse, slides: sendSlides, reading: readSlides, topics: sortTopics, list: addList });
+  const STEPS = Object.entries({ course: createCourse, slides: sendSlides, reading: readSlides, topics: sortTopics, list: addList, first: waitForQuestions });
 
   async function work() {
     const current = run;
@@ -202,7 +222,7 @@ export function createSetupRunner(services, { memory, wait = (ms) => new Promise
         if (current !== run) return;
       }
       memory.clear(current.userId, current.subjectId);
-      set({ status: 'done', hasList: Boolean(current.listed) });
+      set({ status: 'done', hasList: Boolean(current.listed), hasQuestions: Boolean(current.hasQuestions) });
       if (!listeners.size) reset();
     } catch (error) {
       if (current !== run) return;
@@ -226,7 +246,7 @@ export function createSetupRunner(services, { memory, wait = (ms) => new Promise
     },
     /** `subjectId` for a course that exists, else `payload` ({ name, examDate, language }). `list`: { file } | { text } | null. */
     start({ userId, subjectId = null, payload = null, name, files = [], list = null }) {
-      run = { userId, subjectId, payload, name, files: files.map((file) => ({ file, done: false })), list };
+      run = { userId, subjectId, subject: subjectId, payload, name, files: files.map((file) => ({ file, done: false })), list };
       state = IDLE;
       set({ userId, subjectId, name, isNew: !subjectId, step: 'course' });
       return work();
@@ -247,7 +267,7 @@ export function createSetupRunner(services, { memory, wait = (ms) => new Promise
       run.listTried = false;
       return work();
     },
-    /** What was entered, to change it after the course could not be created. */
+    /** What was entered (the list can be changed after it could not be read). */
     input: () => run && { payload: run.payload, files: run.files.map((item) => item.file), list: run.list },
     reset,
   };

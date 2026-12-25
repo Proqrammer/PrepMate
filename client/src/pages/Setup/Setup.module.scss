@@ -34,27 +34,10 @@
   font-size: $text-sm;
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: $space-5;
-  align-items: start;
-
-  @include up(md) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
-    gap: $space-6;
-  }
-}
-
 .field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: $space-3;
-
-  .facts + & {
-    padding-top: $space-6;
-    border-top: 1px solid $border;
-  }
 
   & + & {
     padding-top: $space-6;

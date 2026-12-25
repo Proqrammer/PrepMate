@@ -175,7 +175,8 @@ describe('local AI (Ollama) in hybrid mode', { skip }, () => {
   it('a self-test answer is graded by the local AI against the outline', async () => {
     const text = '1. Herzberg two-factor theory: hygiene factors and motivators';
     await api(alice).post(`/subjects/${subject.id}/exam-questions`).send({ text }).expect(201);
-    const [question] = (await api(alice).get(`/subjects/${subject.id}/exam-questions`).expect(200)).body.examQuestions;
+    // The first study pack has put questions of its own before this one.
+    const question = (await api(alice).get(`/subjects/${subject.id}/exam-questions`).expect(200)).body.examQuestions.find((q) => q.text.startsWith('Herzberg'));
     const { body } = await api(alice)
       .post(`/exam-questions/${question.id}/grade`)
       .send({ answer: 'Pay and rules only stop people from being unhappy; success and praise really drive them.' })

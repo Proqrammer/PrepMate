@@ -239,6 +239,12 @@
   color: $warning-700;
 }
 
+// Little text in the files about this topic: said once, quietly.
+.thin {
+  color: $text-muted;
+  font-size: $text-sm;
+}
+
 .reorderItem {
   display: flex;
   align-items: center;

@@ -159,19 +159,23 @@ export function SubjectView({ data, reload, setData }) {
   // Deep link from search: ?tab=questions&question=<id> scrolls to that practice question.
   useFocusElement(tab === 'questions' && searchParams.get('question') ? `question-${searchParams.get('question')}` : null);
 
-  // The first pack is made by itself as soon as the first files are read. Later only on request: it replaces the notes.
-  const firstUpload = useRef(false);
+  // Files become notes by themselves: everything the first time, later the topics are made again (own edits and the questions stay).
+  const newFiles = useRef(false);
+  const [autoFailed, setAutoFailed] = useState(false); // then the button of GeneratePanel is there
   const reading = materials.some((material) => material.status === 'processing');
-  const { job, track } = polling;
+  const { job, active: generating, track } = polling;
+  const untouched = !job && !subject.lastGeneratedAt;
+  const asked = useRef(false);
   useEffect(() => {
-    if (!firstUpload.current || reading || !readyCount || job || subject.lastGeneratedAt) return;
-    firstUpload.current = false;
-    startGeneration(subject.id).then(track, () => {}); // the button of GeneratePanel is still there
-  }, [reading, readyCount, job, track, subject.id, subject.lastGeneratedAt]);
+    if (reading || !readyCount || generating || !(newFiles.current || (untouched && !asked.current))) return;
+    newFiles.current = false;
+    asked.current = true;
+    startGeneration(subject.id, subject.lastGeneratedAt ? ['notes'] : undefined).then(track, () => setAutoFailed(true));
+  }, [reading, readyCount, generating, untouched, track, subject.id, subject.lastGeneratedAt]);
 
   const handleUploaded = useCallback(
     (created) => {
-      firstUpload.current = true;
+      if (created.some((material) => material.role !== 'exam_questions')) newFiles.current = true;
       setData((current) => ({ ...current, materials: [...(current.materials ?? []), ...created] }));
     },
     [setData],
@@ -327,7 +331,7 @@ export function SubjectView({ data, reload, setData }) {
             onDeleted={handleMaterialDeleted}
             onRoleChanged={handleMaterialChanged}
           />
-          <GeneratePanel subject={subject} readyCount={readyCount} polling={polling} />
+          <GeneratePanel subject={subject} readyCount={readyCount} polling={polling} autoFailed={autoFailed} />
         </div>
       );
   }

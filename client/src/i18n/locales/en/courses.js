@@ -3,8 +3,6 @@ export default {
   notFound: 'We can’t find this course',
   notFoundText: 'It may have been deleted, or the link is not complete.',
   allCourses: 'See your courses',
-  nothingCovered: 'Your slides do not cover any of these questions, so there is nothing to check your answers against. Add the lectures they come from.',
-  noSlides: 'There are no slides in this course yet, so there is nothing to check your answers against.',
   fromSlides: 'Suggested from your slides',
   own: 'Added by you',
   states: {
@@ -12,7 +10,6 @@ export default {
     once: 'Right once',
     part: 'Partly',
     none: 'Not yet',
-    gap: 'Not in your slides',
   },
   added: { one: '{count} question added.', other: '{count} questions added.' },
   addFiles: 'Add slides or a question list',

@@ -54,6 +54,49 @@
 }
 
 // ---- Hero -----------------------------------------------------------------
+.startPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: $space-4;
+  min-width: 0;
+  padding: $space-6 $space-4 $space-4;
+  border: 1px solid $edge;
+  border-radius: $radius-xl;
+  background: color-mix(in oklab, #{$surface} 94%, transparent);
+  box-shadow: $edge-light, $shadow-lg;
+  text-align: center;
+
+  @include up(sm) {
+    padding: $space-8 $space-8 $space-5;
+  }
+
+  > div {
+    width: 100%;
+  }
+}
+
+.startTitle {
+  @include display-heading($text-2xl);
+}
+
+.startText {
+  max-width: 44ch;
+  color: $text-muted;
+  text-wrap: balance;
+}
+
+.sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: $space-4;
+
+  > :first-child {
+    width: 100%;
+  }
+}
+
 .hero {
   position: relative;
   margin-top: -$public-header-space; // the water goes up behind the menu
@@ -149,6 +192,15 @@
     display: inline-flex;
     align-items: center;
     gap: $space-2;
+  }
+
+  // Phones: the file comes sooner; its panel names the formats.
+  @include down(sm) {
+    margin-top: $space-4;
+
+    li + li {
+      display: none;
+    }
   }
 
   svg {

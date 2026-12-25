@@ -14,8 +14,9 @@ import { useCourseQuestions } from '@/sections/Recall/useCourseQuestions';
 import { getRecallToday } from '@/services/recall.service';
 import { useT } from '@/i18n';
 import { EndOfDay } from './EndOfDay';
+import { FirstFile } from '@/sections/StartFile/FirstFile';
 import { FirstStep } from './FirstStep';
-import { TodayBridge } from './TodayBridge';
+import { AlsoToday } from './AlsoToday';
 import styles from '@/sections/Recall/Recall.module.scss';
 
 /** Three questions a day: the page is the next question itself, and the end of the day after the last one. */
@@ -73,7 +74,8 @@ export default function Today() {
   const view = todayView(data, questions);
   const place = placeToday(data);
   let content;
-  if (view === 'start' || view === 'noQuestions') content = <FirstStep courses={course ? [course] : data.courses} />;
+  if (view === 'start') content = <FirstFile />;
+  else if (view === 'noQuestions') content = <FirstStep courses={course ? [course] : data.courses} />;
   else if (view === 'question') {
     content = (
       <RecallFlow
@@ -109,6 +111,7 @@ export default function Today() {
           reloadQuestions();
         }}
         retrying={loading}
+        onDate={reload}
         onPlan={(plan) => setData((current) => ({ ...current, plan }))}
       />
     );
@@ -117,8 +120,8 @@ export default function Today() {
   return (
     <div className={styles.page}>
       <PageHeader title={t('header.dailyQuestions')} actions={switcher} />
-      <TodayBridge />
       {content}
+      {view !== 'start' && <AlsoToday />}
     </div>
   );
 }

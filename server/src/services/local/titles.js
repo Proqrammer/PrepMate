@@ -114,7 +114,7 @@ export const cleanMaterialName = (name, { prefix = '' } = {}) => {
   if (prefix && s.toLowerCase().startsWith(`${prefix} `)) s = s.slice(prefix.length + 1); // "Research Project 1 …"
   // Course code / project prefix before a lecture label: "Research Project 1 Lecture 1 Selecting a Research Topic".
   const lecture = new RegExp(`^.*?\\b(?:${LABEL_WORDS})\\s*\\d+[.:)–—-]?\\s+(?=\\S+\\s+\\S)`, 'iu').exec(s);
-  if (lecture && lecture.index === 0 && /\d/.test(lecture[0])) s = s.slice(lecture[0].length);
+  if (lecture && lecture.index === 0 && /\d/.test(lecture[0])) s = s.slice(lecture[0].length).replace(/^[-–—:.\s]+/, ''); // "Week 3 - Marketing basics"
   s = s
     .replace(/^\d{1,3}\s*[-_.)]?\s*/u, '') // "4 Theory …", "1_BUSINESS…", "7-methods …"
     .replace(/^(\p{L}+)\s+(?=\p{Lu}[\p{Ll}\p{Lu}]+\s+(?!of\b|and\b))/u, (m, w) => (new RegExp(`^(?:${LABEL_WORDS})$`, 'i').test(w) ? '' : m)) // "Theory Globalization …"

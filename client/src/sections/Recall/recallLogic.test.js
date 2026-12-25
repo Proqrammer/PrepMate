@@ -91,9 +91,8 @@ describe('today', () => {
     assert.equal(todayView({ course, courses: [course], next, doneToday: [1, 2, 3] }), 'done');
     assert.equal(todayView({ course, courses: [course], next: null, doneToday: [1] }), 'done');
     assert.equal(todayView({ course, courses: [course], next: null }), 'nothingDue');
-    assert.equal(todayView({ course, courses: [course], next: null }, [{ state: 'part', lastAnsweredOn: TODAY }, { state: 'gap', lastAnsweredOn: null }]), 'nothingDue');
+    assert.equal(todayView({ course, courses: [course], next: null }, [{ state: 'part', lastAnsweredOn: TODAY }, { state: 'known', lastAnsweredOn: TODAY }]), 'nothingDue');
     assert.equal(todayView({ course, courses: [course], next: null }, [{ state: 'none', lastAnsweredOn: null }]), 'pending');
-    assert.equal(todayView({ course: { ...course, gaps: 12 }, courses: [course], next: null }), 'notCovered');
   });
 
   it('counts the place of the question', () => {
@@ -119,5 +118,5 @@ it('sources and boxes', () => {
   assert.deepEqual(splitSource('Week 3, part 1.pptx, slide 12'), { name: 'Week 3, part 1.pptx', number: '12' });
   assert.equal(splitSource('notes.md'), null);
   assert.equal(splitSource(undefined), null);
-  assert.deepEqual(['known', 'once', 'part', 'gap', 'none'].map(boxOf), ['full', 'half', 'half', 'gap', 'empty']);
+  assert.deepEqual(['known', 'once', 'part', 'none'].map(boxOf), ['full', 'half', 'half', 'empty']);
 });

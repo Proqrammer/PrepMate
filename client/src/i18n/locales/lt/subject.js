@@ -13,7 +13,7 @@ export default {
   tabs: {
     materials: 'Medžiaga',
     notes: 'Konspektai',
-    examQuestions: 'Dėstytojo klausimai',
+    examQuestions: 'Egzamino klausimai',
     flashcards: 'Kortelės',
     mockExams: 'Bandomieji egzaminai',
     progress: 'Pažanga',

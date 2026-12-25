@@ -12,9 +12,9 @@ import { readJSON, removeKey, writeJSON } from '@/utils/storage';
 import { useT } from '@/i18n';
 import { AnswerSheet } from './AnswerSheet';
 import { Compare } from './Compare';
-import { GapNotice } from './GapNotice';
 import { attemptOf, restoreDraft, returnsInAfter, toggleTick } from './recallLogic';
 import { returnText } from './returnText';
+import { SelfMark } from './SelfMark';
 import { useHeadingFocus } from './useHeadingFocus';
 import { Verdict } from './Verdict';
 import styles from './Recall.module.scss';
@@ -40,8 +40,8 @@ export function RecallFlow({ question, course, context, number = 0, saveLabel, o
   const [saving, setSaving] = useState(false);
   const busy = useRef(false);
 
-  const gap = notCovered || question.state === 'gap';
-  const step = gap ? 'gap' : draft.step;
+  const uncovered = notCovered || question.uncovered === true; // no slide to compare with: the student marks the answer
+  const { step } = draft;
   const heading = useHeadingFocus(step, focusAtOnce);
   const { answer, ticked } = attemptOf(draft);
   const returnsIn = returnsInAfter({ question, ticked: ticked.length, total: ideas.length, daysLeft: course.daysLeft });
@@ -84,20 +84,26 @@ export function RecallFlow({ question, course, context, number = 0, saveLabel, o
     }
   };
 
-  const save = async () => {
+  const save = async (self) => {
     let result;
     try {
-      result = await saveAttempt(question.id, { answer, ticked });
+      result = await saveAttempt(question.id, { answer, ticked: self ? [] : ticked, self });
     } catch (failure) {
       if (getErrorStatus(failure) === 400) await refresh().catch(() => {}); // the list of ideas has changed
       throw failure;
     }
     removeKey(storageKey);
-    if (Number.isInteger(result.returnsIn) && result.returnsIn !== returnsIn) {
+    if (!self && Number.isInteger(result.returnsIn) && result.returnsIn !== returnsIn) {
       toast.info(t('recall.compare.savedReturn', { when: returnText(result.returnsIn) }));
     }
     await onSaved(result);
   };
+
+  const problem = error && (
+    <p className={styles.problem} role="alert">
+      {getErrorMessage(error)} {t('recall.compare.notSaved')}
+    </p>
+  );
 
   return (
     <div className={cx(styles.layout, step === 'compare' && styles.wide)}>
@@ -125,28 +131,35 @@ export function RecallFlow({ question, course, context, number = 0, saveLabel, o
               text={draft.text}
               onChange={(text) => update({ text })}
               onCheck={() => update({ step: 'compare', blank: false })}
+              checkLabel={uncovered ? t('recall.self.check') : t('recall.sheet.check')}
               onBlank={() => update({ step: 'compare', blank: true, ticked: [] })}
             />
           )}
-          {step === 'compare' && (
+          {step === 'compare' && uncovered && (
+            <SelfMark
+              question={question}
+              answer={answer}
+              saving={saving}
+              saveLabel={saveLabel}
+              onMark={(mark) => run(() => save(mark))}
+              onBack={() => update({ step: 'write', blank: false })}
+              error={problem}
+            />
+          )}
+          {step === 'compare' && !uncovered && (
             <Compare question={question} answer={answer} ticked={ticked} onTick={(index) => update({ ticked: toggleTick(draft.ticked, index) })} />
           )}
-          {step === 'gap' && <GapNotice question={question} course={course} answer={draft.text.trim()} />}
         </div>
 
-        {step === 'compare' && (
+        {step === 'compare' && !uncovered && (
           <Verdict ticked={ticked.length} total={ideas.length} returns={returnText(returnsIn)}>
             <Button size="lg" variant="ghost" icon={Undo2} disabled={saving} onClick={() => update({ step: 'write', blank: false })}>
               {t('recall.compare.back')}
             </Button>
-            <Button size="lg" iconRight={ideas.length ? ArrowRight : undefined} loading={saving} onClick={() => run(ideas.length ? save : refresh)}>
+            <Button size="lg" iconRight={ideas.length ? ArrowRight : undefined} loading={saving} onClick={() => run(ideas.length ? () => save() : refresh)}>
               {ideas.length ? saveLabel : t('recall.compare.lookAgain')}
             </Button>
-            {error && (
-              <p className={styles.problem} role="alert">
-                {getErrorMessage(error)} {t('recall.compare.notSaved')}
-              </p>
-            )}
+            {problem}
           </Verdict>
         )}
       </article>

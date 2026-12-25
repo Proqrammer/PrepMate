@@ -1,14 +1,14 @@
 import { Link } from 'react-router-dom';
-import { CalendarPlus, ListChecks } from 'lucide-react';
+import { ListChecks } from 'lucide-react';
 import { Button } from '@/components/Button/Button';
 import { cx } from '@/utils/cx';
-import { Trans, useT } from '@/i18n';
+import { useT } from '@/i18n';
 import { boxOf, MAX_LINKED_BOXES } from './recallLogic';
 import styles from './Recall.module.scss';
 
-const STATES = ['known', 'once', 'part', 'none', 'gap'];
+const STATES = ['known', 'once', 'part', 'none'];
 
-/** One box per question of the course: filled = known, half = partly, dashed red = not in the slides, empty = not yet. */
+/** One box per question of the course: filled = known, half = partly, empty = not yet. */
 export function QuestionStrip({ questions, currentId }) {
   const t = useT();
   if (!questions.length) return null;
@@ -82,7 +82,7 @@ export function CourseScore({ course, questions, currentId }) {
   );
 }
 
-/** Next to the sheet: the score of the course, the way to its list, and the exam date when it is missing. */
+/** Next to the sheet: the score of the course and the way to its list. */
 export function CourseMarks({ course, questions, currentId }) {
   const t = useT();
   const list = `/subjects/${course.id}/questions`;
@@ -93,14 +93,6 @@ export function CourseMarks({ course, questions, currentId }) {
         <Button to={list} variant="secondary" icon={ListChecks}>
           {t('recall.seeList')}
         </Button>
-        {!course.examDate && (
-          <p className={styles.noDate}>
-            <CalendarPlus aria-hidden="true" />
-            <span>
-              <Trans k="recall.context.noDate" components={{ link: <Link to={list} /> }} />
-            </span>
-          </p>
-        )}
       </div>
     </section>
   );

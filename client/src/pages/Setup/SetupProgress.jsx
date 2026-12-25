@@ -18,6 +18,7 @@ function sentence(t, { step, number, total, reading }) {
   if (step === 'reading' && reading.audio) return reading.total ? t('setup.steps.recording', reading) : t('setup.steps.recordingStart', { name: reading.name });
   if (step === 'reading') return reading.total ? t('setup.steps.scanned', reading) : t('setup.steps.scannedStart', { name: reading.name });
   if (step === 'topics') return t('setup.steps.topics');
+  if (step === 'first') return t('setup.steps.first');
   if (step === 'list') return t('setup.steps.list');
   return t('setup.steps.course');
 }
@@ -55,7 +56,7 @@ function Failure({ run, onEdit }) {
       {changeList && <QuestionListField value={list} onChange={setList} hint={t('setup.failed.otherList')} />}
       <div className={styles.actions}>
         {gone ? (
-          <Button size="lg" onClick={() => onEdit(null)}>
+          <Button size="lg" onClick={() => onEdit()}>
             {t('setup.startAgain')}
           </Button>
         ) : (
@@ -64,7 +65,7 @@ function Failure({ run, onEdit }) {
           </Button>
         )}
         {!gone && (
-          <Button variant="ghost" size="lg" onClick={() => (phase === 'course' ? onEdit(setupRunner.input()) : setupRunner.skip())}>
+          <Button variant="ghost" size="lg" onClick={() => (phase === 'course' ? onEdit() : setupRunner.skip())}>
             {phase === 'course' ? t('setup.change') : phase === 'list' ? t('setup.withoutList') : phase === 'topics' ? t('setup.withoutTopics') : t('setup.withoutFiles')}
           </Button>
         )}

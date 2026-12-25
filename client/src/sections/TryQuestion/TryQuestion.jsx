@@ -50,7 +50,7 @@ export function TryQuestion() {
 
   const persistDraft = () => {
     saveTryDraft({
-      name: subjectName.trim() || t(`tryQuestion.topics.${topic.id}.label`),
+      name: subjectName.trim(), // the sample's own subject is not the student's
       examDate: computeExamDate(daysLeft),
     });
   };

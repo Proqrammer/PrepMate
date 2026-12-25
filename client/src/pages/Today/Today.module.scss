@@ -3,6 +3,12 @@
 
 // End of the day (the sheet itself comes from sections/Recall) and the first step without questions.
 
+.also {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: $space-5;
+}
+
 .body {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

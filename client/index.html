@@ -34,6 +34,11 @@
         root.setAttribute('data-theme-pref', pref);
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', dark ? '#0f1420' : '#faf9f5');
+        try {
+          /* The opening scene plays once in a tab, not at every reload. */
+          if (sessionStorage.getItem('prepmate:opened')) root.setAttribute('data-opened', '');
+          sessionStorage.setItem('prepmate:opened', '1');
+        } catch (e) {}
       })();
     </script>
     <style>
@@ -199,6 +204,9 @@
           opacity: 0;
           visibility: hidden;
         }
+      }
+      [data-opened] #splash {
+        display: none;
       }
       @media print, (prefers-reduced-motion: reduce) {
         #splash {

@@ -7,14 +7,7 @@
   gap: $space-6;
 }
 
-// Tabs and the cards below them.
 .loading {
   display: grid;
   gap: $space-8;
-}
-
-.today {
-  display: flex;
-  flex-direction: column;
-  gap: $space-5;
 }

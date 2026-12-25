@@ -75,6 +75,22 @@ describe('setting up a course', () => {
     assert.equal(db.saved, null);
   });
 
+  it('a new course waits for its first questions, one that exists does not', async () => {
+    const { db, runner, count } = setup();
+    db.questions.push({ text: 'Made from the slides' });
+    await runner.start({ ...course, files: [file('a.pdf')] });
+    assert.deepEqual([runner.getState().status, runner.getState().hasQuestions], ['done', true]);
+    const before = count('listExamQuestions');
+    await runner.start({ userId: 'u1', subjectId: 's1', name: 'Course', files: [file('b.pdf')] });
+    assert.deepEqual([runner.getState().status, runner.getState().isNew, count('listExamQuestions')], ['done', false, before]);
+  });
+
+  it('opens the course although its questions could not be loaded', async () => {
+    const { runner } = setup({ fail: { listExamQuestions: [httpError(500)] } });
+    await runner.start({ ...course, files: [file('a.pdf')] });
+    assert.deepEqual([runner.getState().status, runner.getState().hasQuestions], ['done', false]);
+  });
+
   it('does not make a second course when the answer was lost', async () => {
     const { db, runner } = setup({ fail: { createSubject: ['lost'] } });
     await runner.start(course);

@@ -91,6 +91,7 @@ test('non-English material is left untouched', () => {
 
 test('file names become titles: labels, numbering, dates, years, copies and course prefixes removed', () => {
   assert.equal(cleanMaterialName('Topic 6 International Marketing Management.pdf'), 'International Marketing Management');
+  assert.equal(cleanMaterialName('Week 3 - Marketing_basics.txt'), 'Marketing basics');
   assert.equal(cleanMaterialName('Theory 10 International Financial Management.pdf'), 'International Financial Management');
   assert.equal(cleanMaterialName('neoclassical management theory - 2023.pdf'), 'neoclassical management theory');
   assert.equal(cleanMaterialName('The influence of Systems in Leadership 2026.pdf'), 'The influence of Systems in Leadership');

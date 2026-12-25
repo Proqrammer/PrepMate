@@ -5,7 +5,6 @@ export default {
   kept: 'Kept from an earlier version',
   listen: 'Listen to this topic',
   notCovered: 'Not covered in your materials',
-  someMissing: 'Some details were not in your materials',
   supplementary: 'Most of this topic was not found in the files you uploaded, so it is based on general knowledge. Check it against your lectures before relying on it in the exam.',
   highlightSaveFailed: 'Could not save the highlight.',
   highlightChangeFailed: 'Could not change the highlight.',

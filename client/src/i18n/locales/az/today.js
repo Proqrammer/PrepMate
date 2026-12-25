@@ -23,6 +23,5 @@ export default {
   weakTopics: 'Təkrar baxılmalı zəif mövzular',
   moved: 'Əvvəlki günlərdən qalan {count} tapşırıq növbəti günlərə paylaşdırıldı.',
   alsoToday: 'Bu gün həmçinin',
-  bridgeCards: '{formatted} fləşkart gözləyir',
   bridgeTasks: '{formatted} plan tapşırığı qalıb',
 };

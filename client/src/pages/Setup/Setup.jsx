@@ -12,19 +12,50 @@ import { getErrorStatus } from '@/utils/errors';
 import { useT } from '@/i18n';
 import { SetupForm } from './SetupForm';
 import { SetupProgress } from './SetupProgress';
-import { readTryDraft } from '@/sections/TryQuestion/tryDraft';
+import { clearTryDraft, readTryDraft } from '@/sections/TryQuestion/tryDraft';
+import { StartFile } from '@/sections/StartFile/StartFile';
+import { subjectNameFrom } from '@/sections/StartFile/subjectName';
+import { takeFiles, waitingFiles } from '@/sections/StartFile/waitingFiles';
+import { isSupportedLanguage } from '@/utils/languages';
 import { forgetUnfinished, setupRunner, unfinishedCourse, useSetupRun } from './setupStore';
 import styles from './Setup.module.scss';
+
+/** A new subject from its first files; what was entered in the sample on the home page comes along. */
+function startSubject(user, files) {
+  const draft = readTryDraft()?.payload;
+  clearTryDraft();
+  const name = draft?.name || subjectNameFrom(files);
+  const language = isSupportedLanguage(user.preferredLanguage) ? user.preferredLanguage : 'en';
+  setupRunner.start({ userId: user.id, files, name, payload: { name, language, ...(draft?.examDate ? { examDate: draft.examDate } : {}) } });
+}
+
+/** New subject: one field, and the work begins as soon as there is a file. */
+function NewSubject({ user }) {
+  const t = useT();
+  useEffect(() => {
+    const files = takeFiles(); // chosen on the home page or on the dashboard
+    if (files.length) startSubject(user, files);
+  }, [user]);
+  return (
+    <div className={styles.page}>
+      <PageHeader title={t('start.title')} description={t('start.after')} />
+      <StartFile onFiles={(files) => startSubject(user, files)} />
+    </div>
+  );
+}
 
 /** More files for a course that exists: `?subject=`, or the one whose set-up was interrupted (`resumed`). */
 function ExistingCourse({ subjectId, resumed, onOther }) {
   const t = useT();
   const fetcher = useCallback((signal) => getSubject(subjectId, { signal }), [subjectId]);
   const { data, error, initialLoading, reload } = useFetch(fetcher);
+  const gone = resumed && Boolean(error) && !data && [400, 404].includes(getErrorStatus(error)); // that course was deleted meanwhile
+  useEffect(() => {
+    if (gone) onOther();
+  }, [gone, onOther]);
   const missing = Boolean(error) && !data && [400, 404].includes(getErrorStatus(error));
 
-  if (initialLoading) return <PageLoader label={t('setup.loading')} />;
-  if (missing && resumed) return <SetupForm />; // that course was deleted meanwhile
+  if (initialLoading || gone) return <PageLoader label={t('setup.loading')} />;
   if (missing) {
     return (
       <div className={styles.page}>
@@ -37,27 +68,36 @@ function ExistingCourse({ subjectId, resumed, onOther }) {
   return <SetupForm key={course.id} course={course} resumed={resumed} onOther={onOther} />;
 }
 
+/** A new subject opens with its first question, or with its notes when there was too little text for questions. */
+const afterSetup = ({ subjectId, isNew, hasQuestions }) => {
+  if (!isNew) return `/subjects/${subjectId}/questions`;
+  return hasQuestions ? `/today?subject=${subjectId}` : `/subjects/${subjectId}`;
+};
+
 export default function Setup() {
   const t = useT();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { user } = useAuth();
   const run = useSetupRun();
-  const [draft, setDraft] = useState(null);
   const [unfinished, setUnfinished] = useState(() => unfinishedCourse(user.id));
   useDocumentTitle(t('setup.documentTitle'));
 
   const mine = run.status !== 'idle' && run.userId === user.id;
-  const target = mine && run.status === 'done' ? `/subjects/${run.subjectId}/questions${run.isNew && !run.hasList ? '?suggest=1' : ''}` : null;
+  const target = mine && run.status === 'done' ? afterSetup(run) : null;
   useEffect(() => {
     if (target) navigate(target, { replace: true });
   }, [target, navigate]);
 
+  const startOther = useCallback(() => {
+    if (unfinished) forgetUnfinished(user.id, unfinished.subjectId);
+    setUnfinished(null);
+  }, [user.id, unfinished]);
+
   if (mine) {
-    const edit = (input) => {
+    const edit = () => {
       if (run.subjectId) forgetUnfinished(user.id, run.subjectId);
       setUnfinished(null);
-      setDraft(input);
       setupRunner.reset();
     };
     return <SetupProgress run={run} onEdit={edit} />;
@@ -65,12 +105,8 @@ export default function Setup() {
 
   const requested = params.get('subject');
   if (requested) return <ExistingCourse subjectId={requested} resumed={false} />;
-  if (unfinished) {
-    const other = () => {
-      forgetUnfinished(user.id, unfinished.subjectId);
-      setUnfinished(null);
-    };
-    return <ExistingCourse subjectId={unfinished.subjectId} resumed onOther={other} />;
+  if (unfinished && !waitingFiles().length) {
+    return <ExistingCourse subjectId={unfinished.subjectId} resumed onOther={startOther} />;
   }
-  return <SetupForm draft={draft ?? readTryDraft()} />;
+  return <NewSubject user={user} />;
 }

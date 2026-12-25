@@ -70,7 +70,7 @@ export default {
   removeListText: '“{name}” listesindeki {count} soru, verdiğiniz cevaplarla birlikte silinecek. Dosyanın kendisi Dosyalar’da kalır.',
   deleteText: 'Soru ve ona verdiğiniz cevap silinecek.',
   role: {
-    foundToast: '{count} sınav sorusu bulundu. “Hocanın soruları” sekmesine bakın.',
+    foundToast: '{count} sınav sorusu bulundu. “Sınav soruları” sekmesine bakın.',
     materialAgain: '“{name}” yeniden çalışma materyali.',
     isList: 'Sınav soruları listesi · notlar için kullanılmıyor',
     useAsMaterial: 'Çalışma materyali olarak kullan',

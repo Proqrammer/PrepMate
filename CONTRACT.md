@@ -778,14 +778,15 @@ translated view NotesTab passes no `onTopicsChange` (read-only). Admin → Syste
 
 ## Round 5 (22 Dec 2026): answering from memory, shared lists, design v3
 - **Recall** (`routes/recall.routes.js`, `services/recall*`, model `RecallAttempt`): the student answers the lecturer's exam questions with the
-  slides closed, ticks the ideas they wrote, and gets a state: none, part, once, known, gap (nothing in the slides), unsure. A question returns
+  slides closed, ticks the ideas they wrote, and gets a state: none, part, once, known. Without a slide to compare with (`uncovered`) the student
+  marks the own answer (`self`: none, part, full; 409 `QUESTION_NOT_COVERED` without it). A question returns
   after 1 day (missed), 3 (part), 4, then 10, then 21 days (full), never later than the day before the exam. Three questions a day.
 - **Matching** (`services/examQuestions/{engine,lexicon,passages,retrieval}.js`, `services/matching`): finds the slides that answer a question; says so when
   there are none. `MATCHING_MODEL=on` adds a local model (off by default: it was not clearly better). Old questions are matched again at the next list call.
 - **Shared lists** (`share.*`, model `SharedList`): a public link `/lists/<token>` to the questions of a subject. Tokens are masked in the logs.
 - **Usage events** (model `UsageEvent`): counts only, no texts.
 - `npm run dev` uses the database `prepmate_dev` (`server/dev.env`); `npm run local` uses the real one.
-- **Client pages**: `/today`, `/setup`, `/subjects/:id/questions` (now opens the part "Lecturer's questions"), `/subjects/:id/questions/:questionId`, `/lists/:token`.
+- **Client pages**: `/today`, `/setup`, `/subjects/:id/questions` (now opens the part "Exam questions"), `/subjects/:id/questions/:questionId`, `/lists/:token`.
 - **Frame** (`layouts/AppLayout`): `Sidebar` (full from 1280 px, icons from 1024 px), `TopBar`, `BottomNav` (below 1024 px). `Header` is for public pages only.
   `SubjectsProvider` holds the list of subjects; `useSubjects()`, `useSubjectColour(id)`. The services send `SUBJECTS_CHANGED` after a change.
 - **Look**: every subject is a notebook: `data-subject="1…8"` on a parent gives `$subject-cover`, `$subject-ink`, `$subject-tint`. Yellow `$mark` = where the
@@ -846,15 +847,29 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
   `utils/splash.js` ends it when the page is there (`main` or `h1`, no `data-page-loader`), after 4 s at the latest; a click or a key skips it. Not with reduced motion, in print, on `/print` and `/cheatsheet`.
   `splash.test.js` compares its logo and its ground with `Logo.jsx` and the theme colours of the page.
 - **Calm subject pages** (23 Dec 2026, chosen by the owner: nothing lost, but only what is needed now is in sight). Four places instead of fourteen parts (`subjectSections.js`): Plan (today, progress), Read (notes, ask,
-  glossary, map), Practise (cards, questions, lecturer's questions, mock exams), Files. Only the open place shows its parts. The addresses `?tab=…` are the old ones. A subject with notes opens with the plan.
+  glossary, map), Practise (cards, questions, exam questions, mock exams), Files. Only the open place shows its parts. The addresses `?tab=…` are the old ones. A subject with notes opens with the plan.
   Rules for each part: one ink button (`accent`) for the next step, about five buttons in sight, no sentences that explain what can be seen, lists begin with five rows and "Show all". Statistics, settings and rare tools
   are in closed rows (`components/Fold`) or in "⋯" (`components/MoreMenu`: subject, topic, file). A tool is never taken out, only put one touch away.
   `StudyPlan` begins with the one next task (`planTask.js`: which part of the subject belongs to a task). The mistakes are a view of the questions (`?view=mistakes`). `ExamQuestions` has the list and how well each
-  question is known. The map begins with the strongest links (`strongest` in `graphModel.js`). The first files of a new subject start the study pack by themselves.
+  question is known. The map begins with the strongest links (`strongest` in `graphModel.js`). Files become a study pack by themselves, see "First minutes and the daily way".
 - **Admin overview** (23 Dec 2026): `sections/Admin/Overview.jsx` asks again every 20 s while somebody looks at the tab. A `MetricTile` counts to its new value, shows two weeks as bars and opens its 30 days in
   `DailyBarChart`; rings and meters below. Bars are cut to their height with `clip-path` and move when the number changes. Colour: the hue of `data-subject` with `$chart-l`; `$chart-fail` only for what failed.
 - **Theme** is set before the first paint by the script in `client/index.html`. When that script changes, put its new hash in `server/src/config/inlineScripts.js`.
 - **Home page pictures** (`assets/screens`, 4 languages x 2 themes x 2 sizes) are real screens of the app with made-up subjects. Take them again when those pages change.
+
+## First minutes and the daily way (25 Dec 2026)
+
+Who uses it: (a) a student the evening before the exam with one PDF, who needs a question now; (b) a student with the lecturer's list, often in another
+language than the slides; (c) a student with weeks left, who needs a small daily habit. Rules that follow from them:
+- **One file is the start.** `sections/StartFile` is the same on the home page, the empty dashboard, `/today` without subjects and `/setup`. No form: the name comes
+  from the file (`subjectName.js`), the exam date is asked for at the end of the first day (`EndOfDay`), a list can be added in the subject (`/setup?subject=…`, `SetupForm`).
+  Files chosen before sign-up wait in memory (`waitingFiles.js`), `/setup` takes them after it. Then `setupRunner` waits for the pack and opens `/today?subject=…`.
+- **The server gives the first questions** (`addFirstQuestions`, origin `suggested`) with the first pack of a subject without a list.
+- **Later files**: `SubjectView` starts `parts: ['notes']` by itself. Only new topics get questions (and suggestions, when the subject has no list of its own); old
+  questions follow their topic (`matchTopics`), ticked plan tasks stay (`reschedulePlan`). Test: `tests/api/laterFile.test.js`.
+- **"Not in your slides" is no answer.** The matcher compares words, so other wording or another language finds nothing. Say it once, quietly, at the question itself; never in lists.
+- **One place for today**: `/today` has the question, below it a closed row with cards, tasks and the daily goal. The dashboard is only the subjects.
+- **Nothing opens by itself in the first minutes**: the opening scene plays once in a tab, the email line comes after the first day (dashboard) or on the account page.
 
 ## Security rules before the launch (24 Dec 2026)
 

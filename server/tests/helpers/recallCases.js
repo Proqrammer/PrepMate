@@ -96,7 +96,8 @@ export function recallCases(setup) {
     }
     const list = await get(`/subjects/${subject.id}/recall?tz=Europe/Vilnius`);
     questions = list.questions;
-    assert.deepEqual(questions.map((q) => [q.state, q.unsure]), [['none', false], ['none', true], ['gap', false], ['none', false], ['none', false]]);
+    assert.deepEqual(questions.map((q) => [q.state, q.unsure]), [['none', false], ['none', true], ['none', false], ['none', false], ['none', false]]);
+    assert.deepEqual(questions.map((q) => q.uncovered), [false, false, true, false, false]);
     assert.equal(questions[0].origin, 'lecturer');
     assert.equal(questions[0].ideas, undefined);
     assert.deepEqual([list.course.total, list.course.gaps, list.course.known], [5, 1, 0]);
@@ -126,7 +127,7 @@ export function recallCases(setup) {
     assert.deepEqual(await events(), ['day_finished', 'first_answer', 'setup_finished']);
   });
 
-  it('refuses ticks for an empty answer, unknown ideas and gaps', async () => {
+  it('refuses ticks for an empty answer, unknown ideas and a gap without an own mark', async () => {
     assert.equal((await answer(questions[4], [0], ' ', 400)).error.code, 'VALIDATION_ERROR');
     assert.equal((await answer(questions[4], [4], 'x', 400)).error.code, 'VALIDATION_ERROR');
     assert.equal((await answer(questions[2], [], 'x', 409)).error.code, 'QUESTION_NOT_COVERED');
@@ -152,7 +153,13 @@ export function recallCases(setup) {
     const state = await get('/recall/today');
     assert.equal(state.course.id, subject.id);
     assert.deepEqual(state.courses.map((course) => [course.name, course.gaps, course.hasMaterials]), [['Systems', 1, true], ['Later', 1, false]]);
-    assert.deepEqual([(await get(`/recall/today?subjectId=${later.id}`)).next], [null]);
+    // Without slides the student marks the own answer; nothing written is never "known".
+    const { next } = await get(`/recall/today?subjectId=${later.id}`);
+    assert.deepEqual([next.text, next.uncovered, next.ideas], ['A question without slides', true, []]);
+    const mark = async (body) => (await send('post', `/recall/questions/${next.id}/attempts`, { tz: 'UTC', ...body }).expect(200)).body;
+    assert.deepEqual([(await mark({ answer: 'I know it', self: 'full' })).question.state, (await mark({ answer: ' ', self: 'full' })).result], ['once', 'none']);
+    await send('post', `/recall/questions/${next.id}/attempts`, { answer: 'x', self: 'best' }).expect(400);
+    await ctx.models.RecallAttempt.deleteMany({ subject: later.id });
     await ctx.models.ExamQuestion.deleteMany({ subject: later.id });
     await ctx.models.Subject.deleteOne({ _id: later.id });
   });
@@ -162,8 +169,8 @@ export function recallCases(setup) {
     const list = (await get(`/subjects/${subject.id}/recall?tz=UTC`)).questions;
     const ids = (rows) => rows.map((row) => row.id).sort();
     assert.equal(page.course.id, subject.id);
-    assert.deepEqual(ids(page.gaps), ids(list.filter((row) => row.state === 'gap')));
-    assert.deepEqual(ids(page.open), ids(list.filter((row) => !['gap', 'known'].includes(row.state))));
+    assert.deepEqual(ids(page.gaps), ids(list.filter((row) => row.uncovered)));
+    assert.deepEqual(ids(page.open), ids(list.filter((row) => !row.uncovered && row.state !== 'known')));
     assert.ok(page.open.length && page.open.every((row) => row.ideas.length));
     const order = page.open.map((row) => ['none', 'part', 'once'].indexOf(row.state));
     assert.deepEqual(order, [...order].sort());

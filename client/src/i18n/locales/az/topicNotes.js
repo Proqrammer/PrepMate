@@ -5,7 +5,6 @@ export default {
   kept: 'Əvvəlki versiyadan qalıb',
   listen: 'Bu mövzunu dinləyin',
   notCovered: 'Materiallarınızda əhatə olunmayıb',
-  someMissing: 'Bəzi məlumatlar materiallarınızda yox idi',
   supplementary: 'Bu mövzunun çox hissəsi yüklədiyiniz fayllarda tapılmadı, ona görə ümumi biliyə əsaslanır. İmtahanda ona güvənməzdən əvvəl mühazirələrinizlə tutuşdurun.',
   highlightSaveFailed: 'İşarələmə yadda saxlanmadı.',
   highlightChangeFailed: 'İşarələmə dəyişdirilmədi.',

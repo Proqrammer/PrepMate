@@ -73,25 +73,28 @@ export const ExamQuestionCard = memo(function ExamQuestionCard({ subjectId, ques
             ))}
           </ul>
         )}
-        <p className={styles.meta}>
-          {state && <span className={cx(styles.state, styles[stateTone(state)])}>{t(`courses.states.${state}`)}</span>}
-          {origin === 'suggested' && <span>{t('courses.fromSlides')}</span>}
-          {origin === 'own' && <span>{t('courses.own')}</span>}
-        </p>
+        {state && state !== 'none' && (
+          <p className={styles.meta}>
+            <span className={cx(styles.state, styles[stateTone(state)])}>{t(`courses.states.${state}`)}</span>
+          </p>
+        )}
       </div>
 
       {open && (
         <div id={outlineId} className={styles.body}>
-          {state && state !== 'gap' && (
+          {(origin === 'suggested' || origin === 'own') && <p className={styles.meta}>{t(origin === 'own' ? 'courses.own' : 'courses.fromSlides')}</p>}
+          {state && (
             <Button to={`/subjects/${subjectId}/questions/${question.id}`} variant="secondary" icon={PenLine}>
               {t('examQuestions.answerOne')}
             </Button>
           )}
           <div className={styles.meta}>
-            <span className={cx(styles.match, styles[`match-${match.tone}`])}>
-              <MatchIcon aria-hidden="true" />
-              {match.label}
-            </span>
+            {question.matchStrength !== 'none' && (
+              <span className={cx(styles.match, styles[`match-${match.tone}`])}>
+                <MatchIcon aria-hidden="true" />
+                {match.label}
+              </span>
+            )}
             {question.matchedTopics?.map((m) => (
               <Link key={m.topic} to={notesLink(subjectId, m.topic)} className={styles.topicLink}>
                 {m.title}

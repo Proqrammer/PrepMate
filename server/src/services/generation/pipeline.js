@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import pLimit from 'p-limit';
 import { env } from '../../config/env.js';
-import { Job, JOB_PARTS, Material, Question, StudyPlan, Subject, Topic } from '../../models/index.js';
+import { Job, JOB_PARTS, Material, PlanProgress, Question, StudyPlan, Subject, Topic } from '../../models/index.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { logger } from '../../utils/logger.js';
 import { generateJSON } from '../ai/index.js';
@@ -12,13 +12,15 @@ import {
   buildTopicNotesPrompt,
   buildTopicQuestionsPrompt,
 } from '../ai/prompts.js';
-import { studyRhythm } from './reschedule.js';
+import { reschedulePlan, studyRhythm } from './reschedule.js';
 import { buildStudyPlan } from './studyPlan.js';
 import { generateLocalPack } from '../local/index.js';
-import { planTopicMerge } from '../notes/merge.js';
+import { matchTopics, planTopicMerge } from '../notes/merge.js';
 import { localToday } from '../progress/time.js';
+import { planVersionOf, ticksFor } from '../planProgress.service.js';
 import { relinkTopicNotes, topicIdsWithNotes } from '../notes.service.js';
 import { relinkCopiedQuestions } from '../groups/copy.service.js';
+import { addFirstQuestions } from '../recall.service.js';
 import { scheduleEnhancementAfterGeneration } from '../localAi/enhancement.service.js';
 
 /** Upper bound on chunks analysed per job (cost control). ~40 × 12k chars ≈ 480k characters. */
@@ -493,12 +495,14 @@ const produceWithAI = async (ctx) => {
  */
 const produceWithLocalEngine = async (ctx) => {
   const { jobId, ownerId, parts, subject, cancellation, language, existingTopics, generateTopics, needMaterials, warnings } = ctx;
+  // Notes made again after a new file: its topics need questions too (runGeneration keeps only those).
+  const makeQuestions = parts.questions || (generateTopics && existingTopics.length > 0);
   const reporter = createReporter(jobId, {
     prepare: 3,
     structure: 7,
     topics: 10,
     ...(generateTopics ? { notes: 35 } : {}),
-    ...(parts.questions ? { questions: 40 } : {}),
+    ...(makeQuestions ? { questions: 40 } : {}),
     save: 5,
   });
   await reporter.report('prepare', 0, 'Reading your materials', { force: true });
@@ -524,7 +528,7 @@ const produceWithLocalEngine = async (ctx) => {
   const pack = await generateLocalPack({
     materials,
     language,
-    parts: { notes: generateTopics, questions: parts.questions },
+    parts: { notes: generateTopics, questions: makeQuestions },
     maxTopics: env.AI_MAX_TOPICS,
     existingTopics: generateTopics ? null : existingTopics,
     onProgress: (phase, fraction) => {
@@ -559,7 +563,7 @@ const produceWithLocalEngine = async (ctx) => {
   }
 
   let replaceQuestions = false;
-  if (parts.questions) {
+  if (makeQuestions) {
     const topicIdAt = (i) => {
       if (generateTopics) return newTopicDocs[i]?._id;
       const existingId = pack.existingIds?.[i];
@@ -581,6 +585,8 @@ const produceWithLocalEngine = async (ctx) => {
         likelihood: q.likelihood,
       })),
     );
+  }
+  if (parts.questions) {
     const empty = pack.questionsByTopicIndex.filter((q) => !q.length).length;
     if (empty && newQuestionDocs.length) warnings.push(`Some topics (${empty}) have too little text for practice questions.`);
     replaceQuestions = newQuestionDocs.length > 0;
@@ -631,14 +637,14 @@ export async function runGeneration(job) {
   const existingTopics = await Topic.find({ subject: subject._id, owner: ownerId }).sort({ order: 1 }).lean();
   const generateTopics = parts.notes || existingTopics.length === 0;
   const needMaterials = generateTopics || parts.questions;
-  const existingPlan = await StudyPlan.findOne({ subject: subject._id, owner: ownerId }).select('_id').lean();
+  const existingPlan = await StudyPlan.findOne({ subject: subject._id, owner: ownerId }).lean();
   const buildPlan = parts.plan || (generateTopics && Boolean(existingPlan));
 
   const warnings = [];
   const ctx = { jobId, ownerId, parts, subject, cancellation, language, existingTopics, generateTopics, needMaterials, warnings };
   const produced = env.AI_PROVIDER === 'local' ? await produceWithLocalEngine(ctx) : await produceWithAI(ctx);
-  const { reporter, newTopicDocs, newQuestionDocs, replaceQuestions } = produced;
-  let { workingTopics } = produced;
+  const { reporter, newTopicDocs, replaceQuestions } = produced;
+  let { workingTopics, newQuestionDocs } = produced;
 
   // --- Notes editing (feature #5): "Keep my edits" re-uses matched topics' ids and edits ------
   let merge = null;
@@ -648,27 +654,48 @@ export async function runGeneration(job) {
     for (const q of newQuestionDocs) if (q.topic) q.topic = merge.idMap.get(String(q.topic)) ?? q.topic;
     workingTopics = merge.finalTopics;
   }
+  // Old topic → the same topic in the new notes. Topics the subject did not have before are the only ones that get questions
+  // when just the notes are made again: the others keep theirs.
+  const matched = generateTopics ? matchTopics(existingTopics, workingTopics) : new Map();
+  const topicNow = new Map([...matched].map(([now, before]) => [String(existingTopics[before]._id), workingTopics[now]._id]));
+  const addedTopics = generateTopics ? workingTopics.filter((_, index) => !matched.has(index)) : [];
+  if (!replaceQuestions) {
+    const added = new Set(addedTopics.map((topic) => String(topic._id)));
+    newQuestionDocs = newQuestionDocs.filter((question) => added.has(String(question.topic)));
+  }
 
   // --- Study plan ---------------------------------------------------------
   await reporter.report('save', 0, 'Building your study plan', { force: true });
   let planDoc = null;
+  let planTicks = null;
   if (buildPlan) {
     const counts = new Map();
-    if (replaceQuestions) {
-      for (const q of newQuestionDocs) counts.set(String(q.topic), (counts.get(String(q.topic)) || 0) + 1);
-    } else if (!generateTopics) {
+    for (const q of newQuestionDocs) counts.set(String(q.topic), (counts.get(String(q.topic)) || 0) + 1);
+    if (!replaceQuestions) {
       const existing = await Question.find({ subject: subject._id, owner: ownerId }).select('topic').lean();
-      for (const q of existing) if (q.topic) counts.set(String(q.topic), (counts.get(String(q.topic)) || 0) + 1);
+      for (const q of existing) {
+        if (!q.topic) continue;
+        const topic = String(topicNow.get(String(q.topic)) ?? q.topic);
+        counts.set(topic, (counts.get(topic) || 0) + 1);
+      }
     }
     const planned = await StudyPlan.distinct('subject', { owner: ownerId });
     const others = planned.filter((id) => String(id) !== String(subject._id)).length;
     const every = studyRhythm(others + 1);
-    const plan = buildStudyPlan({
-      spread: { every, offset: others % every },
-      topics: workingTopics.map((t) => ({ ...t, questionCount: counts.get(String(t._id)) || 0 })),
-      examDate: subject.examDate,
-      today: localToday(new Date(), job.tz),
-    });
+    const spread = { every, offset: others % every };
+    const topics = workingTopics.map((t) => ({ ...t, questionCount: counts.get(String(t._id)) || 0 }));
+    const today = localToday(new Date(), job.tz);
+    let plan;
+    if (existingPlan && !parts.plan) {
+      // Nobody asked for a new plan: what is ticked stays, only the days ahead are planned again.
+      const progress = await PlanProgress.findOne({ owner: ownerId, subject: subject._id }).lean();
+      const ticks = ticksFor(existingPlan, progress);
+      const days = existingPlan.days.map((day) => ({ ...day, topics: (day.topics ?? []).map((id) => topicNow.get(String(id)) ?? id) }));
+      plan = reschedulePlan({ plan: { ...existingPlan, days }, ticks, topics, examDate: subject.examDate, todayKey: today.toISOString().slice(0, 10), ...spread });
+      planTicks = plan.done;
+    } else {
+      plan = buildStudyPlan({ spread, topics, examDate: subject.examDate, today });
+    }
     planDoc = { owner: ownerId, examDate: plan.examDate, days: plan.days, tips: plan.tips, generatedAt: new Date(), rescheduledAt: null, movedTasks: 0 };
   }
 
@@ -691,7 +718,7 @@ export async function runGeneration(job) {
       await Topic.insertMany(topicDocsToInsert);
       insertedTopicIds.push(...topicDocsToInsert.map((t) => t._id));
     }
-    if (replaceQuestions) {
+    if (newQuestionDocs.length) {
       await Question.insertMany(newQuestionDocs);
       insertedQuestionIds.push(...newQuestionDocs.map((q) => q._id));
     }
@@ -702,6 +729,9 @@ export async function runGeneration(job) {
         { $set: planDoc },
         { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true, runValidators: true },
       );
+      if (planTicks) {
+        await PlanProgress.updateOne({ owner: ownerId, subject: subject._id }, { $set: { planVersion: planVersionOf(planDoc), done: planTicks } }, { upsert: true });
+      }
     }
   } catch (err) {
     await removeWrittenData({ includePlan: false });
@@ -722,15 +752,14 @@ export async function runGeneration(job) {
     if (merge) await applyTopicUpdates(merge.updates, ownerId);
     await Topic.deleteMany(filters.staleTopics(subject._id, [...insertedTopicIds, ...keptTopicIds]));
     if (!replaceQuestions && existingTopics.length) {
-      // Keep old questions usable: re-link them to the new topic with the same title (or none).
+      // Keep old questions usable: re-link them to the same topic in the new notes (or none).
       const kept = new Set(keptTopicIds.map(String));
-      const newByTitle = new Map((merge ? merge.finalTopics : topicDocsToInsert).map((t) => [titleKey(t.title), t._id]));
       await Promise.all(
         existingTopics
           .filter((old) => !kept.has(String(old._id)))
           .map((old) =>
             Question.updateMany(filters.questionsOfTopic(subject._id, old._id), {
-              $set: { topic: newByTitle.get(titleKey(old.title)) ?? null },
+              $set: { topic: topicNow.get(String(old._id)) ?? null },
             }),
           ),
       );
@@ -744,10 +773,12 @@ export async function runGeneration(job) {
   // W3 (#13): copied shared-set questions follow their topic by title after the topics changed.
   if (generateTopics) await relinkCopiedQuestions(ownerId, subject._id);
   await Subject.updateOne({ _id: subject._id }, { $set: { lastGeneratedAt: new Date() } });
+  if (!subject.lastGeneratedAt) await addFirstQuestions(ownerId, subject._id);
+  else if (addedTopics.length) await addFirstQuestions(ownerId, subject._id, addedTopics.map((topic) => topic._id));
 
   const result = {
     topics: workingTopics.length,
-    questions: replaceQuestions ? newQuestionDocs.length : 0,
+    questions: newQuestionDocs.length,
     planDays: planDoc ? planDoc.days.length : 0,
   };
   // R3-C (AI_MODE=hybrid): new notes → the local AI translates/explains them in the background.

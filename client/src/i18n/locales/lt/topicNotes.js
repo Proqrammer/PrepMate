@@ -5,7 +5,6 @@ export default {
   kept: 'Palikta iš ankstesnės versijos',
   listen: 'Klausytis šios temos',
   notCovered: 'Jūsų medžiagoje neaprėpta',
-  someMissing: 'Kai kurių detalių jūsų medžiagoje nebuvo',
   supplementary: 'Didžioji šios temos dalis įkeltuose failuose nerasta, todėl ji pagrįsta bendromis žiniomis. Prieš remdamiesi ja per egzaminą, palyginkite su paskaitomis.',
   highlightSaveFailed: 'Paryškinimo išsaugoti nepavyko.',
   highlightChangeFailed: 'Paryškinimo pakeisti nepavyko.',

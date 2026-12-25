@@ -5,7 +5,6 @@ export default {
   kept: 'Önceki sürümden kaldı',
   listen: 'Bu konuyu dinle',
   notCovered: 'Materyallerinizde yer almıyor',
-  someMissing: 'Bazı ayrıntılar materyallerinizde yoktu',
   supplementary: 'Bu konunun çoğu yüklediğiniz dosyalarda bulunamadı, bu yüzden genel bilgiye dayanıyor. Sınavda güvenmeden önce derslerinizle karşılaştırın.',
   highlightSaveFailed: 'Vurgu kaydedilemedi.',
   highlightChangeFailed: 'Vurgu değiştirilemedi.',

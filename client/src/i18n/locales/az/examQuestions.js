@@ -70,7 +70,7 @@ export default {
   removeListText: '“{name}” siyahısındakı {count} sual, onlara verdiyiniz cavablarla birlikdə silinəcək. Faylın özü Fayllar bölməsində qalır.',
   deleteText: 'Sual və ona verdiyiniz cavab silinəcək.',
   role: {
-    foundToast: '{count} imtahan sualı tapıldı. “Müəllimin sualları” bölməsinə baxın.',
+    foundToast: '{count} imtahan sualı tapıldı. “İmtahan sualları” bölməsinə baxın.',
     materialAgain: '“{name}” yenidən dərs materialı kimi istifadə olunur.',
     isList: 'İmtahan sualları siyahısı · qeydlər üçün istifadə olunmur',
     useAsMaterial: 'Dərs materialı kimi istifadə edin',

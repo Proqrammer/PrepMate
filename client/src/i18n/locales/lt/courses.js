@@ -3,8 +3,6 @@ export default {
   notFound: 'Šio dalyko neradome',
   notFoundText: 'Galbūt jis ištrintas arba nuoroda nepilna.',
   allCourses: 'Žiūrėti savo dalykus',
-  nothingCovered: 'Jūsų skaidrėse nėra atsakymo nė į vieną iš šių klausimų, todėl atsakymų nėra su kuo palyginti. Pridėkite paskaitas, iš kurių šie klausimai.',
-  noSlides: 'Šiame dalyke dar nėra skaidrių, todėl atsakymų nėra su kuo palyginti.',
   fromSlides: 'Pasiūlyta iš jūsų skaidrių',
   own: 'Pridėjote patys',
   states: {
@@ -12,7 +10,6 @@ export default {
     once: 'Kartą pavyko',
     part: 'Iš dalies',
     none: 'Dar ne',
-    gap: 'Skaidrėse nėra',
   },
   added: { one: 'Pridėtas {count} klausimas.', few: 'Pridėti {count} klausimai.', many: 'Pridėta {count} klausimo.', other: 'Pridėta {count} klausimų.' },
   addFiles: 'Pridėti skaidrių arba klausimų sąrašą',

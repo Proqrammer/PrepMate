@@ -86,14 +86,15 @@ function DatesForm({ subjects, onClose, onSaved, onPendingChange }) {
 /**
  * Asks for the exam dates that are missing: the study plan and the readiness depend on them.
  * onSaved(updatedSubjects). `postpone`: shows "Later", which hides the question for a week.
+ * `children`: shown instead when there is nothing to ask.
  */
-export function ExamDatePrompt({ subjects, onSaved, postpone = false }) {
+export function ExamDatePrompt({ subjects, onSaved, postpone = false, children = null }) {
   const t = useT();
   const missing = subjects.filter((subject) => !subject.examDate);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [hidden, setHidden] = useState(() => postpone && isPostponed(missing));
-  if (!missing.length || hidden) return null;
+  if (!missing.length || hidden) return children;
 
   const later = () => {
     writeJSON(LATER_KEY, { until: Date.now() + LATER_DAYS * 86_400_000, ids: missing.map((subject) => subject.id) });

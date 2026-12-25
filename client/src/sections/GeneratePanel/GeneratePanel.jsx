@@ -43,7 +43,7 @@ function Panel({ quiet, date, active, children }) {
  * Start and follow study-pack generation. Polling state comes from the parent
  * (useJobPolling) so progress survives switching tabs.
  */
-export function GeneratePanel({ subject, readyCount, polling }) {
+export function GeneratePanel({ subject, readyCount, polling, autoFailed = false }) {
   const t = useT();
   const toast = useToast();
   const { job, active, stalled, track, resume } = polling;
@@ -106,6 +106,9 @@ export function GeneratePanel({ subject, readyCount, polling }) {
   const failed = job?.status === 'failed' && !active;
 
   const quiet = generatedBefore && !active && !failed && !limitMessage && !startError;
+
+  // The pack is made by itself (SubjectView): before that there is nothing to press here.
+  if (!generatedBefore && !active && !failed && !limitMessage && !startError && !autoFailed) return null;
 
   return (
     <Panel quiet={quiet} date={subject.lastGeneratedAt} active={active}>

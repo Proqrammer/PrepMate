@@ -82,7 +82,7 @@ export function ExamQuestions({ subjectId, topics, focusId, preparing = false, o
   const numbers = useMemo(() => new Map(questions.map((q, i) => [q.id, i + 1])), [questions]);
   const shown = expanded ? visible : visible.slice(0, FIRST_ROWS);
   const known = useMemo(() => new Map((data?.known ?? []).map((q) => [q.id, q])), [data]);
-  const canPractise = (data?.known ?? []).some((q) => q.state !== 'gap');
+  const canPractise = Boolean(data?.known?.length);
 
   const setSuggesting = (on) =>
     setParams(
@@ -218,15 +218,6 @@ export function ExamQuestions({ subjectId, topics, focusId, preparing = false, o
         <section className={styles.score} aria-label={t('common.progress')}>
           <CourseScore course={data.course} questions={data.known} />
         </section>
-      )}
-
-      {data.course && !canPractise && !preparing && (
-        <Callout tone="info">
-          {data.course.hasMaterials ? t('courses.nothingCovered') : t('courses.noSlides')}{' '}
-          <Button variant="ghost" size="sm" onClick={onGoToMaterials}>
-            {t('common.goToMaterials')}
-          </Button>
-        </Callout>
       )}
 
       <div className={styles.listCard}>

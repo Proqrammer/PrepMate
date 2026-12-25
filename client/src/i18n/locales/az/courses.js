@@ -3,8 +3,6 @@ export default {
   notFound: 'Bu fənn tapılmadı',
   notFoundText: 'Ola bilsin, silinib və ya keçid tam deyil.',
   allCourses: 'Fənlərinizə baxın',
-  nothingCovered: 'Slaydlarınızda bu sualların heç birinin cavabı yoxdur, ona görə cavablarınızı müqayisə etməyə material çatmır. Sualların aid olduğu mühazirələri əlavə edin.',
-  noSlides: 'Bu fəndə hələ slayd yoxdur, ona görə cavablarınızı müqayisə etməyə material yoxdur.',
   fromSlides: 'Slaydlarınızdan təklif olunub',
   own: 'Özünüz əlavə etmisiniz',
   states: {
@@ -12,7 +10,6 @@ export default {
     once: 'Bir dəfə tam',
     part: 'Qismən',
     none: 'Hələ yox',
-    gap: 'Slaydlarınızda yoxdur',
   },
   added: '{count} sual əlavə olundu.',
   addFiles: 'Slayd və ya sual siyahısı əlavə edin',

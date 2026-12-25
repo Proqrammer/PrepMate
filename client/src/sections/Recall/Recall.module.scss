@@ -2,7 +2,7 @@
 @use '@/styles/mixins' as *;
 
 // One question at a time: a head in the tint of the subject, the question set large, one wide field to write in.
-// Everything the student writes or knows is blue ($primary-600); red is only for a gap or a problem.
+// Everything the student writes or knows is blue ($primary-600); red is only for a problem.
 
 $margin: 76px;
 
@@ -424,12 +424,6 @@ $margin: 76px;
   background: linear-gradient(to top, $primary-200 28%, $surface 28%);
 }
 
-.gap {
-  border-style: dashed;
-  border-color: $danger-500;
-  color: $danger-700;
-}
-
 .current {
   outline: 2px solid $ink-800;
   outline-offset: 2px;
@@ -735,38 +729,20 @@ button.source {
   }
 }
 
-// ---- Gap ------------------------------------------------------------------
+// ---- No slide to compare with: the student's own mark ----------------------
 
-.gapNotice {
+.selfMark {
   display: grid;
   gap: $space-5;
   max-width: 68ch;
   margin-top: $space-6;
 }
 
-.gapHead {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: $space-4;
-  padding: $space-4;
-  border-radius: $radius-md;
-  background: $danger-100;
-
-  svg {
-    width: 28px;
-    height: 28px;
-    color: $danger-700;
-  }
-}
-
-.gapTitle {
-  color: $danger-700;
-  font-weight: $weight-bold;
-}
 
 .copied {
   display: grid;
   gap: $space-2;
+  margin-top: $space-4;
   padding: $space-4;
   border-radius: $radius-md;
   background: $surface-sunken;

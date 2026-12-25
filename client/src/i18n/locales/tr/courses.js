@@ -3,8 +3,6 @@ export default {
   notFound: 'Bu dersi bulamadık',
   notFoundText: 'Silinmiş olabilir ya da bağlantı eksik olabilir.',
   allCourses: 'Derslerinize bakın',
-  nothingCovered: 'Slaytlarınız bu soruların hiçbirini kapsamıyor, bu yüzden yanıtlarınızı karşılaştıracak bir şey yok. Soruların ait olduğu dersleri ekleyin.',
-  noSlides: 'Bu derste henüz slayt yok, bu yüzden yanıtlarınızı karşılaştıracak bir şey de yok.',
   fromSlides: 'Slaytlarınızdan önerildi',
   own: 'Siz eklediniz',
   states: {
@@ -12,7 +10,6 @@ export default {
     once: 'Bir kez tam',
     part: 'Kısmen',
     none: 'Henüz değil',
-    gap: 'Slaytlarınızda yok',
   },
   added: '{count} soru eklendi.',
   addFiles: 'Slayt ya da soru listesi ekle',

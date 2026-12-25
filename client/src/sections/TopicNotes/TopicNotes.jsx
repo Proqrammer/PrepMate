@@ -134,20 +134,12 @@ function TopicContent({ topic, index, notes, onEdit, onExport, onReorder, testMe
 
         {extras /* R3-C: local-AI note + simple explanation */}
 
-        {(topic.isSupplementary || topic.missingInfo) && (
-          <Callout
-            tone="warning"
-            icon={TriangleAlert}
-            title={topic.isSupplementary ? t('topicNotes.notCovered') : t('topicNotes.someMissing')}
-          >
-            {topic.isSupplementary && (
-              <p>
-                {t('topicNotes.supplementary')}
-              </p>
-            )}
-            {topic.missingInfo && <p>{topic.missingInfo}</p>}
+        {topic.isSupplementary && (
+          <Callout tone="info" title={t('topicNotes.notCovered')}>
+            <p>{t('topicNotes.supplementary')}</p>
           </Callout>
         )}
+        {topic.missingInfo && <p className={styles.thin}>{topic.missingInfo}</p>}
 
         {/* The marks inside are buttons, so the keyboard reaches them too. */}
         {topic.explanation && (
@@ -430,7 +422,7 @@ export function TopicNotes({ topics, selectedId, onSelect, subjectId, onTopicsCh
                             <span className="visually-hidden">{t('topicNotes.editedByYou')}</span>
                           </span>
                         )}
-                        {(item.isSupplementary || item.missingInfo) && (
+                        {item.isSupplementary && (
                           <span className={styles.missingMark} title={t('topicNotes.hasMissing')}>
                             <TriangleAlert aria-hidden="true" />
                             <span className="visually-hidden">{t('topicNotes.hasMissing')}</span>

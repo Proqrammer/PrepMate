@@ -9,7 +9,7 @@ Hələlik proqram yalnız bu kompüterdə açılır, ona görə görüş onun ba
 
 ## Görüş (hər biri ilə ayrıca)
 1. De: "Mən proqramı yoxlayıram, səni yox. Çətin yer varsa, günah proqramdadır. Nə düşündüyünü ucadan de."
-2. Öz slaydlarını və sual siyahısını versin. Slaydlar başqasının işidir, ona görə testdən sonra fənni birlikdə silin.
+2. Öz slaydlarını versin: bir fayl kifayətdir. Sual siyahısı varsa, onu sonra fənnin içində əlavə etsin. Slaydlar başqasının işidir, ona görə testdən sonra fənni birlikdə silin.
 3. Tapşırıq: "Növbəti imtahanına bununla hazırlaşmağa başla."
 4. Sus və bax. Göstərmə, izah etmə. İlişsə, iki dəqiqə gözlə, sonra "Burada nə gözləyirdin?" soruş.
 5. Üç sualdan sonra dayandır.
