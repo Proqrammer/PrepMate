@@ -18,6 +18,7 @@ export default {
   checkTranslated: 'Mažas vietinis modelis verčia su klaidomis, ypač į azerbaidžaniečių kalbą. Cituojamas tekstas tikslus.',
   clear: 'Išvalyti pokalbį',
   makeFlashcard: 'Išsaugoti kaip kortelę',
+  sentTo: 'Jūsų klausimai ir tinkamos medžiagos dalys siunčiami įmonei {company}, kuri gali juos naudoti savo produktams tobulinti. Nerašykite čia asmeninių duomenų.',
   talk: {
     hello: 'Sveiki! Klauskite apie šį dalyką, o atsakymo paieškosiu jūsų medžiagoje.',
     howAreYou: 'Gerai, ačiū! Nuo kurios temos pradėkime?',

@@ -30,10 +30,16 @@ describe('settings of a public server', () => {
     ['no operator', { OPERATOR_NAME: '', OPERATOR_EMAIL: ' ' }, /OPERATOR_NAME must be set[^]*OPERATOR_EMAIL must be set/],
     ['the example address', { OPERATOR_EMAIL: 'operator@example.com' }, /real address/],
     ['no place of the data', { DATA_LOCATION: '' }, /DATA_LOCATION must be set/],
+    ['an online AI without a word about its plan', { ANSWER_AI: 'gemini', GEMINI_API_KEY: 'x' }, /ANSWER_AI_PLAN must be set/],
     ['a forgotten NODE_ENV', { NODE_ENV: '' }, /NODE_ENV=production must be set/],
   ]) {
     test(`${name} stops the start`, () => assert.match(start({ ...GOOD, ...change }), expected));
   }
+
+  test('an online AI starts with a free plan that was chosen, and without its key it is only off', () => {
+    assert.equal(start({ ...GOOD, ANSWER_AI: 'gemini', GEMINI_API_KEY: 'x', ANSWER_AI_PLAN: 'free' }), 'STARTS');
+    assert.equal(start({ ...GOOD, ANSWER_AI: 'gemini' }), 'STARTS');
+  });
 
   test('an image tried on this computer needs no https', () => assert.equal(start({ ...GOOD, CLIENT_URL: 'http://localhost:5000' }), 'STARTS'));
   test('at home nothing has to be set, also with the address of the home network', () => {

@@ -18,6 +18,7 @@ export default {
   checkTranslated: 'Küçük yerel model, özellikle Azerbaycancaya, hatalı çeviri yapabilir. Alıntılanan metin kesindir.',
   clear: 'Sohbeti temizle',
   makeFlashcard: 'Bilgi kartı yap',
+  sentTo: 'Sorularınız ve materyallerinizin ilgili bölümleri {company} şirketine gönderilir; şirket bunları ürünlerini geliştirmek için kullanabilir. Buraya özel bilgi yazmayın.',
   talk: {
     hello: 'Merhaba! Bu ders hakkında istediğinizi sorun, cevabı materyallerinizde arayayım.',
     howAreYou: 'İyiyim, teşekkürler! Hangi konudan başlayalım?',

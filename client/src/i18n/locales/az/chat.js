@@ -18,6 +18,7 @@ export default {
   checkTranslated: 'Kiçik lokal model, xüsusən azərbaycancaya, səhvlərlə tərcümə edir. Sitat gətirilən mətn dəqiqdir.',
   clear: 'Söhbəti təmizləyin',
   makeFlashcard: 'Fləşkart kimi saxla',
+  sentTo: 'Suallarınız və materiallarınızın uyğun hissələri {company} şirkətinə göndərilir, şirkət onları məhsullarını yaxşılaşdırmaq üçün istifadə edə bilər. Bura şəxsi məlumat yazmayın.',
   talk: {
     hello: 'Salam! Bu fənn haqqında nə istəyirsiniz soruşun, cavabı materiallarınızdan tapım.',
     howAreYou: 'Yaxşıyam, sağ olun! Hansı mövzudan başlayaq?',

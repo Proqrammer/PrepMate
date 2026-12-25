@@ -9,6 +9,7 @@ import { SourceMark } from '@/components/SourceMark/SourceMark';
 import { Spinner } from '@/components/Spinner/Spinner';
 import { CardFormModal } from '@/sections/Flashcards/CardFormModal';
 import { useAuth } from '@/hooks/useAuth';
+import { useSiteInfo } from '@/hooks/useSiteInfo';
 import { useToast } from '@/hooks/useToast';
 import { askSubject } from '@/services/chat.service';
 import { chatKey } from '@/pwa/offlineData';
@@ -58,6 +59,7 @@ function Reply({ reply }) {
 export function SubjectChat({ subjectId, topics }) {
   const t = useT();
   const { user } = useAuth();
+  const { answers: company } = useSiteInfo().ai;
   const toast = useToast();
   const storageKey = chatKey(user?.id, subjectId);
   const [turns, setTurns] = useState(() => readJSON(storageKey, []));
@@ -199,6 +201,13 @@ export function SubjectChat({ subjectId, topics }) {
           </Button>
         </div>
       </form>
+
+      {company?.freePlan && (
+        <p className={styles.small}>
+          <Info aria-hidden="true" />
+          {t('chat.sentTo', { company: company.name })}
+        </p>
+      )}
 
       {turns.at(-1)?.reply.mode === 'ai' && (
         <p className={styles.small}>

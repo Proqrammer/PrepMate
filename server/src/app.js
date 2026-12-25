@@ -11,6 +11,7 @@ import { notFound } from './middlewares/notFound.js';
 import { apiLimiter } from './middlewares/rateLimiters.js';
 import { serveClient } from './middlewares/serveClient.js';
 import apiRoutes from './routes/index.js';
+import { rememberCountry } from './services/answerAi/region.js';
 
 const allowedOrigins = env.CLIENT_URL.split(',')
   .map((origin) => origin.trim())
@@ -50,7 +51,7 @@ app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(cookieParser());
 
-app.use('/api/v1', apiLimiter, apiRoutes);
+app.use('/api/v1', apiLimiter, rememberCountry, apiRoutes);
 
 if (env.SERVE_CLIENT) app.use(serveClient());
 

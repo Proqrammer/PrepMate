@@ -28,7 +28,11 @@ export const AI_MODES = Object.freeze(['local', 'hybrid']);
 // Online AI for the chat and the grading of open answers only; the pack stays with AI_PROVIDER.
 export const ANSWER_AI_PROVIDERS = Object.freeze(['gemini', 'openai', 'anthropic']);
 const ANSWER_AI_MODELS = { gemini: 'gemini-3.5-flash', openai: 'gpt-5.4-nano', anthropic: 'claude-haiku-5-5' };
-const answerAi = (process.env.ANSWER_AI || '').trim().toLowerCase();
+const answerAiWanted = (process.env.ANSWER_AI || '').trim().toLowerCase();
+const answerAiKey = { gemini: 'GEMINI_API_KEY', openai: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY' }[answerAiWanted];
+// It is an extra: without its key the server starts and works as if it was not chosen.
+const answerAi = answerAiKey && !process.env[answerAiKey]?.trim() ? '' : answerAiWanted;
+const answerAiPlan = (process.env.ANSWER_AI_PLAN || '').trim().toLowerCase();
 const resolveProvider = () => (process.env.AI_PROVIDER || '').trim().toLowerCase() || 'local';
 
 // Addresses that only this computer or the home network can open. Everything else counts as public.
@@ -139,7 +143,12 @@ export const env = Object.freeze({
   // Requests per day (UTC) for the whole installation; after that the local AI answers.
   ANSWER_AI_DAILY_LIMIT: Math.max(0, toInt(process.env.ANSWER_AI_DAILY_LIMIT, 200)),
   // free: the company may use the texts to improve its products (the privacy policy says so). paid: it may not.
-  ANSWER_AI_PLAN: (process.env.ANSWER_AI_PLAN || '').trim().toLowerCase() === 'paid' ? 'paid' : 'free',
+  ANSWER_AI_PLAN: answerAiPlan === 'paid' ? 'paid' : 'free',
+  /** A free plan at a public address: see services/answerAi/region.js. */
+  ANSWER_AI_FREE_ONLINE:
+    Boolean(answerAi) && answerAiPlan !== 'paid' && publicAddresses([...(process.env.CLIENT_URL || '').split(',').map((address) => address.trim()).filter(Boolean), process.env.APP_URL].filter(Boolean)).length > 0,
+  /** The name of the missing key when ANSWER_AI is chosen without it. */
+  ANSWER_AI_MISSING_KEY: answerAiWanted && !answerAi ? answerAiKey : '',
 
   // R3-C: optional free local AI with Ollama (https://ollama.com), running on the same computer.
   // local (default): only the local engine. hybrid: the local engine builds the pack, then Ollama
@@ -204,8 +213,6 @@ export const assertEnv = () => {
   }
   if (env.ANSWER_AI && !ANSWER_AI_PROVIDERS.includes(env.ANSWER_AI)) {
     problems.push(`ANSWER_AI "${env.ANSWER_AI}" is not one of ${ANSWER_AI_PROVIDERS.join('|')}`);
-  } else if (env.ANSWER_AI && !env[keyFor[env.ANSWER_AI]]) {
-    problems.push(`${keyFor[env.ANSWER_AI]} is required when ANSWER_AI=${env.ANSWER_AI}`);
   }
   if (!AI_MODES.includes(env.AI_MODE)) {
     problems.push(`AI_MODE "${env.AI_MODE}" is not one of ${AI_MODES.join('|')}`);
@@ -215,8 +222,8 @@ export const assertEnv = () => {
   if (!/^https?:\/\/[^\s/]+/.test(env.OLLAMA_URL)) problems.push('OLLAMA_URL must be an http(s) URL, e.g. http://127.0.0.1:11434');
   if (!/^https?:\/\/[^\s/]+/.test(env.APP_URL)) problems.push('APP_URL must be an http(s) URL, e.g. https://prepmate.example.com');
   const online = publicAddresses([...env.CLIENT_URL.split(',').map((address) => address.trim()), env.APP_URL]);
-  if (env.ANSWER_AI && env.ANSWER_AI_PLAN === 'free' && online.length) {
-    problems.push('ANSWER_AI needs a paid plan (ANSWER_AI_PLAN=paid) when other people can open PrepMate: on a free plan the company may use their texts');
+  if (env.ANSWER_AI && !['free', 'paid'].includes(answerAiPlan) && online.length) {
+    problems.push('ANSWER_AI_PLAN must be set to free or paid when other people can open PrepMate: on a free plan the company may use their texts');
   }
   if (isProduction) {
     if (env.JWT_ACCESS_SECRET && env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {

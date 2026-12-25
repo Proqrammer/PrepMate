@@ -18,6 +18,7 @@ export default {
   checkTranslated: 'The small local AI translates with mistakes, most of all into Azerbaijani. The quoted text is exact.',
   clear: 'Clear the conversation',
   makeFlashcard: 'Save as flashcard',
+  sentTo: 'Your questions and the matching parts of your materials go to {company}, which may use them to improve its products. Write nothing private here.',
   talk: {
     hello: 'Hello! Ask anything about this subject and I will look for the answer in your materials.',
     howAreYou: 'I am fine, thank you! Which topic shall we start with?',

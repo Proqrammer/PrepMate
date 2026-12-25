@@ -5,6 +5,7 @@
  */
 import { env } from '../config/env.js';
 import { LEGAL_LAST_UPDATED, LEGAL_VERSION, MINIMUM_AGE } from '../config/legal.js';
+import { answerAiOn } from './answerAi/index.js';
 import { mailDelivery } from './mail/index.js';
 
 const EXTERNAL_PROVIDERS = Object.freeze({
@@ -18,7 +19,7 @@ const ollamaEnabled = () => env.AI_MODE === 'hybrid' || env.AI_PROVIDER === 'oll
 
 export function getSiteInfo() {
   const external = EXTERNAL_PROVIDERS[env.AI_PROVIDER] ?? null;
-  const answers = EXTERNAL_PROVIDERS[env.ANSWER_AI] ?? null;
+  const answers = answerAiOn() ? EXTERNAL_PROVIDERS[env.ANSWER_AI] : null;
   return {
     operator: { name: env.OPERATOR_NAME, email: env.OPERATOR_EMAIL },
     dataLocation: env.DATA_LOCATION,
@@ -28,7 +29,7 @@ export function getSiteInfo() {
       externalName: external?.name ?? null,
       externalLocation: external?.location ?? null,
       ollama: ollamaEnabled(),
-      // The company that answers in the chat and grades open answers (ANSWER_AI), or null.
+      // The company that answers in the chat and grades open answers (ANSWER_AI) for this visitor, or null.
       answers: answers && { ...answers, freePlan: env.ANSWER_AI_PLAN === 'free' },
     },
     mailDelivery: mailDelivery(),

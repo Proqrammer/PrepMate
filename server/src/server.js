@@ -19,6 +19,7 @@ const SHUTDOWN_TIMEOUT_MS = 40_000;
 
 const start = async () => {
   assertEnv();
+  if (env.ANSWER_AI_MISSING_KEY) logger.warn(`The online AI is off: ${env.ANSWER_AI_MISSING_KEY} is not set`);
   await connectDB();
   await cleanupStaleUploads();
   await cleanupIncomingPages();

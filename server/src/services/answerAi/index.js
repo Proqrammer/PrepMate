@@ -8,6 +8,7 @@ import { logger } from '../../utils/logger.js';
 import { generateJSON } from '../ai/index.js';
 import { gradeText } from '../localAi/gradeTexts.js';
 import { buildLocalGradePrompt } from '../localAi/prompts.js';
+import { regionAllowsAnswerAi } from './region.js';
 
 const TIMEOUT_MS = 30_000;
 const MIN_TIME_MS = 1000;
@@ -18,7 +19,7 @@ let day = '';
 let used = 0;
 let pausedUntil = 0;
 
-export const answerAiOn = () => ANSWER_AI_PROVIDERS.includes(env.ANSWER_AI);
+export const answerAiOn = () => ANSWER_AI_PROVIDERS.includes(env.ANSWER_AI) && regionAllowsAnswerAi();
 
 /** Counted for the whole installation, in memory: a restart begins at 0. The bill itself is limited at the company. */
 const takeOne = () => {
