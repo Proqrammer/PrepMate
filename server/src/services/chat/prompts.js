@@ -58,6 +58,8 @@ export const buildAnswerPrompt = ({ question, searchQuestion, turns, passages, l
     'RULES:',
     '- Do not add facts, numbers, names or examples that are not in the sources.',
     '- If the sources do not answer the question, set "found" to false and say in one sentence what is missing. Never guess.',
+    '- If the message is not a question about the course (a greeting, thanks, small talk, a question about you), reply to it kindly in one or two sentences, do not mention the sources, and set "found" to false and "sources" to [].',
+    passages.length ? '' : '- There are no sources for this message: state no facts about the subject. If it is a question, say that the materials say nothing about it.',
     '- Start with the direct answer. Then explain it in 2 to 6 short sentences, or in a short Markdown list when there are several parts.',
     language === 'en' ? '' : '- Keep academic terms of the sources in parentheses after the translated word.',
     '- In "sources" list the numbers of the sources you used. Do not write source numbers in the answer.',

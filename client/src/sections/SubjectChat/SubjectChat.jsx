@@ -16,6 +16,7 @@ import { getErrorMessage } from '@/utils/errors';
 import { readJSON, writeJSON } from '@/utils/storage';
 import { cx } from '@/utils/cx';
 import { useT } from '@/i18n';
+import { smallTalkIn } from './smallTalk';
 import styles from './SubjectChat.module.scss';
 
 const MAX_TURNS = 20;
@@ -23,6 +24,7 @@ const LANGUAGE_KEY = 'prepmate:chat-language';
 
 function Reply({ reply }) {
   const t = useT();
+  if (reply.mode === 'talk') return <p>{t(`chat.talk.${reply.talk}`)}</p>;
   return (
     <>
       {reply.answer ? <Markdown>{reply.answer}</Markdown> : <p>{reply.found ? t('chat.places') : t('chat.notFound')}</p>}
@@ -80,6 +82,13 @@ export function SubjectChat({ subjectId, topics }) {
   const ask = async (text) => {
     const asked = text.trim();
     if (asked.length < 2 || asking) return;
+    const talk = smallTalkIn(asked);
+    if (talk) {
+      setQuestion('');
+      setError('');
+      store([...turns, { question: asked, reply: { mode: 'talk', talk, answer: null, sources: [] } }].slice(-MAX_TURNS));
+      return;
+    }
     setAsking(asked);
     setQuestion('');
     setError('');
@@ -87,7 +96,7 @@ export function SubjectChat({ subjectId, topics }) {
     request.current = controller;
     try {
       const history = turns
-        .filter((turn) => turn.reply.answer)
+        .filter((turn) => turn.reply.answer && turn.reply.sources.length)
         .slice(-2)
         .map((turn) => ({ question: turn.question, answer: turn.reply.answer.slice(0, 2000) }));
       const reply = await askSubject(subjectId, { question: asked, history, answerIn }, { signal: controller.signal });
@@ -124,7 +133,7 @@ export function SubjectChat({ subjectId, topics }) {
             <p className={styles.question}>{turn.question}</p>
             <div className={styles.answer}>
               <Reply reply={turn.reply} />
-              {turn.reply.answer && (
+              {turn.reply.answer && turn.reply.sources.length > 0 && (
                 <div className={styles.turnActions}>
                   <Button
                     variant="ghost"
@@ -191,14 +200,14 @@ export function SubjectChat({ subjectId, topics }) {
         </div>
       </form>
 
-      {turns.length > 0 && (
+      {turns.at(-1)?.reply.mode === 'ai' && (
         <p className={styles.small}>
           <Info aria-hidden="true" />
           {turns.at(-1).reply.online ? t('chat.checkOnline') : answerIn === 'question' ? t('chat.checkTranslated') : t('chat.check')}
         </p>
       )}
 
-      {!turns.length && !asking && topics.length > 0 && (
+      {(!turns.length || turns.at(-1).reply.mode === 'talk') && !asking && topics.length > 0 && (
         <div className={styles.examples}>
           <h3>{t('chat.examples')}</h3>
           <ul role="list">

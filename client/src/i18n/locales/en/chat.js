@@ -18,4 +18,11 @@ export default {
   checkTranslated: 'The small local AI translates with mistakes, most of all into Azerbaijani. The quoted text is exact.',
   clear: 'Clear the conversation',
   makeFlashcard: 'Save as flashcard',
+  talk: {
+    hello: 'Hello! Ask anything about this subject and I will look for the answer in your materials.',
+    howAreYou: 'I am fine, thank you! Which topic shall we start with?',
+    thanks: 'You are welcome! Write again if you have another question.',
+    bye: 'Goodbye, and good luck in the exam!',
+    help: 'I am the assistant for this subject. I answer questions from the files you uploaded and show which slide the answer comes from.',
+  },
 };

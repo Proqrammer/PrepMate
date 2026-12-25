@@ -18,4 +18,11 @@ export default {
   checkTranslated: 'Küçük yerel model, özellikle Azerbaycancaya, hatalı çeviri yapabilir. Alıntılanan metin kesindir.',
   clear: 'Sohbeti temizle',
   makeFlashcard: 'Bilgi kartı yap',
+  talk: {
+    hello: 'Merhaba! Bu ders hakkında istediğinizi sorun, cevabı materyallerinizde arayayım.',
+    howAreYou: 'İyiyim, teşekkürler! Hangi konudan başlayalım?',
+    thanks: 'Rica ederim! Başka sorunuz olursa yazın.',
+    bye: 'Hoşça kalın, sınavda başarılar!',
+    help: 'Ben bu dersin yardımcısıyım. Yüklediğiniz dosyalara göre soruları cevaplar, cevabın hangi slayttan geldiğini gösteririm.',
+  },
 };

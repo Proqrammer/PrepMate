@@ -18,4 +18,11 @@ export default {
   checkTranslated: 'Kiçik lokal model, xüsusən azərbaycancaya, səhvlərlə tərcümə edir. Sitat gətirilən mətn dəqiqdir.',
   clear: 'Söhbəti təmizləyin',
   makeFlashcard: 'Fləşkart kimi saxla',
+  talk: {
+    hello: 'Salam! Bu fənn haqqında nə istəyirsiniz soruşun, cavabı materiallarınızdan tapım.',
+    howAreYou: 'Yaxşıyam, sağ olun! Hansı mövzudan başlayaq?',
+    thanks: 'Dəyməz! Başqa sualınız olsa, yazın.',
+    bye: 'Sağ olun, imtahanda uğurlar!',
+    help: 'Mən bu fənnin köməkçisiyəm. Yüklədiyiniz fayllar üzrə suallara cavab verir, cavabın hansı slayddan olduğunu göstərirəm.',
+  },
 };

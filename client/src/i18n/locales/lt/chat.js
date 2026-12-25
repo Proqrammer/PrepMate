@@ -18,4 +18,11 @@ export default {
   checkTranslated: 'Mažas vietinis modelis verčia su klaidomis, ypač į azerbaidžaniečių kalbą. Cituojamas tekstas tikslus.',
   clear: 'Išvalyti pokalbį',
   makeFlashcard: 'Išsaugoti kaip kortelę',
+  talk: {
+    hello: 'Sveiki! Klauskite apie šį dalyką, o atsakymo paieškosiu jūsų medžiagoje.',
+    howAreYou: 'Gerai, ačiū! Nuo kurios temos pradėkime?',
+    thanks: 'Nėra už ką! Rašykite, jei turėsite kitą klausimą.',
+    bye: 'Viso gero, sėkmės egzamine!',
+    help: 'Aš esu šio dalyko pagalbininkas. Atsakau į klausimus pagal jūsų įkeltus failus ir parodau, iš kurios skaidrės yra atsakymas.',
+  },
 };

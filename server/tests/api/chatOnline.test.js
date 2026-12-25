@@ -6,13 +6,14 @@ import { registerUser, skip, startTestApp, stopTestApp } from '../helpers/setup.
 
 let status = 200;
 let received = '';
+let answer = { found: true, answer: 'It amplifies change.', sources: [1] };
 const google = createServer((req, res) => {
   let body = '';
   req.on('data', (chunk) => (body += chunk));
   req.on('end', () => {
     received = body;
     res.writeHead(status, { 'content-type': 'application/json' });
-    const text = JSON.stringify({ found: true, answer: 'It amplifies change.', sources: [1] });
+    const text = JSON.stringify(answer);
     res.end(JSON.stringify(status === 200 ? { candidates: [{ content: { parts: [{ text }] } }] } : { error: { code: status, message: 'fake' } }));
   });
 });
@@ -22,12 +23,12 @@ describe('chat with the online AI', { skip }, () => {
   let request;
   let user;
   let subject;
-  const ask = async () =>
+  const ask = async (question = 'What does a reinforcing loop amplify?') =>
     (
       await request(app)
         .post(`/api/v1/subjects/${subject}/chat`)
         .set('Authorization', user.auth)
-        .send({ question: 'What does a reinforcing loop amplify?', answerIn: 'materials', language: 'en' })
+        .send({ question, answerIn: 'materials', language: 'en' })
         .expect(200)
     ).body.reply;
 
@@ -73,11 +74,24 @@ describe('chat with the online AI', { skip }, () => {
     assert.ok(!received.includes('@'));
   });
 
+  it('small talk gets an answer although no place in the materials fits, and never claims to come from them', async () => {
+    const before = answer;
+    answer = { found: true, answer: 'Of course, one more joke!', sources: [1] };
+    const reply = await ask('Tell me another joke please');
+    answer = before;
+    assert.equal(reply.answer, 'Of course, one more joke!');
+    assert.equal(reply.found, false);
+    assert.deepEqual(reply.sources, []);
+    assert.match(received, /no sources for this message/);
+  });
+
   it('shows the places in the materials when the limit of the company is reached', async () => {
     status = 429;
     const reply = await ask();
     assert.equal(reply.mode, 'passages');
     assert.equal(reply.online, false);
     assert.ok(reply.sources.length > 0);
+    const nothing = await ask('Tell me another joke please');
+    assert.deepEqual([nothing.found, nothing.answer, nothing.sources], [false, null, []]);
   });
 });

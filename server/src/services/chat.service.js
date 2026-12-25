@@ -99,7 +99,11 @@ export async function askSubject(userId, subjectId, { question, history = [], la
 
   const hits = searchPassages(index, query, 7);
   const asSource = publicSource(query, materialsLanguage);
-  if (!hits.length) return { mode: useAi ? 'ai' : 'passages', found: false, answer: null, model: null, online: false, sources: [] };
+  // Nothing in the materials fits. The online AI can still answer "tell me a joke"; the small local model invents facts then.
+  if (!hits.length) {
+    const reply = await askAnswerAi(buildAnswerPrompt({ question, turns: history.slice(-2), passages: [], language }), { validate: validateAnswer(0) });
+    return { mode: useAi ? 'ai' : 'passages', found: false, answer: reply?.data.answer ?? null, model: reply?.model ?? null, online: Boolean(reply), sources: [] };
+  }
 
   if (useAi) {
     const chosen = [];
