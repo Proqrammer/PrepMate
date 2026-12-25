@@ -14,7 +14,7 @@ import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
 import { logger } from '../../utils/logger.js';
 import { voxPaths } from './voxcpm/process.js';
-import { speak } from './speech.service.js';
+import { speak, untilReady } from './speech.service.js';
 
 const SCRIPT = fileURLToPath(new URL('./encode.py', import.meta.url));
 const KEEP_MS = 60 * 60 * 1000;
@@ -32,7 +32,7 @@ const startEncoder = (file) => {
     windowsHide: true,
   });
 };
-let tools = { speak, startEncoder };
+let tools = { speak, untilReady, startEncoder };
 
 const toPublic = ({ id, done, total, status }) => ({ id, done, total, status });
 
@@ -64,6 +64,7 @@ async function run(job, parts) {
       encoder.on('error', (error) => resolve(error.message));
       encoder.on('close', resolve);
     });
+    await tools.untilReady(parts.map((part) => part.voiceId), { signal: job.abort.signal });
     for (const part of parts) {
       const wav = await tools.speak(`${job.userId}:mp3`, part, { signal: job.abort.signal });
       job.abort.signal.throwIfAborted();

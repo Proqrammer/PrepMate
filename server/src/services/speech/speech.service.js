@@ -5,6 +5,7 @@
  */
 import { stat } from 'node:fs/promises';
 import path from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { Worker } from 'node:worker_threads';
 import { env } from '../../config/env.js';
 import { ApiError } from '../../utils/ApiError.js';
@@ -13,8 +14,9 @@ import { Lane } from './lane.js';
 import { VoxCpmProcess, voxPaths } from './voxcpm/process.js';
 
 const MAX_WAITING_PER_USER = 6;
-const VOXCPM_PATIENCE_MS = 20_000; // loads weights + synthetic speaker prompt cache on first start
-const RESERVE_AFTER_MS = 6000; // CPU voice gets the sentence ready so nobody waits for GPU cold-start
+const VOXCPM_PATIENCE_MS = 300; // the model loads in about 26 s: the CPU voice reads until then
+const RESERVE_AFTER_MS = 100; // and starts soon; not at once, the model may be just ready
+const LOADING_MS = 90_000; // an MP3 waits this long for the studio voice, so that it has one voice from start to end
 const CACHE_BYTES = 80 * 1024 * 1024;
 
 const unavailable = () => new ApiError(503, 'The natural voices are not available right now.');
@@ -71,6 +73,14 @@ function remember(key, wav) {
 export async function warmUp(voiceIds) {
   const slow = voiceIds.map(voiceById).some((voice) => voice?.engine === 'voxcpm');
   if (slow && (await installed('voxcpm'))) voxcpm.warm();
+}
+
+/** For an MP3: waits until the slow voices among these can read (or cannot start). */
+export async function untilReady(voiceIds, { signal, waitMs = LOADING_MS } = {}) {
+  await warmUp(voiceIds);
+  if (!voiceIds.map(voiceById).some((voice) => voice?.engine === 'voxcpm')) return;
+  const end = Date.now() + waitMs;
+  while (voxcpm.worker && !voxcpm.ready && !signal?.aborted && Date.now() < end) await sleep(100);
 }
 
 /**

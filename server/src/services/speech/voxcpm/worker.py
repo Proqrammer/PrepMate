@@ -25,6 +25,7 @@ from voxcpm.model.voxcpm2 import LoRAConfig  # noqa: E402
 
 STEPS = 8
 CFG = 2.0
+MAX_STEPS = 1024  # text and sound of one sentence together (a step is 0.16 s of sound); the library reserves 8192
 POINT = {"tr": "virgül", "az": "vergül"}
 PERCENT = {"tr": "yüzde {}", "az": "{} faiz"}
 DESIGNS = {
@@ -56,6 +57,61 @@ def spoken(text, lang):
     number = r"\d+(?:[.,]\d+(?![.,]?\d))?"
     text = re.sub(rf"%\s?({number})|({number})\s?%", lambda m: PERCENT[lang].format(m[1] or m[2]), text)
     return re.sub(number, lambda m: words(m[0], lang), text)
+
+
+class Recorded:
+    """Records a function's work on the graphics card once (CUDA graph) and replays it without Python in between.
+
+    Only for functions whose inputs always have the same shapes. The Python around every small step took
+    most of the time: a 3 s sentence needed 9 s before and about 1 s with this.
+    """
+
+    pool = None
+
+    def __init__(self, work):
+        self.work, self.graph = work, None
+
+    def record(self, args):
+        self.inputs = [value.clone() for value in args]
+        for _ in range(2):
+            self.work(*self.inputs)
+        torch.cuda.synchronize()
+        Recorded.pool = Recorded.pool or torch.cuda.graph_pool_handle()
+        self.graph = torch.cuda.CUDAGraph()
+        with torch.cuda.graph(self.graph, pool=Recorded.pool):
+            self.output = self.work(*self.inputs)
+
+    def __call__(self, *args):
+        if self.graph is None:
+            self.record(args)
+        for kept, value in zip(self.inputs, args):
+            kept.copy_(value)
+        self.graph.replay()
+        return self.output.clone()
+
+
+def speed_up(tts):
+    """Smaller memory for the sentence, and recorded steps. Written for voxcpm 2.0.3 (install.ps1)."""
+    for lm in (tts.base_lm, tts.residual_lm):
+        lm.kv_cache = None
+        torch.cuda.empty_cache()
+        lm.setup_cache(1, MAX_STEPS, tts.device, tts._dtype())
+        lm.forward_step = Recorded(lm.forward_step)
+
+    decoder, solvers = tts.feat_decoder, {}
+
+    def decode(mu, n_timesteps, patch_size, cond, cfg_value):
+        noise = torch.randn((mu.shape[0], decoder.in_channels, patch_size), device=mu.device, dtype=mu.dtype)
+        if n_timesteps not in solvers:
+            times = torch.linspace(1, 0, n_timesteps + 1, device=mu.device, dtype=mu.dtype)
+            times = times + (torch.cos(torch.pi / 2 * times) - 1 + times)
+            solvers[n_timesteps] = Recorded(lambda x, mu, cond: decoder.solve_euler(x=x, t_span=times, mu=mu, cond=cond, cfg_value=cfg_value))
+        return solvers[n_timesteps](noise, mu, cond)
+
+    decoder.forward = decode
+    encode = tts.feat_encoder.forward
+    encode_step = Recorded(encode)
+    tts.feat_encoder.forward = lambda x: encode_step(x) if x.shape[1] == 1 else encode(x)
 
 
 def ensure_speakers(model, speakers_dir):
@@ -91,6 +147,7 @@ def main():
     )
     rate = int(model.tts_model.sample_rate)
     caches = ensure_speakers(model, speakers_dir)
+    speed_up(model.tts_model)
 
     def speak(text, voice, lang):
         model.set_lora_enabled(lang == "az")
@@ -104,7 +161,7 @@ def main():
         )
         return wav_tensor.squeeze(0).detach().cpu().float().numpy()
 
-    speak("Bir.", "female", "tr")  # warm up CUDA kernels once before announcing ready
+    speak("Bir.", "female", "tr")  # records the steps before announcing ready
     torch.cuda.empty_cache()
     send({"ready": True})
     for line in sys.stdin:

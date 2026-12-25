@@ -98,9 +98,9 @@ describe('speech API', () => {
     assert.equal(body.voices[0].id, 'en-heart');
     assert.deepEqual(Object.keys(body.voices[0]), ['id', 'name', 'lang', 'gender', 'respelled', 'slowStart']);
     const az = body.voices.filter((voice) => voice.lang === 'az-AZ');
-    assert.deepEqual(az.map((voice) => voice.id), ['az-sofia', 'az-daniel', 'az-aysel', 'az-elvin']);
+    assert.deepEqual(az.map((voice) => voice.id), ['az-aysel', 'az-elvin', 'az-sofia', 'az-daniel']);
     for (const lang of ['tr-TR', 'az-AZ']) {
-      assert.equal(body.voices.find((voice) => voice.lang === lang).slowStart, false, 'the fast voice is the default');
+      assert.equal(body.voices.find((voice) => voice.lang === lang).slowStart, true, 'the studio voice is the default');
     }
     for (let i = 0; i < 2; i += 1) {
       const res = await post({ text: 'Hello.', voiceId: 'en-heart' }).expect(200).expect('Content-Type', /audio\/wav/);
@@ -176,6 +176,24 @@ describe('speech API', () => {
     assert.deepEqual(onnx.jobs.map((job) => job.voice.id), ['az-sofia'], 'made before the waiting ends');
     assert.equal((await waiting).length, 3);
     assert.equal(onnx.jobs.length, 1);
+    await speech.__setWorkerForTests(() => new FakeWorker());
+  });
+
+  it('an MP3 waits for the studio voice; reading aloud does not', async () => {
+    const onnx = new FakeWorker();
+    onnx.onJob = (job) => onnx.answer(job);
+    const studio = new FakeWorker();
+    studio.onJob = (job) => studio.answer(job, { wav: new Uint8Array([9]) });
+    await speech.__setWorkerForTests(() => onnx, () => studio);
+    assert.equal((await speech.speak('ann', { text: 'Salam.', voiceId: 'az-aysel' })).length, 3, 'read by the reserve voice');
+    let ready = false;
+    const waiting = speech.untilReady(['az-aysel']).then(() => (ready = true));
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    assert.equal(ready, false);
+    studio.emit('ready');
+    await waiting;
+    assert.deepEqual([...(await speech.speak('ann', { text: 'Salam.', voiceId: 'az-aysel' }))], [9]);
+    await speech.untilReady(['en-heart', 'nobody']);
     await speech.__setWorkerForTests(() => new FakeWorker());
   });
 

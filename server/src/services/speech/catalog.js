@@ -39,8 +39,8 @@ const voice = (id, name, lang, gender, engine, model, more) => ({ id, name, lang
 const studio = (id, name, lang, gender, fallback) => voice(id, name, lang, gender, 'voxcpm', gender, { fallback });
 
 /**
- * The client uses the first voice of a language unless the user chooses another. The studio voices come after the
- * CPU ones: measured on an 8 GB card, they need about three times as long to make a sentence as to say it.
+ * Best voice of each language first: the client uses the first one unless the user chooses another.
+ * The studio voices are only offered where their model is installed; their `fallback` reads while it loads.
  */
 export const VOICES = Object.freeze([
   voice('en-heart', 'Heart', 'en-US', 'female', 'kokoro', 'af_heart'),
@@ -48,14 +48,16 @@ export const VOICES = Object.freeze([
   voice('en-michael', 'Michael', 'en-US', 'male', 'kokoro', 'am_michael'),
   voice('en-emma', 'Emma', 'en-GB', 'female', 'kokoro', 'bf_emma'),
   voice('en-george', 'George', 'en-GB', 'male', 'kokoro', 'bm_george'),
+  studio('tr-elif', 'Elif', 'tr-TR', 'female', 'tr-sofia'),
+  studio('tr-emre', 'Emre', 'tr-TR', 'male', 'tr-daniel'),
+  studio('az-aysel', 'Aysel', 'az-AZ', 'female', 'az-sofia'),
+  studio('az-elvin', 'Elvin', 'az-AZ', 'male', 'az-daniel'),
   voice('lt-ruta', 'Rūta', 'lt-LT', 'female', 'supertonic', 'F2', { fallback: 'lt-sofia' }),
   voice('lt-jonas', 'Jonas', 'lt-LT', 'male', 'supertonic', 'M2', { fallback: 'lt-daniel' }),
   voice('tr-sofia', 'Sofia', 'tr-TR', 'female', 'supertonic', 'F1'),
   voice('tr-daniel', 'Daniel', 'tr-TR', 'male', 'supertonic', 'M1'),
   voice('tr-lara', 'Lara', 'tr-TR', 'female', 'supertonic', 'F2'),
   voice('tr-kerem', 'Kerem', 'tr-TR', 'male', 'supertonic', 'M2'),
-  studio('tr-elif', 'Elif', 'tr-TR', 'female', 'tr-sofia'),
-  studio('tr-emre', 'Emre', 'tr-TR', 'male', 'tr-daniel'),
   voice('lt-sofia', 'Sofia', 'lt-LT', 'female', 'supertonic', 'F1'),
   voice('lt-daniel', 'Daniel', 'lt-LT', 'male', 'supertonic', 'M1'),
   voice('ru-sofia', 'Sofia', 'ru-RU', 'female', 'supertonic', 'F1'),
@@ -64,8 +66,6 @@ export const VOICES = Object.freeze([
   voice('ru-maxim', 'Maxim', 'ru-RU', 'male', 'supertonic', 'M2'),
   voice('az-sofia', 'Sofia', 'az-AZ', 'female', 'supertonic', 'F1', { respelled: true }),
   voice('az-daniel', 'Daniel', 'az-AZ', 'male', 'supertonic', 'M1', { respelled: true }),
-  studio('az-aysel', 'Aysel', 'az-AZ', 'female', 'az-sofia'),
-  studio('az-elvin', 'Elvin', 'az-AZ', 'male', 'az-daniel'),
 ]);
 
 export const voiceById = (id) => VOICES.find((entry) => entry.id === id) ?? null;
