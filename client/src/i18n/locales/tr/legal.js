@@ -100,7 +100,7 @@ export default {
     storage: {
       title: 'Verileriniz nerede saklanıyor ve bize kim yardım ediyor',
       where: 'Verileriniz bir veritabanında saklanır (yeri: {location}). Şu şirketler PrepMate’i işletmemize yardım eder ve verileri yalnızca talimatlarımıza göre işler:',
-      database: 'veritabanı sağlayıcısı (MongoDB Atlas);',
+      database: 'veritabanı sağlayıcısı (adı yukarıda, verilerin saklandığı yerde yazılıdır);',
       hosting: 'PrepMate sunucusunu çalıştıran barındırma sağlayıcısı;',
       email: 'hesap e-postalarını ileten e-posta sağlayıcısı (e-posta adresiniz ve e-postanın kendisi);',
       ai: 'yalnızca yukarıda açıklandığı gibi açılmışsa bir yapay zekâ sağlayıcısı.',

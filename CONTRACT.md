@@ -866,3 +866,14 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
 - **Deleted accounts:** `DeletedAccount` keeps only the id and the day, so that `restoreBackup` deletes them again.
 - **Settings:** `assertEnv()` stops a public server with missing or false settings (`tests/unit/envProduction.test.js`).
 - **Privacy policy:** when a feature stores or sends something new, change `legal.js` in four languages and the two dates (`config/legal.js`, `legalMeta.js`).
+
+## Postgres below the models (25 Dec 2026)
+
+- `DATABASE_URL` set: `src/db/postgres.js` replaces the driver calls of every Mongoose collection; without it MongoDB is used. Services and
+  queries are the same for both: keep writing Mongoose.
+- `src/db/schema.js`: one table per collection (`id`, `seq`, `doc json`) in the schema `prepmate`, unique and other indexes from the models. Made at the
+  start when the models changed (`_meta.version`). A changed index with the same fields is not replaced: drop the old one by hand.
+- `src/db/documents.js`: filters, updates, projections, groups in JavaScript, shared with the database in memory of the tests. An unknown operator is
+  refused: add it there. A filter on a field inside a list cannot use an index.
+- Changes lock their rows (`for update`) in a transaction. `bulkWrite` is all or nothing.
+- Tests on a real Postgres: `DATABASE_URL_TEST=postgresql://... npm test` (only a server for tests; schemas `test_<pid>`).

@@ -100,7 +100,7 @@ export default {
     storage: {
       title: 'Məlumatlarınız harada saxlanılır və bizə kim kömək edir',
       where: 'Məlumatlarınız verilənlər bazasında saxlanılır (yeri: {location}). Bu şirkətlər PrepMate-i idarə etməyə kömək edir və məlumatları yalnız bizim göstərişlərimizlə emal edir:',
-      database: 'verilənlər bazası provayderi (MongoDB Atlas);',
+      database: 'verilənlər bazası provayderi (adı yuxarıda, məlumatların saxlandığı yerdə göstərilib);',
       hosting: 'PrepMate serverini işlədən hostinq provayderi;',
       email: 'hesab e-poçtlarını çatdıran e-poçt provayderi (e-poçt ünvanınız və məktubun özü);',
       ai: 'süni intellekt provayderi, yalnız yuxarıda təsvir olunduğu kimi işə salınıbsa.',

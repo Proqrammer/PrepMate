@@ -19,7 +19,8 @@ model (`multilingual-e5-small`) work inside the container once downloaded into `
 
 Set them at the host, never in a file of the repository. `server/.env.example` explains each one.
 
-- Required: `MONGODB_URI`, `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (new ones, 32 characters or more, not those of your
+- Database: `DATABASE_URL` and `DATABASE_PASSWORD` for Postgres (Supabase), or `MONGODB_URI` for MongoDB
+- Required: `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (new ones, 32 characters or more, not those of your
   PC), `CLIENT_URL` (the public address, with `https://`), `ADMIN_EMAILS`, `OPERATOR_NAME`, `OPERATOR_EMAIL`, `DATA_LOCATION`
   The server does not start when one of these is missing, `CLIENT_URL` has no `https://`, the two secrets are the same or
   `OPERATOR_EMAIL` is an example address. If you run it without the image, set `NODE_ENV=production` too.
@@ -78,3 +79,12 @@ A restore also brings back shared links that were stopped after the backup was m
 - **Supertonic 3** (Turkish, Lithuanian, Russian and reserve Azerbaijani CPU voices): code MIT, weights BigScience OpenRAIL-M (use restrictions passed on in `/terms`).
 - **VoxCPM2 + Anadil Azerbaijani LoRA** (optional GPU voices for Turkish and Azerbaijani): Apache-2.0 + MIT (synthetic Voice Design speakers only, no human voice samples).
 - **multilingual-e5-small** (optional slide matching) and **Whisper large-v3-turbo** (optional lecture transcription): MIT.
+
+## Supabase and Vercel
+
+`vercel.json` runs the `Dockerfile` as one public service. Set `PORT=5000` in the project. Enough for a small trial, not for real use:
+one request may carry 4.5 MB (`MAX_FILE_SIZE_MB=4`, `MAX_FILES_PER_UPLOAD=1`), the server goes to sleep without visitors (reminders and
+long jobs stop), a disk that stays is not promised (slide pictures, push keys; `BACKUP_ENABLED=false`) and several copies can run at the same time.
+
+Supabase is only the database: the password goes into `DATABASE_PASSWORD`, the API keys are not used. The certificate of Supabase
+(`server/src/db/supabase-ca.crt`, public, valid until April 2031) is checked at every connection.

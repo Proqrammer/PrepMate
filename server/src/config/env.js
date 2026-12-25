@@ -47,6 +47,11 @@ export const env = Object.freeze({
   isProduction,
   isTest,
   PORT: toInt(process.env.PORT, 5000),
+  // Postgres (Supabase) instead of MongoDB: postgresql://user@host:port/database. The password may stand in the address
+  // or, as it is, in DATABASE_PASSWORD. Without DATABASE_URL the app uses MONGODB_URI. See src/db/postgres.js.
+  DATABASE_URL: (process.env.DATABASE_URL || '').trim(),
+  DATABASE_PASSWORD: (process.env.DATABASE_PASSWORD || '').trim(),
+  DATABASE_SCHEMA: (process.env.DATABASE_SCHEMA || '').trim() || 'prepmate',
   MONGODB_URI: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/prepmate',
   // Optional: another database on the same server than the one in MONGODB_URI. `npm run dev` sets it
   // (server/dev.env), so developing never writes into the real study data. Ignored in tests: they drop
@@ -179,6 +184,12 @@ export const assertEnv = () => {
   }
   if (!env.JWT_REFRESH_SECRET || env.JWT_REFRESH_SECRET.length < 32) {
     if (!usesDevDefaults) problems.push(`JWT_REFRESH_SECRET must be set (32+ chars) when NODE_ENV=${env.NODE_ENV}`);
+  }
+  if (env.DATABASE_URL && !/^postgres(ql)?:\/\/[^\s/@]+@[^\s/]+/.test(env.DATABASE_URL)) {
+    problems.push('DATABASE_URL must look like postgresql://user@host:5432/postgres');
+  }
+  if (env.DATABASE_URL.toLowerCase().includes('supabase') && /^sb_(publishable|secret)_/.test(env.DATABASE_PASSWORD)) {
+    problems.push('DATABASE_PASSWORD must be the database password, not an API key of Supabase');
   }
   if (!AI_PROVIDERS.includes(env.AI_PROVIDER)) {
     problems.push(`AI_PROVIDER "${env.AI_PROVIDER}" is not one of ${AI_PROVIDERS.join('|')}`);

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
+import { registerUser, skip, startTestApp, stopTestApp } from '../helpers/setup.js';
 import { clearAccessRevocations } from '../../src/services/access.service.js';
 import { sanitizeUntrusted } from '../../src/services/ai/prompts.js';
 import { MAX_CUSTOM_CARDS_PER_SUBJECT } from '../../src/services/flashcard.service.js';
 import { REFRESH_COOKIE_NAME, REFRESH_REUSE_GRACE_MS } from '../../src/services/token.service.js';
-import { registerUser, skip, startTestApp, stopTestApp } from '../helpers/setup.js';
 
 describe('security hardening and multi-user isolation regressions', { skip }, () => {
   let app;

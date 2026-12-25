@@ -100,7 +100,7 @@ export default {
     storage: {
       title: 'Where your data is stored and who helps us',
       where: 'Your data is stored in a database at {location}. These companies help us run PrepMate and only process data on our instructions:',
-      database: 'the database provider (MongoDB Atlas);',
+      database: 'the database provider (named above, with the place where the data is kept);',
       hosting: 'the hosting provider that runs the PrepMate server;',
       email: 'the email provider that delivers account emails (your email address and the email itself);',
       ai: 'an AI provider, only if one is switched on as described above.',

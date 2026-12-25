@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import { env } from './env.js';
 import { logger } from '../utils/logger.js';
 
+let postgres = null;
+
 // Global query hardening. With sanitizeFilter on, any operator object inside a query filter
 // (e.g. { status: { $in: [...] } }) is neutralised unless wrapped in mongoose.trusted().
 mongoose.set('strictQuery', true);
@@ -20,7 +22,16 @@ const attachListeners = () => {
   mongoose.connection.on('error', (err) => logger.error('MongoDB connection error', err));
 };
 
+const connectToPostgres = async () => {
+  await import('../models/index.js'); // the tables follow from the models
+  const { connectPostgres } = await import('../db/postgres.js');
+  postgres = await connectPostgres({ url: env.DATABASE_URL, password: env.DATABASE_PASSWORD, schema: env.DATABASE_SCHEMA });
+  logger.info(`Postgres connected (schema "${env.DATABASE_SCHEMA}")`);
+  return mongoose.connection;
+};
+
 export const connectDB = async (uri = env.MONGODB_URI) => {
+  if (env.DATABASE_URL) return connectToPostgres();
   attachListeners();
   closing = false;
   await mongoose.connect(uri, {
@@ -34,6 +45,11 @@ export const connectDB = async (uri = env.MONGODB_URI) => {
 };
 
 export const disconnectDB = async () => {
+  if (postgres) {
+    await postgres.close();
+    postgres = null;
+    return;
+  }
   if (mongoose.connection.readyState === 0) return;
   closing = true;
   try {

@@ -149,6 +149,6 @@ describe('email flows: security', { skip }, () => {
   it('GET /site-info exposes only the public facts', async () => {
     const { site } = (await request(app).get('/api/v1/site-info').expect(200)).body;
     assert.deepEqual(Object.keys(site).sort(), ['ai', 'dataLocation', 'legal', 'mailDelivery', 'operator']);
-    assert.deepEqual(Object.keys(site.ai).sort(), ['external', 'externalLocation', 'externalName', 'ollama', 'provider']);
+    assert.deepEqual(Object.keys(site.ai).sort(), ['answers', 'external', 'externalLocation', 'externalName', 'ollama', 'provider']);
   });
 });

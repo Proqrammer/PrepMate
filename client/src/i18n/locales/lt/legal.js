@@ -100,7 +100,7 @@ export default {
     storage: {
       title: 'Kur saugomi jūsų duomenys ir kas mums padeda',
       where: 'Jūsų duomenys saugomi duomenų bazėje (vieta: {location}). Šios įmonės padeda mums valdyti „PrepMate“ ir tvarko duomenis tik pagal mūsų nurodymus:',
-      database: 'duomenų bazės teikėjas („MongoDB Atlas“);',
+      database: 'duomenų bazės teikėjas (nurodytas aukščiau, prie duomenų laikymo vietos);',
       hosting: 'prieglobos teikėjas, kuriame veikia „PrepMate“ serveris;',
       email: 'el. pašto teikėjas, pristatantis paskyros laiškus (jūsų el. pašto adresas ir pats laiškas);',
       ai: 'dirbtinio intelekto teikėjas, tik jei jis įjungtas, kaip aprašyta aukščiau.',

@@ -42,6 +42,7 @@
     "openai": "^7.79.0",
     "p-limit": "^7.3.3",
     "pdfjs-dist": "^6.5.438",
+    "pg": "^8.23.1",
     "tesseract.js": "^7.0.0",
     "web-push": "^4.0.0",
     "wordsninja": "^2.0.1",
