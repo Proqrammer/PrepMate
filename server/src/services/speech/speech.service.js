@@ -45,7 +45,7 @@ let installed = async (engine, voice = null) => {
   return checks.every(Boolean);
 };
 
-/** The voices whose model files are on this computer; the Turkish reading of Azerbaijani only without the native LoRA. */
+/** The voices whose model files are on this computer. */
 export async function listVoices() {
   const engines = [...new Set(VOICES.map((voice) => voice.engine))];
   const ready = new Map(await Promise.all(engines.map(async (engine) => [engine, await installed(engine)])));
@@ -53,7 +53,7 @@ export async function listVoices() {
     VOICES.map(async (voice) => [voice, ready.get(voice.engine) && (!styleFile(voice) || (await installed(voice.engine, voice)))]),
   );
   return checks
-    .filter(([voice, ok]) => ok && !(voice.respelled && ready.get('voxcpm')))
+    .filter(([, ok]) => ok)
     .map(([{ id, name, lang, gender, respelled = false, engine }]) => ({ id, name, lang, gender, respelled, slowStart: engine === 'voxcpm' }));
 }
 

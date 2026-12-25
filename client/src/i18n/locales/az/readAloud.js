@@ -59,7 +59,7 @@ export default {
   },
   fallback: {
     none: 'Bu cihazda mətni səsləndirən səs quraşdırılmayıb.',
-    respelled: 'Azərbaycan səsi bu kompüterdə quraşdırılmayıb, ona görə mətni türk səsi oxuyur. Bəzi səslər fərqlənir.',
+    respelled: 'Azərbaycan dilindəki mətni türk səsi oxuyur. Bəzi səslər fərqlənir.',
     near: 'Bu cihazda bu dil üçün səs yoxdur ({language}), ona görə başqa səs oxuyur ({other}).',
     default: 'Bu cihazda bu dil üçün səs yoxdur ({language}), ona görə standart səs ({tag}) oxuyur. Tələffüz düzgün olmaya bilər; sistemin nitq parametrlərində həmin dil üçün səs əlavə edə bilərsiniz.',
   },

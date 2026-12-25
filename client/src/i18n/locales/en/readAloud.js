@@ -59,7 +59,7 @@ export default {
   },
   fallback: {
     none: 'No text-to-speech voices are installed on this device.',
-    respelled: 'The Azerbaijani voice is not installed on this computer, so a Turkish one reads the text. Some sounds differ.',
+    respelled: 'A Turkish voice reads the Azerbaijani text. Some sounds differ.',
     near: 'This device has no voice for {language}, so another one reads it ({other}).',
     default: 'This device has no voice for {language}, so the default voice ({tag}) reads it. Pronunciation may be off; you can add a voice for it in your system’s speech settings.',
   },

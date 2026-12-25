@@ -59,7 +59,7 @@ export default {
   },
   fallback: {
     none: 'Bu cihazda metin okuma sesi yüklü değil.',
-    respelled: 'Azerbaycanca ses bu bilgisayarda kurulu değil, bu yüzden metni Türkçe bir ses okur. Bazı sesler farklıdır.',
+    respelled: 'Azerbaycanca metni Türkçe bir ses okur. Bazı sesler farklıdır.',
     near: 'Bu cihazda şu dil için ses yok: {language}. Bunun yerine başka bir ses okuyor ({other}).',
     default: 'Bu cihazda şu dil için ses yok: {language}. Metni varsayılan ses ({tag}) okuyor. Telaffuz hatalı olabilir; sisteminizin konuşma ayarlarından bu dil için ses ekleyebilirsiniz.',
   },

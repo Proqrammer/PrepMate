@@ -21,8 +21,9 @@ $env:UV_CACHE_DIR = "$work\cache"
 $env:UV_PYTHON_INSTALL_DIR = "$target\python"
 $env:UV_LINK_MODE = 'copy'
 $python = "$target\env\Scripts\python.exe"
+# `av` reads the sound files of lecture recordings and spoken answers (lecture\worker.py uses this Python too).
 if (-not (Test-Path $python)) { & "$work\uv.exe" venv --python 3.12 --managed-python "$target\env" }
-& "$work\uv.exe" pip install --python $python 'torch==2.8.0+cu128' 'torchaudio==2.8.0+cu128' 'voxcpm>=0.2.0' 'soundfile' 'soxr' 'num2words==0.5.14' 'safetensors' 'huggingface_hub' --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match
+& "$work\uv.exe" pip install --python $python 'torch==2.8.0+cu128' 'torchaudio==2.8.0+cu128' 'voxcpm==2.0.3' 'av' 'soundfile' 'soxr' 'num2words==0.5.14' 'safetensors' 'huggingface_hub' --extra-index-url https://download.pytorch.org/whl/cu128 --index-strategy unsafe-best-match
 if ($LASTEXITCODE) { throw 'The Python packages could not be installed.' }
 
 $env:HF_HUB_DISABLE_TELEMETRY = '1'

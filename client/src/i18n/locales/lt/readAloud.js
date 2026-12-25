@@ -59,7 +59,7 @@ export default {
   },
   fallback: {
     none: 'Šiame įrenginyje neįdiegtas joks teksto skaitymo balsas.',
-    respelled: 'Azerbaidžaniečių kalbos balsas šiame kompiuteryje neįdiegtas, todėl tekstą skaito turkiškas balsas. Kai kurie garsai skiriasi.',
+    respelled: 'Azerbaidžanietišką tekstą skaito turkiškas balsas. Kai kurie garsai skiriasi.',
     near: 'Šiame įrenginyje nėra balso šiai kalbai ({language}), todėl skaito kitas balsas ({other}).',
     default: 'Šiame įrenginyje nėra balso šiai kalbai ({language}), todėl skaito numatytasis balsas ({tag}). Tarimas gali būti netikslus; balsą šiai kalbai galite pridėti sistemos kalbos nustatymuose.',
   },

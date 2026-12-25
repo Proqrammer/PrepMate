@@ -21,6 +21,7 @@ import soundfile as sf  # noqa: E402
 import torch  # noqa: E402
 from num2words import num2words  # noqa: E402
 from voxcpm.core import VoxCPM  # noqa: E402
+from voxcpm.model.voxcpm2 import LoRAConfig  # noqa: E402
 
 STEPS = 8
 CFG = 2.0
@@ -65,7 +66,8 @@ def ensure_speakers(model, speakers_dir):
     for name, (prompt, seed) in DESIGNS.items():
         wav_path = os.path.join(speakers_dir, f"{name}.wav")
         if not os.path.isfile(wav_path):
-            sample = model.generate(text=prompt, cfg_value=CFG, inference_timesteps=10, seed=seed)
+            torch.manual_seed(seed)
+            sample = model.generate(text=prompt, cfg_value=CFG, inference_timesteps=10)
             sf.write(wav_path, sample, model.tts_model.sample_rate)
             torch.cuda.empty_cache()
         caches[name] = model.tts_model.build_prompt_cache(reference_wav_path=wav_path)
@@ -76,27 +78,29 @@ def main():
     if not torch.cuda.is_available():
         raise SystemExit("no NVIDIA graphics card")
     model_dir, lora_dir, speakers_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+    with open(os.path.join(lora_dir, "lora_config.json"), encoding="utf-8") as file:
+        lora_config = LoRAConfig(**json.load(file)["lora_config"])  # the library's default size does not fit these weights
     model = VoxCPM(
         voxcpm_model_path=model_dir,
         zipenhancer_model_path=None,
         enable_denoiser=False,
         optimize=False,
         device="cuda:0",
-        lora_weights_path=lora_dir if os.path.isdir(lora_dir) else None,
+        lora_config=lora_config,
+        lora_weights_path=lora_dir,
     )
     rate = int(model.tts_model.sample_rate)
     caches = ensure_speakers(model, speakers_dir)
 
     def speak(text, voice, lang):
-        if model.lora_enabled:
-            model.set_lora_enabled(lang == "az")
+        model.set_lora_enabled(lang == "az")
         cache = caches.get(voice) or caches["female"]
+        torch.manual_seed(3)  # the same sentence always sounds the same
         wav_tensor, _, _ = model.tts_model.generate_with_prompt_cache(
             target_text=spoken(text, lang),
             prompt_cache=cache,
             inference_timesteps=STEPS,
             cfg_value=CFG,
-            seed=3,
         )
         return wav_tensor.squeeze(0).detach().cpu().float().numpy()
 

@@ -98,7 +98,10 @@ describe('speech API', () => {
     assert.equal(body.voices[0].id, 'en-heart');
     assert.deepEqual(Object.keys(body.voices[0]), ['id', 'name', 'lang', 'gender', 'respelled', 'slowStart']);
     const az = body.voices.filter((voice) => voice.lang === 'az-AZ');
-    assert.deepEqual(az.map((voice) => voice.id), ['az-aysel', 'az-elvin'], 'the Turkish reading is only a reserve');
+    assert.deepEqual(az.map((voice) => voice.id), ['az-sofia', 'az-daniel', 'az-aysel', 'az-elvin']);
+    for (const lang of ['tr-TR', 'az-AZ']) {
+      assert.equal(body.voices.find((voice) => voice.lang === lang).slowStart, false, 'the fast voice is the default');
+    }
     for (let i = 0; i < 2; i += 1) {
       const res = await post({ text: 'Hello.', voiceId: 'en-heart' }).expect(200).expect('Content-Type', /audio\/wav/);
       assert.deepEqual([...res.body], [1, 2, 3]);
