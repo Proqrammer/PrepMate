@@ -41,8 +41,8 @@ export const TAB_IDS = GROUPS.flatMap((group) => group.tabs);
 
 export const groupOf = (tab) => GROUPS.find((group) => group.tabs.includes(tab));
 
-/** The part that opens without ?tab=…: today's plan, or the files while there is nothing to study yet. */
-export const firstTab = (hasNotes) => (hasNotes ? 'plan' : 'materials');
+/** The part that opens without ?tab=…: today's plan (with sections/PackStart until there are notes), or the files of an empty subject. */
+export const firstTab = (hasContent) => (hasContent ? 'plan' : 'materials');
 
 /** The part an own page of the subject belongs to (/subjects/:id/questions/…, /last-day). */
 export const PAGE_PARTS = { questions: 'exam-questions', 'last-day': 'plan' };

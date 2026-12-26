@@ -8,6 +8,7 @@ export default {
     foundToast: '{count} soru bulundu ve notlarınızla eşleştirildi.',
     couldNotRead: 'okunamadı',
     noneInFile: 'Dosyalardan birinde numaralı veya listelenmiş soru bulunamadı.',
+    lectureToast: '“{name}” bir soru listesi değil, ders dosyası: ondan not hazırlanıyor.',
     title: 'Sınav soruları ekle',
     text: 'Öğretim üyenizin verdiği resmî sınav veya test soruları listesi. Her soru konularınızla eşleştirilir ve kendi materyallerinizden bir cevap taslağı alır.',
     how: 'Soruları nasıl eklemek istiyorsunuz?',
@@ -76,8 +77,6 @@ export default {
     useAsMaterial: 'Çalışma materyali olarak kullan',
     reading: 'Sorular okunuyor…',
     markAsList: 'Bu bir sınav soruları listesi',
-    confirmTitle: 'Bu dosya çalışma materyali olarak kullanılsın mı?',
-    confirmText: '“{name}” dosyasından alınan sınav soruları, cevaplarınızla birlikte kaldırılacak. Dosya bir sonraki oluşturmada notlar için kullanılacak.',
   },
   test: {
     emptyTitle: 'Henüz öz sınama için soru yok',

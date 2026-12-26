@@ -102,6 +102,43 @@ describe('exam questions and search API', { skip }, () => {
     await api(alice).post(`/subjects/${subject.id}/exam-questions`).send({}).expect(400);
   });
 
+  it('makes study material of a lecture that was uploaded as a list', async () => {
+    const other = (await api(alice).post('/subjects').send({ name: 'Wrong place' }).expect(201)).body.subject;
+    const { body } = await api(alice).post(`/subjects/${other.id}/exam-questions/upload`).attach('files', TXT).expect(201);
+    assert.equal(body.materials[0].role, 'material');
+    assert.equal(body.materials[0].status, 'ready');
+    assert.deepEqual(body.examQuestions, []);
+    await api(alice).post(`/subjects/${other.id}/generate`).send({}).expect(202); // there is something to make notes from
+    await api(alice).delete(`/subjects/${other.id}`).expect(204);
+  });
+
+  it('keeps the questions of a list when notes are made from it too', async () => {
+    const other = (await api(alice).post('/subjects').send({ name: 'Only a list' }).expect(201)).body.subject;
+    const { body } = await api(alice).post(`/subjects/${other.id}/exam-questions/upload`).attach('files', PLAIN).expect(201);
+    const [list] = body.materials;
+    assert.equal(list.role, 'exam_questions');
+    const { material } = (await api(alice).patch(`/materials/${list.id}/role`).send({ role: 'material', keepQuestions: true }).expect(200)).body;
+    assert.equal(material.role, 'material');
+    assert.equal(await models.ExamQuestion.countDocuments({ sourceMaterial: list.id }), 4);
+    await api(alice).delete(`/subjects/${other.id}`).expect(204);
+  });
+
+  it('frees a subject whose job was lost with its server', async () => {
+    const other = (await api(alice).post('/subjects').send({ name: 'Lost job' }).expect(201)).body.subject;
+    const scope = { owner: alice.user.id, subject: other.id };
+    const job = await models.Job.create({ ...scope, status: 'running', active: true });
+    const file = await models.Material.create({ ...scope, originalName: 'scan.pdf', kind: 'pdf', status: 'processing' });
+    assert.equal((await api(alice).get(`/jobs/${job.id}`).expect(200)).body.job.status, 'running');
+    const old = { $set: { updatedAt: new Date(Date.now() - 5 * 60_000) } };
+    await models.Job.updateOne({ _id: job._id }, old, { timestamps: false });
+    await models.Material.updateOne({ _id: file._id }, old, { timestamps: false });
+    const { latestJob } = (await api(alice).get(`/subjects/${other.id}`).expect(200)).body;
+    assert.equal(latestJob.status, 'failed');
+    assert.equal(latestJob.step, 'Interrupted');
+    assert.equal((await api(alice).get(`/subjects/${other.id}/materials`).expect(200)).body.materials[0].status, 'failed');
+    await api(alice).delete(`/subjects/${other.id}`).expect(204);
+  });
+
   it('marks an uploaded material as an exam-question list and back', async () => {
     const [material] = (await api(alice).post(`/subjects/${subject.id}/materials`).attach('files', PLAIN).expect(201)).body.materials;
     assert.equal(material.role, 'material');

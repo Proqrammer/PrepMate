@@ -310,5 +310,28 @@ export function parseExamQuestions(rawText, { max = MAX_PARSED_QUESTIONS } = {})
   return { questions, mode };
 }
 
+const SHORT_TEXT = 400;
+const LIST_SHARE = 0.4;
+const MAX_LIST_ITEM = 700;
+const MAX_LIST_TOPIC = 200;
+
+/**
+ * Is this text really a list of questions, or a lecture that was put in the wrong place? In a list most of the text belongs to
+ * short items that ask something, or that are a numbered exam topic ("7. Challenges of planning"). A few lines are taken as they are.
+ */
+export function looksLikeQuestionList(rawText) {
+  const text = squash(rawText ?? '');
+  const { questions, mode } = parseExamQuestions(rawText);
+  if (!questions.length) return false;
+  if (text.length < SHORT_TEXT || questions.length >= MAX_PARSED_QUESTIONS) return true;
+  const asks = (line) => /\?$/.test(line) || startsLikeQuestion(line);
+  const share = questions.reduce((sum, q) => {
+    const size = fullQuestionText(q).length;
+    const counts = asks(q.text) || q.parts.some(asks) ? size <= MAX_LIST_ITEM : mode === 'numbered' && size <= MAX_LIST_TOPIC;
+    return counts ? sum + size : sum;
+  }, 0);
+  return share / text.length >= LIST_SHARE;
+}
+
 /** The full question as one text (main line plus sub-questions), for matching and grading. */
 export const fullQuestionText = (q) => [q.text, ...(q.parts ?? [])].join('\n');

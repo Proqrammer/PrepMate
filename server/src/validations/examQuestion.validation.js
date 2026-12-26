@@ -53,5 +53,5 @@ export const gradeExamAnswerSchema = {
 
 export const materialRoleSchema = {
   params: idParams('materialId'),
-  body: z.object({ role: z.enum(['material', 'exam_questions']) }),
+  body: z.object({ role: z.enum(['material', 'exam_questions']), keepQuestions: z.boolean().optional() }),
 };

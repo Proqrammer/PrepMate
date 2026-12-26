@@ -5,14 +5,19 @@ import { env } from '../config/env.js';
 import { Material, Subject } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
+import { isExpired } from '../jobs/lease.js';
+import { looksLikeQuestionList } from './examQuestions/parse.js';
 import { extractText, kindForFile } from './parsers/index.js';
-import { cancelOcr, enqueueOcr, keepFileForOcr, reserveOcrPlace } from './ocr.service.js';
+import { cancelOcr, enqueueOcr, failLostReading, keepFileForOcr, reserveOcrPlace } from './ocr.service.js';
 import { keepFileForPages, makePageImages, removePageImages } from './pageImages.service.js';
 import { assertSubjectOwned } from './subject.service.js';
 
 export async function listMaterials(userId, subjectId) {
   await assertSubjectOwned(userId, subjectId);
-  return Material.find({ owner: userId, subject: subjectId }).sort({ createdAt: 1 });
+  const scope = { owner: userId, subject: subjectId };
+  const materials = await Material.find(scope).sort({ createdAt: 1 });
+  const lost = materials.some((material) => material.status === 'processing' && isExpired(material)) && (await failLostReading(scope));
+  return lost ? Material.find(scope).sort({ createdAt: 1 }) : materials;
 }
 
 const failureMessage = (err) => {
@@ -92,13 +97,15 @@ export async function createMaterialsFromUploads(userId, subjectId, files, { rol
           ocrQueue.push({ doc, ocrPath, release });
         } else {
           doc = { ...base, kind, text, charCount: text.length, pageCount, status: 'ready', error: null };
+          // A lecture among the lecturer's lists: notes are made from it, like from any other lecture.
+          if (role === 'exam_questions' && !looksLikeQuestionList(text)) doc.role = 'material';
         }
       } catch (err) {
         doc = { ...base, status: 'failed', error: failureMessage(err) };
       }
       if (!(await subjectStillExists())) await abort();
       const created = await Material.create(doc);
-      if (doc.status !== 'failed' && role === 'material') {
+      if (doc.status !== 'failed' && doc.role === 'material') {
         const pendingOcr = ocrQueue.find((item) => item.doc === doc);
         const copy = await keepFileForPages(pendingOcr?.ocrPath || file.path, doc.kind).catch(() => null);
         if (copy) pageQueue.push({ materialId: created._id, filePath: copy, kind: doc.kind });

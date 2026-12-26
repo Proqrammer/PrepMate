@@ -316,8 +316,8 @@ way to become an admin from the app. Admins see **Admin** in the header (`/admin
 
 - OCR (scanned PDFs) recognises printed English, Lithuanian and Russian text; handwriting and very blurry scans are
   not readable, and recognised text can contain errors (the material is marked "OCR text — check for errors").
-- The generation queue is in-process: run one API instance (or move the queue to Redis/BullMQ
-  before scaling horizontally).
+- The generation queue runs inside the API. Several instances can share it (`server/src/jobs/lease.js`), but
+  limits and quiz rooms are still kept in memory: one instance is the safe choice.
 - PDF extraction uses `pdf-parse` 1.1.1 (inside the isolated worker); upgrading to a current
   `pdfjs-dist` build is a recommended next step.
 - Study groups and quiz rooms run in one API instance: invite-guess limits, the disabled-account cache and the quiz-state

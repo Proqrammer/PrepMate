@@ -6,7 +6,7 @@ const file = (name, size = 10) => ({ name, size });
 const httpError = (status) => Object.assign(new Error('http'), { response: { status } });
 
 /** A small server in memory. `fail[call]` is a queue: an error to throw, or 'lost' (done, but the answer is lost). */
-function setup({ fail = {}, broken = {}, noQuestions = [], scanned = {}, subject = {} } = {}) {
+function setup({ fail = {}, broken = {}, noQuestions = [], lectures = [], scanned = {}, subject = {} } = {}) {
   const db = { subjects: [], materials: [], questions: [], jobs: [], calls: [], saved: null };
   let id = 0;
   const api = {
@@ -36,9 +36,9 @@ function setup({ fail = {}, broken = {}, noQuestions = [], scanned = {}, subject
     addExamQuestions: (_, text) => text.split('\n').forEach((line) => db.questions.push({ text: line })),
     listExamQuestions: () => ({ examQuestions: db.questions, sources: [...new Set(db.questions.map((q) => q.material))].map((material) => ({ material, count: 1 })) }),
     uploadExamQuestionFiles: (_, [f]) => {
-      const m = { id: `m${++id}`, originalName: f.name, size: f.size, role: 'exam_questions', status: 'ready' };
+      const m = { id: `m${++id}`, originalName: f.name, size: f.size, role: lectures.includes(f.name) ? 'material' : 'exam_questions', status: 'ready' };
       db.materials.push(m);
-      const questions = noQuestions.includes(f.name) ? [] : [{ text: 'Q', material: m.id }];
+      const questions = [...noQuestions, ...lectures].includes(f.name) ? [] : [{ text: 'Q', material: m.id }];
       db.questions.push(...questions);
       return { materials: [m], examQuestions: questions };
     },
@@ -141,6 +141,14 @@ describe('setting up a course', () => {
     assert.equal(runner.getState().status, 'done');
     assert.equal(db.questions.length, 1);
     assert.deepEqual(db.materials.map((m) => m.originalName), ['a.pdf', 'list.pdf']);
+  });
+
+  it('makes notes from a lecture that was given as the list', async () => {
+    const { db, runner } = setup({ lectures: ['lecture.pdf'] });
+    await runner.start({ ...course, files: [], list: { file: file('lecture.pdf') } });
+    assert.equal(runner.getState().status, 'done');
+    assert.equal(db.materials.length, 1);
+    assert.equal(db.jobs.length, 1);
   });
 
   it('does not add a pasted list twice when the answer was lost', async () => {

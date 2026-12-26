@@ -54,8 +54,8 @@ export async function gradeExamAnswer(examQuestionId, answer, { saveAnswer = fal
   return data;
 }
 
-/** role: 'material' | 'exam_questions'. Resolves to `{ material, examQuestionCount }`. */
+/** role: 'material' (its questions stay, with their answers) | 'exam_questions'. Resolves to `{ material, examQuestionCount }`. */
 export async function setMaterialRole(materialId, role) {
-  const { data } = await api.patch(`/materials/${materialId}/role`, { role }, { timeout: 150_000 });
+  const { data } = await api.patch(`/materials/${materialId}/role`, { role, ...(role === 'material' && { keepQuestions: true }) }, { timeout: 150_000 });
   return data;
 }

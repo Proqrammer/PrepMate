@@ -142,9 +142,9 @@ export async function consumeQuota(userId, kind /* 'generations' | 'gradings' */
 
 ### Queue [B] — `server/src/jobs/queue.js`
 ```js
-export async function initQueue()  // call once on startup after DB connect: marks jobs left
-                                    // 'queued'/'running' from a previous process as 'failed'
-                                    // ('Server restarted') and starts the worker loop
+export async function initQueue()  // call once on startup after DB connect: marks 'running' jobs without a
+                                    // sign of life for 60 s (jobs/lease.js) as 'failed' ('Server restarted')
+                                    // and starts the worker loop, which also takes waiting jobs
 export async function enqueueGenerationJob({ userId, subjectId, parts }) // → Job document (status 'queued')
 // in-process queue, concurrency env.AI_CONCURRENCY jobs? -> no: ONE generation job at a time
 // per process; AI calls inside a job may run with concurrency env.AI_CONCURRENCY.
@@ -247,12 +247,12 @@ fields. All have `owner` (ref User) except User itself; all have timestamps.
 | GET | /subjects/:subjectId/exam-questions | — | 200 `{ examQuestions, sources: [{ material, name, materialExists, count }] }` |
 | POST | /subjects/:subjectId/exam-questions | `{ text }` (3..100 000 chars) | 201 `{ examQuestions }` (appended, matched); 422 `NO_QUESTIONS_FOUND`; 409 `EXAM_QUESTION_LIMIT` (500/subject) |
 | POST | /subjects/:subjectId/exam-questions/preview | `{ text }` | 200 `{ questions: [{ text, parts, group }] }` (nothing stored) |
-| POST | /subjects/:subjectId/exam-questions/upload | multipart `files` | 201 `{ materials, examQuestions, found: [{ material, count }] }` (each file stored as a material with role `exam_questions`) |
+| POST | /subjects/:subjectId/exam-questions/upload | multipart `files` | 201 `{ materials, examQuestions, found: [{ material, count }] }` (each file stored as a material with role `exam_questions`; a lecture gets role `material`, count 0) |
 | POST | /subjects/:subjectId/exam-questions/rematch | — | 200 same as GET (forced recompute) |
 | DELETE | /subjects/:subjectId/exam-questions | `?source=<materialId>|pasted` (optional) | 204 |
 | GET / PATCH / DELETE | /exam-questions/:examQuestionId | PATCH `{ userAnswer?, confidence?, text?, parts?, group? }` (strict) | 200 `{ examQuestion }` / 204 |
 | POST | /exam-questions/:examQuestionId/grade | `{ answer, saveAnswer? }` | 200 `{ result: { score, feedback, modelAnswer }, examQuestion }` — graded for free against the outline (local AI when it runs, else by words), consumes a `gradings` quota; 422 `NO_OUTLINE` when the materials do not cover the question |
-| PATCH | /materials/:materialId/role | `{ role }` | 200 `{ material, examQuestionCount }` — to `exam_questions` parses the file (422 `NO_QUESTIONS_FOUND` / `MATERIAL_NOT_READY`; answers survive a re-parse); back to `material` deletes its exam questions |
+| PATCH | /materials/:materialId/role | `{ role, keepQuestions? }` | 200 `{ material, examQuestionCount }` — to `exam_questions` parses the file (422 `NO_QUESTIONS_FOUND` / `MATERIAL_NOT_READY`; answers survive a re-parse); back to `material` deletes its exam questions, with `keepQuestions` only those of a lecture without answers |
 | GET | /search | `?q=` (2..100 chars) `&subjectId=&limit=` (≤50, default 30) | 200 `{ query, total, groups: [{ subject: { id, name }, results: [{ type: topic|question|exam_question, id, subjectId, title, titleHighlights, snippet, snippetHighlights, field, score, topicId?, questionType?, order? }] }] }` — highlights are `[start, end]` character ranges |
 
 ### Engine (`services/examQuestions/`, no AI)
@@ -847,7 +847,7 @@ The reference is Hallmark's theme Refract: sunlit plaster, one pool-blue signal,
   `utils/splash.js` ends it when the page is there (`main` or `h1`, no `data-page-loader`), after 4 s at the latest; a click or a key skips it. Not with reduced motion, in print, on `/print` and `/cheatsheet`.
   `splash.test.js` compares its logo and its ground with `Logo.jsx` and the theme colours of the page.
 - **Calm subject pages** (23 Dec 2026, chosen by the owner: nothing lost, but only what is needed now is in sight). Four places instead of fourteen parts (`subjectSections.js`): Plan (today, progress), Read (notes, ask,
-  glossary, map), Practise (cards, questions, exam questions, mock exams), Files. Only the open place shows its parts. The addresses `?tab=…` are the old ones. A subject with notes opens with the plan.
+  glossary, map), Practise (cards, questions, exam questions, mock exams), Files. Only the open place shows its parts. The addresses `?tab=…` are the old ones. A subject opens with the plan, an empty one with the files.
   Rules for each part: one ink button (`accent`) for the next step, about five buttons in sight, no sentences that explain what can be seen, lists begin with five rows and "Show all". Statistics, settings and rare tools
   are in closed rows (`components/Fold`) or in "⋯" (`components/MoreMenu`: subject, topic, file). A tool is never taken out, only put one touch away.
   `StudyPlan` begins with the one next task (`planTask.js`: which part of the subject belongs to a task). The mistakes are a view of the questions (`?view=mistakes`). `ExamQuestions` has the list and how well each
@@ -867,6 +867,11 @@ language than the slides; (c) a student with weeks left, who needs a small daily
 - **The server gives the first questions** (`addFirstQuestions`, origin `suggested`) with the first pack of a subject without a list.
 - **Later files**: `SubjectView` starts `parts: ['notes']` by itself. Only new topics get questions (and suggestions, when the subject has no list of its own); old
   questions follow their topic (`matchTopics`), ticked plan tasks stay (`reschedulePlan`). Test: `tests/api/laterFile.test.js`.
+- **From a file to notes nobody has to look for a button.** `sections/PackStart` stands where the notes will be (and on top of Files) until there are some: reading, working, or one big button
+  after a failure. `packState.js` decides (tested): files that no job has seen, and a first pack cut off by a restart, start by themselves. Nothing that is needed to go on may be only in "⋯".
+- **A lecture uploaded as "the lecturer's questions" becomes study material** (`looksLikeQuestionList` in `examQuestions/parse.js`; at the upload, after OCR). A real list stays a list; "Make notes from this file"
+  uses it for notes too and keeps its questions (`keepQuestions`).
+- **Several servers on one database** (Vercel starts new ones at any time): `jobs/lease.js`. Who works on a job or a scan gives a sign of life every 10 s; only without one for 60 s it counts as interrupted.
 - **"Not in your slides" is no answer.** The matcher compares words, so other wording or another language finds nothing. Say it once, quietly, at the question itself; never in lists.
 - **One place for today**: `/today` has the question, below it a closed row with cards, tasks and the daily goal. The dashboard is only the subjects.
 - **Nothing opens by itself in the first minutes**: the opening scene plays once in a tab, the email line comes after the first day (dashboard) or on the account page.

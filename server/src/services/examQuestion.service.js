@@ -4,7 +4,7 @@ import { ExamQuestion, Material, Question, Subject, Topic } from '../models/inde
 import { ApiError } from '../utils/ApiError.js';
 import { logger } from '../utils/logger.js';
 import { ENGINE_VERSION, MAX_MATERIAL_CHARS, outlineToModelAnswer } from './examQuestions/engine.js';
-import { fullQuestionText, parseExamQuestions } from './examQuestions/parse.js';
+import { fullQuestionText, looksLikeQuestionList, parseExamQuestions } from './examQuestions/parse.js';
 import { planList } from './examQuestions/relist.js';
 import { runExamMatching, semanticReady } from './examQuestions/runner.js';
 import { loadMaterialTexts } from './generation/pipeline.js';
@@ -264,26 +264,32 @@ const importFromMaterial = async (userId, material) => {
   return { ids, found: questions.length };
 };
 
+const areRealQuestions = async (userId, materialId, questions) => {
+  const doc = await Material.findOne({ _id: materialId, owner: userId }).select('+text').lean();
+  return looksLikeQuestionList(doc?.text ?? '') || Boolean(await ExamQuestion.exists({ ...questions, userAnswer: mongoose.trusted({ $nin: ['', null] }) }));
+};
+
+/** A scanned file that was given as the lecturer's list, now that it has a text: see importExamQuestionFiles. */
+export async function sortListFile(userId, file) {
+  if (looksLikeQuestionList(file.text)) await setMaterialRole(userId, file._id, EXAM_ROLE);
+  else await Material.updateOne({ _id: file._id, owner: userId }, { $set: { role: 'material' } });
+}
+
 /**
- * Uploads exam-question files: each is stored as a material with role 'exam_questions' (so it never
- * becomes a topic) and parsed into questions. A file without questions stays a normal failed upload.
+ * Uploads files with the lecturer's questions: each is stored as a material with role 'exam_questions' (so it never becomes a topic)
+ * and parsed into questions. A lecture that was put here by mistake (looksLikeQuestionList) is stored as study material, so that
+ * nobody has to look for a menu to get notes from it.
  */
 export async function importExamQuestionFiles(userId, subjectId, files) {
   const materials = await createMaterialsFromUploads(userId, subjectId, files, { role: EXAM_ROLE });
   const allIds = [];
   const results = [];
   for (const material of materials) {
-    if (material.status !== 'ready') {
+    if (material.status !== 'ready' || material.role !== EXAM_ROLE) {
       results.push({ material, found: 0 });
       continue;
     }
     const { ids, found } = await importFromMaterial(userId, material);
-    if (!found) {
-      const message = nothingFound().message;
-      await Material.updateOne({ _id: material._id, owner: userId }, { $set: { status: 'failed', error: message } });
-      material.status = 'failed';
-      material.error = message;
-    }
     allIds.push(...ids);
     results.push({ material, found });
   }
@@ -291,8 +297,11 @@ export async function importExamQuestionFiles(userId, subjectId, files) {
   return { materials, results, examQuestions: allIds.length ? await reload(userId, allIds) : [] };
 }
 
-/** Marks a material as an exam-question list (parses it) or back as normal study material. */
-export async function setMaterialRole(userId, materialId, role) {
+/**
+ * Marks a material as an exam-question list (parses it) or back as normal study material. `keepQuestions`: notes are made
+ * from the file, and the questions that were taken out of it stay, unless it was a lecture and nobody answered them.
+ */
+export async function setMaterialRole(userId, materialId, role, { keepQuestions = false } = {}) {
   const material = await Material.findOne({ _id: materialId, owner: userId });
   if (!material) throw ApiError.notFound('Material not found');
   if (role === EXAM_ROLE && material.status !== 'ready') {
@@ -310,7 +319,8 @@ export async function setMaterialRole(userId, materialId, role) {
   } else {
     material.role = 'material';
     await material.save();
-    await ExamQuestion.deleteMany({ owner: userId, subject: material.subject, sourceMaterial: material._id });
+    const questions = { owner: userId, subject: material.subject, sourceMaterial: material._id };
+    if (!(keepQuestions && (await areRealQuestions(userId, material._id, questions)))) await ExamQuestion.deleteMany(questions);
   }
   return { material, examQuestionCount: found };
 }

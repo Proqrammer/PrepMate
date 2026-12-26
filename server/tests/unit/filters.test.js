@@ -15,8 +15,8 @@ const survivesSanitize = (filter) => {
 };
 
 test('queue filters keep their operators under sanitizeFilter', () => {
-  assert.ok(survivesSanitize(queueFilters.unfinished()));
-  assert.deepEqual(queueFilters.unfinished().status.$in, ['queued', 'running']);
+  assert.ok(survivesSanitize(queueFilters.finished()));
+  assert.deepEqual(queueFilters.finished().status.$in, ['completed', 'failed']);
   assert.ok(survivesSanitize(queueFilters.nextQueued()));
 });
 

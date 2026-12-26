@@ -8,6 +8,7 @@ export default {
     foundToast: { one: '{count} question found and matched to your notes.', other: '{count} questions found and matched to your notes.' },
     couldNotRead: 'could not be read',
     noneInFile: 'No numbered or listed questions were found in one of the files.',
+    lectureToast: '“{name}” is a lecture, not a list of questions: notes are being made from it.',
     title: 'Add exam questions',
     text: 'The official list of exam or test questions from your lecturer. Each question is matched to your topics with an answer outline from your own materials.',
     how: 'How do you want to add them?',
@@ -76,8 +77,6 @@ export default {
     useAsMaterial: 'Use as study material',
     reading: 'Reading questions…',
     markAsList: 'This is a list of exam questions',
-    confirmTitle: 'Use this file as study material?',
-    confirmText: 'The exam questions taken from “{name}”, with your answers to them, will be removed. The file will be used for notes at the next generation.',
   },
   test: {
     emptyTitle: 'Nothing to self-test yet',

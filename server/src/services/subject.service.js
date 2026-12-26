@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { Job, Material, MockExam, Question, StudyPlan, Subject, Topic, User } from '../models/index.js';
+import { failLostJobs, isExpired } from '../jobs/lease.js';
 import { ApiError } from '../utils/ApiError.js';
 import { Flashcard, FlashcardDeck, FlashcardReview } from '../models/index.js';
 import { PlanProgress, QuestionAttempt } from '../models/index.js';
@@ -85,6 +86,11 @@ export async function getSubjectDetails(userId, subjectId) {
     MockExam.findOne({ ...scope, status: 'completed' }, { totalScore: 1 }).sort({ totalScore: -1 }),
     Job.findOne(scope).sort({ createdAt: -1 }),
   ]);
+  // Work that a server left behind is not shown as going on for ever.
+  if (latestJob?.status === 'running' && isExpired(latestJob)) {
+    await failLostJobs({ _id: latestJob._id });
+    return getSubjectDetails(userId, subjectId);
+  }
   return {
     subject,
     materials,

@@ -8,6 +8,7 @@ export default {
     foundToast: '{count} sual tapıldı və qeydlərinizlə uyğunlaşdırıldı.',
     couldNotRead: 'oxunmadı',
     noneInFile: 'Fayllardan birində nömrələnmiş və ya siyahı şəklində sual tapılmadı.',
+    lectureToast: '“{name}” sual siyahısı deyil, mühazirədir: ondan qeydlər hazırlanır.',
     title: 'İmtahan suallarını əlavə edin',
     text: 'Müəlliminizin verdiyi rəsmi imtahan və ya test sualları siyahısı. Hər sual mövzularınızla uyğunlaşdırılır və öz materiallarınız əsasında cavab planı alır.',
     how: 'Onları necə əlavə etmək istəyirsiniz?',
@@ -76,8 +77,6 @@ export default {
     useAsMaterial: 'Dərs materialı kimi istifadə edin',
     reading: 'Suallar oxunur…',
     markAsList: 'Bu, imtahan sualları siyahısıdır',
-    confirmTitle: 'Bu fayl dərs materialı kimi istifadə olunsun?',
-    confirmText: '“{name}” faylından götürülmüş imtahan sualları cavablarınızla birlikdə silinəcək. Fayl növbəti yaratma zamanı qeydlər üçün istifadə olunacaq.',
   },
   test: {
     emptyTitle: 'Özünüyoxlama üçün hələ sual yoxdur',

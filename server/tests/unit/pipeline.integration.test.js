@@ -5,7 +5,8 @@ import mongoose from 'mongoose';
 import { Job, Material, Question, StudyPlan, Subject, Topic, User } from '../../src/models/index.js';
 import { __setProviderForTests } from '../../src/services/ai/index.js';
 import * as mock from '../../src/services/ai/providers/mock.js';
-import { enqueueGenerationJob, initQueue, RESTART_MESSAGE, stopQueue } from '../../src/jobs/queue.js';
+import { LEASE_MS, RESTART_MESSAGE } from '../../src/jobs/lease.js';
+import { enqueueGenerationJob, initQueue, stopQueue } from '../../src/jobs/queue.js';
 import { useMemoryDatabase } from '../helpers/memoryDb.js';
 
 // Uses a database in memory, or the test database that is provided:
@@ -188,9 +189,20 @@ describe('generation queue + pipeline (MongoDB)', () => {
     assert.equal(await Job.countDocuments({ _id: queued._id }), 0);
   });
 
-  test('initQueue fails jobs interrupted by a restart', async () => {
+  test('a starting server leaves the work of another one alone', async () => {
+    await stopQueue();
+    const busy = await Job.create({ owner: user._id, subject: subject._id, status: 'running', active: true });
+    await initQueue();
+    const job = await Job.findById(busy._id).lean();
+    assert.equal(job.status, 'running');
+    assert.equal(job.active, true);
+    await Job.deleteOne({ _id: busy._id });
+  });
+
+  test('initQueue fails jobs without a sign of life', async () => {
     await stopQueue();
     const stale = await Job.create({ owner: user._id, subject: subject._id, status: 'running', active: true });
+    await Job.updateOne({ _id: stale._id }, { $set: { updatedAt: new Date(Date.now() - LEASE_MS - 1000) } }, { timestamps: false });
     await initQueue();
     const job = await Job.findById(stale._id).lean();
     assert.equal(job.status, 'failed');

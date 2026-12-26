@@ -7,9 +7,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import { env } from '../config/env.js';
 import { Material } from '../models/index.js';
 import { ApiError } from '../utils/ApiError.js';
+import { keepAlive, LEASE_MS } from '../jobs/lease.js';
 import { logger } from '../utils/logger.js';
 import { transcribeRecording } from './lecture/transcribe.js';
 import { recognizeScannedPdf } from './parsers/index.js';
@@ -78,6 +80,7 @@ async function processMaterial(materialId, ownerId, filePath, signal, kind) {
   // rewrites the whole document, so a late progress write could otherwise put 'processing' back.
   let progressWrite = Promise.resolve();
   const scope = { _id: materialId, owner: ownerId, status: 'processing' };
+  const stopSigns = keepAlive(Material, scope); // another server must not call it interrupted
   try {
     if (!(await Material.exists(scope))) return;
     const read = kind === 'audio' ? transcribeRecording : recognizeScannedPdf;
@@ -126,19 +129,20 @@ async function processMaterial(materialId, ownerId, filePath, signal, kind) {
       logger.warn('Could not mark an OCR material as failed', { error: e.message }),
     );
   } finally {
+    stopSigns();
     await fs.rm(filePath, { force: true }).catch(() => {});
   }
 }
 
-/** An exam-question list that needed OCR is parsed into questions once its text exists. */
+/** An exam-question list that needed OCR is parsed into questions once its text exists; a lecture in the wrong place becomes one again. */
 async function afterOcr(materialId, ownerId) {
-  const material = await Material.findOne({ _id: materialId, owner: ownerId }).select({ role: 1 }).lean();
-  if (material?.role !== 'exam_questions') return;
+  const material = await Material.findOne({ _id: materialId, owner: ownerId, role: 'exam_questions' }).select('+text').lean();
+  if (!material) return;
   try {
-    const { setMaterialRole } = await import('./examQuestion.service.js');
-    await setMaterialRole(String(ownerId), materialId, 'exam_questions');
+    const { sortListFile } = await import('./examQuestion.service.js');
+    await sortListFile(String(ownerId), material);
   } catch (err) {
-    logger.debug('No exam questions found in an OCR material', { reason: err?.message });
+    logger.warn('Could not take the exam questions out of an OCR material', { reason: err?.message });
   }
 }
 
@@ -192,15 +196,19 @@ export async function stopOcr() {
 }
 
 /**
- * On startup: OCR does not survive a restart, so materials left 'processing' fail with a clear
- * message and leftover files are deleted.
+ * Reading does not survive a restart: files left 'processing' without a sign of life fail with a clear message.
+ * `scope`: also asked for one subject whenever its files are listed, because another server may still be at work at the start.
  */
+export async function failLostReading(scope = {}) {
+  const lost = { ...scope, status: 'processing', updatedAt: mongoose.trusted({ $lt: new Date(Date.now() - LEASE_MS) }) };
+  const audio = await Material.updateMany({ ...lost, kind: 'audio' }, { $set: { status: 'failed', error: AUDIO_INTERRUPTED_MESSAGE } });
+  const scans = await Material.updateMany(lost, { $set: { status: 'failed', error: OCR_INTERRUPTED_MESSAGE } });
+  return audio.modifiedCount + scans.modifiedCount;
+}
+
+/** On startup: what a server left behind, and the files it kept for reading (each server has its own folder of files). */
 export async function recoverInterruptedOcr() {
-  await Material.updateMany({ status: 'processing', kind: 'audio' }, { $set: { status: 'failed', error: AUDIO_INTERRUPTED_MESSAGE } });
-  const { modifiedCount } = await Material.updateMany(
-    { status: 'processing' },
-    { $set: { status: 'failed', error: OCR_INTERRUPTED_MESSAGE } },
-  );
+  const modifiedCount = await failLostReading();
   await fs.rm(ocrDir(), { recursive: true, force: true }).catch(() => {});
   if (modifiedCount) logger.info(`Marked ${modifiedCount} interrupted OCR upload(s) as failed`);
   return modifiedCount;

@@ -61,6 +61,8 @@ export const grade = async (req, res) => {
 };
 
 export const setRole = async (req, res) => {
-  const { material, examQuestionCount } = await service.setMaterialRole(req.user.id, req.validated.params.materialId, req.validated.body.role);
+  const { material, examQuestionCount } = await service.setMaterialRole(req.user.id, req.validated.params.materialId, req.validated.body.role, {
+    keepQuestions: req.validated.body.keepQuestions,
+  });
   res.json({ material, examQuestionCount });
 };

@@ -18,7 +18,7 @@ export function SubjectNav({ subject, colour }) {
   const base = `/subjects/${subject.id}`;
   const requested = searchParams.get('tab');
   let current = null;
-  if (pathname === base) current = TAB_IDS.includes(requested) ? requested : firstTab(subject.topicCount > 0);
+  if (pathname === base) current = TAB_IDS.includes(requested) ? requested : firstTab(subject.topicCount > 0 || subject.materialCount > 0);
   const here = current ?? PAGE_PARTS[pathname.slice(base.length + 1).split('/')[0]];
   const openGroup = groupOf(here);
   const navigate = useNavigate();

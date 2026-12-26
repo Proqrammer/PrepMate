@@ -8,6 +8,7 @@ export default {
     foundToast: { one: 'Rasta ir su jūsų konspektais susieta: {count} klausimas.', few: 'Rasta ir su jūsų konspektais susieta: {count} klausimai.', many: 'Rasta ir su jūsų konspektais susieta: {count} klausimo.', other: 'Rasta ir su jūsų konspektais susieta: {count} klausimų.' },
     couldNotRead: 'nepavyko nuskaityti',
     noneInFile: 'Viename iš failų nerasta sunumeruotų ar sąrašu pateiktų klausimų.',
+    lectureToast: '„{name}“ yra paskaita, o ne klausimų sąrašas: iš jos rengiami konspektai.',
     title: 'Pridėti egzamino klausimus',
     text: 'Oficialus dėstytojo pateiktas egzamino ar testo klausimų sąrašas. Kiekvienas klausimas susiejamas su jūsų temomis, o atsakymo planas sudaromas iš jūsų medžiagos.',
     how: 'Kaip norite juos pridėti?',
@@ -76,8 +77,6 @@ export default {
     useAsMaterial: 'Naudoti kaip medžiagą',
     reading: 'Skaitomi klausimai…',
     markAsList: 'Tai egzamino klausimų sąrašas',
-    confirmTitle: 'Naudoti šį failą kaip mokymosi medžiagą?',
-    confirmText: 'Iš „{name}“ paimti egzamino klausimai kartu su jūsų atsakymais bus pašalinti. Kitą kartą generuojant failas bus panaudotas konspektams.',
   },
   test: {
     emptyTitle: 'Pasitikrinti dar nėra ko',

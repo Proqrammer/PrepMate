@@ -1,0 +1,54 @@
+@use '@/styles/variables' as *;
+@use '@/styles/mixins' as *;
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $space-5;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: $space-8 $space-6;
+  text-align: center;
+  @include surface;
+
+  > div:not(.text, .actions) {
+    width: 100%;
+    text-align: start;
+  }
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: $radius-md;
+  background: $subject-tint;
+  color: $subject-ink;
+
+  svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: $space-2;
+  max-width: 46ch;
+  color: $text-muted;
+}
+
+.title {
+  @include display-heading($text-xl);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: $space-3;
+}

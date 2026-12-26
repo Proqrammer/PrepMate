@@ -3,16 +3,16 @@ import { Job, JOB_PARTS } from '../models/index.js';
 import { logger } from '../utils/logger.js';
 import { runGeneration } from '../services/generation/pipeline.js';
 import { releaseQuota } from '../services/usage.service.js';
+import { failLostJobs, keepAlive } from './lease.js';
 
 /**
  * In-process FIFO queue backed by the Job collection: one generation job at a time per process.
  * The worker is woken immediately on enqueue; a light fallback interval catches anything missed.
- * Assumes a single API process (initQueue fails jobs left 'queued'/'running' by a previous run).
+ * Several servers may share the database: each takes a queued job for itself, and a running job without a sign of life is failed (lease.js).
  */
 
 const FALLBACK_POLL_MS = 30_000;
 const DEFAULT_STOP_TIMEOUT_MS = 30_000;
-export const RESTART_MESSAGE = 'Server restarted, please try again';
 const GENERIC_FAILURE = 'Generation failed because of an unexpected error. Please try again.';
 
 let started = false;
@@ -23,7 +23,7 @@ let drainPromise = null;
 
 /** Filters used by the queue (operators wrapped in mongoose.trusted() for sanitizeFilter). */
 export const queueFilters = {
-  unfinished: () => ({ status: mongoose.trusted({ $in: ['queued', 'running'] }) }),
+  finished: () => ({ status: mongoose.trusted({ $in: ['completed', 'failed'] }) }),
   nextQueued: () => ({ status: 'queued' }),
 };
 
@@ -49,6 +49,7 @@ const processJob = async (job) => {
   const jobId = job._id;
   const meta = { jobId: String(jobId), subject: String(job.subject) };
   logger.info('Generation job started', { ...meta, parts: job.parts });
+  const stopSigns = keepAlive(Job, { _id: jobId, status: 'running' });
   try {
     await runGeneration(job);
     const exists = await finishJob(jobId, { status: 'completed', progress: 100, error: null });
@@ -68,6 +69,8 @@ const processJob = async (job) => {
         logger.warn('Could not release the generation quota', { ...meta, error: releaseErr?.message }),
       );
     }
+  } finally {
+    stopSigns();
   }
 };
 
@@ -108,20 +111,19 @@ const wake = () => {
 };
 
 /**
- * Call once after the DB connection is ready. Fails jobs interrupted by a previous shutdown and
- * starts the worker.
+ * Call once after the DB connection is ready. Fails jobs that a server left behind and starts the
+ * worker, which also takes the jobs that were still waiting.
  */
 export async function initQueue() {
-  const { modifiedCount } = await Job.updateMany(queueFilters.unfinished(), {
-    $set: { status: 'failed', error: RESTART_MESSAGE, step: 'Interrupted', finishedAt: new Date() },
-    $unset: { active: 1 },
-  });
-  if (modifiedCount) logger.warn(`Marked ${modifiedCount} interrupted generation job(s) as failed`);
-  // Single-process queue: nothing can be active right after start (frees the per-subject slot).
-  await Job.updateMany({ active: true }, { $unset: { active: 1 } });
+  await failLostJobs();
+  // A finished job never holds the place of its subject.
+  await Job.updateMany({ ...queueFilters.finished(), active: true }, { $unset: { active: 1 } });
   started = true;
   if (!fallbackTimer) {
-    fallbackTimer = setInterval(wake, FALLBACK_POLL_MS);
+    fallbackTimer = setInterval(() => {
+      failLostJobs().catch((err) => logger.warn('Could not look for lost jobs', { error: err.message }));
+      wake();
+    }, FALLBACK_POLL_MS);
     fallbackTimer.unref?.();
   }
   wake();

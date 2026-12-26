@@ -89,7 +89,9 @@ export function AddExamQuestions({ open, subjectId, onClose, onAdded, onGoToMate
     try {
       const result = await uploadExamQuestionFiles(subjectId, files, { onProgress: setProgress });
       const failed = result.materials.filter((m) => m.status === 'failed');
-      const empty = result.found.filter((f) => f.count === 0 && !failed.some((m) => m.id === f.material));
+      const lectures = result.materials.filter((m) => m.role === 'material' && m.status === 'ready');
+      const empty = result.found.filter((f) => f.count === 0 && ![...failed, ...lectures].some((m) => m.id === f.material) && !result.materials.some((m) => m.id === f.material && m.status === 'processing'));
+      if (lectures.length) toast.info(t('examQuestions.add.lectureToast', { name: lectures.map((m) => m.originalName).join(', ') }));
       if (result.examQuestions.length) {
         toast.success(t('examQuestions.add.foundToast', { count: result.examQuestions.length }));
       }

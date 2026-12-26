@@ -174,12 +174,19 @@ export function createSetupRunner(services, { memory, wait = (ms) => new Promise
       [material] = await waitForReading(current, [material.id]);
       if (current !== run) return;
       set({ step: 'list' });
-      for (let check = 0; material?.status === 'ready' && !found && check < LIST_CHECKS; check += 1) {
+      for (let check = 0; material?.status === 'ready' && isList(material) && !found && check < LIST_CHECKS; check += 1) {
         if (check) await wait(POLL_MS);
         found = await countFrom(current, material.id);
       }
     }
     if (material?.status === 'failed') throw new Stop({ kind: 'unreadable', files: [{ name: file.name, message: material.error }] });
+    if (material && !isList(material)) {
+      // The server saw that this is a lecture: notes are made from it too.
+      current.added = true;
+      current.sorted = false;
+      await sortTopics(current);
+      return;
+    }
     if (!found) {
       if (material) await services.deleteMaterial(material.id); // an empty list is of no use in the course
       throw new Stop({ kind: 'noQuestions', files: [] });

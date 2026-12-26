@@ -39,14 +39,39 @@ function Panel({ quiet, date, active, children }) {
   );
 }
 
+/** The running job: its step, how far it is, and what to do when the server does not answer. */
+export function JobProgress({ polling }) {
+  const t = useT();
+  const { job, stalled, resume } = polling;
+  return (
+    <div className={styles.progress}>
+      <ProgressBar
+        value={job.status === 'queued' && !job.progress ? null : job.progress}
+        label={serverText(job.step) || (job.status === 'queued' ? t('generate.queued') : t('generate.working'))}
+        showValue={job.status === 'running'}
+        tone="accent"
+        valueText={`${formatPercent((job.progress ?? 0) / 100)} — ${serverText(job.step ?? '')}`}
+      />
+      {stalled && (
+        <Callout tone="warning" icon={WifiOff} title={t('generate.pausedTitle')}>
+          <p>{t('generate.pausedText')}</p>
+          <Button variant="secondary" size="sm" icon={RefreshCw} onClick={resume} className={styles.inlineAction}>
+            {t('generate.checkAgain')}
+          </Button>
+        </Callout>
+      )}
+    </div>
+  );
+}
+
 /**
- * Start and follow study-pack generation. Polling state comes from the parent
- * (useJobPolling) so progress survives switching tabs.
+ * Make an existing study pack again. Polling state comes from the parent (useJobPolling) so progress survives switching tabs.
+ * The first pack is made by itself: sections/PackStart.
  */
-export function GeneratePanel({ subject, readyCount, polling, autoFailed = false }) {
+export function GeneratePanel({ subject, readyCount, polling }) {
   const t = useT();
   const toast = useToast();
-  const { job, active, stalled, track, resume } = polling;
+  const { job, active, track } = polling;
   const [parts, setParts] = useState(() => PARTS.map((part) => part.id));
   const [starting, setStarting] = useState(false);
   const [limitMessage, setLimitMessage] = useState('');
@@ -55,7 +80,6 @@ export function GeneratePanel({ subject, readyCount, polling, autoFailed = false
   // Notes editing (#5): keep the student's edited topics when regenerating notes (default).
   const [keepEdits, setKeepEdits] = useState('keep');
 
-  const generatedBefore = Boolean(subject.lastGeneratedAt);
   const canGenerate = readyCount > 0 && !active && !starting && parts.length > 0;
 
   const togglePart = (id) => {
@@ -98,17 +122,9 @@ export function GeneratePanel({ subject, readyCount, polling, autoFailed = false
     }
   };
 
-  const handleClick = () => {
-    if (generatedBefore) setConfirmOpen(true);
-    else generate();
-  };
-
   const failed = job?.status === 'failed' && !active;
 
-  const quiet = generatedBefore && !active && !failed && !limitMessage && !startError;
-
-  // The pack is made by itself (SubjectView): before that there is nothing to press here.
-  if (!generatedBefore && !active && !failed && !limitMessage && !startError && !autoFailed) return null;
+  const quiet = !active && !failed && !limitMessage && !startError;
 
   return (
     <Panel quiet={quiet} date={subject.lastGeneratedAt} active={active}>
@@ -122,7 +138,7 @@ export function GeneratePanel({ subject, readyCount, polling, autoFailed = false
               {t('generate.title')}
             </h2>
             <p className={styles.subtitle}>
-              {generatedBefore ? t('generate.lastGenerated', { date: formatDateTime(subject.lastGeneratedAt) }) : t('generate.never')}
+              {t('generate.lastGenerated', { date: formatDateTime(subject.lastGeneratedAt) })}
             </p>
           </div>
         </div>
@@ -130,26 +146,12 @@ export function GeneratePanel({ subject, readyCount, polling, autoFailed = false
 
       {active ? (
         <div className={styles.progress}>
-          <ProgressBar
-            value={job.status === 'queued' && !job.progress ? null : job.progress}
-            label={serverText(job.step) || (job.status === 'queued' ? t('generate.queued') : t('generate.working'))}
-            showValue={job.status === 'running'}
-            tone="accent"
-            valueText={`${formatPercent((job.progress ?? 0) / 100)} — ${serverText(job.step ?? '')}`}
-          />
+          <JobProgress polling={polling} />
           <p className={styles.hint} aria-live="polite">
             {job.status === 'queued'
               ? t('generate.queuedHint')
               : t('generate.workingHint')}
           </p>
-          {stalled && (
-            <Callout tone="warning" icon={WifiOff} title={t('generate.pausedTitle')}>
-              <p>{t('generate.pausedText')}</p>
-              <Button variant="secondary" size="sm" icon={RefreshCw} onClick={resume} className={styles.inlineAction}>
-                {t('generate.checkAgain')}
-              </Button>
-            </Callout>
-          )}
         </div>
       ) : (
         <>
@@ -181,35 +183,21 @@ export function GeneratePanel({ subject, readyCount, polling, autoFailed = false
             </Callout>
           )}
 
-          {readyCount === 0 ? (
-            <p className={styles.hint}>{t('generate.needMaterial')}</p>
-          ) : (
-            generatedBefore && <p className={styles.hint}>{t('generate.regenerateNote')}</p>
-          )}
+          <p className={styles.hint}>{readyCount === 0 ? t('generate.needMaterial') : t('generate.regenerateNote')}</p>
 
-          {generatedBefore && (
-            <fieldset className={styles.parts} disabled={readyCount === 0}>
-              <legend className={styles.partsLegend}>{t('common.include')}</legend>
-              {PARTS.map((part) => (
-                <label key={part.id} className={styles.part}>
-                  <Checkbox checked={parts.includes(part.id)} onChange={() => togglePart(part.id)} />
-                  <span>{part.label}</span>
-                </label>
-              ))}
-              {parts.length === 0 && <p className={styles.partsError}>{t('generate.chooseOne')}</p>}
-            </fieldset>
-          )}
+          <fieldset className={styles.parts} disabled={readyCount === 0}>
+            <legend className={styles.partsLegend}>{t('common.include')}</legend>
+            {PARTS.map((part) => (
+              <label key={part.id} className={styles.part}>
+                <Checkbox checked={parts.includes(part.id)} onChange={() => togglePart(part.id)} />
+                <span>{part.label}</span>
+              </label>
+            ))}
+            {parts.length === 0 && <p className={styles.partsError}>{t('generate.chooseOne')}</p>}
+          </fieldset>
 
-          <Button
-            size="lg"
-            fullWidth={!generatedBefore}
-            icon={generatedBefore ? RefreshCw : BookOpenCheck}
-            onClick={handleClick}
-            loading={starting}
-            disabled={!canGenerate}
-            variant={generatedBefore ? 'secondary' : 'accent'}
-          >
-            {generatedBefore ? t('generate.regenerate') : t('generate.generate')}
+          <Button size="lg" icon={RefreshCw} onClick={() => setConfirmOpen(true)} loading={starting} disabled={!canGenerate} variant="secondary">
+            {t('generate.regenerate')}
           </Button>
         </>
       )}

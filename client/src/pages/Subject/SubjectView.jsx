@@ -14,6 +14,8 @@ import { LastDayPanel } from '@/sections/LastDay/LastDayPanel';
 import { GROUPS, SECTIONS, SUBJECT_AREA, TAB_IDS, firstTab, groupOf } from '@/sections/SubjectNav/subjectSections';
 import { SubjectHeader } from '@/sections/SubjectHeader/SubjectHeader';
 import { SubjectFormModal } from '@/sections/SubjectFormModal/SubjectFormModal';
+import { PackStart } from '@/sections/PackStart/PackStart';
+import { isReading, packState, readyFiles, wantsPack } from '@/sections/PackStart/packState';
 import { MaterialsPanel } from '@/sections/MaterialsPanel/MaterialsPanel';
 import { GeneratePanel, JobProgressBanner } from '@/sections/GeneratePanel/GeneratePanel';
 import { GlossaryTab } from './GlossaryTab';
@@ -28,10 +30,10 @@ import { useToast } from '@/hooks/useToast';
 import { useSubjectColour, useSubjects } from '@/hooks/useSubjects';
 import { useViewSwap } from '@/hooks/useViewSwap';
 import { startGeneration } from '@/services/generation.service';
-import { deleteSubject, updateSubject } from '@/services/subjects.service';
+import { deleteSubject, getSubject, updateSubject } from '@/services/subjects.service';
 import { listTopics } from '@/services/content.service';
 import { daysUntil } from '@/utils/formatDate';
-import { getErrorMessage } from '@/utils/errors';
+import { getErrorMessage, getErrorStatus } from '@/utils/errors';
 import { directionOf } from '@/utils/swapView';
 import { MockExamsTab } from './MockExamsTab';
 import { FlashcardsTab } from './FlashcardsTab';
@@ -49,6 +51,8 @@ import { serverText } from '@/i18n/serverText';
 const ConceptMapTab = lazy(() => import('./ConceptMapTab'));
 
 const ID_PREFIX = SUBJECT_AREA;
+/** Parts that show PackStart, with its own progress, until there are notes. */
+const GATED = new Set(['plan', 'notes', 'chat', 'glossary', 'flashcards', 'questions', 'mocks']);
 
 export function SubjectView({ data, reload, setData }) {
   const t = useT();
@@ -72,7 +76,7 @@ export function SubjectView({ data, reload, setData }) {
   const topicCount = topicsState.data?.length ?? stats?.topicCount ?? 0;
 
   const requestedTab = searchParams.get('tab');
-  const tab = TAB_IDS.includes(requestedTab) ? requestedTab : firstTab(topicCount > 0);
+  const tab = TAB_IDS.includes(requestedTab) ? requestedTab : firstTab(topicCount > 0 || materials.length > 0);
   const reloadSubjects = subjectsCtx?.reload;
 
   const handleJobComplete = useCallback(
@@ -138,19 +142,19 @@ export function SubjectView({ data, reload, setData }) {
 
   const goToMaterials = useCallback(() => selectTab('materials'), [selectTab]);
 
-  // Exam-question lists (role 'exam_questions') are not study material for the generator.
-  const readyCount = useMemo(
-    () => materials.filter((material) => material.status === 'ready' && material.role !== 'exam_questions').length,
-    [materials],
-  );
-
+  // Files become notes by themselves: everything the first time, later the topics are made again (own edits and the questions stay).
+  const newFiles = useRef(false);
   const handleMaterialChanged = useCallback(
-    (updated) =>
+    (updated) => {
+      // A file that was only a list of questions until now has not been seen by any job.
+      const before = materials.find((item) => item.id === updated.id);
+      if (before?.role === 'exam_questions' && updated.role === 'material') newFiles.current = true;
       setData((current) => ({
         ...current,
         materials: (current.materials ?? []).map((item) => (item.id === updated.id ? { ...item, ...updated } : item)),
-      })),
-    [setData],
+      }));
+    },
+    [materials, setData],
   );
 
   // Scanned PDFs are read with OCR in the background (W2-A, #6): refresh them until done.
@@ -159,26 +163,66 @@ export function SubjectView({ data, reload, setData }) {
   // Deep link from search: ?tab=questions&question=<id> scrolls to that practice question.
   useFocusElement(tab === 'questions' && searchParams.get('question') ? `question-${searchParams.get('question')}` : null);
 
-  // Files become notes by themselves: everything the first time, later the topics are made again (own edits and the questions stay).
-  const newFiles = useRef(false);
-  const [autoFailed, setAutoFailed] = useState(false); // then the button of GeneratePanel is there
-  const reading = materials.some((material) => material.status === 'processing');
+  const readyCount = readyFiles(materials).length;
+  const reading = isReading(materials);
   const { job, active: generating, track } = polling;
-  const untouched = !job && !subject.lastGeneratedAt;
+  const [starting, setStarting] = useState(false);
+  const [startProblem, setStartProblem] = useState('');
+  const hasPack = Boolean(subject.lastGeneratedAt);
+
+  const start = useCallback(async () => {
+    setStarting(true);
+    setStartProblem('');
+    try {
+      track(await startGeneration(subject.id, hasPack ? ['notes'] : undefined));
+    } catch (error) {
+      if (getErrorStatus(error) === 409) {
+        // Another tab was faster: follow its job.
+        const { latestJob } = await getSubject(subject.id).catch(() => ({}));
+        if (latestJob) track(latestJob);
+        reload();
+        reloadTopics();
+      } else {
+        const message = getErrorMessage(error);
+        setStartProblem(message);
+        if (hasPack) toast.error(message);
+      }
+    } finally {
+      setStarting(false);
+    }
+  }, [subject.id, hasPack, track, reload, reloadTopics, toast]);
+
+  // Once by itself for what is there when the page opens, then for every new file. After that there is the button of PackStart.
+  const waiting = wantsPack({ subject, materials, job });
   const asked = useRef(false);
   useEffect(() => {
-    if (reading || !readyCount || generating || !(newFiles.current || (untouched && !asked.current))) return;
+    if (reading || !readyCount || generating || !(newFiles.current || (waiting && !asked.current))) return;
     newFiles.current = false;
     asked.current = true;
-    startGeneration(subject.id, subject.lastGeneratedAt ? ['notes'] : undefined).then(track, () => setAutoFailed(true));
-  }, [reading, readyCount, generating, untouched, track, subject.id, subject.lastGeneratedAt]);
+    start();
+  }, [reading, readyCount, generating, waiting, start]);
+
+  const startState = packState({ subject, materials, job, active: generating && !hasPack, problem: startProblem });
+  const packStart = (props) => (
+    <PackStart
+      state={startState}
+      materials={materials}
+      polling={polling}
+      problem={startProblem}
+      starting={starting}
+      onStart={start}
+      onFilesUsed={handleMaterialChanged}
+      {...props}
+    />
+  );
 
   const handleUploaded = useCallback(
     (created) => {
       if (created.some((material) => material.role !== 'exam_questions')) newFiles.current = true;
       setData((current) => ({ ...current, materials: [...(current.materials ?? []), ...created] }));
+      reloadSubjects?.(); // the side menu opens the same part as this page
     },
-    [setData],
+    [setData, reloadSubjects],
   );
 
   const handleMaterialDeleted = useCallback(
@@ -244,6 +288,7 @@ export function SubjectView({ data, reload, setData }) {
     if (topicsState.error && !topicsState.data) {
       return <ErrorState title={t('subject.notesFailed')} error={topicsState.error} onRetry={reloadTopics} />;
     }
+    if (!topics.length && startState) return packStart({ onGoToMaterials: goToMaterials });
     return render();
   };
 
@@ -324,6 +369,7 @@ export function SubjectView({ data, reload, setData }) {
     default:
       panel = (
         <div className={styles.materialsLayout}>
+          {startState && startState !== 'unreadable' && packStart()}
           <MaterialsPanel
             subjectId={subject.id}
             materials={materials}
@@ -331,7 +377,7 @@ export function SubjectView({ data, reload, setData }) {
             onDeleted={handleMaterialDeleted}
             onRoleChanged={handleMaterialChanged}
           />
-          <GeneratePanel subject={subject} readyCount={readyCount} polling={polling} autoFailed={autoFailed} />
+          {hasPack && <GeneratePanel subject={subject} readyCount={readyCount} polling={polling} />}
         </div>
       );
   }
@@ -346,7 +392,7 @@ export function SubjectView({ data, reload, setData }) {
         actions={actions}
       />
 
-      {polling.active && tab !== 'materials' && <JobProgressBanner job={polling.job} onOpen={goToMaterials} />}
+      {generating && tab !== 'materials' && (topics.length > 0 || !GATED.has(tab)) && <JobProgressBanner job={polling.job} onOpen={goToMaterials} />}
 
       <div>
         {/* From xl up the side menu has all of this (SubjectNav). */}

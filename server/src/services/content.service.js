@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { failLostJobs, isExpired } from '../jobs/lease.js';
 import { enqueueGenerationJob } from '../jobs/queue.js';
 import { Job, Material, Question, StudyPlan, Topic } from '../models/index.js';
 import { refreshPlans } from './planRefresh.service.js';
@@ -26,6 +27,7 @@ export async function startGeneration(userId, subjectId, parts, { keepEdits = tr
     throw new ApiError(400, 'Upload at least one readable material before generating', 'NO_MATERIALS');
   }
 
+  await failLostJobs({ owner: userId, subject: subjectId });
   const activeJob = await Job.exists({
     owner: userId,
     subject: subjectId,
@@ -48,7 +50,9 @@ export async function startGeneration(userId, subjectId, parts, { keepEdits = tr
 export async function getJob(userId, jobId) {
   const job = await Job.findOne({ _id: jobId, owner: userId });
   if (!job) throw ApiError.notFound('Job not found');
-  return job;
+  if (job.status !== 'running' || !isExpired(job)) return job;
+  await failLostJobs({ _id: job._id });
+  return Job.findOne({ _id: jobId, owner: userId });
 }
 
 export async function listTopics(userId, subjectId) {
